@@ -39,6 +39,30 @@ class TestRunSeq2SeqVI(unittest.TestCase):
             "vn-spell-correction-small_vi_heavy",
         )
 
+    def test_default_max_input_length_per_model_card(self) -> None:
+        self.assertEqual(
+            run_seq2seq_vi.default_max_input_length("bmd1905/vietnamese-correction-v2"), 512
+        )
+        self.assertEqual(
+            run_seq2seq_vi.default_max_input_length("nrl-ai/vn-spell-correction-small"), 256
+        )
+
+    def test_tokenizer_diagnostics_counts_unk_and_truncation(self) -> None:
+        class FakeTok:
+            unk_token_id = 3
+            vocab = {c: i + 10 for i, c in enumerate("abcdefghijklmnopqrstuvwxyz0123456789.,% ")}
+
+            def __call__(self, text, truncation=False, add_special_tokens=True):
+                ids = [self.vocab.get(ch, self.unk_token_id) for ch in text]
+                return {"input_ids": ([0] + ids + [2]) if add_special_tokens else ids}
+
+        diag = run_seq2seq_vi.tokenizer_diagnostics(
+            FakeTok(), ["abc 1.250", "abc ✓ 15%", "a" * 20], max_input_length=15
+        )
+        self.assertEqual(diag["unk_line_count"], 1)
+        self.assertEqual(diag["unk_examples"][0]["unk_chars"], ["✓"])
+        self.assertEqual(diag["truncated_input_count"], 1)
+
     def test_postprocess_nfc_and_whitespace(self) -> None:
         nfd = "  Doanh   thu\nthua\u0302\u0300n  "
         self.assertEqual(run_seq2seq_vi.postprocess_output(nfd), "Doanh thu thuần")

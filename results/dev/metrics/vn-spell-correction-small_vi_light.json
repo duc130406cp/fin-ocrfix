@@ -1,0 +1,40 @@
+{
+  "checkpoint": "nrl-ai/vn-spell-correction-small",
+  "counts": {
+    "broken_valid_numbers": 0,
+    "n_DAU": 0,
+    "n_KT": 0,
+    "n_MAT": 0,
+    "n_SO": 0,
+    "n_TACH": 0,
+    "n_clean_lines": 2,
+    "n_diacritic_pairs": 75,
+    "n_number_lines": 0,
+    "n_term_occurrences": 2
+  },
+  "gold_file": "data/vi_dev.jsonl",
+  "gold_sha256": "6542dabb46a7728eb7e06c34b275b9b3017091c6421403f12800675cc611538f",
+  "lang": "vi",
+  "metrics": {
+    "cer": 0.0029411764705882353,
+    "cer_improvement": 0.0,
+    "cer_source": 0.0029411764705882353,
+    "clean_corrupted_rate": 0.5,
+    "diacritic_error_rate": 0.0,
+    "fix_DAU": null,
+    "fix_KT": null,
+    "fix_MAT": null,
+    "fix_SO": null,
+    "fix_TACH": null,
+    "number_preservation": null,
+    "term_preservation": 1.0,
+    "wer": 0.013333333333333334,
+    "wer_source": 0.013333333333333334,
+    "worse_rate": 0.3333333333333333
+  },
+  "model": "vn-spell-correction-small",
+  "n_lines": 3,
+  "noise": "light",
+  "pred_file": "results/dev/predictions/vn-spell-correction-small_vi_light.jsonl",
+  "prompt_variant": ""
+}

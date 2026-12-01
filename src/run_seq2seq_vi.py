@@ -25,6 +25,49 @@ MODEL_SHORTHANDS = {
 }
 
 
+# Giới hạn input (token) theo model card:
+# - bmd1905: ví dụ trên model card dùng max_length=512 (max_position_embeddings=1024).
+# - nrl-ai small: train với input/target 256 token; model card ghi input bị cắt ở 256.
+MODEL_MAX_INPUT = {
+    "bmd1905/vietnamese-correction-v2": 512,
+    "nrl-ai/vn-spell-correction-small": 256,
+}
+FALLBACK_MAX_INPUT = 256
+
+
+def default_max_input_length(model_id: str) -> int:
+    return MODEL_MAX_INPUT.get(model_id, FALLBACK_MAX_INPUT)
+
+
+def tokenizer_diagnostics(tokenizer, sources: list[str], max_input_length: int) -> dict[str, Any]:
+    """Đếm dòng bị cắt cụt và dòng có token <unk>.
+
+    BARTpho-syllable dùng từ điển rút gọn (~40k), ký tự ngoài từ điển thành <unk> và bị
+    xoá khi decode với skip_special_tokens=True -> có thể làm mất ký tự/số. Ghi vào meta
+    để giải thích các trường hợp bảo toàn số liệu thấp.
+    """
+    unk_id = getattr(tokenizer, "unk_token_id", None)
+    truncated, unk_lines, unk_examples = 0, 0, []
+    for src in sources:
+        ids = tokenizer(unicodedata.normalize("NFC", src.strip()), truncation=False)["input_ids"]
+        if len(ids) > max_input_length:
+            truncated += 1
+        if unk_id is not None and unk_id in ids:
+            unk_lines += 1
+            if len(unk_examples) < 5:
+                # Ký tự nào tự nó encode ra <unk>.
+                bad = sorted({
+                    ch for ch in set(src) if not ch.isspace()
+                    and unk_id in tokenizer(ch, add_special_tokens=False)["input_ids"]
+                })
+                unk_examples.append({"source": src, "unk_chars": bad})
+    return {
+        "truncated_input_count": truncated,
+        "unk_line_count": unk_lines,
+        "unk_examples": unk_examples,
+    }
+
+
 def resolve_model_id(model_arg: str) -> str:
     cleaned = model_arg.strip()
     if "/" in cleaned:
@@ -188,7 +231,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--log_dir", type=Path, default=Path("results/logs"))
     parser.add_argument("--noise", type=str, choices=("all", "light", "heavy"), default="all")
     parser.add_argument("--batch_size", type=int, default=8)
-    parser.add_argument("--max_input_length", type=int, default=512)
+    parser.add_argument(
+        "--max_input_length",
+        type=int,
+        default=None,
+        help="Mặc định theo model card: bmd1905=512, nrl-ai small=256.",
+    )
     parser.add_argument("--max_new_tokens", type=int, default=256)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--dtype", type=str, choices=("auto", "fp16", "bf16", "fp32"), default="auto")
@@ -205,6 +253,8 @@ def main(argv: list[str] | None = None) -> None:
 
     set_seed(args.seed)
     model_id = resolve_model_id(args.model)
+    if args.max_input_length is None:
+        args.max_input_length = default_max_input_length(model_id)
     records = read_jsonl(args.data)
     grouped = group_records(records, noise_filter=args.noise)
     if not grouped:
@@ -286,6 +336,18 @@ def main(argv: list[str] | None = None) -> None:
 
         elapsed = time.time() - t_start
 
+        diag: dict[str, Any] = {}
+        if tokenizer is not None:
+            diag = tokenizer_diagnostics(
+                tokenizer, [str(rec["source"]) for rec in group], args.max_input_length
+            )
+            if diag["truncated_input_count"]:
+                print(f"[R2][cảnh báo] {diag['truncated_input_count']} dòng dài hơn "
+                      f"{args.max_input_length} token, đã bị cắt.")
+            if diag["unk_line_count"]:
+                print(f"[R2][cảnh báo] {diag['unk_line_count']} dòng có token <unk> "
+                      f"(ký tự ngoài từ điển BARTpho, sẽ mất khi decode).")
+
         final_map = load_existing_predictions(out_path)
         ordered_rows = [final_map[str(rec["id"])] for rec in group if str(rec["id"]) in final_map]
         if len(ordered_rows) != len(group):
@@ -310,12 +372,18 @@ def main(argv: list[str] | None = None) -> None:
             "seed": args.seed,
             "decoding": "greedy",
             "max_new_tokens": args.max_new_tokens,
+            "max_input_length": args.max_input_length,
             "batch_size": args.batch_size,
             "dry_run": args.dry_run,
             "total_lines": len(group),
             "processed_this_run": processed_now,
             "resumed_lines": len(group) - processed_now,
             "empty_prediction_count": empty_count,
+            "unchanged_count": sum(
+                1 for row in ordered_rows
+                if postprocess_output(str(row["source"])) == row["prediction"]
+            ),
+            **diag,
             "elapsed_sec": round(elapsed, 2),
             "sec_per_line": round(elapsed / processed_now, 4) if processed_now else 0.0,
             "output_path": str(out_path),
