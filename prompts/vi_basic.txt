@@ -6,14 +6,14 @@ Nếu dòng đã đúng, trả về nguyên văn. Chỉ trả về dòng đã s�
 
 Ví dụ:
 
-Dòng OCR: Doanh thu thuan cua Cong ty tang so voi nam truoc
-Dòng đã sửa: Doanh thu thuần của Công ty tăng so với năm trước
+Dòng OCR: Khấu hao được tính theó phương pháp đường thẳng dựa trên thời gian hữu dụng-ước tính của bất động-sẵn đầu tư cho thuế, Thời gian hữu dụng ước tính nhưữ
+Dòng đã sửa: Khấu hao được tính theo phương pháp đường thẳng dựa trên thời gian hữu dụng ước tính của bất động sản đầu tư cho thuê. Thời gian hữu dụng ước tính như
 
 Dòng OCR: Lợi nhuận sau thuế đạt 1.25O.000 triệu đồng, tăng l5%
 Dòng đã sửa: Lợi nhuận sau thuế đạt 1.250.000 triệu đồng, tăng 15%
 
-Dòng OCR: Báo cáo tài chính được lập theo Chuẩn mực kế toán Việt Nam
-Dòng đã sửa: Báo cáo tài chính được lập theo Chuẩn mực kế toán Việt Nam
+Dòng OCR: sau khi được điều chỉnh theo tỷ lệ tương ứng cho những thay đổi trong vốn chủ sở hữu kể từ ngày mua nếu Tập đoàn vẫn còn ảnh hưởng đáng kể trong đơn vị
+Dòng đã sửa: sau khi được điều chỉnh theo tỷ lệ tương ứng cho những thay đổi trong vốn chủ sở hữu kể từ ngày mua nếu Tập đoàn vẫn còn ảnh hưởng đáng kể trong đơn vị
 
 Dòng OCR: {source}
 Dòng đã sửa:

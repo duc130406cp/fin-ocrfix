@@ -6,14 +6,14 @@ If the line is already correct, return it unchanged. Return only the corrected l
 
 Examples:
 
-OCR line: The Cornpany's owners' equity increased cornpared to the prior year
-Corrected line: The Company's owners' equity increased compared to the prior year
+OCR line: Business combinations are accounted for.using the aéquisition method as at the acquisition date, which is the date on:which control is.transferred to the Group.
+Corrected line: Business combinations are accounted for using the acquisition method as at the acquisition date, which is the date on which control is transferred to the Group.
 
 OCR line: Profit after tax reached VND 1,25O billion, up l5% year on year
 Corrected line: Profit after tax reached VND 1,250 billion, up 15% year on year
 
-OCR line: The financial statements are prepared in accordance with Vietnamese Accounting Standards
-Corrected line: The financial statements are prepared in accordance with Vietnamese Accounting Standards
+OCR line: Cash comprises cash balances, cash in transit and call deposits. Cash equivalents are short-term highly liquid investments that are readily convertible to
+Corrected line: Cash comprises cash balances, cash in transit and call deposits. Cash equivalents are short-term highly liquid investments that are readily convertible to
 
 OCR line: {source}
 Corrected line:

@@ -31,7 +31,7 @@ Model card **không** nói gì về dtype trên T4 hay `attn_implementation`.
 
 - `vi_basic.txt`, `en_basic.txt`: nguyên văn khung ở C7 (bản EN dịch tương đương), kèm 3 ví dụ few-shot: một dòng lỗi dấu/ký tự, một dòng lỗi số, một dòng đã đúng giữ nguyên.
 - `vi_strict.txt`, `en_strict.txt`: giống bản basic, thêm câu ràng buộc số liệu của C7. Few-shot giống hệt bản basic, để hai bản chỉ khác đúng câu ràng buộc (RQ4).
-- ⚠️ **Few-shot hiện là ví dụ tự soạn.** Tuần 1, ngày 3–7 phải thay bằng dòng thật từ `vi_dev.jsonl` / `en_dev.jsonl`. Tuyệt đối không lấy từ tập test.
+- Few-shot trong `prompts/*.txt` đã cập nhật 2/3 ví dụ từ `vi_dev.jsonl` / `en_dev.jsonl`; ví dụ lỗi số giữ tạm đến khi tập `dev` đầy đủ có dòng `has_number=true` (xem mục 6). Tuyệt đối không lấy ví dụ từ tập `test`.
 
 ## 4. Smoke test: `notebooks/r4_qwen35_smoke_test.ipynb`
 
@@ -58,3 +58,19 @@ Phương án dự phòng (C4): nếu sau nửa ngày vẫn không load được 
   - Câu VI mất dấu hoàn toàn (`Gia von hang ban...`): cả `basic` và `strict` sửa đúng hầu hết câu, chỉ sót chữ đầu `Gia` (chưa thành `Giá`).
 - Tốc độ (s/dòng) và ước tính thời gian chạy full: trung bình `1.21 s/dòng` (`batch=1`) → ước tính 1.500 dòng × 2 nhiễu × 2 prompt (6.000 dòng) ≈ `2.0 giờ` ở `batch=1` (sẽ nhanh hơn khi chạy batch trong `src/run_llm.py`).
 - Ghi chú / lỗi gặp phải: `transformers` cảnh báo fallback sang reference PyTorch implementation vì chưa cài `causal_conv1d` và `flash-linear-attention` (kết quả vẫn chính xác, chỉ chậm hơn kernel tối ưu). Không cần kích hoạt phương án dự phòng C4.
+
+## 6. Kết quả chạy thử `src/run_llm.py` trên tập `dev`
+
+- **Cập nhật few-shot trong `prompts/*.txt`:**
+  - `vi_basic.txt`, `vi_strict.txt`: lấy 2 ví dụ từ `data/vi_dev.jsonl` (`vi_12bcc59738afc823_heavy` và `vi_b074420d7b07bd39_light`).
+  - `en_basic.txt`, `en_strict.txt`: lấy 2 ví dụ từ `data/en_dev.jsonl` (`en_8c39cfe5f844ebf3_heavy` và `en_3992f95ff685e31c_light`).
+  - Ví dụ lỗi số (ví dụ thứ 2) tạm giữ mẫu do tập `dev` hiện tại (6 dòng) chưa có dòng `has_number=true`; sẽ thay ngay khi có tập `dev` đầy đủ.
+- **Môi trường:** Colab Tesla T4, `torch 2.14.1+cu130`, `transformers 5.22.1`, `batch_size=4`, `enable_thinking=False`, greedy decoding, `max_new_tokens=256`, `seed=42`.
+- **Hậu xử lý (24 dòng):** `format_error = 0/24`, `think_marker = 0/24`, `empty_prediction = 0/24`, tốc độ trung bình `0.93 s/dòng`.
+- **Kết quả chấm `src/evaluate.py` (`results/dev/summary.csv`):**
+  - `en_heavy`: CER `5.39%` -> `0.65%` (giảm `88.0%`), `worse = 0%`, `Term = 100%`.
+  - `en_light`: CER `0.00%` -> `0.00%`, `clean_corrupted = 0%`, `Term = 100%`.
+  - `vi_heavy`: CER `7.94%` -> `0.88%` (giảm `88.9%`), `worse = 0%`, `Term = 100%`, `Diac = 1.33%`.
+  - `vi_light`: CER `0.29%` -> `0.59%`, `worse = 33.3%`, `clean_corrupted = 0%`, `Term = 100%`, `Diac = 1.33%`.
+  - Tập `dev` mẫu chưa có dòng chứa số nên `basic` và `strict` cho kết quả giống nhau.
+
