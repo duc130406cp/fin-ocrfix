@@ -32,6 +32,8 @@ Trên bảng OOD của nrl-ai, bmd1905 đạt 52,0% và nrl-ai đạt 79,0%. Đ�
 
 ## 3. Lệnh chạy
 
+Trên Colab/Kaggle hoặc GPU cá nhân, cách đơn giản nhất là mở `notebooks/r2_run_all.ipynb` và chạy từ trên xuống. Notebook gồm: unit test, chạy thử dev và chấm điểm, xem từng dòng, chạy full test, tổng hợp log. Lệnh tương đương:
+
 ```bash
 # chạy thử trên dev
 python src/run_seq2seq_vi.py --model bmd1905/vietnamese-correction-v2 --data data/vi_dev.jsonl \
