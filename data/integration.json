@@ -1,0 +1,115 @@
+{
+  "mode": "dry_run_identity_and_real_baseline",
+  "note": "Không phải kết quả inference mô hình thật.",
+  "prediction_files_evaluated": 18,
+  "runs": [
+    {
+      "model": "baseline",
+      "lang": "en",
+      "noise": "heavy",
+      "n_lines": 50
+    },
+    {
+      "model": "baseline",
+      "lang": "en",
+      "noise": "light",
+      "n_lines": 50
+    },
+    {
+      "model": "baseline",
+      "lang": "vi",
+      "noise": "heavy",
+      "n_lines": 50
+    },
+    {
+      "model": "baseline",
+      "lang": "vi",
+      "noise": "light",
+      "n_lines": 50
+    },
+    {
+      "model": "coedit-large",
+      "lang": "en",
+      "noise": "heavy",
+      "n_lines": 50
+    },
+    {
+      "model": "coedit-large",
+      "lang": "en",
+      "noise": "light",
+      "n_lines": 50
+    },
+    {
+      "model": "qwen3.5-2b-basic",
+      "lang": "en",
+      "noise": "heavy",
+      "n_lines": 50
+    },
+    {
+      "model": "qwen3.5-2b-basic",
+      "lang": "en",
+      "noise": "light",
+      "n_lines": 50
+    },
+    {
+      "model": "qwen3.5-2b-basic",
+      "lang": "vi",
+      "noise": "heavy",
+      "n_lines": 50
+    },
+    {
+      "model": "qwen3.5-2b-basic",
+      "lang": "vi",
+      "noise": "light",
+      "n_lines": 50
+    },
+    {
+      "model": "qwen3.5-2b-strict",
+      "lang": "en",
+      "noise": "heavy",
+      "n_lines": 50
+    },
+    {
+      "model": "qwen3.5-2b-strict",
+      "lang": "en",
+      "noise": "light",
+      "n_lines": 50
+    },
+    {
+      "model": "qwen3.5-2b-strict",
+      "lang": "vi",
+      "noise": "heavy",
+      "n_lines": 50
+    },
+    {
+      "model": "qwen3.5-2b-strict",
+      "lang": "vi",
+      "noise": "light",
+      "n_lines": 50
+    },
+    {
+      "model": "vietnamese-correction-v2",
+      "lang": "vi",
+      "noise": "heavy",
+      "n_lines": 50
+    },
+    {
+      "model": "vietnamese-correction-v2",
+      "lang": "vi",
+      "noise": "light",
+      "n_lines": 50
+    },
+    {
+      "model": "vn-spell-correction-small",
+      "lang": "vi",
+      "noise": "heavy",
+      "n_lines": 50
+    },
+    {
+      "model": "vn-spell-correction-small",
+      "lang": "vi",
+      "noise": "light",
+      "n_lines": 50
+    }
+  ]
+}

@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>fin-ocrfix · QA 100 dòng (B2/B4)</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 16px; background: #f7f7f8; color: #111; }
+  .bar { position: sticky; top: 0; background: #fff; padding: 10px 14px; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 14px; display: flex; gap: 16px; align-items: center; }
+  .card { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+  .meta { font-size: 13px; color: #444; margin-bottom: 8px; font-weight: 600; }
+  .imgs { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+  .imgs img { max-width: 100%; border: 1px solid #ccc; background: #fff; padding: 2px; }
+  .txt { margin: 4px 0; font-size: 14px; line-height: 1.5; }
+  code { background: #f1f3f5; padding: 2px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <strong>QA 100 dòng (B2/B4)</strong>
+  <label>Thành viên:
+    <select id="member" onchange="filterCards()">
+      <option value="ALL">Tất cả (100 dòng)</option>
+      <option value="R1">R1</option>
+<option value="R2">R2</option>
+<option value="R3">R3</option>
+<option value="R4">R4</option>
+<option value="R5">R5</option>
+    </select>
+  </label>
+  <label>Ngôn ngữ:
+    <select id="lang" onchange="filterCards()">
+      <option value="ALL">VI + EN</option>
+      <option value="vi">VI</option>
+      <option value="en">EN</option>
+    </select>
+  </label>
+  <span id="count"></span>
+</div>
+<div class="card" data-a="R1" data-b="R2" data-lang="vi">
+  <div class="meta">#1 · vi_835c89904c63f28b_light · REE_2024_BCTN_VI p.159 · VI / light · has_number=True · Chấm: R1, R2</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_835c89904c63f28b_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_835c89904c63f28b_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>(từ nhiệm ngày 1 tháng 7 năm 2024)</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>(từ nhiệm ngày 1 tháng 7 năm 2024)</code></div>
+</div>
+<div class="card" data-a="R2" data-b="R3" data-lang="vi">
+  <div class="meta">#2 · vi_5660ee3c5cc4eaef_heavy · PNJ_2024_BCTN_VI p.105 · VI / heavy · has_number=True · Chấm: R2, R3</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_5660ee3c5cc4eaef_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_5660ee3c5cc4eaef_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Đồng (tại ngày 31 tháng 12 năm 2023: 3.990.000.000.000 Đồng) đã được dùng để làm tài sản thế chấp cho các khoản</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Đồng tại hgáy 31 hặng 12 năm 4023:3 990.000.000, 000 Đồng) đãyđiược dinjg đổ àm tài sân tế chấp ch các khoán</code></div>
+</div>
+<div class="card" data-a="R3" data-b="R4" data-lang="en">
+  <div class="meta">#3 · en_3421e21599be98c1_heavy · DHG_2024_BCTN_EN p.97 · EN / heavy · has_number=False · Chấm: R3, R4</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_3421e21599be98c1_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/en_3421e21599be98c1_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>etc.), Asia (Japan, China, India,</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>ete.), Asia Gapan, China. india,</code></div>
+</div>
+<div class="card" data-a="R4" data-b="R5" data-lang="vi">
+  <div class="meta">#4 · vi_4d9e6117b647a907_light · SSI_2024_BCTN_VI p.113 · VI / light · has_number=False · Chấm: R4, R5</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_4d9e6117b647a907_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_4d9e6117b647a907_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Ban Tổng Giám đốc và các cá</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Ban Tổng Giám đốc vò các cá</code></div>
+</div>
+<div class="card" data-a="R5" data-b="R1" data-lang="vi">
+  <div class="meta">#5 · vi_ba50ed51342526ac_light · HPG_2024_BCTN_VI p.155 · VI / light · has_number=False · Chấm: R5, R1</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_ba50ed51342526ac_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_ba50ed51342526ac_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Cán bộ quản lý chủ chốt khác</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Cán bộ quản lý chủ chốt khác</code></div>
+</div>
+<div class="card" data-a="R1" data-b="R2" data-lang="vi">
+  <div class="meta">#6 · vi_1f775a8f54bdd48a_light · VCB_2024_BCTN_VI p.99 · VI / light · has_number=False · Chấm: R1, R2</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_1f775a8f54bdd48a_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_1f775a8f54bdd48a_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>vay, cũng tiềm ẩn rủi ro tín dụng. Quản lý và kiểm soát rủi ro tín dụng được thực hiện</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>vay, cũng tiểm ẩn rủi ro tín dụng. Quản lý và kiểm soát rủi ro tín dụng được thực hiện:</code></div>
+</div>
+<div class="card" data-a="R2" data-b="R3" data-lang="vi">
+  <div class="meta">#7 · vi_eb3c0de34513f79f_light · SAB_2024_BCTN_VI p.99 · VI / light · has_number=True · Chấm: R2, R3</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_eb3c0de34513f79f_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_eb3c0de34513f79f_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>cổ phiếu mới phát hành là 641.281.186 có mệnh giá là 10.000 VND/cổ phiếu.</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>cổ phiếu mới phát hành là 641.281.186 có mệnh gió là 10.000 VND/cổ phiếu.</code></div>
+</div>
+<div class="card" data-a="R3" data-b="R4" data-lang="vi">
+  <div class="meta">#8 · vi_a6a748c632cadba6_light · SAB_2024_BCTN_VI p.80 · VI / light · has_number=False · Chấm: R3, R4</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_a6a748c632cadba6_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_a6a748c632cadba6_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>phương pháp đường thẳng dựa vào thời hạn của hợp đồng thuê. Các khoản hoa hồng cho thuê được ghi</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>phương phép đường thẳng dựa vào thời hạn của hợp đồng thuê. Các khoản hoa hồng cho thuê được ghi</code></div>
+</div>
+<div class="card" data-a="R4" data-b="R5" data-lang="vi">
+  <div class="meta">#9 · vi_4a0914581806ebc8_heavy · SAB_2024_BCTN_VI p.92 · VI / heavy · has_number=True · Chấm: R4, R5</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_4a0914581806ebc8_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_4a0914581806ebc8_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>19. PHẢI TRẢ NGƯỜI BÁN</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>19. PHẢI TRÄ NGƯỜI BÁN</code></div>
+</div>
+<div class="card" data-a="R5" data-b="R1" data-lang="en">
+  <div class="meta">#10 · en_1b867a695394d016_light · REE_2024_BCTN_EN p.119 · EN / light · has_number=False · Chấm: R5, R1</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_1b867a695394d016_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/en_1b867a695394d016_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Investment properties are buildings or part of a building or both and infrastructure held to earn</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Investment properties are buildings or part of a building or both and infrastructure held to earn</code></div>
+</div>
+<div class="card" data-a="R1" data-b="R2" data-lang="vi">
+  <div class="meta">#11 · vi_87ae2eb0b5f6fb49_light · DHG_2024_BCTN_VI p.94 · VI / light · has_number=True · Chấm: R1, R2</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_87ae2eb0b5f6fb49_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_87ae2eb0b5f6fb49_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>52.292.931.544 VND) liên quan đến việc chi tiêu tạo lập tài sản cố định của Công ty.</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>52.292.931.544 VND) liên quan đến việc chỉ tiêu tạo lộp tài sản cố định của Công ty.</code></div>
+</div>
+<div class="card" data-a="R2" data-b="R3" data-lang="en">
+  <div class="meta">#12 · en_25a9485834120a1e_light · SAB_2024_BCTN_EN p.93 · EN / light · has_number=True · Chấm: R2, R3</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_25a9485834120a1e_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/en_25a9485834120a1e_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>20. TAXES PAYABLE TO/RECEIVABLE FROM STATE TREASURY</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>20. TAXES PAYABLE TO/RECEIVABLE FROM STATE TREASURY</code></div>
+</div>
+<div class="card" data-a="R3" data-b="R4" data-lang="vi">
+  <div class="meta">#13 · vi_b6290c96f687deaa_heavy · SAB_2024_BCTN_VI p.79 · VI / heavy · has_number=False · Chấm: R3, R4</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_b6290c96f687deaa_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_b6290c96f687deaa_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>ghi giảm giá trị của bất động sản đầu tư nắm giữ chờ tăng giá được ghi nhận vào giá vốn hàng bán.</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>ghi giöm giá trị của bốt độag sản đầu tư hắm giữ chờ tăng giớ được ghỉ nhộn:vèo gió vốn hòng bán.</code></div>
+</div>
+<div class="card" data-a="R4" data-b="R5" data-lang="vi">
+  <div class="meta">#14 · vi_341be824478ca9f1_heavy · GMD_2024_BCTN_VI p.46 · VI / heavy · has_number=False · Chấm: R4, R5</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_341be824478ca9f1_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_341be824478ca9f1_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>- Tích cực tìm kiếm cơ hội hợp tác và đầu tư để mở rộng cơ sở hạ tầng cảng.</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>~ Tích cực tỉm kiếm cq hội hiợn tắc v đầu tư để mô rông cơ sở hạ tầng căng&quot;</code></div>
+</div>
+<div class="card" data-a="R5" data-b="R1" data-lang="vi">
+  <div class="meta">#15 · vi_0978325389e977a0_light · IMP_2024_BCTN_VI p.102 · VI / light · has_number=True · Chấm: R5, R1</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_0978325389e977a0_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_0978325389e977a0_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>thành và đi vào hoạt động năm 2026 - 2027.</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>thành và đi vào hoạt động năm 2026 - 2027.</code></div>
+</div>
+<div class="card" data-a="R1" data-b="R2" data-lang="en">
+  <div class="meta">#16 · en_3a7102eeb24cc1f1_heavy · IMP_2024_BCTN_EN p.94 · EN / heavy · has_number=False · Chấm: R1, R2</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_3a7102eeb24cc1f1_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/en_3a7102eeb24cc1f1_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Operating profit before changes in</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Operating profit before changes in</code></div>
+</div>
+<div class="card" data-a="R2" data-b="R3" data-lang="vi">
+  <div class="meta">#17 · vi_38cd13b80566ae45_light · DHG_2024_BCTN_VI p.82 · VI / light · has_number=False · Chấm: R2, R3</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_38cd13b80566ae45_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_38cd13b80566ae45_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>đầu sử dụng tài sản này hoặc bắt đầu triển khai cho mục đích bán. Việc chuyển từ bất động sản đầu tư sang bất</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>đều sử dụng tời sản nòy hoặc bắt đầu triển khai cho mục đích bón. Việc chuyển từ bốt động sỏn đầu tư sang bốt</code></div>
+</div>
+<div class="card" data-a="R3" data-b="R4" data-lang="vi">
+  <div class="meta">#18 · vi_f6a42cc36bf13ef9_light · HPG_2024_BCTN_VI p.118 · VI / light · has_number=True · Chấm: R3, R4</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_f6a42cc36bf13ef9_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_f6a42cc36bf13ef9_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>nhận vào chi phí trả trước dài hạn (Thuyết minh 3.11(b)), được ghi nhận vào báo cáo kết quả hoạt động kinh doanh hợp nhất trong năm mà chi phí phát sinh.</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>nhận vào chỉ phí trả trước dài hạn (Thuyết minh 3.11(b)), được ghi nhận vào báo cáo kết quả hoạt động kinh doanh hợp nhất trong năm mà chỉ phí phát sinh.</code></div>
+</div>
+<div class="card" data-a="R4" data-b="R5" data-lang="vi">
+  <div class="meta">#19 · vi_8bdf8ebaa80ae317_heavy · IMP_2024_BCTN_VI p.98 · VI / heavy · has_number=True · Chấm: R4, R5</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_8bdf8ebaa80ae317_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_8bdf8ebaa80ae317_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Thay đổi chính sách kế toán này được áp dụng phi hồi tố từ ngày 1 tháng 1 năm 2021 do</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Thay đổi Chính sách kế toán nắy được áp dụng phí Nồi tố từ ngãy 1 tháng Í năm 2021 do</code></div>
+</div>
+<div class="card" data-a="R5" data-b="R1" data-lang="en">
+  <div class="meta">#20 · en_bac7ad235f90fc88_heavy · FPT_2024_BCTN_EN p.201 · EN / heavy · has_number=True · Chấm: R5, R1</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_bac7ad235f90fc88_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/en_bac7ad235f90fc88_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>The Group’s consolidated financial statements for the year ended 31 December 2024 were approved by the Deputy General Director of the Company on 11 March 2025.</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>wie Group&#x27;s consolidated financial statements for the year ended 31 Decetibe: 2024 were approved by the Deputy General Director of the Company on&#x27;11 March:2025.</code></div>
+</div>
+<div class="card" data-a="R1" data-b="R2" data-lang="vi">
+  <div class="meta">#21 · vi_59e99c7ce01cee52_light · DHG_2024_BCTN_VI p.95 · VI / light · has_number=False · Chấm: R1, R2</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_59e99c7ce01cee52_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_59e99c7ce01cee52_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Các điểm phân phối - Văn phòng đại diện</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Các điểm phôn phối - Văn phòng đợi diện</code></div>
+</div>
+<div class="card" data-a="R2" data-b="R3" data-lang="en">
+  <div class="meta">#22 · en_861ab0220fe32e45_light · REE_2024_BCTN_EN p.114 · EN / light · has_number=False · Chấm: R2, R3</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_861ab0220fe32e45_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/en_861ab0220fe32e45_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>District, Ho Chi Minh City, Vietnam.</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>District, Ho Chi Minh City, Vietnam.</code></div>
+</div>
+<div class="card" data-a="R3" data-b="R4" data-lang="vi">
+  <div class="meta">#23 · vi_eda0d346f70ca07e_heavy · IMP_2024_BCTN_VI p.91 · VI / heavy · has_number=False · Chấm: R3, R4</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_eda0d346f70ca07e_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_eda0d346f70ca07e_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>và các quy định pháp lý có liên quan đến việc lập và trình bày báo cáo tài chính. Theo ý</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>vá các quỷ định pháp lý có liên quari đến việc lập và trình bây báo cáo tải chính, Theo:ÿ</code></div>
+</div>
+<div class="card" data-a="R4" data-b="R5" data-lang="vi">
+  <div class="meta">#24 · vi_1d5f241488119f46_heavy · REE_2024_BCTN_VI p.153 · VI / heavy · has_number=True · Chấm: R4, R5</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_1d5f241488119f46_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_1d5f241488119f46_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>33. Thuế thu nhập doanh nghiệp (tiếp theo)</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>55, Thuế thu nhập doanh nghiệp (tiếp theo)</code></div>
+</div>
+<div class="card" data-a="R5" data-b="R1" data-lang="en">
+  <div class="meta">#25 · en_b19e4a43170d6094_light · IMP_2024_BCTN_EN p.96 · EN / light · has_number=False · Chấm: R5, R1</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_b19e4a43170d6094_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/en_b19e4a43170d6094_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Indefinite land use rights are stated at cost. Land use rights with a definite term are</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Indefinite land use rights are stated at cost. Land use rights with a definite term are</code></div>
+</div>
+<div class="card" data-a="R1" data-b="R2" data-lang="vi">
+  <div class="meta">#26 · vi_87a5e8e52b14cce6_heavy · IMP_2024_BCTN_VI p.111 · VI / heavy · has_number=False · Chấm: R1, R2</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_87a5e8e52b14cce6_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_87a5e8e52b14cce6_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Bà Hàn Thị Khánh Vinh – Thành viên</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Bà Hàn Thị Khánh Vinh ~ Thành viên.</code></div>
+</div>
+<div class="card" data-a="R2" data-b="R3" data-lang="vi">
+  <div class="meta">#27 · vi_6413ac4ba3994434_heavy · DHG_2024_BCTN_VI p.81 · VI / heavy · has_number=False · Chấm: R2, R3</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_6413ac4ba3994434_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_6413ac4ba3994434_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>và phải thu khác, sau khi cấn trừ các khoản dự phòng được lập cho các khoản phải thu khó đòi.</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>vẻ phải thù khóc. sọu khi cấp trữ các kếibót dự phòng được lập cho cóc khoản phải thụ khó đột</code></div>
+</div>
+<div class="card" data-a="R3" data-b="R4" data-lang="vi">
+  <div class="meta">#28 · vi_03039284335965ca_heavy · HPG_2024_BCTN_VI p.147 · VI / heavy · has_number=True · Chấm: R3, R4</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_03039284335965ca_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_03039284335965ca_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Ngày 17 tháng 6 năm 2024, Sở Giao dịch Chứng khoán Thành phố Hồ Chí Minh đã chấp thuận cho Công ty được thay đổi niêm yết liên quan đến việc phát hành</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Ngày 17 tháng ề răm 2024; Sở Giao: dịch Chứng khoán Thành phế Hồ Chí Minh đã chấp thuận cho Cũng ty được thay đổi niêm yết liên quan đến việc phát hành</code></div>
+</div>
+<div class="card" data-a="R4" data-b="R5" data-lang="en">
+  <div class="meta">#29 · en_9a5d46cb031f12db_heavy · SAB_2024_BCTN_EN p.105 · EN / heavy · has_number=True · Chấm: R4, R5</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_9a5d46cb031f12db_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/en_9a5d46cb031f12db_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>On 3 January 2025, the Company acquired additional 37,814,900 shares of Saigon Binh Tay Beer Group Joint Stock</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>08 3 January 2035, the Compariy ‘acquired additional 37,814,900: shares of Soigon Binh Tay Beer Group. ot Steck</code></div>
+</div>
+<div class="card" data-a="R5" data-b="R1" data-lang="vi">
+  <div class="meta">#30 · vi_fcc74a371b473a23_light · REE_2024_BCTN_VI p.124 · VI / light · has_number=False · Chấm: R5, R1</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_fcc74a371b473a23_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_fcc74a371b473a23_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Khi kết quả thực hiện hợp đồng cung cấp và lắp đặt không thể được ước tính một cách đáng</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Khi kết quả thực hiện hợp đồng cung cắp và lắp đặt không thể được ước tính một cách đáng</code></div>
+</div>
+<div class="card" data-a="R1" data-b="R2" data-lang="vi">
+  <div class="meta">#31 · vi_340974ce89002548_light · PNJ_2024_BCTN_VI p.114 · VI / light · has_number=False · Chấm: R1, R2</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_340974ce89002548_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_340974ce89002548_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Thành viên Hội đồng Quản trị và</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Thành viên Hội đồng Quản trị và</code></div>
+</div>
+<div class="card" data-a="R2" data-b="R3" data-lang="vi">
+  <div class="meta">#32 · vi_62e010d8879d8b42_light · GMD_2024_BCTN_VI p.48 · VI / light · has_number=True · Chấm: R2, R3</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_62e010d8879d8b42_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_62e010d8879d8b42_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>4. CÔNG TÁC CHUẨN BỊ THỦ TỤC PHÁP LÝ ĐỂ KHỞI CÔNG GIAI ĐOẠN 2</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>4. CÔNG TÁC CHUẨN BỊ THỦ TỤC PHÁP LÝ ĐỂ KHỞI CÔNG GIAI ĐOẠN 2</code></div>
+</div>
+<div class="card" data-a="R3" data-b="R4" data-lang="en">
+  <div class="meta">#33 · en_a7904130265c836a_light · HPG_2024_BCTN_EN p.120 · EN / light · has_number=False · Chấm: R3, R4</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_a7904130265c836a_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/en_a7904130265c836a_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>cost of the acquisition over the Group’s interest in the net fair value of the identifiable assets, liabilities and contingent liabilities of the acquiree. When the</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>cost of the acquisition over the Group’s interest in the net fair value of the identifiable assets, liabilities and contingent liabilities of the acquiree. When the</code></div>
+</div>
+<div class="card" data-a="R4" data-b="R5" data-lang="en">
+  <div class="meta">#34 · en_aa288bdbfb31ad0f_light · FPT_2024_BCTN_EN p.190 · EN / light · has_number=True · Chấm: R4, R5</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_aa288bdbfb31ad0f_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/en_aa288bdbfb31ad0f_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Resolution of the 2023 Annual General Meeting of Shareholders dated 6 April 2023 and the Resolution</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Resolution of the 2023 Annual General Meeting of Shareholders dated 6 April 2023 and the Resolution</code></div>
+</div>
+<div class="card" data-a="R5" data-b="R1" data-lang="vi">
+  <div class="meta">#35 · vi_e16e1050530a09cf_heavy · FPT_2024_BCTN_VI p.158 · VI / heavy · has_number=False · Chấm: R5, R1</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_e16e1050530a09cf_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_e16e1050530a09cf_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Đối với các khoản vay bằng ngoại tệ được Tập đoàn phòng ngừa rủi ro tỷ giá bằng cách sử</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Đối với các khoản vay bằng ngoại tệ được Tập đoàn phòng ngừa rủi ro tỷ giá bằng cách sử</code></div>
+</div>
+<div class="card" data-a="R1" data-b="R2" data-lang="en">
+  <div class="meta">#36 · en_ad54a7b62cd44841_heavy · GMD_2024_BCTN_EN p.54 · EN / heavy · has_number=False · Chấm: R1, R2</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_ad54a7b62cd44841_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/en_ad54a7b62cd44841_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>(b) Other shipping lines are not left out of the &quot;Game&quot;:</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>{b) Other shinpirig lines are not left out of the &quot;Game&quot;.</code></div>
+</div>
+<div class="card" data-a="R2" data-b="R3" data-lang="en">
+  <div class="meta">#37 · en_643566ee6a9e0080_light · VCB_2024_BCTN_EN p.79 · EN / light · has_number=False · Chấm: R2, R3</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_643566ee6a9e0080_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/en_643566ee6a9e0080_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>• Derivative financial assets; and</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>+ Derivative financial assets; and</code></div>
+</div>
+<div class="card" data-a="R3" data-b="R4" data-lang="en">
+  <div class="meta">#38 · en_89bc6cc47352e4cc_light · IMP_2024_BCTN_EN p.98 · EN / light · has_number=False · Chấm: R3, R4</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_89bc6cc47352e4cc_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/en_89bc6cc47352e4cc_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>the Company’s financial position, results of operation or cash flows for the prior year.</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>the Company&#x27;s financial position, results of operation or cash flows for the prior year.</code></div>
+</div>
+<div class="card" data-a="R4" data-b="R5" data-lang="vi">
+  <div class="meta">#39 · vi_8fe4591619be5fad_light · VCB_2024_BCTN_VI p.71 · VI / light · has_number=True · Chấm: R4, R5</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_8fe4591619be5fad_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_8fe4591619be5fad_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>khăn do ảnh hưởng, thiệt hại của bão số 3 tại 26 tỉnh, thành phố. Khách hàng được xem</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>khăn do ảnh hưởng, thiệt hại của bão số 3 tại 26 tỉnh, thành phố. Khách hàng được xem</code></div>
+</div>
+<div class="card" data-a="R5" data-b="R1" data-lang="en">
+  <div class="meta">#40 · en_f8371602175580ca_heavy · DHG_2024_BCTN_EN p.95 · EN / heavy · has_number=True · Chấm: R5, R1</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_f8371602175580ca_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/en_f8371602175580ca_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>No. 229, Bui Thi Xuan Street, Le Thanh Nghi Ward,</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>No. 228:ui Thi xuse Street. Le Thanh Ngfii Wied.</code></div>
+</div>
+<div class="card" data-a="R1" data-b="R2" data-lang="en">
+  <div class="meta">#41 · en_61d0d08d88485b43_light · SSI_2024_BCTN_EN p.85 · EN / light · has_number=False · Chấm: R1, R2</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_61d0d08d88485b43_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/en_61d0d08d88485b43_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Cash payments for acquisition of brokerage securities</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Cash payments for acquisition of brokerage securities</code></div>
+</div>
+<div class="card" data-a="R2" data-b="R3" data-lang="en">
+  <div class="meta">#42 · en_2c9263bf2941b4b6_heavy · HPG_2024_BCTN_EN p.120 · EN / heavy · has_number=True · Chấm: R2, R3</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_2c9263bf2941b4b6_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/en_2c9263bf2941b4b6_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>3.13 Trade and other payables</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>3.13 “Trade and other payables</code></div>
+</div>
+<div class="card" data-a="R3" data-b="R4" data-lang="en">
+  <div class="meta">#43 · en_876ad0208bce4d43_light · DHG_2024_BCTN_EN p.92 · EN / light · has_number=True · Chấm: R3, R4</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_876ad0208bce4d43_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/en_876ad0208bce4d43_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Parks of Hau Giang Province, DHG Pharmaceutical is entitled to a 10% corporate income tax rate for 15 years</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Parks of Hau Giang Province, DHG Pharmaceutical is entitled to a 10% corporate income tax rate for 15 years</code></div>
+</div>
+<div class="card" data-a="R4" data-b="R5" data-lang="vi">
+  <div class="meta">#44 · vi_794ab0bbdaabd7ba_light · HPG_2024_BCTN_VI p.115 · VI / light · has_number=False · Chấm: R4, R5</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_794ab0bbdaabd7ba_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_794ab0bbdaabd7ba_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>hợp nhất. Khoản lãi và lỗ chưa thực hiện phát sinh từ các giao dịch với công ty liên kết được hạch toán theo phương pháp vốn chủ sở hữu được trừ vào khoản</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>hợp nhất. Khoản lãi và lỗ chưa thực hiện phát sinh từ các giao dịch với công ty liên kết được hạch toán theo phương pháp vốn chủ sở hữu được trừ vào khoản</code></div>
+</div>
+<div class="card" data-a="R5" data-b="R1" data-lang="vi">
+  <div class="meta">#45 · vi_fe382ceb482bf135_light · FPT_2024_BCTN_VI p.155 · VI / light · has_number=True · Chấm: R5, R1</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_fe382ceb482bf135_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_fe382ceb482bf135_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>hữu gián tiếp được trình bày tại Phụ lục 1 của báo cáo tài chính hợp nhất.</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>hữu gián tiếp được trình bày tại Phụ lục 1 của báo cáo tài chính hợp nhất.</code></div>
+</div>
+<div class="card" data-a="R1" data-b="R2" data-lang="vi">
+  <div class="meta">#46 · vi_0e40abdbdcb7fa59_heavy · GMD_2024_BCTN_VI p.33 · VI / heavy · has_number=True · Chấm: R1, R2</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_0e40abdbdcb7fa59_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_0e40abdbdcb7fa59_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>nâng cao hiệu quả hoạt động, sản lượng khai thác đạt hơn 4.4 triệu TEUs, tăng 47% so với năm 2023. Doanh thu</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>nắng cao.biệu quả Hoạt động, sẵn lượng khai thắc đạt hơn 3⁄4 triệu TEU&lt;, tặng 47% so vôi năm 2023. Doành thụ.</code></div>
+</div>
+<div class="card" data-a="R2" data-b="R3" data-lang="vi">
+  <div class="meta">#47 · vi_2f40d914ec233a07_heavy · REE_2024_BCTN_VI p.119 · VI / heavy · has_number=False · Chấm: R2, R3</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_2f40d914ec233a07_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_2f40d914ec233a07_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>thời gian hữu dụng ước tính của các bất động sản như sau:</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>thời giạn hữu.dụng ước tỉnh của các bắt động sản nhÙ sau:</code></div>
+</div>
+<div class="card" data-a="R3" data-b="R4" data-lang="vi">
+  <div class="meta">#48 · vi_f522a9d5e0e4265e_light · SSI_2024_BCTN_VI p.84 · VI / light · has_number=False · Chấm: R3, R4</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_f522a9d5e0e4265e_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_f522a9d5e0e4265e_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>BÁO CÁO KẾT QUẢ HOẠT ĐỘNG HỢP NHẤT</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>BÁO CÁO KẾT QUẢ HOẠT ĐỘNG HỢP NHẤT</code></div>
+</div>
+<div class="card" data-a="R4" data-b="R5" data-lang="vi">
+  <div class="meta">#49 · vi_7a85bacf196f1cb8_heavy · SSI_2024_BCTN_VI p.88 · VI / heavy · has_number=False · Chấm: R4, R5</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_7a85bacf196f1cb8_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_7a85bacf196f1cb8_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Lãi/(lỗ) từ đánh giá lại các tài sản tài</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>tõi/ilð) từ đánh giỏ lại cóc tài sản tôi.</code></div>
+</div>
+<div class="card" data-a="R5" data-b="R1" data-lang="en">
+  <div class="meta">#50 · en_fa14471bf36d0dbb_heavy · PNJ_2024_BCTN_EN p.109 · EN / heavy · has_number=False · Chấm: R5, R1</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_fa14471bf36d0dbb_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/en_fa14471bf36d0dbb_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>The balance represents the provision for severance allowance in accordance with the accounting policy presented at</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Tha bialince represénts the prévision tr severance allowance in accardance&#x27;with the accounting policy presented at</code></div>
+</div>
+<div class="card" data-a="R1" data-b="R2" data-lang="vi">
+  <div class="meta">#51 · vi_922b686954affe01_light · REE_2024_BCTN_VI p.125 · VI / light · has_number=False · Chấm: R1, R2</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_922b686954affe01_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_922b686954affe01_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Lãi cơ bản trên cổ phiếu được tính bằng cách chia lợi nhuận sau thuế thuộc về cổ đông</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Lãi cơ bản trên cổ phiếu được tính bằng cách chia lợi nhuận sau thuế thuộc về cỏ đông</code></div>
+</div>
+<div class="card" data-a="R2" data-b="R3" data-lang="en">
+  <div class="meta">#52 · en_b0b4a42c2e9da078_light · PNJ_2024_BCTN_EN p.101 · EN / light · has_number=False · Chấm: R2, R3</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_b0b4a42c2e9da078_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/en_b0b4a42c2e9da078_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Lendings are lendings granted for the earning interest under agreements among parties but not for being traded as</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Lendings are lendings granted for the earning interest under agreements among parties but not for being traded as</code></div>
+</div>
+<div class="card" data-a="R3" data-b="R4" data-lang="en">
+  <div class="meta">#53 · en_5fca80ff48acd28c_heavy · REE_2024_BCTN_EN p.120 · EN / heavy · has_number=False · Chấm: R3, R4</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_5fca80ff48acd28c_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/en_5fca80ff48acd28c_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>amount of the assets is recognised in the consolidated income statement.</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>arhount of the assets js recognised in the consoliclated income statement.</code></div>
+</div>
+<div class="card" data-a="R4" data-b="R5" data-lang="en">
+  <div class="meta">#54 · en_1e5a76696f19b626_heavy · REE_2024_BCTN_EN p.118 · EN / heavy · has_number=False · Chấm: R4, R5</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_1e5a76696f19b626_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/en_1e5a76696f19b626_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>the costs of dismantling and removing the asset and restoring the site on which it is</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>the costs of dismantling and removing the asset and. restoring the siteon&#x27;which it is</code></div>
+</div>
+<div class="card" data-a="R5" data-b="R1" data-lang="en">
+  <div class="meta">#55 · en_2d380d301ccf1eaf_light · SAB_2024_BCTN_EN p.78 · EN / light · has_number=False · Chấm: R5, R1</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_2d380d301ccf1eaf_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/en_2d380d301ccf1eaf_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>asset comprises its purchase price, including import duties, non-refundable purchase taxes and any</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>asset comprises its purchase price, including import duties, non-refundable purchase taxes and any</code></div>
+</div>
+<div class="card" data-a="R1" data-b="R2" data-lang="en">
+  <div class="meta">#56 · en_8dce7c4d7149700b_heavy · VCB_2024_BCTN_EN p.92 · EN / heavy · has_number=True · Chấm: R1, R2</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_8dce7c4d7149700b_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/en_8dce7c4d7149700b_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>the United States of America, California and 23 other states where it operates. Corporate income tax computation is subject to review and</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>the Write States of America: Caltoria nd 23 bnher states where operdues. Cérparate income tax coryutation és Subject to review ait</code></div>
+</div>
+<div class="card" data-a="R2" data-b="R3" data-lang="vi">
+  <div class="meta">#57 · vi_c9bf81c318c708f0_light · GMD_2024_BCTN_VI p.54 · VI / light · has_number=False · Chấm: R2, R3</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_c9bf81c318c708f0_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_c9bf81c318c708f0_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>hưởng đến chuỗi cung ứng và giá cả vận tải.</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>hưởng đến chuỗi cung ứng và giá cả vận tải.</code></div>
+</div>
+<div class="card" data-a="R3" data-b="R4" data-lang="en">
+  <div class="meta">#58 · en_ac5f3d995ac92e8c_heavy · HPG_2024_BCTN_EN p.123 · EN / heavy · has_number=False · Chấm: R3, R4</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_ac5f3d995ac92e8c_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/en_ac5f3d995ac92e8c_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>the presentation of diluted earnings per share is not applicable.</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>the presentation of diluted earnings per share is:not applicable.</code></div>
+</div>
+<div class="card" data-a="R4" data-b="R5" data-lang="vi">
+  <div class="meta">#59 · vi_5d07ae0adece80ec_heavy · VCB_2024_BCTN_VI p.76 · VI / heavy · has_number=False · Chấm: R4, R5</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_5d07ae0adece80ec_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_5d07ae0adece80ec_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>định về mức tối đa của quỹ này.</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>định vỡ mức tổi đã của quỹ nây.</code></div>
+</div>
+<div class="card" data-a="R5" data-b="R1" data-lang="en">
+  <div class="meta">#60 · en_a9b111a2e1ee330a_heavy · SAB_2024_BCTN_EN p.96 · EN / heavy · has_number=False · Chấm: R5, R1</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_a9b111a2e1ee330a_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/en_a9b111a2e1ee330a_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>the Group’s employees in accordance with the Group’s bonus and welfare policies.</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>the Group&#x27;s employees in accordance with the. Group&#x27;s bonus aad welfare policies.</code></div>
+</div>
+<div class="card" data-a="R1" data-b="R2" data-lang="vi">
+  <div class="meta">#61 · vi_38335612245fa5cb_heavy · DHG_2024_BCTN_VI p.77 · VI / heavy · has_number=True · Chấm: R1, R2</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_38335612245fa5cb_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_38335612245fa5cb_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Công ty có trụ sở chính đăng ký tại Số 288 Bis Nguyễn Văn Cừ, Phường An Hòa, Quận Ninh Kiều, Thành phố Cần Thơ,</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Công ty có trụ sở chữnh đăng Ký tại 36 288 Bìa Nguyễn Văn Cức Phường An Höd, Quồn Ninh Kiểu, Thành,ahố Cần Thự,</code></div>
+</div>
+<div class="card" data-a="R2" data-b="R3" data-lang="vi">
+  <div class="meta">#62 · vi_b6c254eb36806bb7_light · IMP_2024_BCTN_VI p.96 · VI / light · has_number=False · Chấm: R2, R3</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_b6c254eb36806bb7_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_b6c254eb36806bb7_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>giá của tài sản cố định vô hình khác được tính khấu hao theo phương pháp đường thẳng</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>giá của tài sản cố định vô hình khác được tính khấu hao theo phương pháp đường thẳng</code></div>
+</div>
+<div class="card" data-a="R3" data-b="R4" data-lang="vi">
+  <div class="meta">#63 · vi_c211200e1eae58f6_light · FPT_2024_BCTN_VI p.170 · VI / light · has_number=False · Chấm: R3, R4</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_c211200e1eae58f6_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_c211200e1eae58f6_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>tuyến; hệ thống mạng quảng cáo (AdNetwork), nhạc trực tuyến, thanh toán trực tuyến,…</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>tuyến; hệ thống mạng quảng cáo (AdNetwork), nhạc trực tuyến, thanh toán trực tuyến,...</code></div>
+</div>
+<div class="card" data-a="R4" data-b="R5" data-lang="vi">
+  <div class="meta">#64 · vi_11ccb3dce23200ef_heavy · VCB_2024_BCTN_VI p.65 · VI / heavy · has_number=False · Chấm: R4, R5</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_11ccb3dce23200ef_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_11ccb3dce23200ef_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>hợp lý, tại bất kỳ thời điểm nào và cũng đảm bảo rằng các sổ sách</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>hợp È/, tại bất ký thời điểm nào và*c0rg tầm bảo rằng các sổ sách:</code></div>
+</div>
+<div class="card" data-a="R5" data-b="R1" data-lang="vi">
+  <div class="meta">#65 · vi_9501073f0bd26b87_heavy · REE_2024_BCTN_VI p.127 · VI / heavy · has_number=False · Chấm: R5, R1</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_9501073f0bd26b87_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_9501073f0bd26b87_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Công ty Cổ phần Điện máy R.E.E (“REE Tech”), công ty con của Nhóm Công ty, đã hoàn thành</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Eông ty Gỗ phần Điện máy. R.E,E FREE Tech”. công ty con của Nhóm Công ty, đã hoàn thành:</code></div>
+</div>
+<div class="card" data-a="R1" data-b="R2" data-lang="en">
+  <div class="meta">#66 · en_d67e6cf0f757dc3c_heavy · VCB_2024_BCTN_EN p.99 · EN / heavy · has_number=False · Chấm: R1, R2</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_d67e6cf0f757dc3c_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/en_d67e6cf0f757dc3c_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>consolidated and separate statement of financial position of Vietcombank in order to maximize</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>consolidated ahd ieparate staternent of financiel pasition of Vietcariibank ia order to rraxinnize |</code></div>
+</div>
+<div class="card" data-a="R2" data-b="R3" data-lang="vi">
+  <div class="meta">#67 · vi_134f99daefde8431_heavy · SAB_2024_BCTN_VI p.77 · VI / heavy · has_number=False · Chấm: R2, R3</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_134f99daefde8431_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_134f99daefde8431_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>giao dịch với các đơn vị nhận đầu tư được hạch toán theo phương pháp vốn chủ sở hữu được trừ vào khoản</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>gioo.dịch với các đơn ửj nhộn đầu tư được hạch toón theo phương phúp vốn chủ sở hữu được trừ vào khoản.</code></div>
+</div>
+<div class="card" data-a="R3" data-b="R4" data-lang="vi">
+  <div class="meta">#68 · vi_966922d261b9bec2_light · PNJ_2024_BCTN_VI p.113 · VI / light · has_number=False · Chấm: R3, R4</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_966922d261b9bec2_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_966922d261b9bec2_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Số thuế TNDN trên lợi nhuận kế toán trước thuế của Tập đoàn khác với số thuế khi được tính theo thuế suất phổ thông</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Số thuế TNDN trên lợi nhuận kế toán trước thuế của Tập đoàn khác với số thuế khi được tính theo thuế suất phổ thông</code></div>
+</div>
+<div class="card" data-a="R4" data-b="R5" data-lang="en">
+  <div class="meta">#69 · en_7bf53d9f8e22df4d_light · PNJ_2024_BCTN_EN p.101 · EN / light · has_number=False · Chấm: R4, R5</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_7bf53d9f8e22df4d_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/en_7bf53d9f8e22df4d_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>of each asset class are as follows:</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>of each asset class are as follows:</code></div>
+</div>
+<div class="card" data-a="R5" data-b="R1" data-lang="vi">
+  <div class="meta">#70 · vi_09117119196d4fb9_heavy · DHG_2024_BCTN_VI p.80 · VI / heavy · has_number=False · Chấm: R5, R1</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_09117119196d4fb9_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_09117119196d4fb9_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>I. LƯU CHUYỂN TIỀN TỪ HOẠT ĐỘNG KINH DOANH</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>1. LƯU CHUYỂN TIỀN TỪ HOẠT ĐỘNG KINH ĐOANH</code></div>
+</div>
+<div class="card" data-a="R1" data-b="R2" data-lang="en">
+  <div class="meta">#71 · en_654561de011c49d2_light · GMD_2024_BCTN_EN p.41 · EN / light · has_number=False · Chấm: R1, R2</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_654561de011c49d2_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/en_654561de011c49d2_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>developments, and Gemadept&#x27;s development strategy.</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>developments, and Gemadept&#x27;s development Strategy.</code></div>
+</div>
+<div class="card" data-a="R2" data-b="R3" data-lang="vi">
+  <div class="meta">#72 · vi_4cd82f1e34524916_heavy · PNJ_2024_BCTN_VI p.111 · VI / heavy · has_number=False · Chấm: R2, R3</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_4cd82f1e34524916_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_4cd82f1e34524916_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Biến động về cổ tức trong năm như sau:</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Biến động về cổ tức Iro4g năm hư sau:</code></div>
+</div>
+<div class="card" data-a="R3" data-b="R4" data-lang="en">
+  <div class="meta">#73 · en_359d4dce3c74a57b_light · FPT_2024_BCTN_EN p.168 · EN / light · has_number=False · Chấm: R3, R4</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_359d4dce3c74a57b_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/en_359d4dce3c74a57b_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Sales deductions for sales of products, goods or rendering of services which are sold</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Sales deductions for sales of products, goods or rendering of services which are sold</code></div>
+</div>
+<div class="card" data-a="R4" data-b="R5" data-lang="vi">
+  <div class="meta">#74 · vi_60155ba94774081f_light · VCB_2024_BCTN_VI p.98 · VI / light · has_number=False · Chấm: R4, R5</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_60155ba94774081f_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_60155ba94774081f_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Nợ phải trả tài chính</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Nợ phải trả tài chính</code></div>
+</div>
+<div class="card" data-a="R5" data-b="R1" data-lang="vi">
+  <div class="meta">#75 · vi_2e6ccde36e2588fe_heavy · SSI_2024_BCTN_VI p.99 · VI / heavy · has_number=True · Chấm: R5, R1</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_2e6ccde36e2588fe_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_2e6ccde36e2588fe_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>lệch tỷ giá thuộc vốn chủ sở hữu. Doanh thu từ hoạt động cho thuê tòa nhà trong năm tài chính kết thúc ngày 31 tháng 12</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>lệch tỷ gió thuộc: vốn chủ sở hữu. Doanh thụ từ loợt động cho thuê-tòc nhớ. trowg xôm tôi-chính kết thúc, ngôy 31 thông 12,</code></div>
+</div>
+<div class="card" data-a="R1" data-b="R2" data-lang="vi">
+  <div class="meta">#76 · vi_ed245ea246fd33d7_heavy · SSI_2024_BCTN_VI p.115 · VI / heavy · has_number=False · Chấm: R1, R2</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_ed245ea246fd33d7_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_ed245ea246fd33d7_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>chẽ đối với các khoản phải thu tồn đọng và vận hành một bộ phận kiểm soát tín dụng để giảm thiểu rủi ro tín dụng. Trên cơ</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>chẽ đốt với các khoản phổi thụ tốn đọng vò vận hành một bộ phộn kiểm soốt tin dụng để giảm thiểu rủi ro t#› dụng. Trên cơ:</code></div>
+</div>
+<div class="card" data-a="R2" data-b="R3" data-lang="vi">
+  <div class="meta">#77 · vi_19d175fa7ff79667_heavy · FPT_2024_BCTN_VI p.179 · VI / heavy · has_number=False · Chấm: R2, R3</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_19d175fa7ff79667_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_19d175fa7ff79667_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>kênh, đường truyền, cáp quang)</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>kẽnh, đường truyền, cấp quang)</code></div>
+</div>
+<div class="card" data-a="R3" data-b="R4" data-lang="en">
+  <div class="meta">#78 · en_593bb7c50a197952_heavy · IMP_2024_BCTN_EN p.110 · EN / heavy · has_number=False · Chấm: R3, R4</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_593bb7c50a197952_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/en_593bb7c50a197952_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>b. Reconciliation of effective tax rate</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>b, Reconciliation of effective tax rate</code></div>
+</div>
+<div class="card" data-a="R4" data-b="R5" data-lang="en">
+  <div class="meta">#79 · en_e0c4cd82bf01d981_heavy · SSI_2024_BCTN_EN p.119 · EN / heavy · has_number=False · Chấm: R4, R5</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_e0c4cd82bf01d981_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/en_e0c4cd82bf01d981_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Brother of SSI’s Chairman –</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>‘Brother of SST Chairman - -</code></div>
+</div>
+<div class="card" data-a="R5" data-b="R1" data-lang="vi">
+  <div class="meta">#80 · vi_676a856cf4dca86b_heavy · HPG_2024_BCTN_VI p.118 · VI / heavy · has_number=False · Chấm: R5, R1</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_676a856cf4dca86b_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_676a856cf4dca86b_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Khấu hao được tính theo phương pháp đường thẳng dựa trên thời gian hữu dụng ước tính của tài sản cố định hữu hình. Thời gian hữu dụng ước tính như sau:</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Khấu haø được tính theo phương pháp đường thẳng dựa trên thời gian hữu dụng ước tính của tài sản cố định hữu hình. Thời-gian:hữu dụng ước tỉnh như sau:</code></div>
+</div>
+<div class="card" data-a="R1" data-b="R2" data-lang="en">
+  <div class="meta">#81 · en_ad6b7327286129ec_heavy · PNJ_2024_BCTN_EN p.110 · EN / heavy · has_number=True · Chấm: R1, R2</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_ad6b7327286129ec_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/en_ad6b7327286129ec_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>amended on 7 October 2024 to reflect the new charter capital of the Company of VND3,380,747,760,000.</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>ameinded on 7 Qctober 2024 to reflect the new charter capital&#x27;o! the Company of YN03,385,747.760&#x27;000..</code></div>
+</div>
+<div class="card" data-a="R2" data-b="R3" data-lang="vi">
+  <div class="meta">#82 · vi_ed841750d7e63f91_heavy · HPG_2024_BCTN_VI p.121 · VI / heavy · has_number=False · Chấm: R2, R3</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_ed841750d7e63f91_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_ed841750d7e63f91_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Cổ phiếu phổ thông được ghi nhận theo mệnh giá. Phần giá phát hành vượt trên mệnh giá được ghi vào thặng dư vốn cổ phần. Các chi phí phát sinh liên quan</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Cổ phiếu phổ thông được ghỉ nhận théỏ mệnh giá: Phần giá phát hành: vượt trên mệnh giá được ghi vào thặng dư vốn cổ phần: Các chỉ phí phát Sình liên Nhã</code></div>
+</div>
+<div class="card" data-a="R3" data-b="R4" data-lang="vi">
+  <div class="meta">#83 · vi_6849493c583171ba_heavy · GMD_2024_BCTN_VI p.51 · VI / heavy · has_number=False · Chấm: R3, R4</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_6849493c583171ba_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_6849493c583171ba_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>- Đẩy mạnh công tác thị trường.</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>+ Đấy mạnh tông tác thị truông.</code></div>
+</div>
+<div class="card" data-a="R4" data-b="R5" data-lang="vi">
+  <div class="meta">#84 · vi_2a0d4dc98dec5800_heavy · FPT_2024_BCTN_VI p.170 · VI / heavy · has_number=True · Chấm: R4, R5</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_2a0d4dc98dec5800_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_2a0d4dc98dec5800_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>• Dự phòng phải thu khó đòi (Thuyết minh 10);</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>*.Dự phòng phải thu khó đòi (Thuyết minh 10);</code></div>
+</div>
+<div class="card" data-a="R5" data-b="R1" data-lang="vi">
+  <div class="meta">#85 · vi_0cc217be87723101_light · FPT_2024_BCTN_VI p.162 · VI / light · has_number=False · Chấm: R5, R1</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_0cc217be87723101_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_0cc217be87723101_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Tổng số chi phí phát sinh và lợi nhuận hoặc lỗ ghi nhận của mỗi hợp đồng được so sánh</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Tổng số chi phí phát sinh và lợi nhuận hoặc lỗ ghi nhận của mỗi hợp đồng được so sánh</code></div>
+</div>
+<div class="card" data-a="R1" data-b="R2" data-lang="en">
+  <div class="meta">#86 · en_8679cbacfe199b6c_light · DHG_2024_BCTN_EN p.84 · EN / light · has_number=False · Chấm: R1, R2</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_8679cbacfe199b6c_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/en_8679cbacfe199b6c_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>The carrying amount of deferred tax assets is reviewed at each balance sheet date and reduced to the extent that</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>The carrying amount of deferred tax assets is reviewed at each balance sheet date and reduced to the extent that</code></div>
+</div>
+<div class="card" data-a="R2" data-b="R3" data-lang="en">
+  <div class="meta">#87 · en_982c53d9f73bd28f_heavy · FPT_2024_BCTN_EN p.167 · EN / heavy · has_number=False · Chấm: R2, R3</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_982c53d9f73bd28f_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/en_982c53d9f73bd28f_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>• The Group has transferred to the buyer the significant risks and rewards of ownership of</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>* The Group has transferred to the buyer the significant risks and.rewards of ownership of</code></div>
+</div>
+<div class="card" data-a="R3" data-b="R4" data-lang="en">
+  <div class="meta">#88 · en_9261e8dcad2362b9_light · VCB_2024_BCTN_EN p.69 · EN / light · has_number=False · Chấm: R3, R4</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_9261e8dcad2362b9_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/en_9261e8dcad2362b9_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Liability Bank is an independent legal entity and does not consolidate its financial statements into the consolidated financial statements of the Bank.</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Liability Bank is an independent legal entity and does not consolidate its financial statements into the consolidated financial statements of the Bank.</code></div>
+</div>
+<div class="card" data-a="R4" data-b="R5" data-lang="vi">
+  <div class="meta">#89 · vi_5e23a55813ea9903_light · IMP_2024_BCTN_VI p.91 · VI / light · has_number=False · Chấm: R4, R5</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_5e23a55813ea9903_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_5e23a55813ea9903_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Doanh nghiệp Việt Nam và các quy định pháp lý có liên quan đến việc lập và trình bày báo cáo tài chính.</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Doanh nghiệp Việt Nam và các quy định pháp lý có liên quan đến việc lập và trình bày báo cáo tài chính.</code></div>
+</div>
+<div class="card" data-a="R5" data-b="R1" data-lang="vi">
+  <div class="meta">#90 · vi_3094992d9f05b3ba_light · SAB_2024_BCTN_VI p.77 · VI / light · has_number=False · Chấm: R5, R1</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_3094992d9f05b3ba_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_3094992d9f05b3ba_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>dài hạn, nếu có) sẽ được ghi giảm tới bằng không và dừng việc ghi nhận các khoản lỗ phát sinh trong tương lai trừ</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>dời hơn, nếu có) sẽ được ghi giảm tới bằng không vờ dừng việc ghi nhận các khoản lỗ phót sinh trong tương lơi trừ</code></div>
+</div>
+<div class="card" data-a="R1" data-b="R2" data-lang="vi">
+  <div class="meta">#91 · vi_9e4d991d249f665e_light · SSI_2024_BCTN_VI p.93 · VI / light · has_number=True · Chấm: R1, R2</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_9e4d991d249f665e_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_9e4d991d249f665e_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>khác được ghi nhận là thu nhập khác theo quy định tại Chuẩn mực Kế toán Việt Nam số 14 - Doanh thu và thu nhập khác.</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>khác được ghi nhện là thu nhệp khác theo quy định tại Chuẩn mực Kế toán Việt Nam số 14 - Doanh thu và thu nhộp khóc.</code></div>
+</div>
+<div class="card" data-a="R2" data-b="R3" data-lang="en">
+  <div class="meta">#92 · en_8b4edaf765a346f8_heavy · SSI_2024_BCTN_EN p.109 · EN / heavy · has_number=False · Chấm: R2, R3</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_8b4edaf765a346f8_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/en_8b4edaf765a346f8_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>potential dilutive ordinary shares are converted into ordinary shares. Potential dilutive ordinary shares are assumed to be</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Potenkict dilutive ‘ordinary shores ord converted into ordinary shores. Potential dilstive cidiriary shared ofe aizumed&#x27;té be.</code></div>
+</div>
+<div class="card" data-a="R3" data-b="R4" data-lang="vi">
+  <div class="meta">#93 · vi_0f5b2e50830cf0ef_heavy · VCB_2024_BCTN_VI p.84 · VI / heavy · has_number=True · Chấm: R3, R4</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_0f5b2e50830cf0ef_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_0f5b2e50830cf0ef_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>công ty này. Do đó, việc sở hữu quá 50% phần vốn góp của các công ty này không đồng nghĩa với việc Ngân hàng có quyền kiểm soát đối với các công ty này. Do vậy,</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>công ty nửy Do đó, việc 3# hữu quả S0 phẩn vốn góp trúa các công tự này kiêng đồng nghịa với việc Ngàn háng cô quyền kiến soát đốt với cặc công ty này (0 vậy,</code></div>
+</div>
+<div class="card" data-a="R4" data-b="R5" data-lang="en">
+  <div class="meta">#94 · en_466d4e9b975e3162_light · HPG_2024_BCTN_EN p.137 · EN / light · has_number=True · Chấm: R4, R5</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_466d4e9b975e3162_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/en_466d4e9b975e3162_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>At 31 December 2024, long-term prepaid expenses with net book value of VND168 billion were pledged with banks as security for loans granted to the Group</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>At 31 December 2024, long-term prepaid expenses with net book value of VND168 billion were pledged with banks as security for loans granted to the Group</code></div>
+</div>
+<div class="card" data-a="R5" data-b="R1" data-lang="vi">
+  <div class="meta">#95 · vi_457ec0cac11e6c3c_light · PNJ_2024_BCTN_VI p.106 · VI / light · has_number=True · Chấm: R5, R1</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_457ec0cac11e6c3c_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_457ec0cac11e6c3c_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>tháng đến dưới một năm và hưởng lãi suất từ 2,8%/năm đến 5,6%/năm (ngày 31 tháng 12 năm 2023: từ 3,4%/</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>tháng đến dưới một năm và hưởng lãi suất từ 2,8%/năm đến 5,6%/năm (ngày 31 tháng 12 năm 2023: từ 3,4%/</code></div>
+</div>
+<div class="card" data-a="R1" data-b="R2" data-lang="en">
+  <div class="meta">#96 · en_9ef628df9c87788c_heavy · GMD_2024_BCTN_EN p.55 · EN / heavy · has_number=True · Chấm: R1, R2</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_9ef628df9c87788c_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/en_9ef628df9c87788c_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>find new customers and expand existing customer services. Especially in 2024, the North was heavily affected by</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>find new customer&#x27;s and. expand existing customer services. Especially in&#x27;2024, the&#x27;North was héavily affected by</code></div>
+</div>
+<div class="card" data-a="R2" data-b="R3" data-lang="en">
+  <div class="meta">#97 · en_7619853c55d12ee6_light · GMD_2024_BCTN_EN p.28 · EN / light · has_number=False · Chấm: R2, R3</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_7619853c55d12ee6_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/en_7619853c55d12ee6_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>• Say no to poor quality contractors and those who do not accompany with sustainable development</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>¢ Say no to poor quality contractors and those who do not accompany with sustainable development</code></div>
+</div>
+<div class="card" data-a="R3" data-b="R4" data-lang="en">
+  <div class="meta">#98 · en_d5e9d8e6456d2765_light · SSI_2024_BCTN_EN p.109 · EN / light · has_number=False · Chấm: R3, R4</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/en_d5e9d8e6456d2765_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/en_d5e9d8e6456d2765_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>Company by the number of ordinary shares used in the calculation of diluted EPS.</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>Company by the number of ordinary shares used in the calculation of diluted EPS.</code></div>
+</div>
+<div class="card" data-a="R4" data-b="R5" data-lang="vi">
+  <div class="meta">#99 · vi_8b0525c3156f837d_heavy · PNJ_2024_BCTN_VI p.96 · VI / heavy · has_number=False · Chấm: R4, R5</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_8b0525c3156f837d_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (heavy)</small><br><img src="../lines/r1/vi_8b0525c3156f837d_heavy.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>đến việc lập và trình bày báo cáo tài chính hợp nhất và chịu trách nhiệm về kiểm soát nội bộ mà Ban Điều hành xác định là cần</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>đến iộcp và vinh bấy báo cáo chfÌn bọp nhất vách rách ñhjệm và iết soát nội bô mà Bán Đầu hạnh Xác đồn làzàn,</code></div>
+</div>
+<div class="card" data-a="R5" data-b="R1" data-lang="vi">
+  <div class="meta">#100 · vi_ff59779fa7849df6_light · GMD_2024_BCTN_VI p.69 · VI / light · has_number=False · Chấm: R5, R1</div>
+  <div class="imgs">
+    <div><small>Ảnh sạch (300 DPI)</small><br><img src="../lines/r1/vi_ff59779fa7849df6_clean.png" loading="lazy"></div>
+    <div><small>Ảnh OCR (light)</small><br><img src="../lines/r1/vi_ff59779fa7849df6_light.png" loading="lazy"></div>
+  </div>
+  <div class="txt"><b>Target (PDF):</b> <code>BẢNG CÂN ĐỐI KẾ TOÁN HỢP NHẤT</code></div>
+  <div class="txt"><b>Source (OCR):</b> <code>BẢNG CÂN ĐỐI KẾ TOÁN HỢP NHẤT</code></div>
+</div>
+<script>
+function filterCards() {
+  const m = document.getElementById('member').value;
+  const l = document.getElementById('lang').value;
+  let shown = 0;
+  for (const el of document.querySelectorAll('.card')) {
+    const okM = (m === 'ALL') || (el.dataset.a === m) || (el.dataset.b === m);
+    const okL = (l === 'ALL') || (el.dataset.lang === l);
+    el.style.display = (okM && okL) ? '' : 'none';
+    if (okM && okL) shown++;
+  }
+  document.getElementById('count').textContent = 'Đang hiện: ' + shown + ' dòng';
+}
+filterCards();
+</script>
+</body>
+</html>

@@ -18,6 +18,7 @@ import re
 import tempfile
 import unicodedata
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -181,7 +182,8 @@ def extract_candidates(source: dict[str, str], pdf_dir: Path) -> tuple[list[Cand
 
 
 def sample_and_split(candidates: list[Candidate], lang: str, count: int,
-                     dev_count: int, seed: int) -> list[tuple[Candidate, str]]:
+                     dev_count: int, seed: int, protected_targets: set[str] | None = None,
+                     stratified: bool = False) -> list[tuple[Candidate, str]]:
     # Loại trùng target xuyên tài liệu trước khi chia để không rò rỉ dev/test.
     unique = {}
     for candidate in sorted(candidates, key=lambda c: (c.doc_id, c.page, c.bbox)):
@@ -191,6 +193,53 @@ def sample_and_split(candidates: list[Candidate], lang: str, count: int,
     rng = random.Random(stable_seed(seed, lang, "sampling"))
     if len(pool) < count:
         raise ValueError(f"{lang}: cần {count} dòng gốc, chỉ có {len(pool)}; bổ sung PDF hoặc giảm --{lang}_lines.")
+    if stratified:
+        protected_targets = protected_targets or set()
+        if protected_targets - unique.keys():
+            raise ValueError(f"{lang}: không tìm thấy target dev cũ trong nguồn hiện tại.")
+        dev = [unique[t] for t in sorted(protected_targets)]
+        if len(dev) > dev_count:
+            raise ValueError("dev_lines nhỏ hơn số dòng dev cần bảo vệ.")
+        remaining = [c for c in pool if c.target not in protected_targets]
+
+        def take_balanced(items: list[Candidate], n: int) -> list[Candidate]:
+            groups = {}
+            for item in items:
+                groups.setdefault(item.doc_id, []).append(item)
+            for group in groups.values():
+                rng.shuffle(group)
+            keys = sorted(groups)
+            rng.shuffle(keys)
+            result = []
+            while len(result) < n:
+                progressed = False
+                for key in keys:
+                    if groups[key] and len(result) < n:
+                        result.append(groups[key].pop())
+                        progressed = True
+                if not progressed:
+                    raise ValueError(f"{lang}: không đủ ứng viên cho quota của split.")
+            return result
+
+        dev_numeric = round(dev_count * 0.2)
+        n_numeric = dev_numeric - sum(c.has_number for c in dev)
+        n_text = dev_count - dev_numeric - sum(not c.has_number for c in dev)
+        if min(n_numeric, n_text) < 0:
+            raise ValueError("Dev cũ vượt quota số/văn bản của dev mới.")
+        dev += take_balanced([c for c in remaining if c.has_number], n_numeric)
+        dev += take_balanced([c for c in remaining if not c.has_number], n_text)
+        used = {c.target for c in dev}
+        remaining = [c for c in remaining if c.target not in used]
+        test_count = count - dev_count
+        if lang == "vi":
+            number_count = round(test_count * 0.2)
+            test = take_balanced([c for c in remaining if c.has_number], number_count)
+            test += take_balanced([c for c in remaining if not c.has_number], test_count - number_count)
+        else:
+            test = take_balanced(remaining, test_count)
+        rng.shuffle(dev)
+        rng.shuffle(test)
+        return [(c, "dev") for c in dev] + [(c, "test") for c in test]
     if lang == "vi":
         numeric = [c for c in pool if c.has_number]
         text = [c for c in pool if not c.has_number]
@@ -264,6 +313,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--dev_lines", type=int, default=50, help="Số dòng gốc dev mỗi ngôn ngữ.")
     parser.add_argument("--ocr_timeout", type=float, default=30.0)
     parser.add_argument("--overwrite", action="store_true", help="Cho phép thay bộ dữ liệu đã có.")
+    parser.add_argument("--protected_dev_dir", type=Path, help="Giữ target dev cũ trong dev mới, tránh rò rỉ few-shot.")
+    parser.add_argument("--stratified", action="store_true", help="Cân bằng tài liệu; 20%% dòng dev có số, VI test 20%% có số.")
+    parser.add_argument("--workers", type=int, default=1, help="Số process OCR độc lập; thứ tự đầu ra không đổi.")
     return parser.parse_args(argv)
 
 
@@ -271,10 +323,37 @@ def write_jsonl(path: Path, rows: list[dict]) -> None:
     path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
 
 
+def process_candidate(task: tuple) -> tuple[list[dict], list[dict]]:
+    """Mỗi process sở hữu PDF riêng; không chia sẻ PyMuPDF qua thread."""
+    candidate, split, pdf_dir, stage, seed, timeout = task
+    key = json.dumps([candidate.doc_id, candidate.page, candidate.bbox, candidate.target], ensure_ascii=False)
+    base_id = f"{candidate.lang}_{hashlib.sha256(key.encode()).hexdigest()[:16]}"
+    with pymupdf.open(pdf_dir / candidate.filename) as doc:
+        clean = render_line(doc[candidate.page - 1], candidate.bbox)
+    clean_path = f"lines/r1/{base_id}_clean.png"
+    clean.save(stage / clean_path)
+    rows, manifest = [], []
+    for noise in NOISE_SETTINGS:
+        rec_id = f"{base_id}_{noise}"
+        noisy = add_noise(clean, noise, stable_seed(seed, base_id, noise))
+        image_path = f"lines/r1/{rec_id}.png"
+        noisy.save(stage / image_path)
+        prediction = ocr_line(noisy, candidate.lang, timeout)
+        rows.append({"id": rec_id, "lang": candidate.lang, "split": split, "noise": noise,
+                     "doc_id": candidate.doc_id, "page": candidate.page,
+                     "has_number": candidate.has_number, "source": prediction,
+                     "target": candidate.target, "error_types": []})
+        manifest.append({"id": rec_id, "filename": candidate.filename,
+                         "page": candidate.page, "bbox": list(candidate.bbox),
+                         "clean_image": clean_path, "ocr_image": image_path,
+                         "ocr_image_sha256": file_sha256(stage / image_path)})
+    return rows, manifest
+
+
 def main(argv: list[str] | None = None) -> list[Path]:
     args = parse_args(argv)
     counts = {"vi": args.vi_lines, "en": args.en_lines}
-    if args.dev_lines < 0 or args.ocr_timeout <= 0 or any(n < 0 for n in counts.values()):
+    if args.workers < 1 or args.dev_lines < 0 or args.ocr_timeout <= 0 or any(n < 0 for n in counts.values()):
         raise ValueError("Số dòng phải không âm và ocr_timeout phải > 0.")
     active = {lang for lang, count in counts.items() if count}
     if not active or any(args.dev_lines > counts[lang] for lang in active):
@@ -295,8 +374,16 @@ def main(argv: list[str] | None = None) -> list[Path]:
         candidates.extend(rows)
         extraction[source["doc_id"]] = stats
         print(f"[R1] {source['doc_id']}: {len(rows)} dòng hợp lệ", flush=True)
-    selected = {lang: sample_and_split(candidates, lang, counts[lang], args.dev_lines, args.seed)
-                for lang in sorted(active)}
+    protected = {}
+    if args.protected_dev_dir:
+        if not args.stratified:
+            raise ValueError("--protected_dev_dir cần --stratified.")
+        for lang in sorted(active):
+            path = args.protected_dev_dir / f"{lang}_dev.jsonl"
+            protected[lang] = {normalize_text(json.loads(line)["target"])
+                               for line in path.read_text(encoding="utf-8").splitlines() if line.strip()}
+    selected = {lang: sample_and_split(candidates, lang, counts[lang], args.dev_lines, args.seed,
+                                       protected.get(lang), args.stratified) for lang in sorted(active)}
     args.out.mkdir(parents=True, exist_ok=True)
     # Chỉ thay các JSONL đích sau khi tất cả OCR hoàn tất thành công.
     with tempfile.TemporaryDirectory(prefix=".r1-build-", dir=args.out) as tmp:
@@ -306,35 +393,21 @@ def main(argv: list[str] | None = None) -> list[Path]:
         datasets: dict[str, list[dict]] = {name: [] for name in output_names if name.endswith(".jsonl")}
         manifest = []
         empty_count = unchanged_count = 0
-        for lang, items in selected.items():
-            for i, (candidate, split) in enumerate(items, 1):
-                # ID dựa trên vị trí PDF, không thay khi đổi quota hay thứ tự lấy mẫu.
-                key = json.dumps([candidate.doc_id, candidate.page, candidate.bbox, candidate.target],
-                                 ensure_ascii=False)
-                base_id = f"{lang}_{hashlib.sha256(key.encode()).hexdigest()[:16]}"
-                with pymupdf.open(args.pdf_dir / candidate.filename) as doc:
-                    clean = render_line(doc[candidate.page - 1], candidate.bbox)
-                clean_path = f"lines/r1/{base_id}_clean.png"
-                clean.save(stage / clean_path)
-                for noise in NOISE_SETTINGS:
-                    rec_id = f"{base_id}_{noise}"
-                    noisy = add_noise(clean, noise, stable_seed(args.seed, base_id, noise))
-                    image_path = f"lines/r1/{rec_id}.png"
-                    # PNG giữ đúng pixel sau giải mã JPEG, không nén mất dữ liệu lần hai.
-                    noisy.save(stage / image_path)
-                    prediction = ocr_line(noisy, lang, args.ocr_timeout)
-                    empty_count += not prediction
-                    unchanged_count += prediction == candidate.target
-                    row = {"id": rec_id, "lang": lang, "split": split, "noise": noise,
-                           "doc_id": candidate.doc_id, "page": candidate.page,
-                           "has_number": candidate.has_number, "source": prediction,
-                           "target": candidate.target, "error_types": []}
-                    datasets[f"{lang}_{split}.jsonl"].append(row)
-                    manifest.append({"id": rec_id, "filename": candidate.filename,
-                                     "page": candidate.page, "bbox": list(candidate.bbox),
-                                     "clean_image": clean_path, "ocr_image": image_path,
-                                     "ocr_image_sha256": file_sha256(stage / image_path)})
-                print(f"[R1] {lang}: {i}/{len(items)} dòng gốc (2 mức nhiễu)", flush=True)
+        tasks = [(candidate, split, args.pdf_dir, stage, args.seed, args.ocr_timeout)
+                 for items in selected.values() for candidate, split in items]
+        from contextlib import nullcontext
+
+        context = ProcessPoolExecutor(max_workers=args.workers) if args.workers > 1 else nullcontext()
+        with context as executor:
+            outputs = executor.map(process_candidate, tasks) if executor else map(process_candidate, tasks)
+            for i, (rows, entries) in enumerate(outputs, 1):
+                for row in rows:
+                    datasets[f"{row['lang']}_{row['split']}.jsonl"].append(row)
+                    empty_count += not row["source"]
+                    unchanged_count += row["source"] == row["target"]
+                manifest.extend(entries)
+                if i % 25 == 0 or i == len(tasks):
+                    print(f"[R1] {i}/{len(tasks)} dòng gốc (2 mức nhiễu)", flush=True)
         datasets["line_manifest.jsonl"] = manifest
         for name, rows in datasets.items():
             write_jsonl(stage / name, rows)
@@ -350,8 +423,9 @@ def main(argv: list[str] | None = None) -> list[Path]:
             "versions": {"python": platform.python_version(), "pymupdf": pymupdf.VersionBind,
                          "pillow": PIL.__version__, "pytesseract": pytesseract.__version__,
                          "tesseract": version},
-            "split_policy": "deduplicate target per language; sample with seed; dev first; paired noise stays together",
-            "quality_status": "sample_unreviewed; error_types require manual annotation under B2",
+            "split_policy": "stratified_by_document_and_numbers; protected_dev" if args.stratified else "deduplicate target per language; sample with seed; dev first; paired noise stays together",
+            "protected_dev_targets": {lang: sorted(targets) for lang, targets in protected.items()},
+            "quality_status": "generated_unreviewed; error_types require manual annotation under B2",
             "output_sha256": {name: file_sha256(stage / name) for name in datasets},
         }
         (stage / "dataset.meta.json").write_text(

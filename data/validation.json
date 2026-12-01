@@ -1,0 +1,84 @@
+{
+  "vi_dev.jsonl": {
+    "records": 100,
+    "documents": 10,
+    "numeric_records": 20,
+    "empty_sources": 0,
+    "unchanged_sources": 31,
+    "records_by_document": {
+      "DHG_2024_BCTN_VI": 10,
+      "FPT_2024_BCTN_VI": 8,
+      "GMD_2024_BCTN_VI": 10,
+      "HPG_2024_BCTN_VI": 16,
+      "IMP_2024_BCTN_VI": 10,
+      "PNJ_2024_BCTN_VI": 8,
+      "REE_2024_BCTN_VI": 8,
+      "SAB_2024_BCTN_VI": 10,
+      "SSI_2024_BCTN_VI": 10,
+      "VCB_2024_BCTN_VI": 10
+    }
+  },
+  "vi_test.jsonl": {
+    "records": 2000,
+    "documents": 10,
+    "numeric_records": 400,
+    "empty_sources": 3,
+    "unchanged_sources": 624,
+    "records_by_document": {
+      "DHG_2024_BCTN_VI": 200,
+      "FPT_2024_BCTN_VI": 202,
+      "GMD_2024_BCTN_VI": 200,
+      "HPG_2024_BCTN_VI": 200,
+      "IMP_2024_BCTN_VI": 200,
+      "PNJ_2024_BCTN_VI": 202,
+      "REE_2024_BCTN_VI": 202,
+      "SAB_2024_BCTN_VI": 192,
+      "SSI_2024_BCTN_VI": 202,
+      "VCB_2024_BCTN_VI": 200
+    }
+  },
+  "en_dev.jsonl": {
+    "records": 100,
+    "documents": 10,
+    "numeric_records": 20,
+    "empty_sources": 1,
+    "unchanged_sources": 41,
+    "records_by_document": {
+      "DHG_2024_BCTN_EN": 10,
+      "FPT_2024_BCTN_EN": 8,
+      "GMD_2024_BCTN_EN": 10,
+      "HPG_2024_BCTN_EN": 14,
+      "IMP_2024_BCTN_EN": 10,
+      "PNJ_2024_BCTN_EN": 10,
+      "REE_2024_BCTN_EN": 10,
+      "SAB_2024_BCTN_EN": 8,
+      "SSI_2024_BCTN_EN": 10,
+      "VCB_2024_BCTN_EN": 10
+    }
+  },
+  "en_test.jsonl": {
+    "records": 1000,
+    "documents": 10,
+    "numeric_records": 276,
+    "empty_sources": 1,
+    "unchanged_sources": 459,
+    "records_by_document": {
+      "DHG_2024_BCTN_EN": 100,
+      "FPT_2024_BCTN_EN": 100,
+      "GMD_2024_BCTN_EN": 100,
+      "HPG_2024_BCTN_EN": 100,
+      "IMP_2024_BCTN_EN": 100,
+      "PNJ_2024_BCTN_EN": 100,
+      "REE_2024_BCTN_EN": 100,
+      "SAB_2024_BCTN_EN": 100,
+      "SSI_2024_BCTN_EN": 100,
+      "VCB_2024_BCTN_EN": 100
+    }
+  },
+  "reproducibility": {
+    "jsonl_byte_identical": true,
+    "images_byte_identical": true,
+    "images_checked": 4800,
+    "seed": 42
+  }
+}

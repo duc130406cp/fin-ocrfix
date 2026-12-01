@@ -1,0 +1,22 @@
+{
+  "version": "r1-week1-days3-7-v1",
+  "seed": 42,
+  "status": "split_and_checksums_frozen_pending_B2_manual_QA",
+  "companies": 10,
+  "pdfs": 20,
+  "base_lines": 1600,
+  "ocr_pairs": 3200,
+  "files": {
+    "vi_dev.jsonl": "e2b7cabe6bdcdb064893986b79cdb3b31bef88f1e4160a0922e80fe7c999a318",
+    "vi_test.jsonl": "daf135e96aadff57223242cb87a445394a9b8f2c2b2cccabaddc279bbcc9ab4e",
+    "en_dev.jsonl": "fe1ceb279060fb44e93a6905657ce7c87b34d0d7ca8f80dd0234ce4d7ce1094f",
+    "en_test.jsonl": "013d6b1658b15025cdeb364ceeac599a7c9334343690814074690afc8cddf2dc",
+    "dataset.meta.json": "64f7a883154ef9ed99b5372e76a9f5863b7219409131be921771ba95b73affcc",
+    "line_manifest.jsonl": "93d87c4a440fd79af6ef599f8b2068b2fa68e67081cfea71e65364b753bb1502",
+    "sources.csv": "99dcde919998136f8f373fc10398c8d425fb1b20765484b0d539b453574aa2b6",
+    "validation.json": "d42e5a88dbb78877f6524d656f8cbe4784d7d573cabcb7cb5d3616e9af08f61d",
+    "integration.json": "dcf831823ca1a9a1439d39b22715c9dba030eafc3cdb2d0168fc3ad88e50122d"
+  },
+  "build_script_sha256": "b09d0cb82d304e39c3dadfadc8302a81ce601c93d8bcc038758eb9bb1ef6031c",
+  "command": "OMP_THREAD_LIMIT=1 python src/build_dataset.py --sources data/sources.csv --pdf_dir data/pdf --out NEW_DIRECTORY --seed 42 --stratified --protected_dev_dir data/samples/week1_day1_2 --workers 4"
+}

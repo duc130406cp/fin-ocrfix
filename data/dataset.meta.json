@@ -1,62 +1,460 @@
 {
   "seed": 42,
   "base_line_counts": {
-    "vi": 13,
-    "en": 12
+    "vi": 1050,
+    "en": 550
   },
-  "dev_lines_per_language": 3,
+  "dev_lines_per_language": 50,
   "record_counts": {
-    "vi_dev.jsonl": 6,
-    "vi_test.jsonl": 20,
-    "en_dev.jsonl": 6,
-    "en_test.jsonl": 18
+    "vi_dev.jsonl": 100,
+    "vi_test.jsonl": 2000,
+    "en_dev.jsonl": 100,
+    "en_test.jsonl": 1000
   },
-  "empty_source_count": 0,
-  "unchanged_source_count": 23,
+  "empty_source_count": 5,
+  "unchanged_source_count": 1155,
   "sources": [
+    {
+      "doc_id": "DHG_2024_BCTN_EN",
+      "company": "Công ty Cổ phần Dược Hậu Giang",
+      "year": "2024",
+      "report_type": "Báo cáo thường niên – BCTC và báo cáo quản trị",
+      "lang": "en",
+      "filename": "DHG_2024_BCTN_EN.pdf",
+      "url": "https://dhgpharma.com.vn/sites/default/files/2025-04/1.%20Annual-Report-2024.pdf",
+      "page_start": "76",
+      "page_end": "98",
+      "sha256": "99a86c81427692691f898b899380f298abcbe3f75783f3f40ee13df1a5d2398d"
+    },
+    {
+      "doc_id": "DHG_2024_BCTN_VI",
+      "company": "Công ty Cổ phần Dược Hậu Giang",
+      "year": "2024",
+      "report_type": "Báo cáo thường niên – BCTC và báo cáo quản trị",
+      "lang": "vi",
+      "filename": "DHG_2024_BCTN_VI.pdf",
+      "url": "https://dhgpharma.com.vn/sites/default/files/2025-04/1.%20Bao-cao-thuong-nien-2024.pdf",
+      "page_start": "76",
+      "page_end": "98",
+      "sha256": "2035fdc39ce8985122a930228e030b1a3815d24f52e158039615fc6c25dcc633"
+    },
+    {
+      "doc_id": "FPT_2024_BCTN_EN",
+      "company": "Công ty Cổ phần FPT",
+      "year": "2024",
+      "report_type": "Báo cáo thường niên – BCTC và báo cáo quản trị",
+      "lang": "en",
+      "filename": "FPT_2024_BCTN_EN.pdf",
+      "url": "https://fpt.com/api/media/fpt_annual_report_2024_63d63bc4cd.pdf",
+      "page_start": "143",
+      "page_end": "213",
+      "sha256": "fa791cffcea5e14e287af9df36f4ac8b5dd8a21c4a13be46495b30a56e3ee1c4"
+    },
+    {
+      "doc_id": "FPT_2024_BCTN_VI",
+      "company": "Công ty Cổ phần FPT",
+      "year": "2024",
+      "report_type": "Báo cáo thường niên – BCTC và báo cáo quản trị",
+      "lang": "vi",
+      "filename": "FPT_2024_BCTN_VI.pdf",
+      "url": "https://fpt.com/api/media/bao_cao_thuong_nien_fpt_2024_883024f1dd.pdf",
+      "page_start": "143",
+      "page_end": "213",
+      "sha256": "041c5a2ac49f0e8f4a29f2b1fdb82aea00608579ad33c0606adf9ad06dd8da40"
+    },
+    {
+      "doc_id": "GMD_2024_BCTN_EN",
+      "company": "Công ty Cổ phần Gemadept",
+      "year": "2024",
+      "report_type": "Báo cáo thường niên – BCTC và báo cáo quản trị",
+      "lang": "en",
+      "filename": "GMD_2024_BCTN_EN.pdf",
+      "url": "https://www.gemadept.com.vn/wp-content/uploads/2025/04/GMD_Annual-Report-2024.pdf",
+      "page_start": "15",
+      "page_end": "80",
+      "sha256": "abb719eee77d6538cdb7e320e410ea536b52d4960af0cd87747a2866c8a898c7"
+    },
+    {
+      "doc_id": "GMD_2024_BCTN_VI",
+      "company": "Công ty Cổ phần Gemadept",
+      "year": "2024",
+      "report_type": "Báo cáo thường niên – BCTC và báo cáo quản trị",
+      "lang": "vi",
+      "filename": "GMD_2024_BCTN_VI.pdf",
+      "url": "https://www.gemadept.com.vn/wp-content/uploads/2025/04/GMD_Bao-cao-thuong-nien-2024.pdf",
+      "page_start": "15",
+      "page_end": "80",
+      "sha256": "2e35b0296304d93e26b9c35ce558764011715462a9c8e78747d9cac0f9e02da0"
+    },
     {
       "doc_id": "HPG_2024_BCTN_EN",
       "company": "Công ty Cổ phần Tập đoàn Hòa Phát",
       "year": "2024",
-      "report_type": "Báo cáo thường niên – thuyết minh BCTC hợp nhất",
+      "report_type": "Báo cáo thường niên – BCTC và báo cáo quản trị",
       "lang": "en",
       "filename": "HPG_2024_BCTN_EN.pdf",
       "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/04/hpg-annual-report-2024.pdf",
-      "page_start": "115",
-      "page_end": "128",
+      "page_start": "108",
+      "page_end": "156",
       "sha256": "cd18325074be3d976eab5963db5052fef3c5d8c9f4abe8387603418b1cbee02d"
     },
     {
       "doc_id": "HPG_2024_BCTN_VI",
       "company": "Công ty Cổ phần Tập đoàn Hòa Phát",
       "year": "2024",
-      "report_type": "Báo cáo thường niên – thuyết minh BCTC hợp nhất",
+      "report_type": "Báo cáo thường niên – BCTC và báo cáo quản trị",
       "lang": "vi",
       "filename": "HPG_2024_BCTN_VI.pdf",
       "url": "https://file.hoaphat.com.vn/hoaphat-com-vn/2025/04/bao-cao-thuong-nien-hpg-2024.pdf",
-      "page_start": "115",
-      "page_end": "128",
+      "page_start": "108",
+      "page_end": "156",
       "sha256": "4f203765a2c39a14aa8c78838d3b21db5b03f663b2c4490b801d17427830446d"
+    },
+    {
+      "doc_id": "IMP_2024_BCTN_EN",
+      "company": "Công ty Cổ phần Dược phẩm Imexpharm",
+      "year": "2024",
+      "report_type": "Báo cáo thường niên – BCTC và báo cáo quản trị",
+      "lang": "en",
+      "filename": "IMP_2024_BCTN_EN.pdf",
+      "url": "https://www.imexpharm.com/Data/Sites/1/media/ir/ar-sr%202024/imp-annual-report-2024.pdf",
+      "page_start": "89",
+      "page_end": "111",
+      "sha256": "e6440c9377b36829d958ffc60802dd55b23c76f059ed5efe46806f811129374b"
+    },
+    {
+      "doc_id": "IMP_2024_BCTN_VI",
+      "company": "Công ty Cổ phần Dược phẩm Imexpharm",
+      "year": "2024",
+      "report_type": "Báo cáo thường niên – BCTC và báo cáo quản trị",
+      "lang": "vi",
+      "filename": "IMP_2024_BCTN_VI.pdf",
+      "url": "https://www.imexpharm.com/Data/Sites/1/media/ir/ar-sr%202024/imp-bctn-2024.pdf",
+      "page_start": "89",
+      "page_end": "111",
+      "sha256": "9308b659a6bc99c24982275873dc131f60ec5489561da659f920f9b6b754cc8e"
+    },
+    {
+      "doc_id": "PNJ_2024_BCTN_EN",
+      "company": "Công ty Cổ phần Vàng bạc Đá quý Phú Nhuận",
+      "year": "2024",
+      "report_type": "Báo cáo thường niên – BCTC và báo cáo quản trị",
+      "lang": "en",
+      "filename": "PNJ_2024_BCTN_EN.pdf",
+      "url": "https://cdn.pnj.io/images/quan-he-co-dong/2025/20250416-Annual-Report-PNJ-2024-en.pdf",
+      "page_start": "96",
+      "page_end": "117",
+      "sha256": "28e80abe2efa01cf5cdaf06e3c6e86b9d9be0db1c7439bd886045dd24e0ec043"
+    },
+    {
+      "doc_id": "PNJ_2024_BCTN_VI",
+      "company": "Công ty Cổ phần Vàng bạc Đá quý Phú Nhuận",
+      "year": "2024",
+      "report_type": "Báo cáo thường niên – BCTC và báo cáo quản trị",
+      "lang": "vi",
+      "filename": "PNJ_2024_BCTN_VI.pdf",
+      "url": "https://cdn.pnj.io/images/quan-he-co-dong/2025/20250416-PNJ-Bao-cao-thuong-nien-2024-vi.pdf",
+      "page_start": "96",
+      "page_end": "117",
+      "sha256": "7ced5afbe83443a0be1bbf970c68f3af7fa5131a3f64105a4df1c173d56ca198"
+    },
+    {
+      "doc_id": "REE_2024_BCTN_EN",
+      "company": "Công ty Cổ phần Cơ Điện Lạnh",
+      "year": "2024",
+      "report_type": "Báo cáo thường niên – BCTC và báo cáo quản trị",
+      "lang": "en",
+      "filename": "REE_2024_BCTN_EN.pdf",
+      "url": "https://www.reecorp.com/wp-content/uploads/2025/03/20250318-ree-bao-cao-thuong-nien-2024-ban-tieng-anh.pdf",
+      "page_start": "104",
+      "page_end": "164",
+      "sha256": "3d00c25e1a057222d6a685d66724286cef9a471ccf50e879d2ecc91bdbb263f1"
+    },
+    {
+      "doc_id": "REE_2024_BCTN_VI",
+      "company": "Công ty Cổ phần Cơ Điện Lạnh",
+      "year": "2024",
+      "report_type": "Báo cáo thường niên – BCTC và báo cáo quản trị",
+      "lang": "vi",
+      "filename": "REE_2024_BCTN_VI.pdf",
+      "url": "https://www.reecorp.com/wp-content/uploads/2025/03/20250318-ree-bao-cao-thuong-nien-2024.pdf",
+      "page_start": "104",
+      "page_end": "164",
+      "sha256": "0bf1836d23054ee8100aef8973c4dc4ef329f5f96d31db7874525470df51f97e"
+    },
+    {
+      "doc_id": "SAB_2024_BCTN_EN",
+      "company": "Tổng Công ty Cổ phần Bia – Rượu – Nước giải khát Sài Gòn",
+      "year": "2024",
+      "report_type": "Báo cáo thường niên – thuyết minh BCTC hợp nhất",
+      "lang": "en",
+      "filename": "SAB_2024_BCTN_EN.pdf",
+      "url": "https://stsbcwebsitemedia.blob.core.windows.net/media/baocaothuongnien/2024/2025-04-16-SABECO-EN-020-Final.pdf",
+      "page_start": "77",
+      "page_end": "105",
+      "sha256": "47c5bf289984d6b2727257b883326678390714c2a79dada3d66ea972c9e299ba"
+    },
+    {
+      "doc_id": "SAB_2024_BCTN_VI",
+      "company": "Tổng Công ty Cổ phần Bia – Rượu – Nước giải khát Sài Gòn",
+      "year": "2024",
+      "report_type": "Báo cáo thường niên – thuyết minh BCTC hợp nhất",
+      "lang": "vi",
+      "filename": "SAB_2024_BCTN_VI.pdf",
+      "url": "https://stsbcwebsitemedia.blob.core.windows.net/media/baocaothuongnien/2024/2025-04-16-SABECO-VN-010-Final.pdf",
+      "page_start": "77",
+      "page_end": "105",
+      "sha256": "acdfee7158184c26da69cf8ed64cc7a4c0c2ce8cd7809e3e54d9e960357a5d1d"
+    },
+    {
+      "doc_id": "SSI_2024_BCTN_EN",
+      "company": "Công ty Cổ phần Chứng khoán SSI",
+      "year": "2024",
+      "report_type": "Báo cáo thường niên – BCTC và báo cáo quản trị",
+      "lang": "en",
+      "filename": "SSI_2024_BCTN_EN.pdf",
+      "url": "https://www.ssi.com.vn/upload/files/IR/Reports/SSI_BCTN2024_EN.pdf",
+      "page_start": "80",
+      "page_end": "",
+      "sha256": "9fc4daa419476319c94c49c313db216c75ac160b09038b314a60822ee5767fea"
+    },
+    {
+      "doc_id": "SSI_2024_BCTN_VI",
+      "company": "Công ty Cổ phần Chứng khoán SSI",
+      "year": "2024",
+      "report_type": "Báo cáo thường niên – BCTC và báo cáo quản trị",
+      "lang": "vi",
+      "filename": "SSI_2024_BCTN_VI.pdf",
+      "url": "https://www.ssi.com.vn/upload/files/IR/Reports/SSI_BCTN2024_VN.pdf",
+      "page_start": "80",
+      "page_end": "",
+      "sha256": "4c94a1c3e061fe1370de517a56f46ee5a5255709131cb709267070019fbafcdc"
+    },
+    {
+      "doc_id": "VCB_2024_BCTN_EN",
+      "company": "Ngân hàng TMCP Ngoại thương Việt Nam",
+      "year": "2024",
+      "report_type": "Báo cáo thường niên – BCTC và báo cáo quản trị",
+      "lang": "en",
+      "filename": "VCB_2024_BCTN_EN.pdf",
+      "url": "https://www.vietcombank.com.vn/-/media/Project/VCB-Sites/VCB/Nha-Dau-tu/Files/BC-dinh-ky/BC-thuong-nien/2024/EN_VCB-Annual-Report-2024_Full_250426_FN_compressed.pdf",
+      "page_start": "65",
+      "page_end": "106",
+      "sha256": "2f1c19900827b939f4beef52d4ebc83d33651302fc0a220d42ee8b5f9eccdaa4"
+    },
+    {
+      "doc_id": "VCB_2024_BCTN_VI",
+      "company": "Ngân hàng TMCP Ngoại thương Việt Nam",
+      "year": "2024",
+      "report_type": "Báo cáo thường niên – BCTC và báo cáo quản trị",
+      "lang": "vi",
+      "filename": "VCB_2024_BCTN_VI.pdf",
+      "url": "https://www.vietcombank.com.vn/-/media/Project/VCB-Sites/VCB/Nha-Dau-tu/Files/BC-dinh-ky/BC-thuong-nien/2024/VN_VCB-Annual-Report-2024_Full_250426_FN_compressed.pdf",
+      "page_start": "65",
+      "page_end": "106",
+      "sha256": "9deccc3518e23302d00353b4d371a9dd251b67b12f9fe58a4da4ad3c727e99f8"
     }
   ],
   "extraction": {
+    "DHG_2024_BCTN_EN": {
+      "pages": 23,
+      "scan_pages_skipped": 1,
+      "raw_lines": 3975,
+      "invalid_text": 3322,
+      "table_or_columns": 396,
+      "page_margin": 4,
+      "repeated_lines": 18,
+      "candidates": 235
+    },
+    "DHG_2024_BCTN_VI": {
+      "pages": 23,
+      "scan_pages_skipped": 1,
+      "raw_lines": 3980,
+      "invalid_text": 2995,
+      "table_or_columns": 693,
+      "page_margin": 19,
+      "repeated_lines": 23,
+      "candidates": 250
+    },
+    "FPT_2024_BCTN_EN": {
+      "pages": 71,
+      "raw_lines": 6738,
+      "invalid_text": 5383,
+      "page_margin": 66,
+      "table_or_columns": 950,
+      "scan_pages_skipped": 1,
+      "repeated_lines": 6,
+      "candidates": 333
+    },
+    "FPT_2024_BCTN_VI": {
+      "pages": 71,
+      "raw_lines": 6741,
+      "invalid_text": 4647,
+      "table_or_columns": 1625,
+      "page_margin": 79,
+      "scan_pages_skipped": 1,
+      "repeated_lines": 24,
+      "candidates": 366
+    },
+    "GMD_2024_BCTN_EN": {
+      "pages": 66,
+      "scan_pages_skipped": 7,
+      "raw_lines": 6506,
+      "invalid_text": 3884,
+      "table_or_columns": 1521,
+      "page_margin": 51,
+      "no_text_pages": 1,
+      "repeated_lines": 10,
+      "candidates": 1040
+    },
+    "GMD_2024_BCTN_VI": {
+      "pages": 66,
+      "scan_pages_skipped": 7,
+      "raw_lines": 6338,
+      "invalid_text": 3482,
+      "table_or_columns": 1774,
+      "page_margin": 54,
+      "no_text_pages": 1,
+      "repeated_lines": 16,
+      "candidates": 1012
+    },
     "HPG_2024_BCTN_EN": {
-      "pages": 14,
-      "raw_lines": 909,
-      "invalid_text": 651,
-      "table_or_columns": 92,
-      "page_margin": 14,
-      "repeated_lines": 37,
-      "candidates": 115
+      "pages": 49,
+      "raw_lines": 3986,
+      "invalid_text": 3158,
+      "page_margin": 53,
+      "table_or_columns": 426,
+      "repeated_lines": 131,
+      "candidates": 218
     },
     "HPG_2024_BCTN_VI": {
-      "pages": 14,
-      "raw_lines": 890,
-      "invalid_text": 534,
-      "page_margin": 15,
-      "table_or_columns": 128,
-      "repeated_lines": 74,
-      "candidates": 139
+      "pages": 49,
+      "raw_lines": 3882,
+      "invalid_text": 2712,
+      "page_margin": 52,
+      "table_or_columns": 586,
+      "repeated_lines": 271,
+      "candidates": 261
+    },
+    "IMP_2024_BCTN_EN": {
+      "pages": 23,
+      "scan_pages_skipped": 2,
+      "raw_lines": 3808,
+      "page_margin": 66,
+      "invalid_text": 2957,
+      "table_or_columns": 636,
+      "non_horizontal": 22,
+      "repeated_lines": 19,
+      "candidates": 108
+    },
+    "IMP_2024_BCTN_VI": {
+      "pages": 23,
+      "scan_pages_skipped": 2,
+      "raw_lines": 3803,
+      "page_margin": 90,
+      "table_or_columns": 1023,
+      "invalid_text": 2487,
+      "non_horizontal": 36,
+      "repeated_lines": 38,
+      "candidates": 129
+    },
+    "PNJ_2024_BCTN_EN": {
+      "pages": 22,
+      "raw_lines": 3101,
+      "table_or_columns": 518,
+      "invalid_text": 2360,
+      "page_margin": 6,
+      "non_horizontal": 56,
+      "scan_pages_skipped": 1,
+      "candidates": 161
+    },
+    "PNJ_2024_BCTN_VI": {
+      "pages": 22,
+      "raw_lines": 3121,
+      "table_or_columns": 731,
+      "invalid_text": 2081,
+      "page_margin": 49,
+      "non_horizontal": 87,
+      "scan_pages_skipped": 1,
+      "repeated_lines": 1,
+      "candidates": 172
+    },
+    "REE_2024_BCTN_EN": {
+      "pages": 61,
+      "raw_lines": 4536,
+      "invalid_text": 3552,
+      "table_or_columns": 129,
+      "page_margin": 144,
+      "non_horizontal": 60,
+      "repeated_lines": 24,
+      "candidates": 627
+    },
+    "REE_2024_BCTN_VI": {
+      "pages": 61,
+      "raw_lines": 4557,
+      "invalid_text": 3092,
+      "page_margin": 270,
+      "table_or_columns": 320,
+      "non_horizontal": 101,
+      "repeated_lines": 44,
+      "candidates": 730
+    },
+    "SAB_2024_BCTN_EN": {
+      "pages": 29,
+      "raw_lines": 3461,
+      "table_or_columns": 518,
+      "invalid_text": 2742,
+      "non_horizontal": 43,
+      "repeated_lines": 18,
+      "candidates": 140
+    },
+    "SAB_2024_BCTN_VI": {
+      "pages": 29,
+      "raw_lines": 3468,
+      "table_or_columns": 734,
+      "invalid_text": 2446,
+      "page_margin": 57,
+      "non_horizontal": 74,
+      "repeated_lines": 17,
+      "candidates": 140
+    },
+    "SSI_2024_BCTN_EN": {
+      "pages": 47,
+      "raw_lines": 7132,
+      "invalid_text": 5749,
+      "table_or_columns": 847,
+      "page_margin": 48,
+      "repeated_lines": 31,
+      "candidates": 457
+    },
+    "SSI_2024_BCTN_VI": {
+      "pages": 50,
+      "raw_lines": 7458,
+      "table_or_columns": 1362,
+      "invalid_text": 5329,
+      "page_margin": 95,
+      "no_text_pages": 1,
+      "repeated_lines": 44,
+      "candidates": 628
+    },
+    "VCB_2024_BCTN_EN": {
+      "pages": 42,
+      "raw_lines": 6834,
+      "invalid_text": 4916,
+      "table_or_columns": 1452,
+      "page_margin": 87,
+      "scan_pages_skipped": 1,
+      "repeated_lines": 4,
+      "candidates": 375
+    },
+    "VCB_2024_BCTN_VI": {
+      "pages": 42,
+      "raw_lines": 6688,
+      "table_or_columns": 1962,
+      "invalid_text": 4183,
+      "page_margin": 127,
+      "repeated_lines": 13,
+      "candidates": 403
     }
   },
   "render_dpi": 300,
@@ -84,13 +482,25 @@
     "pytesseract": "0.3.13",
     "tesseract": "5.3.4"
   },
-  "split_policy": "deduplicate target per language; sample with seed; dev first; paired noise stays together",
-  "quality_status": "sample_unreviewed; error_types require manual annotation under B2",
+  "split_policy": "stratified_by_document_and_numbers; protected_dev",
+  "protected_dev_targets": {
+    "en": [
+      "Business combinations are accounted for using the acquisition method as at the acquisition date, which is the date on which control is transferred to the Group.",
+      "Cash comprises cash balances, cash in transit and call deposits. Cash equivalents are short-term highly liquid investments that are readily convertible to",
+      "Depreciation is computed on a straight-line basis over the estimated useful lives of tangible fixed assets. The estimated useful lives are as follows:"
+    ],
+    "vi": [
+      "Khấu hao được tính theo phương pháp đường thẳng dựa trên thời gian hữu dụng ước tính của bất động sản đầu tư cho thuê. Thời gian hữu dụng ước tính như",
+      "chi phí thuê, trong suốt thời hạn thuê.",
+      "sau khi được điều chỉnh theo tỷ lệ tương ứng cho những thay đổi trong vốn chủ sở hữu kể từ ngày mua nếu Tập đoàn vẫn còn ảnh hưởng đáng kể trong đơn vị"
+    ]
+  },
+  "quality_status": "generated_unreviewed; error_types require manual annotation under B2",
   "output_sha256": {
-    "vi_dev.jsonl": "fb0db627aeb220bc9c3ff29bf1acaeee402dde8279669bf154e28df09f05b1ab",
-    "vi_test.jsonl": "33cc160f3b2037dc637c5b97d3fa2cb6acd90780e781e4d23f8ac7afa4f1d20a",
-    "en_dev.jsonl": "0152736cdd49c1f0dca6a8b117d5f50a0c979b69413736f522e196d5caf78cca",
-    "en_test.jsonl": "499036a27613c485c4a3db9edf3264d3d29965f5bd708f85d40948c3bcc32484",
-    "line_manifest.jsonl": "99936213c0058824660778b04f084877eab4fc60b73f4aa3ecbf7dcc6a1580c7"
+    "vi_dev.jsonl": "e2b7cabe6bdcdb064893986b79cdb3b31bef88f1e4160a0922e80fe7c999a318",
+    "vi_test.jsonl": "daf135e96aadff57223242cb87a445394a9b8f2c2b2cccabaddc279bbcc9ab4e",
+    "en_dev.jsonl": "fe1ceb279060fb44e93a6905657ce7c87b34d0d7ca8f80dd0234ce4d7ce1094f",
+    "en_test.jsonl": "013d6b1658b15025cdeb364ceeac599a7c9334343690814074690afc8cddf2dc",
+    "line_manifest.jsonl": "93d87c4a440fd79af6ef599f8b2068b2fa68e67081cfea71e65364b753bb1502"
   }
 }

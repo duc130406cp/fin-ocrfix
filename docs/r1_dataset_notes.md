@@ -1,4 +1,68 @@
-# R1 · Pipeline và bộ mẫu ngày 1–2
+# R1 · Pipeline và dữ liệu ngày 3–7
+
+## Cập nhật 01/12/2026
+
+Nguồn đã mở rộng thành 20 PDF số của 10 doanh nghiệp: DHG (dược), FPT (công
+nghệ), GMD (cảng/logistics), HPG (thép), IMP (dược), PNJ (bán lẻ trang sức),
+REE (hạ tầng/cơ điện), SAB (đồ uống), SSI (chứng khoán), VCB (ngân hàng).
+Mỗi doanh nghiệp có cả bản VI và EN, năm báo cáo 2024. Danh sách URL trực tiếp,
+khoảng trang PDF và checksum nằm trong `data/sources.csv`.
+
+Đã hoàn tất phần tải dở SAB và VCB: SAB EN 135.723.010 byte; SAB VI 120.999.025
+byte; hai bản SAB và hai bản VCB đều có 106 trang và lớp text đọc được. PDF được
+kiểm tra kết thúc file và mở không cần repair. Đuôi `.part` chỉ đổi thành `.pdf`
+sau khi file tải đủ; không dùng bản SAB bị cắt trong lần tải đầu.
+Hai bản SAB chỉ lấy trang PDF 77–105; bỏ trang 106 là trang địa chỉ liên hệ.
+
+Lệnh tải tái lập là `python src/download_sources.py`; script đọc manifest, tiếp
+tục `.part`, kiểm tra SHA-256 và từ chối ghi đè PDF đã tồn tại nhưng sai checksum.
+Các PDF tải thử khác (HPG BCTC scan, KDH/VNM năm 2025, STB) không được chọn cho
+manifest chính thức này. Không trộn năm 2025 vào bộ báo cáo năm 2024.
+
+`--stratified` chọn cân bằng theo tài liệu trong từng nhóm số/văn bản, seed 42.
+VI test cố định 800 dòng không số + 200 dòng có số; EN test 500 dòng. Dev tách
+riêng 50 dòng mỗi ngôn ngữ, gồm 10 dòng chứa số. `--protected_dev_dir` giữ mọi
+target dev cũ ngoài test mới để tránh đưa ví dụ few-shot vào tập đánh giá.
+Hai mức nhiễu ở cùng split; loại target trùng xuyên tài liệu cùng ngôn ngữ trước
+khi chia. Đây vẫn là phép chia cấp dòng, cùng doanh nghiệp có thể có mặt ở dev
+và test; không coi là đánh giá khả năng tổng quát hóa sang doanh nghiệp chưa gặp.
+
+`--workers` chạy OCR bằng các process độc lập, mỗi process tự mở PDF; không dùng
+chung PyMuPDF qua thread. Kết quả được gom theo thứ tự đầu vào cố định. Lệnh tái
+tạo đầy đủ nằm trong README. Bộ dữ liệu được dựng ở thư mục tạm trước khi thay
+các file đích; bộ mẫu 50 cặp đã lưu nguyên trạng tại `data/samples/week1_day1_2/`.
+
+Các kết quả R2/R4 trong `results/dev/` là kết quả trên bộ mẫu cũ, chưa phải kết
+quả dev mới. Có thể đối chiếu với gold trong thư mục mẫu hoặc chạy lại inference;
+không tái sử dụng predictions thiếu ID của dev mới.
+
+Bộ ngày 3–7 chốt nguồn, split, schema và checksum. Quy trình QA 100 dòng với hai
+người gắn nhãn độc lập vẫn thuộc tuần 2 và chưa hoàn thành; không tự suy diễn nhãn
+`DAU/KT/SO/TACH/MAT`. Bộ lọc bbox/header/bảng vẫn là heuristic, có thể có glyph
+từ dòng cạnh lọt vào crop; các trường hợp này cần được kiểm tra và ghi nhận ở B2.
+
+### Kiểm chứng bộ đầy đủ
+
+- Chạy hai lượt độc lập với seed 42: bốn JSONL và `line_manifest.jsonl` giống
+  từng byte; 1.600 ảnh sạch + 3.200 ảnh OCR cũng giống từng byte. Metadata hai
+  lượt giống nhau. Kết quả đối chiếu nằm trong `data/validation.json`.
+- Đủ 100/2.000/100/1.000 bản ghi ở VI dev/test và EN dev/test; mỗi file có dữ
+  liệu của đủ 10 doanh nghiệp. Không trùng target giữa dev và test cùng ngôn ngữ;
+  mọi cặp light/heavy ở cùng split. Ba target dev cũ mỗi ngôn ngữ vẫn ở dev mới.
+- Có 5 source rỗng (VI test: 3, EN dev: 1, EN test: 1), đều ở nhiễu heavy;
+  1.155 source đã khớp target. Giữ nguyên để phản ánh OCR thực tế, không thay
+  source rỗng bằng target hoặc âm thầm bỏ những dòng khó.
+- `pytest -q` trong `/home/armordkay/venvs/ai`: **103 test đạt**, 4 subtest đạt.
+  Có một cảnh báo deprecation từ plugin pytest của môi trường, không phải lỗi test.
+- Baseline và dry-run hai BARTpho, CoEdIT, Qwen basic/strict: **18 file dev**
+  được `evaluate.py` chấm thành công, mỗi file 50 dòng ở một mức nhiễu. Đây là
+  smoke test hợp đồng dữ liệu, chưa chạy lại inference mô hình thật. Chi tiết
+  nằm trong `data/integration.json`.
+- `data/dataset.lock.json` lưu checksum của bốn JSONL, nguồn, metadata và báo
+  cáo kiểm tra. Lệnh tái tạo và checksum script được lưu kèm. PDF/ảnh tiếp tục
+  bị `.gitignore` loại trừ. Chưa commit/push thay đổi này.
+
+## Lịch sử: bộ mẫu ngày 1–2
 
 Phạm vi: mốc R1 tuần 1 ngày 1–2 trong Plan4project A4; triển khai theo B1, B2,
 C1, C3. Chưa mở rộng thành bộ dữ liệu chính thức của 8–10 doanh nghiệp.

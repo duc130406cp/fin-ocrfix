@@ -88,6 +88,28 @@ class TestBuildDataset(unittest.TestCase):
         self.assertEqual(first.tobytes(), builder.add_noise(image, "heavy", 42).tobytes())
         self.assertNotEqual(first.tobytes(), builder.add_noise(image, "heavy", 43).tobytes())
 
+    def test_stratified_split_preserves_few_shot_and_document_coverage(self) -> None:
+        pool = [builder.Candidate(doc, "vi", f"{doc}.pdf", 1, (0, i, 100, i + 1),
+                                  f"Doanh thu của {doc} đạt {i}" if i < 10 else
+                                  f"Báo cáo tài chính của {doc} mục " + chr(65 + i))
+                for doc in ("A", "B", "C") for i in range(40)]
+        protected = {pool[20].target, pool[21].target}
+        selected = builder.sample_and_split(pool, "vi", 50, 10, 42, protected, True)
+        self.assertEqual(selected, builder.sample_and_split(list(reversed(pool)), "vi", 50, 10, 42, protected, True))
+        for split, count, numbers in [("dev", 10, 2), ("test", 40, 8)]:
+            rows = [c for c, s in selected if s == split]
+            self.assertEqual(len(rows), count)
+            self.assertEqual(sum(c.has_number for c in rows), numbers)
+            self.assertEqual({c.doc_id for c in rows}, {"A", "B", "C"})
+        dev = {c.target for c, s in selected if s == "dev"}
+        test = {c.target for c, s in selected if s == "test"}
+        self.assertTrue(protected <= dev)
+        self.assertFalse(dev & test)
+        with self.assertRaisesRegex(ValueError, "không tìm thấy"):
+            builder.sample_and_split(pool, "vi", 50, 10, 42, {"Missing target"}, True)
+        with self.assertRaisesRegex(ValueError, "quota"):
+            builder.sample_and_split(pool, "vi", 50, 10, 42, {c.target for c in pool[:3]}, True)
+
     def test_pipeline_schema_pairs_reproducibility_and_failure(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
