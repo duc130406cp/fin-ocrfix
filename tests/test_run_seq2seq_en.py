@@ -214,13 +214,16 @@ class TestRunSeq2SeqEn(unittest.TestCase):
             self.assertEqual([r["id"] for r in light_preds], ["en_0001_light", "en_0002_light"])
             self.assertEqual(set(light_preds[0].keys()), {"id", "source", "prediction"})
 
-            # Chạy lại với resume -> không xử lý lại dòng nào
+            # Chạy lại với resume -> không xử lý lại dòng nào nhưng vẫn giữ nguyên thống kê tập output
             run_seq2seq_en.main(argv)
             meta = json.loads(
                 (log_dir / "coedit-large_en_light.meta.json").read_text(encoding="utf-8")
             )
             self.assertEqual(meta["processed_this_run"], 0)
             self.assertEqual(meta["resumed_lines"], 2)
+            self.assertEqual(meta["unchanged_count"], 2)
+            self.assertNotIn("\\", meta["output_path"])
+            self.assertNotIn("\\", meta["data_path"])
 
 
 if __name__ == "__main__":

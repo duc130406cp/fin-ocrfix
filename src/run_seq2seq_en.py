@@ -36,9 +36,50 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_COEDIT_MODEL = "grammarly/coedit-large"
 DEFAULT_COEDIT_PREFIX = "Fix grammatical errors in this sentence: "
 DEFAULT_BASELINE_DATASETS = (Path("data/vi_test.jsonl"), Path("data/en_test.jsonl"))
+
+
+def display_posix_path(path: Path) -> str:
+    """Chuẩn hoá đường dẫn tương đối dạng POSIX ('/') để đồng bộ trên Windows & Linux/Colab."""
+    resolved = path.resolve()
+    try:
+        return resolved.relative_to(ROOT).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def tokenizer_diagnostics(
+    tokenizer,
+    sources: list[str],
+    prefix: str,
+    max_source_length: int,
+) -> dict[str, Any]:
+    """Đếm số dòng vượt max_source_length và số dòng chứa ký tự ngoài từ điển (<unk>) của T5."""
+    unk_id = getattr(tokenizer, "unk_token_id", None)
+    truncated = 0
+    unk_lines = 0
+    unk_chars_seen: set[str] = set()
+
+    for src in sources:
+        formatted = format_seq2seq_input(src, prefix)
+        ids = tokenizer(formatted, truncation=False)["input_ids"]
+        if len(ids) > max_source_length:
+            truncated += 1
+        if unk_id is not None and unk_id in ids:
+            unk_lines += 1
+            if len(unk_chars_seen) < 20:
+                for ch in set(src):
+                    if not ch.isspace() and unk_id in tokenizer(ch, add_special_tokens=False)["input_ids"]:
+                        unk_chars_seen.add(ch)
+
+    return {
+        "truncated_input_count": truncated,
+        "unk_line_count": unk_lines,
+        "unk_chars": sorted(unk_chars_seen),
+    }
 
 MODEL_SHORTHANDS = {
     "coedit": "grammarly/coedit-large",
@@ -510,7 +551,7 @@ def main(argv: list[str] | None = None) -> list[Path]:
                     "gpu": gpu_name,
                     "torch_version": torch_version,
                     "transformers_version": transformers_version,
-                    "data_path": str(data_path),
+                    "data_path": display_posix_path(data_path),
                     "prefix": "",
                     "lang": lang,
                     "noise": noise,
@@ -529,7 +570,7 @@ def main(argv: list[str] | None = None) -> list[Path]:
                     "unchanged_count": len(group),
                     "elapsed_sec": round(elapsed, 4),
                     "sec_per_line": round(elapsed / len(group), 6) if group else 0.0,
-                    "output_path": str(out_path),
+                    "output_path": display_posix_path(out_path),
                 }
                 meta_path.write_text(
                     json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -537,6 +578,13 @@ def main(argv: list[str] | None = None) -> list[Path]:
                 print(f"[R3][Baseline] Xong {out_path} ({len(ordered_rows)} dòng)")
                 written_files.append(out_path)
                 continue
+
+            prev_meta: dict[str, Any] = {}
+            if not args.no_resume and meta_path.is_file():
+                try:
+                    prev_meta = json.loads(meta_path.read_text(encoding="utf-8"))
+                except json.JSONDecodeError:
+                    prev_meta = {}
 
             existing = {} if args.no_resume else load_existing_predictions(out_path)
             pending = [rec for rec in group if str(rec["id"]) not in existing]
@@ -549,9 +597,8 @@ def main(argv: list[str] | None = None) -> list[Path]:
                 out_path.unlink()
 
             t_start = time.time()
-            prefix_echo_count = 0
-            empty_count = 0
-            unchanged_count = 0
+            prefix_echo_this_run = 0
+            empty_this_run = 0
             processed_now = 0
 
             batches = [
@@ -585,11 +632,9 @@ def main(argv: list[str] | None = None) -> list[Path]:
                     for rec, raw_out in zip(batch, raw_outputs):
                         pred, echoed = postprocess_seq2seq_output(raw_out, prefix=args.prefix)
                         if echoed:
-                            prefix_echo_count += 1
+                            prefix_echo_this_run += 1
                         if not pred:
-                            empty_count += 1
-                        if pred == unicodedata.normalize("NFC", str(rec["source"]).strip()):
-                            unchanged_count += 1
+                            empty_this_run += 1
 
                         out_rec = {
                             "id": rec["id"],
@@ -600,9 +645,9 @@ def main(argv: list[str] | None = None) -> list[Path]:
                         processed_now += 1
                     fout.flush()
 
-            elapsed = time.time() - t_start
+            elapsed_this_run = time.time() - t_start if processed_now > 0 else 0.0
 
-            if processed_now > 0 and empty_count == processed_now and not args.dry_run:
+            if processed_now > 0 and empty_this_run == processed_now and not args.dry_run:
                 raise RuntimeError(
                     f"Toàn bộ {processed_now} dòng dự đoán ở {out_path} đều rỗng! "
                     "Nhiều khả năng mô hình T5 bị tràn số NaN do dtype không tương thích. "
@@ -622,15 +667,41 @@ def main(argv: list[str] | None = None) -> list[Path]:
                 for row in ordered_rows:
                     fout.write(json.dumps(row, ensure_ascii=False) + "\n")
 
+            # Thống kê trên toàn bộ tập output hoàn chỉnh (bảo toàn chính xác cả khi resume)
+            norm_ws = lambda s: re.sub(r"\s+", " ", unicodedata.normalize("NFC", str(s))).strip()
+            total_empty_count = sum(1 for row in ordered_rows if not norm_ws(row["prediction"]))
+            total_unchanged_count = sum(
+                1 for row in ordered_rows if norm_ws(row["prediction"]) == norm_ws(row["source"])
+            )
+            prev_elapsed = float(prev_meta.get("elapsed_sec", 0.0)) if existing else 0.0
+            total_elapsed = round(prev_elapsed + elapsed_this_run, 2)
+            prev_echo = int(prev_meta.get("prefix_echo_count", 0)) if existing else 0
+            total_prefix_echo = prev_echo + prefix_echo_this_run
+
+            tok_diag: dict[str, Any] = {}
+            if tokenizer is not None:
+                tok_diag = tokenizer_diagnostics(
+                    tokenizer=tokenizer,
+                    sources=[str(rec["source"]) for rec in group],
+                    prefix=args.prefix,
+                    max_source_length=args.max_source_length,
+                )
+            elif "truncated_input_count" in prev_meta:
+                tok_diag = {
+                    k: prev_meta[k]
+                    for k in ("truncated_input_count", "unk_line_count", "unk_chars")
+                    if k in prev_meta
+                }
+
             meta = {
                 "timestamp_utc": datetime.now(timezone.utc).isoformat(),
                 "model_id": model_id,
-                "loaded_class": loaded_class,
-                "dtype": str(dtype),
+                "loaded_class": loaded_class or prev_meta.get("loaded_class"),
+                "dtype": str(dtype) if dtype is not None else str(prev_meta.get("dtype", "n/a")),
                 "gpu": gpu_name,
                 "torch_version": torch_version,
                 "transformers_version": transformers_version,
-                "data_path": str(data_path),
+                "data_path": display_posix_path(data_path),
                 "prefix": args.prefix,
                 "lang": lang,
                 "noise": noise,
@@ -645,12 +716,15 @@ def main(argv: list[str] | None = None) -> list[Path]:
                 "total_lines": len(group),
                 "processed_this_run": processed_now,
                 "resumed_lines": len(group) - processed_now,
-                "prefix_echo_count": prefix_echo_count,
-                "empty_prediction_count": empty_count,
-                "unchanged_count": unchanged_count,
-                "elapsed_sec": round(elapsed, 2),
-                "sec_per_line": round(elapsed / processed_now, 4) if processed_now else 0.0,
-                "output_path": str(out_path),
+                "prefix_echo_count": total_prefix_echo,
+                "empty_prediction_count": total_empty_count,
+                "unchanged_count": total_unchanged_count,
+                **tok_diag,
+                "elapsed_sec": total_elapsed,
+                "sec_per_line": round(total_elapsed / len(ordered_rows), 4)
+                if ordered_rows
+                else 0.0,
+                "output_path": display_posix_path(out_path),
             }
             meta_path.write_text(
                 json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -658,8 +732,8 @@ def main(argv: list[str] | None = None) -> list[Path]:
 
             print(
                 f"[R3] Xong {out_path} ({len(ordered_rows)} dòng) | "
-                f"empty={empty_count}/{processed_now}, "
-                f"prefix_echo={prefix_echo_count}/{processed_now}, "
+                f"empty={total_empty_count}/{len(ordered_rows)}, "
+                f"prefix_echo={total_prefix_echo}/{len(ordered_rows)}, "
                 f"tốc độ={meta['sec_per_line']:.2f}s/dòng"
             )
             written_files.append(out_path)

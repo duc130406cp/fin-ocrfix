@@ -122,6 +122,12 @@ COLUMN_ALIASES: dict[str, tuple[str, ...]] = {
     "fix_SO": ("fix_so", "so_fix_rate", "err_so", "exact_so", "so"),
     "fix_TACH": ("fix_tach", "tach_fix_rate", "err_tach", "exact_tach", "tach"),
     "fix_MAT": ("fix_mat", "mat_fix_rate", "err_mat", "exact_mat", "mat"),
+    "n_lines": ("n_lines", "total_lines"),
+    "n_DAU": ("n_dau",),
+    "n_KT": ("n_kt",),
+    "n_SO": ("n_so",),
+    "n_TACH": ("n_tach",),
+    "n_MAT": ("n_mat",),
 }
 
 RATE_COLUMNS = (
@@ -895,17 +901,24 @@ def plot_rq1_cer_wer(df: pd.DataFrame, out_dir: Path) -> list[Path]:
 
 def plot_rq2_safety_and_preservation(df: pd.DataFrame, out_dir: Path) -> list[Path]:
     """RQ2: Bảo toàn số liệu, bảo toàn thuật ngữ, tỷ lệ dòng tệ hơn & làm hỏng dòng đúng."""
+    # Ở 2 khung bảo toàn (số liệu & thuật ngữ), hiển thị cả Baseline (OCR gốc) làm mốc đối chứng;
+    # ở 2 khung lỗi sửa quá tay (worse_rate & clean_corrupted_rate), ẩn Baseline vì mặc định bằng 0%.
     panel_specs = [
-        ("number_preservation", "Bảo toàn số liệu (%) ↑", (0, 112)),
-        ("term_preservation", "Bảo toàn thuật ngữ (%) ↑", (0, 112)),
-        ("worse_rate", "Tỷ lệ dòng bị làm tệ hơn / Sửa quá tay (%) ↓", None),
-        ("clean_corrupted_rate", "Tỷ lệ làm hỏng dòng vốn đã đúng (%) ↓", None),
+        ("number_preservation", "Bảo toàn số liệu (%) ↑", (0, 112), True),
+        ("term_preservation", "Bảo toàn thuật ngữ (%) ↑", (0, 112), True),
+        ("worse_rate", "Tỷ lệ dòng bị làm tệ hơn / Sửa quá tay (%) ↓", None, False),
+        ("clean_corrupted_rate", "Tỷ lệ làm hỏng dòng vốn đã đúng (%) ↓", None, False),
     ]
-    non_baseline = df[df["model_key"] != "baseline"].copy() if not df.empty else pd.DataFrame()
+    if df.empty:
+        return []
+    non_baseline = df[df["model_key"] != "baseline"].copy()
+    if non_baseline.empty:
+        return []
+
     available_specs = [
         spec
         for spec in panel_specs
-        if not non_baseline.empty and spec[0] in non_baseline.columns and non_baseline[spec[0]].notna().any()
+        if spec[0] in non_baseline.columns and non_baseline[spec[0]].notna().any()
     ]
     if not available_specs:
         return []
@@ -924,21 +937,25 @@ def plot_rq2_safety_and_preservation(df: pd.DataFrame, out_dir: Path) -> list[Pa
     nrows = math.ceil(n_panels / ncols)
     fig, axes = plt.subplots(nrows, ncols, figsize=(6.8 * ncols, 4.3 * nrows), squeeze=False)
 
-    models = sorted(non_baseline["model_key"].unique(), key=model_sort_rank)
-    n_models = max(1, len(models))
-    width = min(0.16, 0.78 / n_models)
+    all_models = sorted(df["model_key"].unique(), key=model_sort_rank)
+    non_base_models = [m for m in all_models if m != "baseline"]
     x = np.arange(len(groups))
     group_labels = [f"{lg.upper()}\n({ns})" for lg, ns in groups]
 
-    for idx, (col, title, fixed_ylim) in enumerate(available_specs):
+    for idx, (col, title, fixed_ylim, include_baseline) in enumerate(available_specs):
         ax = axes[idx // ncols][idx % ncols]
+        source_df = df if include_baseline else non_baseline
+        models = all_models if include_baseline else non_base_models
+        n_models = max(1, len(models))
+        width = min(0.16, 0.78 / n_models)
+
         for m_i, m_key in enumerate(models):
             vals = []
             for lg, ns in groups:
-                cell = non_baseline[
-                    (non_baseline["model_key"] == m_key)
-                    & (non_baseline["lang"] == lg)
-                    & (non_baseline["noise"] == ns)
+                cell = source_df[
+                    (source_df["model_key"] == m_key)
+                    & (source_df["lang"] == lg)
+                    & (source_df["noise"] == ns)
                 ]
                 vals.append(
                     float(cell[col].iloc[0])
@@ -964,7 +981,7 @@ def plot_rq2_safety_and_preservation(df: pd.DataFrame, out_dir: Path) -> list[Pa
         if fixed_ylim is not None:
             ax.set_ylim(*fixed_ylim)
         else:
-            ymax = non_baseline[col].dropna().max()
+            ymax = source_df[col].dropna().max()
             ax.set_ylim(0, max(10.0, float(ymax) * 1.25) if pd.notna(ymax) else 25.0)
         if idx == 0:
             ax.legend(frameon=True, facecolor="white", framealpha=0.9, loc="best")
@@ -1066,10 +1083,46 @@ def compute_error_type_table(
     gold_by_group: dict[tuple[str, str], list[dict[str, Any]]],
     preds_by_run: dict[tuple[str, str, str], dict[str, str]],
 ) -> pd.DataFrame:
-    """Tổng hợp bảng thống kê theo 5 nhãn lỗi OCR (DAU, KT, SO, TACH, MAT)."""
+    """Tổng hợp bảng thống kê theo 5 nhãn lỗi OCR (DAU, KT, SO, TACH, MAT).
+
+    Ưu tiên 1 (đồng bộ tuyệt đối với A6 & R5): lấy trực tiếp fix_DAU..fix_MAT và n_DAU..n_MAT
+    từ summary.csv của R5 khi các cột này đã có giá trị.
+    Ưu tiên 2 (dự phòng khi summary.csv chưa điền fix_*): tính từ tập gold có error_types + pred_dir.
+    """
     rows: list[dict[str, Any]] = []
 
-    # Ưu tiên 1: tính trực tiếp trên tập gold có error_types + pred_dir để có cả số lượng mẫu n_labeled
+    fix_cols = [f"fix_{lbl}" for lbl in ERROR_LABELS if not df.empty and f"fix_{lbl}" in df.columns]
+    has_summary_fixes = bool(fix_cols) and any(df[c].notna().any() for c in fix_cols)
+
+    if has_summary_fixes:
+        for _, r in df[df["model_key"] != "baseline"].iterrows():
+            for lbl in ERROR_LABELS:
+                col = f"fix_{lbl}"
+                n_col = f"n_{lbl}"
+                if col in df.columns and pd.notna(r.get(col)):
+                    n_val = pd.to_numeric(r.get(n_col, np.nan), errors="coerce") if n_col in df.columns else np.nan
+                    rate_val = float(r[col])
+                    fixed_est = (
+                        int(round(rate_val / 100.0 * float(n_val)))
+                        if pd.notna(n_val)
+                        else np.nan
+                    )
+                    rows.append(
+                        {
+                            "model_key": r["model_key"],
+                            "model_display": display_model_name(r["model_key"]),
+                            "lang": r["lang"],
+                            "noise": r["noise"],
+                            "error_label": lbl,
+                            "n_lines": int(n_val) if pd.notna(n_val) else np.nan,
+                            "n_exact_fixed": fixed_est,
+                            "exact_fix_rate_pct": round(rate_val, 2),
+                        }
+                    )
+        if rows:
+            return pd.DataFrame(rows)
+
+    # Ưu tiên 2 (dự phòng): tính trực tiếp trên tập gold có error_types + pred_dir
     labeled_groups = {
         (lg, ns): [r for r in recs if r.get("error_types")]
         for (lg, ns), recs in gold_by_group.items()
@@ -1115,28 +1168,6 @@ def compute_error_type_table(
                         "exact_fix_rate_pct": round(fixed / len(matching) * 100.0, 2),
                     }
                 )
-        if rows:
-            return pd.DataFrame(rows)
-
-    # Ưu tiên 2: đọc từ các cột fix_DAU .. fix_MAT trong summary_df
-    fix_cols = [f"fix_{lbl}" for lbl in ERROR_LABELS if f"fix_{lbl}" in df.columns]
-    if fix_cols:
-        for _, r in df[df["model_key"] != "baseline"].iterrows():
-            for lbl in ERROR_LABELS:
-                col = f"fix_{lbl}"
-                if col in df.columns and pd.notna(r.get(col)):
-                    rows.append(
-                        {
-                            "model_key": r["model_key"],
-                            "model_display": display_model_name(r["model_key"]),
-                            "lang": r["lang"],
-                            "noise": r["noise"],
-                            "error_label": lbl,
-                            "n_lines": np.nan,
-                            "n_exact_fixed": np.nan,
-                            "exact_fix_rate_pct": round(float(r[col]), 2),
-                        }
-                    )
     return pd.DataFrame(rows)
 
 

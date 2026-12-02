@@ -104,3 +104,24 @@ python src/analyze.py --summary results/summary.csv --pred_dir results/predictio
   - ⚠️ **`CLEAN` (số liệu đúng):** `Cost of goods sold decreased by 8% compared to 2024.` → giữ nguyên số `8%` và `2024`, nhưng **làm hỏng dòng vốn đã đúng** do tự thêm `"The"` ở đầu tên chỉ tiêu (`The cost of goods sold...`).
 - **Tín hiệu sớm cho `method.tex` / `results.tex`:** Thực nghiệm xác nhận đúng giả thuyết ở C4 — vì `grammarly/coedit-large` được instruction-tune cho GEC (ngữ pháp) chứ không phải nhiễu OCR tài chính, mô hình xử lý tốt lỗi chính tả/tách-gộp từ vựng tiếng Anh nhưng yếu ở lỗi nhầm chữ–số (`O/0`, `l/1`) và có xu hướng **sửa quá tay phong cách báo cáo tài chính** (thêm mạo từ `"The"` vào đầu câu chỉ tiêu kế toán).
 - **Ghi chú kỹ thuật:** Nếu tải checkpoint trên mạng Việt Nam bị treo ở `hf-xet`, đặt biến môi trường `HF_HUB_DISABLE_XET=1` để tải bằng HTTP tiêu chuẩn. Warning `tie_word_embeddings` của `transformers 5.x` là cảnh báo mặc định từ cấu hình gốc của checkpoint và không ảnh hưởng output.
+
+---
+
+## 6. Kết quả chạy chính thức trên tập `test` 10 doanh nghiệp (02/12/2026)
+
+Đã xuất đủ **6 file predictions** (`results/predictions/`) và **6 file `.meta.json`** (`results/logs/`), vượt qua 100% kiểm tra `validate_and_align` của `src/evaluate.py`:
+
+| File đầu ra | Số dòng | Thời gian chạy | Ghi chú kỹ thuật |
+|---|---:|---:|---|
+| `baseline_vi_light.jsonl` | 1.000 | < 0.02s | `prediction = source` (chuẩn NFC) |
+| `baseline_vi_heavy.jsonl` | 1.000 | < 0.02s | Có 3 dòng OCR gốc rỗng từ Tesseract ở nhiễu nặng |
+| `baseline_en_light.jsonl` | 500 | < 0.01s | `prediction = source` (chuẩn NFC) |
+| `baseline_en_heavy.jsonl` | 500 | < 0.01s | Có 1 dòng OCR gốc rỗng từ Tesseract ở nhiễu nặng |
+| `coedit-large_en_light.jsonl` | 500 | 157.50s (`0.315s/dòng`) | `empty=0`, `prefix_echo=0`, `truncated=0`, `unk_lines=4` |
+| `coedit-large_en_heavy.jsonl` | 500 | 250.74s (`0.5015s/dòng`) | `empty=0`, `prefix_echo=0`, `truncated=0`, `unk_lines=19` |
+
+### Điểm nhấn phân tích cho `method.tex` & `results.tex` (mảng R3)
+- **Chẩn đoán tokenizer (`<unk>` & cắt cụt):** `0/1.000` dòng vượt ngưỡng `max_source_length=512`. Có `23/1.000` dòng chứa ký tự rác OCR ngoài từ điển SentencePiece 32k của T5 (`{`, `}`, `¢`, `~`, `<`, `\`, `¥`, `©`), không ảnh hưởng đến chữ cái hay chữ số tài chính.
+- **Độ an toàn số liệu & thuật ngữ cao (RQ2):** Trên 138 dòng có số của `en_test`, `CoEdIT-Large` giữ nguyên tỷ lệ bảo toàn số liệu `98.55%` (light) và `68.12%` (heavy), đặc biệt **`broken_valid_numbers = 0` ở cả hai mức nhiễu** (không tự ý sửa hỏng bất kỳ con số vốn đã đúng nào). Bảo toàn thuật ngữ đạt `97.37%` (light) và tăng mạnh từ `65.79%` lên **`72.37%`** (heavy, `+6.58` điểm %); ở nhiễu nặng, `WER` giảm từ `38.05%` xuống **`35.24%`**.
+- **Hiện tượng "sửa quá tay ngữ pháp" trên mảnh dòng báo cáo tài chính (RQ1 & RQ2):** Ở nhiễu nhẹ (`CER gốc = 0.26%`, `423/500` dòng vốn đã sạch), `CoEdIT-Large` làm `CER` tăng lên `3.84%` (`worse_rate = 61.0%`), sửa vào `268/423` dòng sạch (`63.36%`) — chủ yếu do tự viết hoa chữ đầu mảnh dòng / chuẩn hoá dấu nháy `’ → '` / thêm dấu chấm câu (`100` dòng) và chèn mạo từ `"a/an/the"` vào cụm chỉ tiêu kế toán (`42` dòng, vd: `Members of Board of Directors` → `Members of the Board of Directors`).
+

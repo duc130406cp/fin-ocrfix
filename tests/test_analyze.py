@@ -161,6 +161,24 @@ class TestAnalyzeChartsEndToEnd(unittest.TestCase):
             self.assertAlmostEqual(float(df_ratio["clean_corrupted_rate"].iloc[0]), 0.5)
             self.assertAlmostEqual(float(df_ratio["number_preservation"].iloc[0]), 94.0)
 
+            # Kiểm tra tương thích trực tiếp với SUMMARY_COLUMNS của R5 (fix_*_pct + n_*)
+            r5_csv = tmp_dir / "summary_r5.csv"
+            r5_csv.write_text(
+                "model,checkpoint,prompt_variant,lang,noise,n_lines,cer_pct,wer_pct,"
+                "fix_DAU_pct,fix_KT_pct,fix_SO_pct,fix_TACH_pct,fix_MAT_pct,"
+                "n_DAU,n_KT,n_SO,n_TACH,n_MAT\n"
+                "coedit-large,grammarly/coedit-large,,en,heavy,500,10.7066,35.2371,"
+                ",45.0000,25.0000,60.0000,50.0000,0,20,12,15,10\n",
+                encoding="utf-8",
+            )
+            df_r5 = analyze.load_and_standardize_summary(r5_csv)
+            err_tbl = analyze.compute_error_type_table(df_r5, {}, {})
+            self.assertEqual(len(err_tbl), 4)
+            kt_row = err_tbl[err_tbl["error_label"] == "KT"].iloc[0]
+            self.assertAlmostEqual(float(kt_row["exact_fix_rate_pct"]), 45.0)
+            self.assertEqual(int(kt_row["n_lines"]), 20)
+            self.assertEqual(int(kt_row["n_exact_fixed"]), 9)
+
     def test_full_analyze_pipeline_generates_all_rq_figures(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_dir = Path(tmp)
