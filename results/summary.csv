@@ -1,0 +1,7 @@
+model,checkpoint,prompt_variant,lang,noise,n_lines,cer_pct,wer_pct,cer_source_pct,wer_source_pct,cer_improvement_pct,worse_rate_pct,clean_corrupted_rate_pct,n_clean_lines,number_preservation_pct,n_number_lines,broken_valid_numbers,term_preservation_pct,n_term_occurrences,diacritic_error_rate_pct,n_diacritic_pairs,fix_DAU_pct,fix_KT_pct,fix_SO_pct,fix_TACH_pct,fix_MAT_pct,n_DAU,n_KT,n_SO,n_TACH,n_MAT
+baseline,baseline,,en,heavy,500,9.1918,38.0542,9.1918,38.0542,0.0000,0.0000,0.0000,36,68.1159,138,0,65.7895,76,,,,,,,,0,0,0,0,0
+baseline,baseline,,en,light,500,0.2636,1.7087,0.2636,1.7087,0.0000,0.0000,0.0000,423,98.5507,138,0,100.0000,76,,,,,,,,0,0,0,0,0
+baseline,baseline,,vi,heavy,1000,11.5084,38.3737,11.5084,38.3737,0.0000,0.0000,0.0000,68,51.0000,200,0,51.9337,181,14.7427,12942,,,,,,0,0,0,0,0
+baseline,baseline,,vi,light,1000,1.3066,5.5929,1.3066,5.5929,0.0000,0.0000,0.0000,556,88.0000,200,0,85.6354,181,1.1936,16170,,,,,,0,0,0,0,0
+coedit-large,grammarly/coedit-large,,en,heavy,500,10.7066,35.2371,9.1918,38.0542,-16.4798,43.0000,50.0000,36,68.1159,138,0,72.3684,76,,,,,,,,0,0,0,0,0
+coedit-large,grammarly/coedit-large,,en,light,500,3.8445,10.0985,0.2636,1.7087,-1358.1818,61.0000,63.3570,423,98.5507,138,0,97.3684,76,,,,,,,,0,0,0,0,0

@@ -1,0 +1,40 @@
+{
+  "checkpoint": "baseline",
+  "counts": {
+    "broken_valid_numbers": 0,
+    "n_DAU": 0,
+    "n_KT": 0,
+    "n_MAT": 0,
+    "n_SO": 0,
+    "n_TACH": 0,
+    "n_clean_lines": 423,
+    "n_diacritic_pairs": null,
+    "n_number_lines": 138,
+    "n_term_occurrences": 76
+  },
+  "gold_file": "data/en_test.jsonl",
+  "gold_sha256": "f66d9193831c9c816727f69aad3d78406dea53dcbc09e74bb7935923496904b9",
+  "lang": "en",
+  "metrics": {
+    "cer": 0.002636498729686976,
+    "cer_improvement": 0.0,
+    "cer_source": 0.002636498729686976,
+    "clean_corrupted_rate": 0.0,
+    "diacritic_error_rate": null,
+    "fix_DAU": null,
+    "fix_KT": null,
+    "fix_MAT": null,
+    "fix_SO": null,
+    "fix_TACH": null,
+    "number_preservation": 0.9855072463768116,
+    "term_preservation": 1.0,
+    "wer": 0.01708743842364532,
+    "wer_source": 0.01708743842364532,
+    "worse_rate": 0.0
+  },
+  "model": "baseline",
+  "n_lines": 500,
+  "noise": "light",
+  "pred_file": "results/predictions/baseline_en_light.jsonl",
+  "prompt_variant": ""
+}
