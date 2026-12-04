@@ -1,0 +1,50 @@
+{
+  "timestamp_utc": "2026-12-04T16:07:51.726088+00:00",
+  "model_id": "bmd1905/vietnamese-correction-v2",
+  "dtype": "torch.float16",
+  "gpu": "NVIDIA GeForce RTX 2060",
+  "torch_version": "2.5.1+cu121",
+  "transformers_version": "4.57.6",
+  "data_path": "data\\vi_test.jsonl",
+  "lang": "vi",
+  "noise": "light",
+  "split": "test",
+  "seed": 42,
+  "decoding": "greedy",
+  "max_new_tokens": 256,
+  "max_input_length": 512,
+  "batch_size": 16,
+  "dry_run": false,
+  "total_lines": 1000,
+  "processed_this_run": 1000,
+  "resumed_lines": 0,
+  "empty_prediction_count": 0,
+  "unchanged_count": 234,
+  "truncated_input_count": 0,
+  "unk_line_count": 41,
+  "unk_examples": [
+    {
+      "source": "Ban Tổng Giám đốc Công ty Cổ phần Dược phẩm Imexpharm (“Công ty”) trình bày báo cáo",
+      "unk_chars": []
+    },
+    {
+      "source": "khỏe vò dược mỹ phẩm.",
+      "unk_chars": []
+    },
+    {
+      "source": "phúc lợi cho nhân viên của Tập đoàn theo chính sách khen thưởng và phúc lợi của Tập đoùòn.",
+      "unk_chars": []
+    },
+    {
+      "source": "(ii) 15.000.000 cổ phiều của Công ty Cổ phần Thủy điện Vĩnh Sơn - Sông Hinh thuộc sở hữu của Nhóm Công ty được dùng để làm tài sản",
+      "unk_chars": []
+    },
+    {
+      "source": "Tiền lãi được ghi nhận trên cơ sở thời gian và lãi suất thực tế từng kỳ khi thỏa mãn đồng",
+      "unk_chars": []
+    }
+  ],
+  "elapsed_sec": 25.17,
+  "sec_per_line": 0.0252,
+  "output_path": "results\\predictions\\vietnamese-correction-v2_vi_light.jsonl"
+}

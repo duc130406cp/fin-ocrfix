@@ -1,0 +1,40 @@
+{
+  "checkpoint": "bmd1905/vietnamese-correction-v2",
+  "counts": {
+    "broken_valid_numbers": 0,
+    "n_DAU": 0,
+    "n_KT": 0,
+    "n_MAT": 0,
+    "n_SO": 0,
+    "n_TACH": 0,
+    "n_clean_lines": 556,
+    "n_diacritic_pairs": 16407,
+    "n_number_lines": 200,
+    "n_term_occurrences": 181
+  },
+  "gold_file": "data/vi_test.jsonl",
+  "gold_sha256": "c7f6a0f2da41439f384272a8106b73abbdec535516c4a7185b442079958ade33",
+  "lang": "vi",
+  "metrics": {
+    "cer": 0.025390929398929816,
+    "cer_improvement": -0.9433399602385686,
+    "cer_source": 0.013065613798119383,
+    "clean_corrupted_rate": 0.7266187050359713,
+    "diacritic_error_rate": 0.009020540013408912,
+    "fix_DAU": null,
+    "fix_KT": null,
+    "fix_MAT": null,
+    "fix_SO": null,
+    "fix_TACH": null,
+    "number_preservation": 0.88,
+    "term_preservation": 0.9005524861878453,
+    "wer": 0.08624087168192883,
+    "wer_source": 0.05592905992813261,
+    "worse_rate": 0.611
+  },
+  "model": "vietnamese-correction-v2",
+  "n_lines": 1000,
+  "noise": "light",
+  "pred_file": "results/predictions/vietnamese-correction-v2_vi_light.jsonl",
+  "prompt_variant": ""
+}

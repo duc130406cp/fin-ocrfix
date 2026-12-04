@@ -96,7 +96,8 @@ fin-ocrfix/
 │   ├── run_llm.py               # Inference Qwen3.5 (R4)
 │   ├── metrics.py               # Metric đánh giá (R5)
 │   ├── evaluate.py              # Chấm predictions và xuất summary.csv (R5)
-│   └── analyze.py               # Vẽ biểu đồ RQ1–RQ4 & phân tích lỗi (R3)
+│   ├── analyze.py               # Vẽ biểu đồ RQ1–RQ4 & phân tích lỗi (R3)
+│   └── demo.py                  # Demo Gradio so sánh mô hình (R2)
 ├── tests/
 │   ├── test_download_sources.py
 │   ├── test_build_dataset.py
@@ -107,7 +108,8 @@ fin-ocrfix/
 │   ├── test_terms_csv.py
 │   ├── test_metrics.py
 │   ├── test_evaluate.py
-│   └── test_analyze.py
+│   ├── test_analyze.py
+│   └── test_demo.py
 ├── requirements.txt
 └── requirements-r1.txt          # Phiên bản kiểm chứng cho pipeline R1
 ```

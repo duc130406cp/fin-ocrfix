@@ -1,0 +1,57 @@
+{
+  "timestamp_utc": "2026-12-04T16:07:26.457898+00:00",
+  "model_id": "bmd1905/vietnamese-correction-v2",
+  "dtype": "torch.float16",
+  "gpu": "NVIDIA GeForce RTX 2060",
+  "torch_version": "2.5.1+cu121",
+  "transformers_version": "4.57.6",
+  "data_path": "data\\vi_test.jsonl",
+  "lang": "vi",
+  "noise": "heavy",
+  "split": "test",
+  "seed": 42,
+  "decoding": "greedy",
+  "max_new_tokens": 256,
+  "max_input_length": 512,
+  "batch_size": 16,
+  "dry_run": false,
+  "total_lines": 1000,
+  "processed_this_run": 1000,
+  "resumed_lines": 0,
+  "empty_prediction_count": 3,
+  "unchanged_count": 128,
+  "truncated_input_count": 0,
+  "unk_line_count": 99,
+  "unk_examples": [
+    {
+      "source": "giá trị ghì số của các khoảä mục tài sốn vò nợ phải trổ cho mục đích bớo cóo-töï chính vò giá trị sử dụng,",
+      "unk_chars": [
+        "ä",
+        "ö"
+      ]
+    },
+    {
+      "source": "Các khỏản tiền thuê theo hợp đông (huế hoạt độn được hạch toôn-vòo báo cóo kết quố hoợt động kịnh doonh:",
+      "unk_chars": []
+    },
+    {
+      "source": "Doanh thu bán hàng được ghỉ nhận.trong báo cáo kết quả höạt động kinh doanh hợp nhất khi.phầu lớn rủi ro và lợi.ích gắn liền với quyền sở hữu sản phẩm hoặc",
+      "unk_chars": [
+        "ö"
+      ]
+    },
+    {
+      "source": "đầu, bảo cóo tôi chính hợp nhốt bao gồm phần mà Tộp 'đoàn được hưởng trọng lôi höặe lỗ dủa các",
+      "unk_chars": [
+        "ö"
+      ]
+    },
+    {
+      "source": "lIộ t5 QG0.080 cŠ phẫu của Công ty Cá phần Thủy điện Vĩnh Sơn - Eêisg Hịnh thuốc sở hữu củà Nhdcf?Cổng ty được dúg| để làn tôi sả:",
+      "unk_chars": []
+    }
+  ],
+  "elapsed_sec": 27.63,
+  "sec_per_line": 0.0276,
+  "output_path": "results\\predictions\\vietnamese-correction-v2_vi_heavy.jsonl"
+}
