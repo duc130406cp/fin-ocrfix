@@ -1,0 +1,311 @@
+{
+  "improved_exact": [
+    {
+      "id": "en_cf0ae2d0e9ee9f3e_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "IMP_2024_BCTN_EN",
+      "page": 107,
+      "has_number": true,
+      "error_types": [],
+      "source": "years from 2024 to 2026 and allocated based on the respective allocation ratio of each’ year. According to Article 1,",
+      "target": "years from 2024 to 2026 and allocated based on the respective allocation ratio of each year. According to Article 1,",
+      "source_cer_pct": 0.86,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "years from 2024 to 2026 and allocated based on the respective allocation ratio of each year. According to Article 1,",
+          "cer_pct": 0.0
+        }
+      }
+    },
+    {
+      "id": "en_d2574251d0123778_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "HPG_2024_BCTN_EN",
+      "page": 130,
+      "has_number": true,
+      "error_types": [],
+      "source": "billion).of site clearance costs related tothe Northern National Highway 5 Project as presented iin Note 10.",
+      "target": "billion) of site clearance costs related to the Northern National Highway 5 Project as presented in Note 10.",
+      "source_cer_pct": 2.78,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "billion) of site clearance costs related to the Northern National Highway 5 Project as presented in Note 10.",
+          "cer_pct": 0.0
+        }
+      }
+    },
+    {
+      "id": "en_4f0ca454eb0016ee_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "SAB_2024_BCTN_EN",
+      "page": 100,
+      "has_number": true,
+      "error_types": [],
+      "source": "31. REVENUE FROM SALES OF GOODS. AND PROVISION oF SERVIGES",
+      "target": "31. REVENUE FROM SALES OF GOODS AND PROVISION OF SERVICES",
+      "source_cer_pct": 5.26,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "31. REVENUE FROM SALES OF GOODS AND PROVISION OF SERVICES",
+          "cer_pct": 0.0
+        }
+      }
+    },
+    {
+      "id": "en_8f27d4baa0aa51cd_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "SSI_2024_BCTN_EN",
+      "page": 108,
+      "has_number": false,
+      "error_types": [],
+      "source": "Deferted CIT arising from provision for impairment",
+      "target": "Deferred CIT arising from provision for impairment",
+      "source_cer_pct": 2.0,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "Deferred CIT arising from provision for impairment",
+          "cer_pct": 0.0
+        }
+      }
+    },
+    {
+      "id": "en_3887453a2fd73425_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "VCB_2024_BCTN_EN",
+      "page": 92,
+      "has_number": false,
+      "error_types": [],
+      "source": "Specific provision fos loans to customers",
+      "target": "Specific provision for loans to customers",
+      "source_cer_pct": 2.44,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "Specific provision for loans to customers",
+          "cer_pct": 0.0
+        }
+      }
+    }
+  ],
+  "number_corrupted": [
+    {
+      "id": "vi_1752e7335843b442_heavy",
+      "lang": "vi",
+      "noise": "heavy",
+      "doc_id": "IMP_2024_BCTN_VI",
+      "page": 91,
+      "has_number": true,
+      "error_types": [],
+      "source": "Đo tz84 wìhtoán số: 24-01-00593-25-1",
+      "target": "Báo cáo kiểm toán số: 24-01-00593-25-1",
+      "source_cer_pct": 28.95,
+      "predictions": {
+        "BARTpho-v2": {
+          "text": "Đo: TS84, ình toán số: 24-01-00593-25-1.",
+          "cer_pct": 34.21
+        },
+        "VN-Spell-Small": {
+          "text": "Đoạt 84 thì toán số: 24-01-005-25-1",
+          "cer_pct": 34.21
+        }
+      },
+      "note": "Làm hỏng số liệu đúng ở OCR bởi: VN-Spell-Small"
+    },
+    {
+      "id": "vi_35cb79f2803ab1c7_heavy",
+      "lang": "vi",
+      "noise": "heavy",
+      "doc_id": "DHG_2024_BCTN_VI",
+      "page": 77,
+      "has_number": true,
+      "error_types": [],
+      "source": "Việt Non. Ngoòi +a, Công ty;ôn có bạ mươi bốn (34) chị nfhỏnh pphên phối vẻ Hơi (21nhò máy tỏa lợc tới cóc tĩnh/Vhành;",
+      "target": "Việt Nam. Ngoài ra, Công ty còn có ba mươi bốn (34) chi nhánh phân phối và hai (2) nhà máy toạ lạc tại các tỉnh/thành",
+      "source_cer_pct": 23.08,
+      "predictions": {
+        "BARTpho-v2": {
+          "text": "Việt Non. Ngòi:, Công ty; ôn có bạ mươi bốn (34) chị nhỏnh lên phối vẻ; Hơi (21 nhò máy tỏa lợc tới cóc tĩnh/hành;.",
+          "cer_pct": 26.5
+        },
+        "VN-Spell-Small": {
+          "text": "Việt Nam.Ngòi +a, Công ty; ông có ba mươi bốn Rate chị nhỏnh phiền phối vẻ Hơi (21 nhò máy tỏa lợc tới cóc tĩnh/Vành;",
+          "cer_pct": 25.64
+        }
+      },
+      "note": "Làm hỏng số liệu đúng ở OCR bởi: VN-Spell-Small"
+    },
+    {
+      "id": "vi_66f505ac3a3ca2bd_heavy",
+      "lang": "vi",
+      "noise": "heavy",
+      "doc_id": "FPT_2024_BCTN_VI",
+      "page": 210,
+      "has_number": true,
+      "error_types": [],
+      "source": "* 2770 Main St, #108, Fiiscó, Texas'75033, USA",
+      "target": "• 2770 Main St, #108, Frisco, Texas 75033, USA",
+      "source_cer_pct": 8.7,
+      "predictions": {
+        "BARTpho-v2": {
+          "text": ": 2770 Main St, #108, Fiss có, Texas, 875033, USA.",
+          "cer_pct": 17.39
+        },
+        "VN-Spell-Small": {
+          "text": "* 2770 Main St, #108, Fiis có, Texas'75033, USA",
+          "cer_pct": 10.87
+        }
+      },
+      "note": "Làm hỏng số liệu đúng ở OCR bởi: BARTpho-v2"
+    },
+    {
+      "id": "vi_7e45624b72ef284a_heavy",
+      "lang": "vi",
+      "noise": "heavy",
+      "doc_id": "DHG_2024_BCTN_VI",
+      "page": 94,
+      "has_number": true,
+      "error_types": [],
+      "source": "920/202(/Q)HĐQƑ ngy Ì4 thông 7 ôm 2040, dự liến thúc hiện sou khi công tý hoàrrthònh Giel đoøn 1 V Uý",
+      "target": "020/2020/QĐ.HĐQT ngày 14 tháng 7 năm 2020, dự kiến thực hiện sau khi công ty hoàn thành Giai đoạn 1 và Uỷ",
+      "source_cer_pct": 22.86,
+      "predictions": {
+        "BARTpho-v2": {
+          "text": "920/202 (/Q)HĐQ ngày 4 thông 7 ôm 2040, dự kiến thúc hiện sau khi công tý ho thònh Giel đoung 1 V. Uý.",
+          "cer_pct": 22.86
+        },
+        "VN-Spell-Small": {
+          "text": "920/202(/QHĐQ)QH14 miệt 2040, dự kiến thúc hiện sau khi công ty hộthòng Giel đoái IV Uý",
+          "cer_pct": 37.14
+        }
+      },
+      "note": "Làm hỏng số liệu đúng ở OCR bởi: VN-Spell-Small"
+    },
+    {
+      "id": "vi_4e05977bc319f1af_heavy",
+      "lang": "vi",
+      "noise": "heavy",
+      "doc_id": "GMD_2024_BCTN_VI",
+      "page": 32,
+      "has_number": true,
+      "error_types": [],
+      "source": "IÍ. TĐẦN CẢNH HOẠT ĐỘNG GEMADEPT 2024 :(7iếp treo)",
+      "target": "II. TOÀN CẢNH HOẠT ĐỘNG GEMADEPT 2024 (Tiếp theo)",
+      "source_cer_pct": 12.24,
+      "predictions": {
+        "BARTpho-v2": {
+          "text": "I.Í. TĐẦM CẢNH HOẠT ĐỘNG GEMADEPT 20247 (tiếp treo).",
+          "cer_pct": 18.37
+        },
+        "VN-Spell-Small": {
+          "text": "Ít.TẦN CẢNH HOẠT ĐỘNG GEMADEPT 20247 tiếp treo)",
+          "cer_pct": 18.37
+        }
+      },
+      "note": "Làm hỏng số liệu đúng ở OCR bởi: BARTpho-v2, VN-Spell-Small"
+    }
+  ],
+  "clean_line_corrupted": [
+    {
+      "id": "en_cb318c37cac1e902_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "FPT_2024_BCTN_EN",
+      "page": 190,
+      "has_number": false,
+      "error_types": [],
+      "source": "of fair value of subsidiaries",
+      "target": "of fair value of subsidiaries",
+      "source_cer_pct": 0.0,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "Of fair value of subsidiaries",
+          "cer_pct": 3.45
+        }
+      },
+      "note": "Sửa sai dòng vốn đã đúng bởi: CoEdIT-Large"
+    },
+    {
+      "id": "en_758135ecbf6d79e7_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "HPG_2024_BCTN_EN",
+      "page": 155,
+      "has_number": false,
+      "error_types": [],
+      "source": "Members of Board of Directors",
+      "target": "Members of Board of Directors",
+      "source_cer_pct": 0.0,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "Members of the Board of Directors",
+          "cer_pct": 13.79
+        }
+      },
+      "note": "Sửa sai dòng vốn đã đúng bởi: CoEdIT-Large"
+    },
+    {
+      "id": "en_2e49ede30af718ec_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "SAB_2024_BCTN_EN",
+      "page": 97,
+      "has_number": true,
+      "error_types": [],
+      "source": "26. CHANGES IN OWNERS’ EQUITY",
+      "target": "26. CHANGES IN OWNERS’ EQUITY",
+      "source_cer_pct": 0.0,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "26. CHANGES IN OWNERS' EQUITY",
+          "cer_pct": 3.45
+        }
+      },
+      "note": "Sửa sai dòng vốn đã đúng bởi: CoEdIT-Large"
+    },
+    {
+      "id": "en_c96fd4e49c0d0c62_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "FPT_2024_BCTN_EN",
+      "page": 168,
+      "has_number": false,
+      "error_types": [],
+      "source": "Cost of goods sold and cost of services rendered are cost of finished goods, merchandise,",
+      "target": "Cost of goods sold and cost of services rendered are cost of finished goods, merchandise,",
+      "source_cer_pct": 0.0,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "The cost of goods sold and the cost of services rendered are the cost of finished goods, merchandise,",
+          "cer_pct": 14.61
+        }
+      },
+      "note": "Sửa sai dòng vốn đã đúng bởi: CoEdIT-Large"
+    },
+    {
+      "id": "en_ea9294f0713aeb99_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "VCB_2024_BCTN_EN",
+      "page": 91,
+      "has_number": false,
+      "error_types": [],
+      "source": "Losses on trading of foreign currencies",
+      "target": "Losses on trading of foreign currencies",
+      "source_cer_pct": 0.0,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "Losses on the trading of foreign currencies",
+          "cer_pct": 10.26
+        }
+      },
+      "note": "Sửa sai dòng vốn đã đúng bởi: CoEdIT-Large"
+    }
+  ],
+  "rq4_strict_saves_number": [],
+  "en_coedit_vs_llm": [],
+  "by_error_label": []
+}
