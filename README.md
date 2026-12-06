@@ -71,8 +71,10 @@ fin-ocrfix/
 ├── docs/
 │   ├── r1_dataset_notes.md      # Ghi chú pipeline dữ liệu R1
 │   ├── r1_data_stats.md         # Bảng thống kê mô tả dữ liệu cho data.tex
+│   ├── r1_report_draft.md       # Bản nháp báo cáo phần R1 (data.tex)
 │   ├── r2_bartpho_notes.md      # Ghi chú 2 checkpoint BARTpho (R2)
 │   ├── r3_coedit_notes.md       # Ghi chú CoEdIT, baseline và phân tích R3
+│   ├── r3_report_draft.md       # Bản nháp báo cáo phần R3
 │   └── r4_qwen_notes.md         # Ghi chú Qwen3.5 và prompt R4
 ├── notebooks/
 │   ├── r2_run_all.ipynb
