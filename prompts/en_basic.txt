@@ -9,8 +9,8 @@ Examples:
 OCR line: Business combinations are accounted for.using the aéquisition method as at the acquisition date, which is the date on:which control is.transferred to the Group.
 Corrected line: Business combinations are accounted for using the acquisition method as at the acquisition date, which is the date on which control is transferred to the Group.
 
-OCR line: Profit after tax reached VND 1,25O billion, up l5% year on year
-Corrected line: Profit after tax reached VND 1,250 billion, up 15% year on year
+OCR line: of Shareholders,’in the second, phase of 2024, the\Compaty paid:70% of tHe vatlable honus based on the EBITDA
+Corrected line: of Shareholders, in the second phase of 2024, the Company paid 70% of the variable bonus based on the EBITDA
 
 OCR line: Cash comprises cash balances, cash in transit and call deposits. Cash equivalents are short-term highly liquid investments that are readily convertible to
 Corrected line: Cash comprises cash balances, cash in transit and call deposits. Cash equivalents are short-term highly liquid investments that are readily convertible to

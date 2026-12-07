@@ -307,5 +307,242 @@
   ],
   "rq4_strict_saves_number": [],
   "en_coedit_vs_llm": [],
-  "by_error_label": []
+  "by_error_label": [
+    {
+      "id": "en_ad54a7b62cd44841_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "GMD_2024_BCTN_EN",
+      "page": 54,
+      "has_number": false,
+      "error_types": [
+        "KT",
+        "MAT"
+      ],
+      "source": "{b) Other shinpirig lines are not left out of the \"Game\".",
+      "target": "(b) Other shipping lines are not left out of the \"Game\":",
+      "source_cer_pct": 8.93,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "b) Other Shinpirig lines are not left out of the \"Game.\"",
+          "cer_pct": 12.5
+        }
+      },
+      "highlight_label": "KT"
+    },
+    {
+      "id": "en_3421e21599be98c1_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "DHG_2024_BCTN_EN",
+      "page": 97,
+      "has_number": false,
+      "error_types": [
+        "KT",
+        "MAT"
+      ],
+      "source": "ete.), Asia Gapan, China. india,",
+      "target": "etc.), Asia (Japan, China, India,",
+      "source_cer_pct": 15.15,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "ete.), Asia: Gapan, China. India,",
+          "cer_pct": 15.15
+        }
+      },
+      "highlight_label": "KT"
+    },
+    {
+      "id": "en_f8371602175580ca_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "DHG_2024_BCTN_EN",
+      "page": 95,
+      "has_number": true,
+      "error_types": [
+        "KT",
+        "SO",
+        "TACH",
+        "MAT"
+      ],
+      "source": "No. 228:ui Thi xuse Street. Le Thanh Ngfii Wied.",
+      "target": "No. 229, Bui Thi Xuan Street, Le Thanh Nghi Ward,",
+      "source_cer_pct": 26.53,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "No. 228, ui Thi xuse Street. Le Thanh Ngfii Wied.",
+          "cer_pct": 22.45
+        }
+      },
+      "highlight_label": "SO"
+    },
+    {
+      "id": "en_9a5d46cb031f12db_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "SAB_2024_BCTN_EN",
+      "page": 105,
+      "has_number": true,
+      "error_types": [
+        "KT",
+        "SO",
+        "MAT"
+      ],
+      "source": "08 3 January 2035, the Compariy ‘acquired additional 37,814,900: shares of Soigon Binh Tay Beer Group. ot Steck",
+      "target": "On 3 January 2025, the Company acquired additional 37,814,900 shares of Saigon Binh Tay Beer Group Joint Stock",
+      "source_cer_pct": 11.82,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "08 3 January 2035, the Compariy acquired an additional 37,814,900 shares of Soigon Binh Tay Beer Group. ot Steck",
+          "cer_pct": 12.73
+        }
+      },
+      "highlight_label": "SO"
+    },
+    {
+      "id": "en_d67e6cf0f757dc3c_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "VCB_2024_BCTN_EN",
+      "page": 99,
+      "has_number": false,
+      "error_types": [
+        "KT",
+        "MAT"
+      ],
+      "source": "consolidated ahd ieparate staternent of financiel pasition of Vietcariibank ia order to rraxinnize |",
+      "target": "consolidated and separate statement of financial position of Vietcombank in order to maximize",
+      "source_cer_pct": 18.28,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "Consolidated ahd ieparate staternent of financial Pasition of Vietcariibank ia order to rraxinnize |",
+          "cer_pct": 19.35
+        }
+      },
+      "highlight_label": "MAT"
+    },
+    {
+      "id": "en_8b4edaf765a346f8_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "SSI_2024_BCTN_EN",
+      "page": 109,
+      "has_number": false,
+      "error_types": [
+        "KT",
+        "TACH",
+        "MAT"
+      ],
+      "source": "Potenkict dilutive ‘ordinary shores ord converted into ordinary shores. Potential dilstive cidiriary shared ofe aizumed'té be.",
+      "target": "potential dilutive ordinary shares are converted into ordinary shares. Potential dilutive ordinary shares are assumed to be",
+      "source_cer_pct": 17.89,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "Potenkict dilutive 'ordinary shores ord converted into ordinary shores. Potential dilstive cidiriary shared ofe aizumed'té be.",
+          "cer_pct": 17.89
+        }
+      },
+      "highlight_label": "TACH"
+    },
+    {
+      "id": "en_2c9263bf2941b4b6_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "HPG_2024_BCTN_EN",
+      "page": 120,
+      "has_number": true,
+      "error_types": [
+        "MAT"
+      ],
+      "source": "3.13 “Trade and other payables",
+      "target": "3.13 Trade and other payables",
+      "source_cer_pct": 3.45,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "3.13 \"Trade and other payables",
+          "cer_pct": 3.45
+        }
+      },
+      "highlight_label": "MAT"
+    },
+    {
+      "id": "en_ac5f3d995ac92e8c_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "HPG_2024_BCTN_EN",
+      "page": 123,
+      "has_number": false,
+      "error_types": [
+        "KT",
+        "TACH",
+        "MAT"
+      ],
+      "source": "the presentation of diluted earnings per share is:not applicable.",
+      "target": "the presentation of diluted earnings per share is not applicable.",
+      "source_cer_pct": 1.54,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "The presentation of diluted earnings per share is not applicable.",
+          "cer_pct": 1.54
+        }
+      },
+      "highlight_label": "TACH"
+    },
+    {
+      "id": "vi_11ccb3dce23200ef_heavy",
+      "lang": "vi",
+      "noise": "heavy",
+      "doc_id": "VCB_2024_BCTN_VI",
+      "page": 65,
+      "has_number": false,
+      "error_types": [
+        "DAU",
+        "KT",
+        "SO",
+        "TACH",
+        "MAT"
+      ],
+      "source": "hợp È/, tại bất ký thời điểm nào và*c0rg tầm bảo rằng các sổ sách:",
+      "target": "hợp lý, tại bất kỳ thời điểm nào và cũng đảm bảo rằng các sổ sách",
+      "source_cer_pct": 13.85,
+      "predictions": {
+        "BARTpho-v2": {
+          "text": "hợp lệ/, tại bất kỳ thời điểm nào và/c0g tầm bảo rằng các sổ sách:",
+          "cer_pct": 12.31
+        },
+        "VN-Spell-Small": {
+          "text": "hợp Ép/, tại bất kỳ thời điểm nào và*công tầm bảo rằng các sổ sách:",
+          "cer_pct": 12.31
+        }
+      },
+      "highlight_label": "DAU"
+    },
+    {
+      "id": "vi_6413ac4ba3994434_heavy",
+      "lang": "vi",
+      "noise": "heavy",
+      "doc_id": "DHG_2024_BCTN_VI",
+      "page": 81,
+      "has_number": false,
+      "error_types": [
+        "DAU",
+        "KT",
+        "MAT"
+      ],
+      "source": "vẻ phải thù khóc. sọu khi cấp trữ các kếibót dự phòng được lập cho cóc khoản phải thụ khó đột",
+      "target": "và phải thu khác, sau khi cấn trừ các khoản dự phòng được lập cho các khoản phải thu khó đòi.",
+      "source_cer_pct": 18.28,
+      "predictions": {
+        "BARTpho-v2": {
+          "text": "vẻ phải thù khóc. Sau khi cấp trữ, các kế biót dự phòng được lập cho cóc khoản phải thụ khó đột.",
+          "cer_pct": 19.35
+        },
+        "VN-Spell-Small": {
+          "text": "vẻ phải thù khóc. sọu khi cấp trữ các kếi bót dự phòng được lập cho cóc khoản phải thụ khó đột",
+          "cer_pct": 19.35
+        }
+      },
+      "highlight_label": "DAU"
+    }
+  ]
 }

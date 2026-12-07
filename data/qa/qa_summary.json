@@ -1,0 +1,27 @@
+{
+  "n_lines": 100,
+  "rejected_both": 0,
+  "rejected_either": 0,
+  "rejection_rate_both": 0.0,
+  "rejection_rate_either": 0.0,
+  "exceeds_10pct_threshold": false,
+  "reject_agreement_rate": 1.0,
+  "reject_cohen_kappa": 1.0,
+  "label_exact_match_rate": 0.94,
+  "label_mean_jaccard": 0.9808,
+  "per_label_agreement": {
+    "DAU": 0.99,
+    "KT": 1.0,
+    "SO": 0.99,
+    "TACH": 0.98,
+    "MAT": 0.98
+  },
+  "per_label_cohen_kappa": {
+    "DAU": 0.9743,
+    "KT": 1.0,
+    "SO": 0.9543,
+    "TACH": 0.9452,
+    "MAT": 0.9587
+  },
+  "needs_adjudication_count": 6
+}

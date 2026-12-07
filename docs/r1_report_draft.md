@@ -75,11 +75,10 @@ Bộ dữ liệu gồm **1.600 dòng gốc** tương ứng **3.200 bản ghi** (
   - `text_matches_image`: **40/40 (100%)** — lớp text PDF khớp nguyên văn ảnh gốc, không gặp lỗi font hay mất dấu.
   - `crop_ok`: **40/40 (100%)**, `reject`: **0/40 (0%)** — không có dòng bị cắt mất chữ hay dính thêm dòng khác (ghi nhận 8/40 dòng có nét chân chữ dòng liền kề chạm nhẹ 1–2 px ở mép viền do khoảng cách dòng hẹp trong PDF gốc).
   - Phân bố lỗi trên 40 dòng R1 chấm: **15 dòng sạch** (`source == target`) và **25 dòng có lỗi OCR**, xuất hiện đầy đủ cả 5 nhóm lỗi (`DAU`: 11, `KT`: 22, `SO`: 4, `TACH`: 9, `MAT`: 15), bao gồm các lỗi số liệu tài chính nghiêm trọng như `4.4 triệu TEUs` → `3⁄4 triệu TEU<` hay `VND3,380,747,760,000` → `YN03,385,747.760'000`.
-- **Kết quả tổng hợp toàn nhóm 100 dòng (5 thành viên, 2 người/dòng):**
-  - `[TODO: Điền sau khi R2–R5 nộp đủ sheet_R2..R5.csv và chạy python src/r1_qa_and_stats.py aggregate-qa --qa_dir data/qa]`
-  - Tỷ lệ dòng bị loại (B2): `[TODO: rejected_either / 100 (%)]`
-  - Độ đồng thuận giữa 2 người gắn nhãn: Exact Match `[TODO]%`, Jaccard TB `[TODO]`, Cohen's $\kappa$ theo từng nhãn (`DAU`, `KT`, `SO`, `TACH`, `MAT`): `[TODO]`.
-  - Tần suất 5 nhãn lỗi sau khi chốt đồng thuận (`apply-labels`): `[TODO: n_DAU, n_KT, n_SO, n_TACH, n_MAT]`.
+- **Kết quả tổng hợp toàn nhóm 100 dòng (5 thành viên, 2 người/dòng, `data/qa/qa_summary.json`):**
+  - Tỷ lệ dòng bị loại (B2): **0/100 (0,0%)** (`rejected_either = 0`, `rejected_both = 0`, dưới ngưỡng kiểm soát 10%).
+  - Độ đồng thuận giữa 2 người gắn nhãn: Exact Match **94,0%**, Jaccard TB **0,9808**, Cohen's $\kappa$ theo từng nhãn: `DAU` **0,9743**, `KT` **1,0000**, `SO` **0,9543**, `TACH` **0,9452**, `MAT` **0,9587** (6 dòng bất đồng đã được chốt đồng thuận trong `data/qa/adjudication.csv`).
+  - Tần suất 5 nhãn lỗi sau khi chốt đồng thuận (`apply-labels`, 60 dòng VI + 40 dòng EN): `DAU`: **27**, `KT`: **58**, `SO`: **12**, `TACH`: **23**, `MAT`: **40**.
 
 ---
 

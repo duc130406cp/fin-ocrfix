@@ -108,5 +108,55 @@ _Chưa có mẫu phù hợp trong tập dữ liệu hiện tại._
 
 ## 6. Ví dụ minh hoạ theo 5 nhãn lỗi OCR (`DAU`, `KT`, `SO`, `TACH`, `MAT`)
 
-_Chưa có mẫu phù hợp trong tập dữ liệu hiện tại._
+### Ví dụ 1 — `en_ad54a7b62cd44841_heavy` (EN, nhiễu `heavy` | Nhãn: `KT,MAT` | Nhãn tiêu điểm: **`KT`**)
+- **Ground truth (`target`):** `(b) Other shipping lines are not left out of the "Game":`
+- **OCR gốc (`source`, CER=8.93%):** `{b) Other shinpirig lines are not left out of the "Game".`
+- **CoEdIT-Large (CER=12.5%):** `b) Other Shinpirig lines are not left out of the "Game."`
+
+### Ví dụ 2 — `en_3421e21599be98c1_heavy` (EN, nhiễu `heavy` | Nhãn: `KT,MAT` | Nhãn tiêu điểm: **`KT`**)
+- **Ground truth (`target`):** `etc.), Asia (Japan, China, India,`
+- **OCR gốc (`source`, CER=15.15%):** `ete.), Asia Gapan, China. india,`
+- **CoEdIT-Large (CER=15.15%):** `ete.), Asia: Gapan, China. India,`
+
+### Ví dụ 3 — `en_f8371602175580ca_heavy` (EN, nhiễu `heavy` | Nhãn: `KT,SO,TACH,MAT` | Nhãn tiêu điểm: **`SO`**)
+- **Ground truth (`target`):** `No. 229, Bui Thi Xuan Street, Le Thanh Nghi Ward,`
+- **OCR gốc (`source`, CER=26.53%):** `No. 228:ui Thi xuse Street. Le Thanh Ngfii Wied.`
+- **CoEdIT-Large (CER=22.45%):** `No. 228, ui Thi xuse Street. Le Thanh Ngfii Wied.`
+
+### Ví dụ 4 — `en_9a5d46cb031f12db_heavy` (EN, nhiễu `heavy` | Nhãn: `KT,SO,MAT` | Nhãn tiêu điểm: **`SO`**)
+- **Ground truth (`target`):** `On 3 January 2025, the Company acquired additional 37,814,900 shares of Saigon Binh Tay Beer Group Joint Stock`
+- **OCR gốc (`source`, CER=11.82%):** `08 3 January 2035, the Compariy ‘acquired additional 37,814,900: shares of Soigon Binh Tay Beer Group. ot Steck`
+- **CoEdIT-Large (CER=12.73%):** `08 3 January 2035, the Compariy acquired an additional 37,814,900 shares of Soigon Binh Tay Beer Group. ot Steck`
+
+### Ví dụ 5 — `en_d67e6cf0f757dc3c_heavy` (EN, nhiễu `heavy` | Nhãn: `KT,MAT` | Nhãn tiêu điểm: **`MAT`**)
+- **Ground truth (`target`):** `consolidated and separate statement of financial position of Vietcombank in order to maximize`
+- **OCR gốc (`source`, CER=18.28%):** `consolidated ahd ieparate staternent of financiel pasition of Vietcariibank ia order to rraxinnize |`
+- **CoEdIT-Large (CER=19.35%):** `Consolidated ahd ieparate staternent of financial Pasition of Vietcariibank ia order to rraxinnize |`
+
+### Ví dụ 6 — `en_8b4edaf765a346f8_heavy` (EN, nhiễu `heavy` | Nhãn: `KT,TACH,MAT` | Nhãn tiêu điểm: **`TACH`**)
+- **Ground truth (`target`):** `potential dilutive ordinary shares are converted into ordinary shares. Potential dilutive ordinary shares are assumed to be`
+- **OCR gốc (`source`, CER=17.89%):** `Potenkict dilutive ‘ordinary shores ord converted into ordinary shores. Potential dilstive cidiriary shared ofe aizumed'té be.`
+- **CoEdIT-Large (CER=17.89%):** `Potenkict dilutive 'ordinary shores ord converted into ordinary shores. Potential dilstive cidiriary shared ofe aizumed'té be.`
+
+### Ví dụ 7 — `en_2c9263bf2941b4b6_heavy` (EN, nhiễu `heavy` | Nhãn: `MAT` | Nhãn tiêu điểm: **`MAT`**)
+- **Ground truth (`target`):** `3.13 Trade and other payables`
+- **OCR gốc (`source`, CER=3.45%):** `3.13 “Trade and other payables`
+- **CoEdIT-Large (CER=3.45%):** `3.13 "Trade and other payables`
+
+### Ví dụ 8 — `en_ac5f3d995ac92e8c_heavy` (EN, nhiễu `heavy` | Nhãn: `KT,TACH,MAT` | Nhãn tiêu điểm: **`TACH`**)
+- **Ground truth (`target`):** `the presentation of diluted earnings per share is not applicable.`
+- **OCR gốc (`source`, CER=1.54%):** `the presentation of diluted earnings per share is:not applicable.`
+- **CoEdIT-Large (CER=1.54%):** `The presentation of diluted earnings per share is not applicable.`
+
+### Ví dụ 9 — `vi_11ccb3dce23200ef_heavy` (VI, nhiễu `heavy` | Nhãn: `DAU,KT,SO,TACH,MAT` | Nhãn tiêu điểm: **`DAU`**)
+- **Ground truth (`target`):** `hợp lý, tại bất kỳ thời điểm nào và cũng đảm bảo rằng các sổ sách`
+- **OCR gốc (`source`, CER=13.85%):** `hợp È/, tại bất ký thời điểm nào và*c0rg tầm bảo rằng các sổ sách:`
+- **BARTpho-v2 (CER=12.31%):** `hợp lệ/, tại bất kỳ thời điểm nào và/c0g tầm bảo rằng các sổ sách:`
+- **VN-Spell-Small (CER=12.31%):** `hợp Ép/, tại bất kỳ thời điểm nào và*công tầm bảo rằng các sổ sách:`
+
+### Ví dụ 10 — `vi_6413ac4ba3994434_heavy` (VI, nhiễu `heavy` | Nhãn: `DAU,KT,MAT` | Nhãn tiêu điểm: **`DAU`**)
+- **Ground truth (`target`):** `và phải thu khác, sau khi cấn trừ các khoản dự phòng được lập cho các khoản phải thu khó đòi.`
+- **OCR gốc (`source`, CER=18.28%):** `vẻ phải thù khóc. sọu khi cấp trữ các kếibót dự phòng được lập cho cóc khoản phải thụ khó đột`
+- **BARTpho-v2 (CER=19.35%):** `vẻ phải thù khóc. Sau khi cấp trữ, các kế biót dự phòng được lập cho cóc khoản phải thụ khó đột.`
+- **VN-Spell-Small (CER=19.35%):** `vẻ phải thù khóc. sọu khi cấp trữ các kếi bót dự phòng được lập cho cóc khoản phải thụ khó đột`
 

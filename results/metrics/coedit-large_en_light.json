@@ -3,7 +3,7 @@
   "counts": {
     "broken_valid_numbers": 0,
     "n_DAU": 0,
-    "n_KT": 0,
+    "n_KT": 4,
     "n_MAT": 0,
     "n_SO": 0,
     "n_TACH": 0,
@@ -13,7 +13,7 @@
     "n_term_occurrences": 76
   },
   "gold_file": "data/en_test.jsonl",
-  "gold_sha256": "f66d9193831c9c816727f69aad3d78406dea53dcbc09e74bb7935923496904b9",
+  "gold_sha256": "2265032a1b301c808c6a7d83ca42ee112a93b3a934c616c11fb7702c8f600909",
   "lang": "en",
   "metrics": {
     "cer": 0.03844494511289008,
@@ -22,7 +22,7 @@
     "clean_corrupted_rate": 0.6335697399527187,
     "diacritic_error_rate": null,
     "fix_DAU": null,
-    "fix_KT": null,
+    "fix_KT": 0.0,
     "fix_MAT": null,
     "fix_SO": null,
     "fix_TACH": null,

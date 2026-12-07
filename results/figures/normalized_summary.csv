@@ -1,11 +1,11 @@
 ﻿model,lang,noise,prompt_variant,cer,wer,cer_source,wer_source,cer_improvement,worse_rate,clean_corrupted_rate,number_preservation,broken_valid_numbers,term_preservation,diacritic_error_rate,fix_DAU,fix_KT,fix_SO,fix_TACH,fix_MAT,n_lines,n_DAU,n_KT,n_SO,n_TACH,n_MAT,model_key,model_display
-baseline,en,heavy,,9.1918,38.0542,9.1918,38.0542,0.0,0.0,0.0,68.1159,0,65.7895,,,,,,,500,0,0,0,0,0,baseline,Baseline (OCR gốc)
-coedit-large,en,heavy,,10.7066,35.2371,9.1918,38.0542,-16.4798,43.0,50.0,68.1159,0,72.3684,,,,,,,500,0,0,0,0,0,coedit-large,CoEdIT-Large
-baseline,en,light,,0.2636,1.7087,0.2636,1.7087,0.0,0.0,0.0,98.5507,0,100.0,,,,,,,500,0,0,0,0,0,baseline,Baseline (OCR gốc)
-coedit-large,en,light,,3.8445,10.0985,0.2636,1.7087,-1358.1818,61.0,63.357,98.5507,0,97.3684,,,,,,,500,0,0,0,0,0,coedit-large,CoEdIT-Large
-baseline,vi,heavy,,11.5084,38.3737,11.5084,38.3737,0.0,0.0,0.0,51.0,0,51.9337,14.7427,,,,,,1000,0,0,0,0,0,baseline,Baseline (OCR gốc)
-vietnamese-correction-v2,vi,heavy,,11.5681,33.3894,11.5084,38.3737,-0.5191,39.1,80.8824,50.0,2,61.8785,10.0624,,,,,,1000,0,0,0,0,0,bartpho-v2,BARTpho-v2
-vn-spell-correction-small,vi,heavy,,10.9149,31.0595,11.5084,38.3737,5.1574,24.2,10.2941,50.5,4,56.9061,7.5884,,,,,,1000,0,0,0,0,0,vn-spell-small,VN-Spell-Small
-baseline,vi,light,,1.3066,5.5929,1.3066,5.5929,0.0,0.0,0.0,88.0,0,85.6354,1.1936,,,,,,1000,0,0,0,0,0,baseline,Baseline (OCR gốc)
-vietnamese-correction-v2,vi,light,,2.5391,8.6241,1.3066,5.5929,-94.334,61.1,72.6619,88.0,0,90.0552,0.9021,,,,,,1000,0,0,0,0,0,bartpho-v2,BARTpho-v2
-vn-spell-correction-small,vi,light,,1.5092,4.6192,1.3066,5.5929,-15.507,15.2,9.8921,88.5,6,90.0552,0.7614,,,,,,1000,0,0,0,0,0,vn-spell-small,VN-Spell-Small
+baseline,en,heavy,,9.1918,38.0542,9.1918,38.0542,0.0,0.0,0.0,68.1159,0,65.7895,,,0.0,0.0,0.0,0.0,500,0,18,3,10,17,baseline,Baseline (OCR gốc)
+coedit-large,en,heavy,,10.7066,35.2371,9.1918,38.0542,-16.4798,43.0,50.0,68.1159,0,72.3684,,,0.0,0.0,0.0,0.0,500,0,18,3,10,17,coedit-large,CoEdIT-Large
+baseline,en,light,,0.2636,1.7087,0.2636,1.7087,0.0,0.0,0.0,98.5507,0,100.0,,,0.0,,,,500,0,4,0,0,0,baseline,Baseline (OCR gốc)
+coedit-large,en,light,,3.8445,10.0985,0.2636,1.7087,-1358.1818,61.0,63.357,98.5507,0,97.3684,,,0.0,,,,500,0,4,0,0,0,coedit-large,CoEdIT-Large
+baseline,vi,heavy,,11.5084,38.3737,11.5084,38.3737,0.0,0.0,0.0,51.0,0,51.9337,14.7427,0.0,0.0,0.0,0.0,0.0,1000,22,27,9,13,21,baseline,Baseline (OCR gốc)
+vietnamese-correction-v2,vi,heavy,,11.5681,33.3894,11.5084,38.3737,-0.5191,39.1,80.8824,50.0,2,61.8785,10.0624,4.5455,3.7037,0.0,7.6923,4.7619,1000,22,27,9,13,21,bartpho-v2,BARTpho-v2
+vn-spell-correction-small,vi,heavy,,10.9149,31.0595,11.5084,38.3737,5.1574,24.2,10.2941,50.5,4,56.9061,7.5884,0.0,0.0,0.0,0.0,0.0,1000,22,27,9,13,21,vn-spell-small,VN-Spell-Small
+baseline,vi,light,,1.3066,5.5929,1.3066,5.5929,0.0,0.0,0.0,88.0,0,85.6354,1.1936,0.0,0.0,,,0.0,1000,5,9,0,0,2,baseline,Baseline (OCR gốc)
+vietnamese-correction-v2,vi,light,,2.5391,8.6241,1.3066,5.5929,-94.334,61.1,72.6619,88.0,0,90.0552,0.9021,0.0,0.0,,,0.0,1000,5,9,0,0,2,bartpho-v2,BARTpho-v2
+vn-spell-correction-small,vi,light,,1.5092,4.6192,1.3066,5.5929,-15.507,15.2,9.8921,88.5,6,90.0552,0.7614,60.0,0.0,,,0.0,1000,5,9,0,0,2,vn-spell-small,VN-Spell-Small
