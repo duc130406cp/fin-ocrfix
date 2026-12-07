@@ -1,91 +1,131 @@
 {
   "improved_exact": [
     {
-      "id": "en_cf0ae2d0e9ee9f3e_heavy",
+      "id": "en_d4f8ed182332646c_heavy",
       "lang": "en",
       "noise": "heavy",
-      "doc_id": "IMP_2024_BCTN_EN",
-      "page": 107,
-      "has_number": true,
-      "error_types": [],
-      "source": "years from 2024 to 2026 and allocated based on the respective allocation ratio of each’ year. According to Article 1,",
-      "target": "years from 2024 to 2026 and allocated based on the respective allocation ratio of each year. According to Article 1,",
-      "source_cer_pct": 0.86,
-      "predictions": {
-        "CoEdIT-Large": {
-          "text": "years from 2024 to 2026 and allocated based on the respective allocation ratio of each year. According to Article 1,",
-          "cer_pct": 0.0
-        }
-      }
-    },
-    {
-      "id": "en_d2574251d0123778_heavy",
-      "lang": "en",
-      "noise": "heavy",
-      "doc_id": "HPG_2024_BCTN_EN",
-      "page": 130,
-      "has_number": true,
-      "error_types": [],
-      "source": "billion).of site clearance costs related tothe Northern National Highway 5 Project as presented iin Note 10.",
-      "target": "billion) of site clearance costs related to the Northern National Highway 5 Project as presented in Note 10.",
-      "source_cer_pct": 2.78,
-      "predictions": {
-        "CoEdIT-Large": {
-          "text": "billion) of site clearance costs related to the Northern National Highway 5 Project as presented in Note 10.",
-          "cer_pct": 0.0
-        }
-      }
-    },
-    {
-      "id": "en_4f0ca454eb0016ee_heavy",
-      "lang": "en",
-      "noise": "heavy",
-      "doc_id": "SAB_2024_BCTN_EN",
-      "page": 100,
-      "has_number": true,
-      "error_types": [],
-      "source": "31. REVENUE FROM SALES OF GOODS. AND PROVISION oF SERVIGES",
-      "target": "31. REVENUE FROM SALES OF GOODS AND PROVISION OF SERVICES",
-      "source_cer_pct": 5.26,
-      "predictions": {
-        "CoEdIT-Large": {
-          "text": "31. REVENUE FROM SALES OF GOODS AND PROVISION OF SERVICES",
-          "cer_pct": 0.0
-        }
-      }
-    },
-    {
-      "id": "en_8f27d4baa0aa51cd_heavy",
-      "lang": "en",
-      "noise": "heavy",
-      "doc_id": "SSI_2024_BCTN_EN",
-      "page": 108,
+      "doc_id": "REE_2024_BCTN_EN",
+      "page": 120,
       "has_number": false,
       "error_types": [],
-      "source": "Deferted CIT arising from provision for impairment",
-      "target": "Deferred CIT arising from provision for impairment",
-      "source_cer_pct": 2.0,
+      "source": "Construétion in progress represerits the:coéts of acquiring new assets that have ‘not yet been",
+      "target": "Construction in progress represents the costs of acquiring new assets that have not yet been",
+      "source_cer_pct": 6.52,
       "predictions": {
         "CoEdIT-Large": {
-          "text": "Deferred CIT arising from provision for impairment",
+          "text": "Construction in progress represerits the cost of acquiring new assets that have not yet been",
+          "cer_pct": 3.26
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "Construction in progress represents the costs of acquiring new assets that have not yet been",
+          "cer_pct": 0.0
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "Construction in progress represents the costs of acquiring new assets that have not yet been",
           "cer_pct": 0.0
         }
       }
     },
     {
-      "id": "en_3887453a2fd73425_heavy",
+      "id": "en_b671e3ea7af14c93_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "FPT_2024_BCTN_EN",
+      "page": 161,
+      "has_number": false,
+      "error_types": [],
+      "source": "Provision.is made, when necessary, for obsolete, slow-moving and defective inventory",
+      "target": "Provision is made, when necessary, for obsolete, slow-moving and defective inventory",
+      "source_cer_pct": 1.19,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "Provisions are made, when necessary, for obsolete, slow-moving, and defective inventory.",
+          "cer_pct": 7.14
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "Provision is made, when necessary, for obsolete, slow-moving and defective inventory",
+          "cer_pct": 0.0
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "Provision is made, when necessary, for obsolete, slow-moving and defective inventory",
+          "cer_pct": 0.0
+        }
+      }
+    },
+    {
+      "id": "en_864f3452a7d4e7fe_heavy",
       "lang": "en",
       "noise": "heavy",
       "doc_id": "VCB_2024_BCTN_EN",
-      "page": 92,
-      "has_number": false,
+      "page": 84,
+      "has_number": true,
       "error_types": [],
-      "source": "Specific provision fos loans to customers",
-      "target": "Specific provision for loans to customers",
-      "source_cer_pct": 2.44,
+      "source": "12. Capital. contributions,.long-term investments",
+      "target": "12. Capital contributions, long-term investments",
+      "source_cer_pct": 4.17,
       "predictions": {
         "CoEdIT-Large": {
-          "text": "Specific provision for loans to customers",
+          "text": "12. Capital. contributions, and long-term investments",
+          "cer_pct": 10.42
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "12. Capital. contributions, long-term investments",
+          "cer_pct": 2.08
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "12. Capital contributions, long-term investments",
+          "cer_pct": 0.0
+        }
+      }
+    },
+    {
+      "id": "en_ef01d257dc958c2d_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "HPG_2024_BCTN_EN",
+      "page": 123,
+      "has_number": false,
+      "error_types": [],
+      "source": "are included. as an‘intéegral part of the current year financial statements and are intended to, be read: only in relation.to the amounts and other disclosures",
+      "target": "are included as an integral part of the current year financial statements and are intended to be read only in relation to the amounts and other disclosures",
+      "source_cer_pct": 3.87,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "are included. as an'intéegral part of the current year financial statements and are intended to be read only in relation to the amounts and other disclosures",
+          "cer_pct": 1.94
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "are included as an integral part of the current year financial statements and are intended to be read only in relation to the amounts and other disclosures",
+          "cer_pct": 0.0
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "are included as an integral part of the current year financial statements and are intended to be read only in relation to the amounts and other disclosures",
+          "cer_pct": 0.0
+        }
+      }
+    },
+    {
+      "id": "en_16adb3c7fff41bab_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "REE_2024_BCTN_EN",
+      "page": 153,
+      "has_number": false,
+      "error_types": [],
+      "source": "The cuirent tax payable is based.on taxable profit for thé year. The taxable profit of the Grotip for the year differs",
+      "target": "The current tax payable is based on taxable profit for the year. The taxable profit of the Group for the year differs",
+      "source_cer_pct": 4.27,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "The cuirent tax payable is based on taxable profit for the year. The taxable profit of the Grotip for the year differs.",
+          "cer_pct": 3.42
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "The current tax payable is based on taxable profit for the year. The taxable profit of the Group for the year differs",
+          "cer_pct": 0.0
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "The current tax payable is based on taxable profit for the year. The taxable profit of the Group for the year differs",
           "cer_pct": 0.0
         }
       }
@@ -93,119 +133,139 @@
   ],
   "number_corrupted": [
     {
-      "id": "vi_1752e7335843b442_heavy",
-      "lang": "vi",
+      "id": "en_dedc5909b96fe418_heavy",
+      "lang": "en",
       "noise": "heavy",
-      "doc_id": "IMP_2024_BCTN_VI",
-      "page": 91,
+      "doc_id": "SAB_2024_BCTN_EN",
+      "page": 87,
       "has_number": true,
       "error_types": [],
-      "source": "Đo tz84 wìhtoán số: 24-01-00593-25-1",
-      "target": "Báo cáo kiểm toán số: 24-01-00593-25-1",
-      "source_cer_pct": 28.95,
+      "source": "ingluded ia inventories 98 at 31 December 2024 was VND64,309 milion (1/1/2024: VND75,580 cemon of.",
+      "target": "Included in inventories as at 31 December 2024 was VND64,309 million (1/1/2024: VND75,580 million) of",
+      "source_cer_pct": 12.87,
       "predictions": {
-        "BARTpho-v2": {
-          "text": "Đo: TS84, ình toán số: 24-01-00593-25-1.",
-          "cer_pct": 34.21
+        "CoEdIT-Large": {
+          "text": "Involved ia inventories 98 at 31 December 2024 was VND64,309 milion (1/1/2024) and VND75,580 cemon of.",
+          "cer_pct": 19.8
         },
-        "VN-Spell-Small": {
-          "text": "Đoạt 84 thì toán số: 24-01-005-25-1",
-          "cer_pct": 34.21
+        "Qwen3.5-2B (basic)": {
+          "text": "Included in inventories at 31 December 2024 was VND64,309 million (1/1/2024: VND75,580,000 of",
+          "cer_pct": 11.88
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "Included in inventories at 31 December 2024 was VND64,309 million (1/1/2024: VND75,580 million of.",
+          "cer_pct": 4.95
         }
       },
-      "note": "Làm hỏng số liệu đúng ở OCR bởi: VN-Spell-Small"
+      "note": "Làm hỏng số liệu đúng ở OCR bởi: Qwen3.5-2B (basic)"
     },
     {
-      "id": "vi_35cb79f2803ab1c7_heavy",
-      "lang": "vi",
+      "id": "en_ed7521422cb65db8_heavy",
+      "lang": "en",
       "noise": "heavy",
-      "doc_id": "DHG_2024_BCTN_VI",
-      "page": 77,
+      "doc_id": "SAB_2024_BCTN_EN",
+      "page": 89,
       "has_number": true,
       "error_types": [],
-      "source": "Việt Non. Ngoòi +a, Công ty;ôn có bạ mươi bốn (34) chị nfhỏnh pphên phối vẻ Hơi (21nhò máy tỏa lợc tới cóc tĩnh/Vhành;",
-      "target": "Việt Nam. Ngoài ra, Công ty còn có ba mươi bốn (34) chi nhánh phân phối và hai (2) nhà máy toạ lạc tại các tỉnh/thành",
-      "source_cer_pct": 23.08,
+      "source": "We nertormed bysépfenantonivos 6th Ministiy of industry ahd cde and tho Minisry of Frianew én'30 Aprii908, whe iss the reset on",
+      "target": "was performed by representatives of the Ministry of Industry and Trade and the Ministry of Finance on 30 April 2008, who issued the report on",
+      "source_cer_pct": 30.5,
       "predictions": {
-        "BARTpho-v2": {
-          "text": "Việt Non. Ngòi:, Công ty; ôn có bạ mươi bốn (34) chị nhỏnh lên phối vẻ; Hơi (21 nhò máy tỏa lợc tới cóc tĩnh/hành;.",
-          "cer_pct": 26.5
+        "CoEdIT-Large": {
+          "text": "We nertormed bysépfenantonivos 6th Ministiy of industry ahd cde and tho Ministry of Frianew én'30 Aprii908, where iss the reset on",
+          "cer_pct": 31.21
         },
-        "VN-Spell-Small": {
-          "text": "Việt Nam.Ngòi +a, Công ty; ông có ba mươi bốn Rate chị nhỏnh phiền phối vẻ Hơi (21 nhò máy tỏa lợc tới cóc tĩnh/Vành;",
-          "cer_pct": 25.64
+        "Qwen3.5-2B (basic)": {
+          "text": "We notified the Ministry of Industry and Commerce and the Ministry of Foreign Affairs in 2008, which is the reset on",
+          "cer_pct": 43.97
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "We notified the Ministry of Industry and Commerce and the Ministry of Foreign Affairs in 2010 on April 2010, which is the reset on",
+          "cer_pct": 47.52
         }
       },
-      "note": "Làm hỏng số liệu đúng ở OCR bởi: VN-Spell-Small"
+      "note": "Làm hỏng số liệu đúng ở OCR bởi: Qwen3.5-2B (basic), Qwen3.5-2B (strict)"
     },
     {
-      "id": "vi_66f505ac3a3ca2bd_heavy",
-      "lang": "vi",
+      "id": "en_3bbda7dd20e67e4e_heavy",
+      "lang": "en",
       "noise": "heavy",
-      "doc_id": "FPT_2024_BCTN_VI",
-      "page": 210,
+      "doc_id": "SAB_2024_BCTN_EN",
+      "page": 86,
       "has_number": true,
       "error_types": [],
-      "source": "* 2770 Main St, #108, Fiiscó, Texas'75033, USA",
-      "target": "• 2770 Main St, #108, Frisco, Texas 75033, USA",
-      "source_cer_pct": 8.7,
+      "source": "10. ALLOWANCE FOR DOUBTFUL pEBTS",
+      "target": "10. ALLOWANCE FOR DOUBTFUL DEBTS",
+      "source_cer_pct": 3.12,
       "predictions": {
-        "BARTpho-v2": {
-          "text": ": 2770 Main St, #108, Fiss có, Texas, 875033, USA.",
-          "cer_pct": 17.39
+        "CoEdIT-Large": {
+          "text": "10. ALLOWANCE FOR DOUBTFUL PEPETTS",
+          "cer_pct": 12.5
         },
-        "VN-Spell-Small": {
-          "text": "* 2770 Main St, #108, Fiis có, Texas'75033, USA",
-          "cer_pct": 10.87
+        "Qwen3.5-2B (basic)": {
+          "text": "ALLOWANCE FOR DOUBTFUL PROVISIONS",
+          "cer_pct": 40.62
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "ALLOWANCE FOR DOUBTFUL PROBLEMS",
+          "cer_pct": 31.25
         }
       },
-      "note": "Làm hỏng số liệu đúng ở OCR bởi: BARTpho-v2"
+      "note": "Làm hỏng số liệu đúng ở OCR bởi: Qwen3.5-2B (basic), Qwen3.5-2B (strict)"
     },
     {
-      "id": "vi_7e45624b72ef284a_heavy",
-      "lang": "vi",
-      "noise": "heavy",
-      "doc_id": "DHG_2024_BCTN_VI",
-      "page": 94,
+      "id": "en_5cbc132fa7a791c0_light",
+      "lang": "en",
+      "noise": "light",
+      "doc_id": "GMD_2024_BCTN_EN",
+      "page": 34,
       "has_number": true,
       "error_types": [],
-      "source": "920/202(/Q)HĐQƑ ngy Ì4 thông 7 ôm 2040, dự liến thúc hiện sou khi công tý hoàrrthònh Giel đoøn 1 V Uý",
-      "target": "020/2020/QĐ.HĐQT ngày 14 tháng 7 năm 2020, dự kiến thực hiện sau khi công ty hoàn thành Giai đoạn 1 và Uỷ",
-      "source_cer_pct": 22.86,
+      "source": "31, 2023, mainly due to an increase in long-term debt. The Debt-to-Equity ratio was 0.3 at the end of 2024.",
+      "target": "31, 2023, mainly due to an increase in long-term debt. The Debt-to-Equity ratio was 0.3 at the end of 2024.",
+      "source_cer_pct": 0.0,
       "predictions": {
-        "BARTpho-v2": {
-          "text": "920/202 (/Q)HĐQ ngày 4 thông 7 ôm 2040, dự kiến thúc hiện sau khi công tý ho thònh Giel đoung 1 V. Uý.",
-          "cer_pct": 22.86
+        "CoEdIT-Large": {
+          "text": "31, 2023, mainly due to an increase in long-term debt. The Debt-to-Equity ratio was 0.3 at the end of 2024.",
+          "cer_pct": 0.0
         },
-        "VN-Spell-Small": {
-          "text": "920/202(/QHĐQ)QH14 miệt 2040, dự kiến thúc hiện sau khi công ty hộthòng Giel đoái IV Uý",
-          "cer_pct": 37.14
+        "Qwen3.5-2B (basic)": {
+          "text": "31, 2023, mainly due to an increase in long-term debt. The Debt-to-Equity ratio was 0.3 at the end of 2023.",
+          "cer_pct": 0.93
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "31, 2023, mainly due to an increase in long-term debt. The Debt-to-Equity ratio was 0.3 at the end of 2024.",
+          "cer_pct": 0.0
         }
       },
-      "note": "Làm hỏng số liệu đúng ở OCR bởi: VN-Spell-Small"
+      "note": "Làm hỏng số liệu đúng ở OCR bởi: Qwen3.5-2B (basic)"
     },
     {
-      "id": "vi_4e05977bc319f1af_heavy",
-      "lang": "vi",
-      "noise": "heavy",
-      "doc_id": "GMD_2024_BCTN_VI",
-      "page": 32,
+      "id": "en_93f1e812c3f5bb5b_light",
+      "lang": "en",
+      "noise": "light",
+      "doc_id": "HPG_2024_BCTN_EN",
+      "page": 132,
       "has_number": true,
       "error_types": [],
-      "source": "IÍ. TĐẦN CẢNH HOẠT ĐỘNG GEMADEPT 2024 :(7iếp treo)",
-      "target": "II. TOÀN CẢNH HOẠT ĐỘNG GEMADEPT 2024 (Tiếp theo)",
-      "source_cer_pct": 12.24,
+      "source": "in Document No. 1488/UBND-KT1 dated 14 July 2016 (“Document No. 1488”).",
+      "target": "in Document No. 1488/UBND-KT1 dated 14 July 2016 (“Document No. 1488”).",
+      "source_cer_pct": 0.0,
       "predictions": {
-        "BARTpho-v2": {
-          "text": "I.Í. TĐẦM CẢNH HOẠT ĐỘNG GEMADEPT 20247 (tiếp treo).",
-          "cer_pct": 18.37
+        "CoEdIT-Large": {
+          "text": "in Document No. 1488/UBND-KT1 dated 14 July 2016 (“Document No. 1488”).",
+          "cer_pct": 0.0
         },
-        "VN-Spell-Small": {
-          "text": "Ít.TẦN CẢNH HOẠT ĐỘNG GEMADEPT 20247 tiếp treo)",
-          "cer_pct": 18.37
+        "Qwen3.5-2B (basic)": {
+          "text": "in Document No. 1488/UBND-KT dated 14 July 2016 (\"Document No. 1488\").",
+          "cer_pct": 4.23
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "in Document No. 1488/UBND-KT dated 14 July 2016 (\"Document No. 1488\").",
+          "cer_pct": 4.23
         }
       },
-      "note": "Làm hỏng số liệu đúng ở OCR bởi: BARTpho-v2, VN-Spell-Small"
+      "note": "Làm hỏng số liệu đúng ở OCR bởi: Qwen3.5-2B (basic), Qwen3.5-2B (strict)"
     }
   ],
   "clean_line_corrupted": [
@@ -224,6 +284,14 @@
         "CoEdIT-Large": {
           "text": "Of fair value of subsidiaries",
           "cer_pct": 3.45
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "of fair value of subsidiaries",
+          "cer_pct": 0.0
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "of fair value of subsidiaries",
+          "cer_pct": 0.0
         }
       },
       "note": "Sửa sai dòng vốn đã đúng bởi: CoEdIT-Large"
@@ -243,9 +311,17 @@
         "CoEdIT-Large": {
           "text": "Members of the Board of Directors",
           "cer_pct": 13.79
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "Members of the Board of Directors",
+          "cer_pct": 13.79
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "Members of the Board of Directors",
+          "cer_pct": 13.79
         }
       },
-      "note": "Sửa sai dòng vốn đã đúng bởi: CoEdIT-Large"
+      "note": "Sửa sai dòng vốn đã đúng bởi: CoEdIT-Large, Qwen3.5-2B (basic), Qwen3.5-2B (strict)"
     },
     {
       "id": "en_2e49ede30af718ec_heavy",
@@ -262,9 +338,17 @@
         "CoEdIT-Large": {
           "text": "26. CHANGES IN OWNERS' EQUITY",
           "cer_pct": 3.45
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "26. CHANGES IN OWNERS' EQUITY",
+          "cer_pct": 3.45
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "26. CHANGES IN OWNERS' EQUITY",
+          "cer_pct": 3.45
         }
       },
-      "note": "Sửa sai dòng vốn đã đúng bởi: CoEdIT-Large"
+      "note": "Sửa sai dòng vốn đã đúng bởi: CoEdIT-Large, Qwen3.5-2B (basic), Qwen3.5-2B (strict)"
     },
     {
       "id": "en_c96fd4e49c0d0c62_heavy",
@@ -281,6 +365,14 @@
         "CoEdIT-Large": {
           "text": "The cost of goods sold and the cost of services rendered are the cost of finished goods, merchandise,",
           "cer_pct": 14.61
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "Cost of goods sold and cost of services rendered are cost of finished goods, merchandise,",
+          "cer_pct": 0.0
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "Cost of goods sold and cost of services rendered are cost of finished goods, merchandise,",
+          "cer_pct": 0.0
         }
       },
       "note": "Sửa sai dòng vốn đã đúng bởi: CoEdIT-Large"
@@ -300,13 +392,296 @@
         "CoEdIT-Large": {
           "text": "Losses on the trading of foreign currencies",
           "cer_pct": 10.26
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "Losses on trading of foreign currencies",
+          "cer_pct": 0.0
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "Losses on trading of foreign currencies",
+          "cer_pct": 0.0
         }
       },
       "note": "Sửa sai dòng vốn đã đúng bởi: CoEdIT-Large"
     }
   ],
-  "rq4_strict_saves_number": [],
-  "en_coedit_vs_llm": [],
+  "rq4_strict_saves_number": [
+    {
+      "id": "en_61d0d08d88485b43_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "SSI_2024_BCTN_EN",
+      "page": 85,
+      "has_number": false,
+      "error_types": [],
+      "source": "Cash payments for.dqquisition of brokerage securities:",
+      "target": "Cash payments for acquisition of brokerage securities",
+      "source_cer_pct": 7.55,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "Cash payments for .dqquisition of brokerage securities",
+          "cer_pct": 5.66
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "Cash payments for the acquisition of brokerage securities:",
+          "cer_pct": 9.43
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "Cash payments for acquisition of brokerage securities:",
+          "cer_pct": 1.89
+        }
+      },
+      "note": "Qwen3.5-2B (strict) bảo toàn số/chính xác hơn Qwen3.5-2B (basic)"
+    },
+    {
+      "id": "en_551e308037e9add9_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "FPT_2024_BCTN_EN",
+      "page": 212,
+      "has_number": true,
+      "error_types": [],
+      "source": "Tel: #96654 766 1425",
+      "target": "Tel: +966 54 766 1425",
+      "source_cer_pct": 9.52,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "Tel: #96654 766 1425",
+          "cer_pct": 9.52
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "Tel: #96654 766 1425",
+          "cer_pct": 9.52
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "Tel: +96654 766 1425",
+          "cer_pct": 4.76
+        }
+      },
+      "note": "Qwen3.5-2B (strict) bảo toàn số/chính xác hơn Qwen3.5-2B (basic)"
+    },
+    {
+      "id": "en_f8371602175580ca_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "DHG_2024_BCTN_EN",
+      "page": 95,
+      "has_number": true,
+      "error_types": [
+        "KT",
+        "SO",
+        "TACH",
+        "MAT"
+      ],
+      "source": "No. 228:ui Thi xuse Street. Le Thanh Ngfii Wied.",
+      "target": "No. 229, Bui Thi Xuan Street, Le Thanh Nghi Ward,",
+      "source_cer_pct": 26.53,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "No. 228, ui Thi xuse Street. Le Thanh Ngfii Wied.",
+          "cer_pct": 22.45
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "No. 228: Unit 101, 101 Le Thanh Nguyen Street, Le Thanh Nguyen",
+          "cer_pct": 65.31
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "No. 228:Ui Thi xuse Street. Le Thanh Ngfii Wied.",
+          "cer_pct": 28.57
+        }
+      },
+      "note": "Qwen3.5-2B (strict) bảo toàn số/chính xác hơn Qwen3.5-2B (basic)"
+    },
+    {
+      "id": "en_cb4f39c522aec41d_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "PNJ_2024_BCTN_EN",
+      "page": 105,
+      "has_number": true,
+      "error_types": [],
+      "source": "Detemlyer 2923: VND, 830,000,000,000).was pledged as Colateralibgets for sh term borrowings trom commerciat",
+      "target": "December 2023: VND3,990,000,000,000) was pledged as collateral assets for short-term borrowings from commercial",
+      "source_cer_pct": 18.92,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "Detemlyer 2923: VND, 830,000,000,000), was pledged as Colateralibgets for sh term borrowings trom commerciat.",
+          "cer_pct": 19.82
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "Detemlyer 2923: VND, 830,000,000,000). was pledged as collateral for sh term borrowings from commercial",
+          "cer_pct": 18.02
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "Detemlyer 2923: VND, 830,000,000,000). was pledged as collateral bets for sh term borrowings from commercial",
+          "cer_pct": 14.41
+        }
+      },
+      "note": "Qwen3.5-2B (strict) bảo toàn số/chính xác hơn Qwen3.5-2B (basic)"
+    },
+    {
+      "id": "en_cde800a8d293ce73_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "SAB_2024_BCTN_EN",
+      "page": 81,
+      "has_number": false,
+      "error_types": [],
+      "source": "The transactions with hon- controlling interests have the-fallowing effects:",
+      "target": "The transactions with non-controlling interests have the following effects:",
+      "source_cer_pct": 5.33,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "The transactions with hon- controlling interests have the following effects:",
+          "cer_pct": 2.67
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "The transactions with wholly controlling interests have the following effects:",
+          "cer_pct": 8.0
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "The transactions with controlling interests have the following effects:",
+          "cer_pct": 5.33
+        }
+      },
+      "note": "Qwen3.5-2B (strict) bảo toàn số/chính xác hơn Qwen3.5-2B (basic)"
+    }
+  ],
+  "en_coedit_vs_llm": [
+    {
+      "id": "en_61d0d08d88485b43_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "SSI_2024_BCTN_EN",
+      "page": 85,
+      "has_number": false,
+      "error_types": [],
+      "source": "Cash payments for.dqquisition of brokerage securities:",
+      "target": "Cash payments for acquisition of brokerage securities",
+      "source_cer_pct": 7.55,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "Cash payments for .dqquisition of brokerage securities",
+          "cer_pct": 5.66
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "Cash payments for the acquisition of brokerage securities:",
+          "cer_pct": 9.43
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "Cash payments for acquisition of brokerage securities:",
+          "cer_pct": 1.89
+        }
+      }
+    },
+    {
+      "id": "en_6764212c208fd481_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "SAB_2024_BCTN_EN",
+      "page": 79,
+      "has_number": false,
+      "error_types": [],
+      "source": "termination. Provision for severance allowance has beén provided based on employees’ years of service",
+      "target": "termination. Provision for severance allowance has been provided based on employees’ years of service",
+      "source_cer_pct": 0.99,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "Termination. Provision for severance allowance has been provided based on employees' years of service.",
+          "cer_pct": 2.97
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "termination. Provision for severance allowance has been provided based on employees' years of service",
+          "cer_pct": 0.99
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "termination. Provision for severance allowance has been provided based on employees' years of service",
+          "cer_pct": 0.99
+        }
+      }
+    },
+    {
+      "id": "en_d4f8ed182332646c_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "REE_2024_BCTN_EN",
+      "page": 120,
+      "has_number": false,
+      "error_types": [],
+      "source": "Construétion in progress represerits the:coéts of acquiring new assets that have ‘not yet been",
+      "target": "Construction in progress represents the costs of acquiring new assets that have not yet been",
+      "source_cer_pct": 6.52,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "Construction in progress represerits the cost of acquiring new assets that have not yet been",
+          "cer_pct": 3.26
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "Construction in progress represents the costs of acquiring new assets that have not yet been",
+          "cer_pct": 0.0
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "Construction in progress represents the costs of acquiring new assets that have not yet been",
+          "cer_pct": 0.0
+        }
+      }
+    },
+    {
+      "id": "en_ad54a7b62cd44841_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "GMD_2024_BCTN_EN",
+      "page": 54,
+      "has_number": false,
+      "error_types": [
+        "KT",
+        "MAT"
+      ],
+      "source": "{b) Other shinpirig lines are not left out of the \"Game\".",
+      "target": "(b) Other shipping lines are not left out of the \"Game\":",
+      "source_cer_pct": 8.93,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "b) Other Shinpirig lines are not left out of the \"Game.\"",
+          "cer_pct": 12.5
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "(b) Other similar lines are not left out of the \"Game\".",
+          "cer_pct": 12.5
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "(b) Other similar lines are not left out of the \"Game\".",
+          "cer_pct": 12.5
+        }
+      }
+    },
+    {
+      "id": "en_5cbc132fa7a791c0_heavy",
+      "lang": "en",
+      "noise": "heavy",
+      "doc_id": "GMD_2024_BCTN_EN",
+      "page": 34,
+      "has_number": true,
+      "error_types": [],
+      "source": "Ene 4023, mainly due to‘an increase ih long-term debt ‘The'Debt-to-Equityratio was 0:3 at the end ot 2024.",
+      "target": "31, 2023, mainly due to an increase in long-term debt. The Debt-to-Equity ratio was 0.3 at the end of 2024.",
+      "source_cer_pct": 11.21,
+      "predictions": {
+        "CoEdIT-Large": {
+          "text": "Ene 4023, mainly due to'an increase in ih long-term debt.' The'Debt-to-Equityratio was 0:3 at the end of 2024.",
+          "cer_pct": 11.21
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "Ene 4023, mainly due to an increase in long-term debt. The Debt-to-Equity ratio was 0.3 at the end of 2024.",
+          "cer_pct": 3.74
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "Ene 4023, mainly due to an increase in long-term debt. The Debt-to-Equity ratio was 0.3 at the end of 2024.",
+          "cer_pct": 3.74
+        }
+      }
+    }
+  ],
   "by_error_label": [
     {
       "id": "en_ad54a7b62cd44841_heavy",
@@ -325,6 +700,14 @@
       "predictions": {
         "CoEdIT-Large": {
           "text": "b) Other Shinpirig lines are not left out of the \"Game.\"",
+          "cer_pct": 12.5
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "(b) Other similar lines are not left out of the \"Game\".",
+          "cer_pct": 12.5
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "(b) Other similar lines are not left out of the \"Game\".",
           "cer_pct": 12.5
         }
       },
@@ -348,6 +731,14 @@
         "CoEdIT-Large": {
           "text": "ete.), Asia: Gapan, China. India,",
           "cer_pct": 15.15
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "et.), Asia Gapan, China, India,",
+          "cer_pct": 9.09
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "et.), Asia Gapan, China, India,",
+          "cer_pct": 9.09
         }
       },
       "highlight_label": "KT"
@@ -372,6 +763,14 @@
         "CoEdIT-Large": {
           "text": "No. 228, ui Thi xuse Street. Le Thanh Ngfii Wied.",
           "cer_pct": 22.45
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "No. 228: Unit 101, 101 Le Thanh Nguyen Street, Le Thanh Nguyen",
+          "cer_pct": 65.31
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "No. 228:Ui Thi xuse Street. Le Thanh Ngfii Wied.",
+          "cer_pct": 28.57
         }
       },
       "highlight_label": "SO"
@@ -395,6 +794,14 @@
         "CoEdIT-Large": {
           "text": "08 3 January 2035, the Compariy acquired an additional 37,814,900 shares of Soigon Binh Tay Beer Group. ot Steck",
           "cer_pct": 12.73
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "08 3 January 2035, the Company acquired additional 37,814,900 shares of Saigon Binh Tay Beer Group. of Steck",
+          "cer_pct": 8.18
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "08 3 January 2035, the Company acquired additional 37,814,900 shares of Saigon Binh Tay Beer Group. of Steck",
+          "cer_pct": 8.18
         }
       },
       "highlight_label": "SO"
@@ -417,6 +824,14 @@
         "CoEdIT-Large": {
           "text": "Consolidated ahd ieparate staternent of financial Pasition of Vietcariibank ia order to rraxinnize |",
           "cer_pct": 19.35
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "Consolidated and separate statement of financial position of Vietcariibank in order to reduce",
+          "cer_pct": 12.9
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "Consolidated and separate statement of financial position of Vietcariibank in order to reduce",
+          "cer_pct": 12.9
         }
       },
       "highlight_label": "MAT"
@@ -440,6 +855,14 @@
         "CoEdIT-Large": {
           "text": "Potenkict dilutive 'ordinary shores ord converted into ordinary shores. Potential dilstive cidiriary shared ofe aizumed'té be.",
           "cer_pct": 17.89
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "Potentially dilutive ordinary shares of ordinary shares potentially convertible into ordinary shares. Potential dilutive cirdiary shares of ordinary shares assumed to be",
+          "cer_pct": 42.28
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "Potentially dilutive ordinary shares of ordinary shares potentially convertible into ordinary shares. Potential dilutive cirdiary shares of ordinary shares assumed to be",
+          "cer_pct": 42.28
         }
       },
       "highlight_label": "TACH"
@@ -459,6 +882,14 @@
       "source_cer_pct": 3.45,
       "predictions": {
         "CoEdIT-Large": {
+          "text": "3.13 \"Trade and other payables",
+          "cer_pct": 3.45
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "3.13 \"Trade and other payables",
+          "cer_pct": 3.45
+        },
+        "Qwen3.5-2B (strict)": {
           "text": "3.13 \"Trade and other payables",
           "cer_pct": 3.45
         }
@@ -484,6 +915,14 @@
         "CoEdIT-Large": {
           "text": "The presentation of diluted earnings per share is not applicable.",
           "cer_pct": 1.54
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "the presentation of diluted earnings per share is not applicable.",
+          "cer_pct": 0.0
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "the presentation of diluted earnings per share is not applicable.",
+          "cer_pct": 0.0
         }
       },
       "highlight_label": "TACH"
@@ -513,6 +952,14 @@
         "VN-Spell-Small": {
           "text": "hợp Ép/, tại bất kỳ thời điểm nào và*công tầm bảo rằng các sổ sách:",
           "cer_pct": 12.31
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "hợp lệ, tại bất kỳ thời điểm nào và có tầm bảo rằng các sổ sách:",
+          "cer_pct": 10.77
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "hợp lệ, tại bất kỳ thời điểm nào và có tầm bảo rằng các sổ sách:",
+          "cer_pct": 10.77
         }
       },
       "highlight_label": "DAU"
@@ -540,6 +987,14 @@
         "VN-Spell-Small": {
           "text": "vẻ phải thù khóc. sọu khi cấp trữ các kếi bót dự phòng được lập cho cóc khoản phải thụ khó đột",
           "cer_pct": 19.35
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "Vẻ phải thù khóc. Sau khi cấp trữ các kế toán dự phòng được lập cho các khoản phải thu khó đột",
+          "cer_pct": 16.13
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "vẻ phải thù khóc. sau khi cấp trữ các kế toán dự phòng được lập cho các khoản phải thu khó đột",
+          "cer_pct": 13.98
         }
       },
       "highlight_label": "DAU"

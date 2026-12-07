@@ -1,0 +1,40 @@
+{
+  "checkpoint": "Qwen/Qwen3.5-2B",
+  "counts": {
+    "broken_valid_numbers": 1,
+    "n_DAU": 0,
+    "n_KT": 4,
+    "n_MAT": 0,
+    "n_SO": 0,
+    "n_TACH": 0,
+    "n_clean_lines": 423,
+    "n_diacritic_pairs": null,
+    "n_number_lines": 138,
+    "n_term_occurrences": 76
+  },
+  "gold_file": "data/en_test.jsonl",
+  "gold_sha256": "2265032a1b301c808c6a7d83ca42ee112a93b3a934c616c11fb7702c8f600909",
+  "lang": "en",
+  "metrics": {
+    "cer": 0.024807056229327454,
+    "cer_improvement": -8.409090909090908,
+    "cer_source": 0.002636498729686976,
+    "clean_corrupted_rate": 0.17966903073286053,
+    "diacritic_error_rate": null,
+    "fix_DAU": null,
+    "fix_KT": 0.0,
+    "fix_MAT": null,
+    "fix_SO": null,
+    "fix_TACH": null,
+    "number_preservation": 0.9855072463768116,
+    "term_preservation": 0.9736842105263158,
+    "wer": 0.0437192118226601,
+    "wer_source": 0.01708743842364532,
+    "worse_rate": 0.19
+  },
+  "model": "qwen3.5-2b-strict",
+  "n_lines": 500,
+  "noise": "light",
+  "pred_file": "results/predictions/qwen3.5-2b-strict_en_light.jsonl",
+  "prompt_variant": "strict"
+}
