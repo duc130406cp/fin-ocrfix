@@ -79,53 +79,61 @@
       }
     },
     {
-      "id": "en_ef01d257dc958c2d_heavy",
-      "lang": "en",
+      "id": "vi_b30d12114d767ca9_heavy",
+      "lang": "vi",
       "noise": "heavy",
-      "doc_id": "HPG_2024_BCTN_EN",
-      "page": 123,
+      "doc_id": "SAB_2024_BCTN_VI",
+      "page": 99,
       "has_number": false,
       "error_types": [],
-      "source": "are included. as an‘intéegral part of the current year financial statements and are intended to, be read: only in relation.to the amounts and other disclosures",
-      "target": "are included as an integral part of the current year financial statements and are intended to be read only in relation to the amounts and other disclosures",
-      "source_cer_pct": 3.87,
+      "source": "Biến động củo quỹ đều tư,pét triển trong.nẽm như sau:",
+      "target": "Biến động của quỹ đầu tư phát triển trong năm như sau:",
+      "source_cer_pct": 12.96,
       "predictions": {
-        "CoEdIT-Large": {
-          "text": "are included. as an'intéegral part of the current year financial statements and are intended to be read only in relation to the amounts and other disclosures",
-          "cer_pct": 1.94
+        "BARTpho-v2": {
+          "text": "Biến động của quỹ đầu tư, phát triển trong.năm như sau:",
+          "cer_pct": 3.7
+        },
+        "VN-Spell-Small": {
+          "text": "Biến động của quỹ đều tư,pét triển trong.nẽm như sau:",
+          "cer_pct": 11.11
         },
         "Qwen3.5-2B (basic)": {
-          "text": "are included as an integral part of the current year financial statements and are intended to be read only in relation to the amounts and other disclosures",
+          "text": "Biến động của quỹ đầu tư phát triển trong năm như sau:",
           "cer_pct": 0.0
         },
         "Qwen3.5-2B (strict)": {
-          "text": "are included as an integral part of the current year financial statements and are intended to be read only in relation to the amounts and other disclosures",
-          "cer_pct": 0.0
+          "text": "Biến động của quỹ đầu tư, phát triển trong năm như sau:",
+          "cer_pct": 1.85
         }
       }
     },
     {
-      "id": "en_16adb3c7fff41bab_heavy",
-      "lang": "en",
+      "id": "vi_90488ebcffd05741_heavy",
+      "lang": "vi",
       "noise": "heavy",
-      "doc_id": "REE_2024_BCTN_EN",
-      "page": 153,
+      "doc_id": "IMP_2024_BCTN_VI",
+      "page": 98,
       "has_number": false,
       "error_types": [],
-      "source": "The cuirent tax payable is based.on taxable profit for thé year. The taxable profit of the Grotip for the year differs",
-      "target": "The current tax payable is based on taxable profit for the year. The taxable profit of the Group for the year differs",
-      "source_cer_pct": 4.27,
+      "source": "Công ty không có cổ phiếu có tác:động suy giám giá trị tiềm,năng.",
+      "target": "Công ty không có cổ phiếu có tác động suy giảm giá trị tiềm năng.",
+      "source_cer_pct": 4.62,
       "predictions": {
-        "CoEdIT-Large": {
-          "text": "The cuirent tax payable is based on taxable profit for the year. The taxable profit of the Grotip for the year differs.",
-          "cer_pct": 3.42
+        "BARTpho-v2": {
+          "text": "Công ty không có cổ phiếu có tác: động suy giám giá trị tiềm, năng.",
+          "cer_pct": 4.62
+        },
+        "VN-Spell-Small": {
+          "text": "Công ty không có cổ phiếu có tác:động suy giảm giá trị tiềm,năng.",
+          "cer_pct": 3.08
         },
         "Qwen3.5-2B (basic)": {
-          "text": "The current tax payable is based on taxable profit for the year. The taxable profit of the Group for the year differs",
+          "text": "Công ty không có cổ phiếu có tác động suy giảm giá trị tiềm năng.",
           "cer_pct": 0.0
         },
         "Qwen3.5-2B (strict)": {
-          "text": "The current tax payable is based on taxable profit for the year. The taxable profit of the Group for the year differs",
+          "text": "Công ty không có cổ phiếu có tác động suy giảm giá trị tiềm năng.",
           "cer_pct": 0.0
         }
       }
@@ -214,55 +222,63 @@
       "note": "Làm hỏng số liệu đúng ở OCR bởi: Qwen3.5-2B (basic), Qwen3.5-2B (strict)"
     },
     {
-      "id": "en_5cbc132fa7a791c0_light",
-      "lang": "en",
-      "noise": "light",
-      "doc_id": "GMD_2024_BCTN_EN",
-      "page": 34,
+      "id": "vi_1752e7335843b442_heavy",
+      "lang": "vi",
+      "noise": "heavy",
+      "doc_id": "IMP_2024_BCTN_VI",
+      "page": 91,
       "has_number": true,
       "error_types": [],
-      "source": "31, 2023, mainly due to an increase in long-term debt. The Debt-to-Equity ratio was 0.3 at the end of 2024.",
-      "target": "31, 2023, mainly due to an increase in long-term debt. The Debt-to-Equity ratio was 0.3 at the end of 2024.",
-      "source_cer_pct": 0.0,
+      "source": "Đo tz84 wìhtoán số: 24-01-00593-25-1",
+      "target": "Báo cáo kiểm toán số: 24-01-00593-25-1",
+      "source_cer_pct": 28.95,
       "predictions": {
-        "CoEdIT-Large": {
-          "text": "31, 2023, mainly due to an increase in long-term debt. The Debt-to-Equity ratio was 0.3 at the end of 2024.",
-          "cer_pct": 0.0
+        "BARTpho-v2": {
+          "text": "Đo: TS84, ình toán số: 24-01-00593-25-1.",
+          "cer_pct": 34.21
+        },
+        "VN-Spell-Small": {
+          "text": "Đoạt 84 thì toán số: 24-01-005-25-1",
+          "cer_pct": 34.21
         },
         "Qwen3.5-2B (basic)": {
-          "text": "31, 2023, mainly due to an increase in long-term debt. The Debt-to-Equity ratio was 0.3 at the end of 2023.",
-          "cer_pct": 0.93
+          "text": "Đo số: 24-01-00593-25-1",
+          "cer_pct": 42.11
         },
         "Qwen3.5-2B (strict)": {
-          "text": "31, 2023, mainly due to an increase in long-term debt. The Debt-to-Equity ratio was 0.3 at the end of 2024.",
-          "cer_pct": 0.0
+          "text": "Đo số: 24-01-00593-25-1",
+          "cer_pct": 42.11
         }
       },
-      "note": "Làm hỏng số liệu đúng ở OCR bởi: Qwen3.5-2B (basic)"
+      "note": "Làm hỏng số liệu đúng ở OCR bởi: VN-Spell-Small"
     },
     {
-      "id": "en_93f1e812c3f5bb5b_light",
-      "lang": "en",
-      "noise": "light",
-      "doc_id": "HPG_2024_BCTN_EN",
-      "page": 132,
+      "id": "vi_7eb7439c54e7dc78_heavy",
+      "lang": "vi",
+      "noise": "heavy",
+      "doc_id": "SSI_2024_BCTN_VI",
+      "page": 100,
       "has_number": true,
       "error_types": [],
-      "source": "in Document No. 1488/UBND-KT1 dated 14 July 2016 (“Document No. 1488”).",
-      "target": "in Document No. 1488/UBND-KT1 dated 14 July 2016 (“Document No. 1488”).",
-      "source_cer_pct": 0.0,
+      "source": "Tiền gửi có ký hạn còn lợi đưới 1 nêm.",
+      "target": "Tiền gửi có kỳ hạn còn lại dưới 1 năm",
+      "source_cer_pct": 13.51,
       "predictions": {
-        "CoEdIT-Large": {
-          "text": "in Document No. 1488/UBND-KT1 dated 14 July 2016 (“Document No. 1488”).",
-          "cer_pct": 0.0
+        "BARTpho-v2": {
+          "text": "Tiền gửi có ký hạn còn lợi đưới 1 nêm.",
+          "cer_pct": 13.51
+        },
+        "VN-Spell-Small": {
+          "text": "Tiền gửi có ký hạn còn lợi dưới 1 nềm.",
+          "cer_pct": 10.81
         },
         "Qwen3.5-2B (basic)": {
-          "text": "in Document No. 1488/UBND-KT dated 14 July 2016 (\"Document No. 1488\").",
-          "cer_pct": 4.23
+          "text": "Tiền gửi có ký hạn còn lãi dưới 1%",
+          "cer_pct": 16.22
         },
         "Qwen3.5-2B (strict)": {
-          "text": "in Document No. 1488/UBND-KT dated 14 July 2016 (\"Document No. 1488\").",
-          "cer_pct": 4.23
+          "text": "Tiền gửi có ký hạn còn lãi dưới 1%",
+          "cer_pct": 16.22
         }
       },
       "note": "Làm hỏng số liệu đúng ở OCR bởi: Qwen3.5-2B (basic), Qwen3.5-2B (strict)"
@@ -351,58 +367,66 @@
       "note": "Sửa sai dòng vốn đã đúng bởi: CoEdIT-Large, Qwen3.5-2B (basic), Qwen3.5-2B (strict)"
     },
     {
-      "id": "en_c96fd4e49c0d0c62_heavy",
-      "lang": "en",
+      "id": "vi_a77c5b0e81d1d371_heavy",
+      "lang": "vi",
       "noise": "heavy",
-      "doc_id": "FPT_2024_BCTN_EN",
-      "page": 168,
+      "doc_id": "FPT_2024_BCTN_VI",
+      "page": 157,
       "has_number": false,
       "error_types": [],
-      "source": "Cost of goods sold and cost of services rendered are cost of finished goods, merchandise,",
-      "target": "Cost of goods sold and cost of services rendered are cost of finished goods, merchandise,",
+      "source": "Kế toán Doanh nghiệp Việt Nam và các quy định pháp lý có liên quan đến việc lập và trình",
+      "target": "Kế toán Doanh nghiệp Việt Nam và các quy định pháp lý có liên quan đến việc lập và trình",
       "source_cer_pct": 0.0,
       "predictions": {
-        "CoEdIT-Large": {
-          "text": "The cost of goods sold and the cost of services rendered are the cost of finished goods, merchandise,",
-          "cer_pct": 14.61
+        "BARTpho-v2": {
+          "text": "Kế toán Doanh nghiệp Việt Nam và các quy định pháp lý có liên quan đến việc lập và trình.",
+          "cer_pct": 1.14
+        },
+        "VN-Spell-Small": {
+          "text": "Kế toán Doanh nghiệp Việt Nam và các quy định pháp lý có liên quan đến việc lập và trình",
+          "cer_pct": 0.0
         },
         "Qwen3.5-2B (basic)": {
-          "text": "Cost of goods sold and cost of services rendered are cost of finished goods, merchandise,",
+          "text": "Kế toán Doanh nghiệp Việt Nam và các quy định pháp lý có liên quan đến việc lập và trình",
           "cer_pct": 0.0
         },
         "Qwen3.5-2B (strict)": {
-          "text": "Cost of goods sold and cost of services rendered are cost of finished goods, merchandise,",
+          "text": "Kế toán Doanh nghiệp Việt Nam và các quy định pháp lý có liên quan đến việc lập và trình",
           "cer_pct": 0.0
         }
       },
-      "note": "Sửa sai dòng vốn đã đúng bởi: CoEdIT-Large"
+      "note": "Sửa sai dòng vốn đã đúng bởi: BARTpho-v2"
     },
     {
-      "id": "en_ea9294f0713aeb99_heavy",
-      "lang": "en",
+      "id": "vi_81f0840608ae8e76_heavy",
+      "lang": "vi",
       "noise": "heavy",
-      "doc_id": "VCB_2024_BCTN_EN",
-      "page": 91,
-      "has_number": false,
+      "doc_id": "SAB_2024_BCTN_VI",
+      "page": 99,
+      "has_number": true,
       "error_types": [],
-      "source": "Losses on trading of foreign currencies",
-      "target": "Losses on trading of foreign currencies",
+      "source": "28. QUỸ ĐẦU TƯ PHÁT TRIỂN",
+      "target": "28. QUỸ ĐẦU TƯ PHÁT TRIỂN",
       "source_cer_pct": 0.0,
       "predictions": {
-        "CoEdIT-Large": {
-          "text": "Losses on the trading of foreign currencies",
-          "cer_pct": 10.26
+        "BARTpho-v2": {
+          "text": "28. QUỸ ĐẦU TƯ PHÁT TRIỂN.",
+          "cer_pct": 4.0
+        },
+        "VN-Spell-Small": {
+          "text": "28. QUỸ ĐẦU TƯ PHÁT TRIỂN",
+          "cer_pct": 0.0
         },
         "Qwen3.5-2B (basic)": {
-          "text": "Losses on trading of foreign currencies",
+          "text": "28. QUỸ ĐẦU TƯ PHÁT TRIỂN",
           "cer_pct": 0.0
         },
         "Qwen3.5-2B (strict)": {
-          "text": "Losses on trading of foreign currencies",
+          "text": "28. QUỸ ĐẦU TƯ PHÁT TRIỂN",
           "cer_pct": 0.0
         }
       },
-      "note": "Sửa sai dòng vốn đã đúng bởi: CoEdIT-Large"
+      "note": "Sửa sai dòng vốn đã đúng bởi: BARTpho-v2"
     }
   ],
   "rq4_strict_saves_number": [
@@ -493,55 +517,63 @@
       "note": "Qwen3.5-2B (strict) bảo toàn số/chính xác hơn Qwen3.5-2B (basic)"
     },
     {
-      "id": "en_cb4f39c522aec41d_heavy",
-      "lang": "en",
+      "id": "vi_b44ee6579d3a377b_heavy",
+      "lang": "vi",
       "noise": "heavy",
-      "doc_id": "PNJ_2024_BCTN_EN",
-      "page": 105,
-      "has_number": true,
+      "doc_id": "SAB_2024_BCTN_VI",
+      "page": 79,
+      "has_number": false,
       "error_types": [],
-      "source": "Detemlyer 2923: VND, 830,000,000,000).was pledged as Colateralibgets for sh term borrowings trom commerciat",
-      "target": "December 2023: VND3,990,000,000,000) was pledged as collateral assets for short-term borrowings from commercial",
-      "source_cer_pct": 18.92,
+      "source": "trực Miếp đến việc đưỡ tài sồn đến điều kiện cần thiết để tỏi sỗn có thể hoạt độnig [heo cách thức đỡ-dự",
+      "target": "trực tiếp đến việc đưa tài sản đến điều kiện cần thiết để tài sản có thể hoạt động theo cách thức đã dự",
+      "source_cer_pct": 8.74,
       "predictions": {
-        "CoEdIT-Large": {
-          "text": "Detemlyer 2923: VND, 830,000,000,000), was pledged as Colateralibgets for sh term borrowings trom commerciat.",
-          "cer_pct": 19.82
+        "BARTpho-v2": {
+          "text": "trực tiếp đến việc đưa tài sồn đến điều kiện cần thiết để tỏi sỗn có thể hoạt động (theo cách thức đỡ-dự).",
+          "cer_pct": 7.77
+        },
+        "VN-Spell-Small": {
+          "text": "trực Tiếp đến việc đưa tài sản đến điều kiện cần thiết để tỏi sống có thể hoạt động [heo cách thức đỡ-dự",
+          "cer_pct": 6.8
         },
         "Qwen3.5-2B (basic)": {
-          "text": "Detemlyer 2923: VND, 830,000,000,000). was pledged as collateral for sh term borrowings from commercial",
-          "cer_pct": 18.02
+          "text": "Trực tiếp đến việc điều chỉnh tài sản đến điều kiện cần thiết để tồn sở hữu có thể hoạt động theo cách thức duy trì",
+          "cer_pct": 22.33
         },
         "Qwen3.5-2B (strict)": {
-          "text": "Detemlyer 2923: VND, 830,000,000,000). was pledged as collateral bets for sh term borrowings from commercial",
-          "cer_pct": 14.41
+          "text": "trực tiếp đến việc điều tra tài sản đến điều kiện cần thiết để tồn sở hữu thể hoạt động theo cách thức đó",
+          "cer_pct": 16.5
         }
       },
       "note": "Qwen3.5-2B (strict) bảo toàn số/chính xác hơn Qwen3.5-2B (basic)"
     },
     {
-      "id": "en_cde800a8d293ce73_heavy",
-      "lang": "en",
+      "id": "vi_48361ccb53648aaf_heavy",
+      "lang": "vi",
       "noise": "heavy",
-      "doc_id": "SAB_2024_BCTN_EN",
-      "page": 81,
+      "doc_id": "SSI_2024_BCTN_VI",
+      "page": 90,
       "has_number": false,
       "error_types": [],
-      "source": "The transactions with hon- controlling interests have the-fallowing effects:",
-      "target": "The transactions with non-controlling interests have the following effects:",
-      "source_cer_pct": 5.33,
+      "source": "Gió trị phôn bổ co các tôi sản.tôi chính-HTM được xóc định bông giá trị ghỉ nhộn bạn đổu củo tôi san tới chính trừ (:] các.",
+      "target": "Giá trị phân bổ của các tài sản tài chính HTM được xác định bằng giá trị ghi nhận ban đầu của tài sản tài chính trừ (-) các",
+      "source_cer_pct": 17.07,
       "predictions": {
-        "CoEdIT-Large": {
-          "text": "The transactions with hon- controlling interests have the following effects:",
-          "cer_pct": 2.67
+        "BARTpho-v2": {
+          "text": "Giá trị phôn bổ co các tôi sản.tôi chính-HTM được xóc định bông giá trị phôn nhộn bạn đổu của tôi san tới chính trừ (:) các.",
+          "cer_pct": 16.26
+        },
+        "VN-Spell-Small": {
+          "text": "Có trị phôn bổ có các tôi sản.tôi chính-HTM được xóc định bông giá trị ghi nhộn bạn đổu của tôi sẵn tới chính trừ (:] các.",
+          "cer_pct": 17.07
         },
         "Qwen3.5-2B (basic)": {
-          "text": "The transactions with wholly controlling interests have the following effects:",
-          "cer_pct": 8.0
+          "text": "Giá trị phi thuế thu nhập doanh nghiệp được xác định bằng giá trị ghi nhận của tài sản, tài sản cố định, tài sản hữu hình và tài sản vô hình, bao gồm các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu",
+          "cer_pct": 787.8
         },
         "Qwen3.5-2B (strict)": {
-          "text": "The transactions with controlling interests have the following effects:",
-          "cer_pct": 5.33
+          "text": "Góc trị phần bổ sung các tiêu sản. Tôi chính HTM được xác định bông giá trị ghi nhộn bạn đổu củ o tôi sản tới chính trừ (:) các.",
+          "cer_pct": 18.7
         }
       },
       "note": "Qwen3.5-2B (strict) bảo toàn số/chính xác hơn Qwen3.5-2B (basic)"
@@ -741,7 +773,7 @@
           "cer_pct": 9.09
         }
       },
-      "highlight_label": "KT"
+      "highlight_label": "MAT"
     },
     {
       "id": "en_f8371602175580ca_heavy",
@@ -776,67 +808,6 @@
       "highlight_label": "SO"
     },
     {
-      "id": "en_9a5d46cb031f12db_heavy",
-      "lang": "en",
-      "noise": "heavy",
-      "doc_id": "SAB_2024_BCTN_EN",
-      "page": 105,
-      "has_number": true,
-      "error_types": [
-        "KT",
-        "SO",
-        "MAT"
-      ],
-      "source": "08 3 January 2035, the Compariy ‘acquired additional 37,814,900: shares of Soigon Binh Tay Beer Group. ot Steck",
-      "target": "On 3 January 2025, the Company acquired additional 37,814,900 shares of Saigon Binh Tay Beer Group Joint Stock",
-      "source_cer_pct": 11.82,
-      "predictions": {
-        "CoEdIT-Large": {
-          "text": "08 3 January 2035, the Compariy acquired an additional 37,814,900 shares of Soigon Binh Tay Beer Group. ot Steck",
-          "cer_pct": 12.73
-        },
-        "Qwen3.5-2B (basic)": {
-          "text": "08 3 January 2035, the Company acquired additional 37,814,900 shares of Saigon Binh Tay Beer Group. of Steck",
-          "cer_pct": 8.18
-        },
-        "Qwen3.5-2B (strict)": {
-          "text": "08 3 January 2035, the Company acquired additional 37,814,900 shares of Saigon Binh Tay Beer Group. of Steck",
-          "cer_pct": 8.18
-        }
-      },
-      "highlight_label": "SO"
-    },
-    {
-      "id": "en_d67e6cf0f757dc3c_heavy",
-      "lang": "en",
-      "noise": "heavy",
-      "doc_id": "VCB_2024_BCTN_EN",
-      "page": 99,
-      "has_number": false,
-      "error_types": [
-        "KT",
-        "MAT"
-      ],
-      "source": "consolidated ahd ieparate staternent of financiel pasition of Vietcariibank ia order to rraxinnize |",
-      "target": "consolidated and separate statement of financial position of Vietcombank in order to maximize",
-      "source_cer_pct": 18.28,
-      "predictions": {
-        "CoEdIT-Large": {
-          "text": "Consolidated ahd ieparate staternent of financial Pasition of Vietcariibank ia order to rraxinnize |",
-          "cer_pct": 19.35
-        },
-        "Qwen3.5-2B (basic)": {
-          "text": "Consolidated and separate statement of financial position of Vietcariibank in order to reduce",
-          "cer_pct": 12.9
-        },
-        "Qwen3.5-2B (strict)": {
-          "text": "Consolidated and separate statement of financial position of Vietcariibank in order to reduce",
-          "cer_pct": 12.9
-        }
-      },
-      "highlight_label": "MAT"
-    },
-    {
       "id": "en_8b4edaf765a346f8_heavy",
       "lang": "en",
       "noise": "heavy",
@@ -863,66 +834,6 @@
         "Qwen3.5-2B (strict)": {
           "text": "Potentially dilutive ordinary shares of ordinary shares potentially convertible into ordinary shares. Potential dilutive cirdiary shares of ordinary shares assumed to be",
           "cer_pct": 42.28
-        }
-      },
-      "highlight_label": "TACH"
-    },
-    {
-      "id": "en_2c9263bf2941b4b6_heavy",
-      "lang": "en",
-      "noise": "heavy",
-      "doc_id": "HPG_2024_BCTN_EN",
-      "page": 120,
-      "has_number": true,
-      "error_types": [
-        "MAT"
-      ],
-      "source": "3.13 “Trade and other payables",
-      "target": "3.13 Trade and other payables",
-      "source_cer_pct": 3.45,
-      "predictions": {
-        "CoEdIT-Large": {
-          "text": "3.13 \"Trade and other payables",
-          "cer_pct": 3.45
-        },
-        "Qwen3.5-2B (basic)": {
-          "text": "3.13 \"Trade and other payables",
-          "cer_pct": 3.45
-        },
-        "Qwen3.5-2B (strict)": {
-          "text": "3.13 \"Trade and other payables",
-          "cer_pct": 3.45
-        }
-      },
-      "highlight_label": "MAT"
-    },
-    {
-      "id": "en_ac5f3d995ac92e8c_heavy",
-      "lang": "en",
-      "noise": "heavy",
-      "doc_id": "HPG_2024_BCTN_EN",
-      "page": 123,
-      "has_number": false,
-      "error_types": [
-        "KT",
-        "TACH",
-        "MAT"
-      ],
-      "source": "the presentation of diluted earnings per share is:not applicable.",
-      "target": "the presentation of diluted earnings per share is not applicable.",
-      "source_cer_pct": 1.54,
-      "predictions": {
-        "CoEdIT-Large": {
-          "text": "The presentation of diluted earnings per share is not applicable.",
-          "cer_pct": 1.54
-        },
-        "Qwen3.5-2B (basic)": {
-          "text": "the presentation of diluted earnings per share is not applicable.",
-          "cer_pct": 0.0
-        },
-        "Qwen3.5-2B (strict)": {
-          "text": "the presentation of diluted earnings per share is not applicable.",
-          "cer_pct": 0.0
         }
       },
       "highlight_label": "TACH"
@@ -998,6 +909,149 @@
         }
       },
       "highlight_label": "DAU"
+    },
+    {
+      "id": "vi_8bdf8ebaa80ae317_heavy",
+      "lang": "vi",
+      "noise": "heavy",
+      "doc_id": "IMP_2024_BCTN_VI",
+      "page": 98,
+      "has_number": true,
+      "error_types": [
+        "DAU",
+        "KT",
+        "SO"
+      ],
+      "source": "Thay đổi Chính sách kế toán nắy được áp dụng phí Nồi tố từ ngãy 1 tháng Í năm 2021 do",
+      "target": "Thay đổi chính sách kế toán này được áp dụng phi hồi tố từ ngày 1 tháng 1 năm 2021 do",
+      "source_cer_pct": 7.06,
+      "predictions": {
+        "BARTpho-v2": {
+          "text": "Thay đổi chính sách kế toán này được áp dụng phí hồi tố từ ngãy 1 tháng ít năm 2021 đó.",
+          "cer_pct": 8.24
+        },
+        "VN-Spell-Small": {
+          "text": "Thay đổi Chính sách kế toán nắm được áp dụng phí Nồi tố từ ngày 1 tháng Í năm 2021 do",
+          "cer_pct": 7.06
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "Thay đổi Chính sách kế toán được áp dụng phí Nợ tố từ ngày 1 tháng 1 năm 2021 do",
+          "cer_pct": 10.59
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "Thay đổi Chính sách kế toán được áp dụng phí Nợ tố từ ngày 1 tháng 1 năm 2021 do",
+          "cer_pct": 10.59
+        }
+      },
+      "highlight_label": "KT"
+    },
+    {
+      "id": "vi_03039284335965ca_heavy",
+      "lang": "vi",
+      "noise": "heavy",
+      "doc_id": "HPG_2024_BCTN_VI",
+      "page": 147,
+      "has_number": true,
+      "error_types": [
+        "KT",
+        "SO",
+        "MAT"
+      ],
+      "source": "Ngày 17 tháng ề răm 2024; Sở Giao: dịch Chứng khoán Thành phế Hồ Chí Minh đã chấp thuận cho Cũng ty được thay đổi niêm yết liên quan đến việc phát hành",
+      "target": "Ngày 17 tháng 6 năm 2024, Sở Giao dịch Chứng khoán Thành phố Hồ Chí Minh đã chấp thuận cho Công ty được thay đổi niêm yết liên quan đến việc phát hành",
+      "source_cer_pct": 4.0,
+      "predictions": {
+        "BARTpho-v2": {
+          "text": "Ngày 17 tháng 12 năm 2024; Sở Giao: dịch Chứng khoán Thành phố Hồ Chí Minh đã chấp thuận cho Công ty được thay đổi niêm yết liên quan đến việc phát hành.",
+          "cer_pct": 3.33
+        },
+        "VN-Spell-Small": {
+          "text": "Ngày 17 tháng rề rắm 2024; Sở Giao: dịch Chứng khoán Thành phế Hồ Chí Minh đã chấp thuận cho Cũng ty được thay đổi niêm yết liên quan đến việc phát hành",
+          "cer_pct": 5.33
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "Ngày 17 tháng 12 năm 2024; Sở Giao dịch Chứng khoán Thành phố Hồ Chí Minh đã chấp thuận cho Công ty Cổ phần Tập đoàn đã được thay đổi niêm yết liên quan đến việc phát hành",
+          "cer_pct": 15.33
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "Ngày 17 tháng 12 năm 2024; Sở Giao dịch Chứng khoán Thành phố Hồ Chí Minh đã chấp thuận cho Công ty được thay đổi niêm yết liên quan đến việc phát hành",
+          "cer_pct": 2.0
+        }
+      },
+      "highlight_label": "SO"
+    },
+    {
+      "id": "vi_b6290c96f687deaa_heavy",
+      "lang": "vi",
+      "noise": "heavy",
+      "doc_id": "SAB_2024_BCTN_VI",
+      "page": 79,
+      "has_number": false,
+      "error_types": [
+        "DAU",
+        "KT",
+        "TACH",
+        "MAT"
+      ],
+      "source": "ghi giöm giá trị của bốt độag sản đầu tư hắm giữ chờ tăng giớ được ghỉ nhộn:vèo gió vốn hòng bán.",
+      "target": "ghi giảm giá trị của bất động sản đầu tư nắm giữ chờ tăng giá được ghi nhận vào giá vốn hàng bán.",
+      "source_cer_pct": 11.34,
+      "predictions": {
+        "BARTpho-v2": {
+          "text": "ghi giom giá trị của bốt độa sản đầu tư hắm giữ chờ tăng giớ được ghỉ nhộn: vèo gió vốn hòng bán.",
+          "cer_pct": 12.37
+        },
+        "VN-Spell-Small": {
+          "text": "ghi giọng nền giá trị của bốt đảo sản đầu tư nắm giữ chờ tăng giờ được ghi nhận:vèo gió vốn hòng bán.",
+          "cer_pct": 16.49
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "ghi giá trị của bút độag sản đầu tư hắm giữ chờ tăng giá được ghi nhận vào vốn hòng bán.",
+          "cer_pct": 13.4
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "ghi giá trị của bút độag sản đầu tư hắm giữ chờ tăng giá được ghi nhận vào vốn hòng bán.",
+          "cer_pct": 13.4
+        }
+      },
+      "highlight_label": "TACH"
+    },
+    {
+      "id": "vi_0f5b2e50830cf0ef_heavy",
+      "lang": "vi",
+      "noise": "heavy",
+      "doc_id": "VCB_2024_BCTN_VI",
+      "page": 84,
+      "has_number": true,
+      "error_types": [
+        "DAU",
+        "KT",
+        "SO",
+        "TACH",
+        "MAT"
+      ],
+      "source": "công ty nửy Do đó, việc 3# hữu quả S0 phẩn vốn góp trúa các công tự này kiêng đồng nghịa với việc Ngàn háng cô quyền kiến soát đốt với cặc công ty này (0 vậy,",
+      "target": "công ty này. Do đó, việc sở hữu quá 50% phần vốn góp của các công ty này không đồng nghĩa với việc Ngân hàng có quyền kiểm soát đối với các công ty này. Do vậy,",
+      "source_cer_pct": 15.62,
+      "predictions": {
+        "BARTpho-v2": {
+          "text": "công ty nửy. Do đó, việc 3# hữu quả S0 phần vốn góp của các công ty này kiêng đồng nghịa với việc Ngàn hàng cô quyền kiến soát đốt với các công ty này (0 vậy,.",
+          "cer_pct": 11.25
+        },
+        "VN-Spell-Small": {
+          "text": "công ty nứt Do đó, việc 3# hữu quả 50 phần vốn góp trúa các công tự này kiêng đồng nghĩa với việc Ngàn hàng có quyền kiến soát đốt với các công ty này (0 vậy,",
+          "cer_pct": 12.5
+        },
+        "Qwen3.5-2B (basic)": {
+          "text": "Công ty nữ Do đó, việc 3# hữu quả S0 phẩn vốn góp trúa các công tự này kiêng đồng nghịa với việc Ngàn háng cô quyền kiến soát đốt với cặc công ty này (0 vậy,",
+          "cer_pct": 16.88
+        },
+        "Qwen3.5-2B (strict)": {
+          "text": "công ty nữy Do đó, việc 3# hữu quả S0 phẩn vốn góp trúa các công tự này kiêng đồng nghịa với việc Ngàn háng cô quyền kiến soát đốt với cặc công ty này (0 vậy,",
+          "cer_pct": 15.62
+        }
+      },
+      "highlight_label": "MAT"
     }
   ]
 }

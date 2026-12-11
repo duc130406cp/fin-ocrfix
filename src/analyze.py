@@ -1465,7 +1465,29 @@ def extract_typical_examples(
     if not gold_by_group or not preds_by_run:
         return categories
 
+    present_langs = sorted(
+        {
+            lg
+            for (lg, _) in gold_by_group
+            if any(p_lg == lg and m != "baseline" for (m, p_lg, _) in preds_by_run)
+        }
+    )
+    lang_cap = (
+        max(1, (max_per_category + len(present_langs) - 1) // len(present_langs))
+        if len(present_langs) > 1
+        else max_per_category
+    )
+    per_lang_counts: dict[str, Counter[str]] = {
+        k: Counter()
+        for k in (
+            "improved_exact",
+            "number_corrupted",
+            "clean_line_corrupted",
+            "rq4_strict_saves_number",
+        )
+    }
     seen_label_examples: Counter[str] = Counter()
+    seen_label_lang: Counter[tuple[str, str]] = Counter()
 
     for (lg, ns), gold_rows in sorted(gold_by_group.items()):
         models_here = sorted(
@@ -1511,16 +1533,22 @@ def extract_typical_examples(
             # 1. Khôi phục hoàn hảo dòng có lỗi OCR (source != target -> prediction == target)
             if (
                 len(categories["improved_exact"]) < max_per_category
+                and per_lang_counts["improved_exact"][lg] < lang_cap
                 and src != tgt
                 and any(p == tgt for p in model_preds.values())
             ):
                 categories["improved_exact"].append(entry_base)
+                per_lang_counts["improved_exact"][lg] += 1
 
             # 2. Mô hình làm hỏng số liệu vốn đã đúng trong source (RQ2)
             tgt_nums = Counter(extract_numbers(tgt))
             src_nums = Counter(extract_numbers(src))
             valid_src_nums = src_nums & tgt_nums
-            if len(categories["number_corrupted"]) < max_per_category and valid_src_nums:
+            if (
+                len(categories["number_corrupted"]) < max_per_category
+                and per_lang_counts["number_corrupted"][lg] < lang_cap
+                and valid_src_nums
+            ):
                 corrupting_models = [
                     display_model_name(m)
                     for m, p_txt in model_preds.items()
@@ -1530,14 +1558,20 @@ def extract_typical_examples(
                     item = dict(entry_base)
                     item["note"] = f"Làm hỏng số liệu đúng ở OCR bởi: {', '.join(corrupting_models)}"
                     categories["number_corrupted"].append(item)
+                    per_lang_counts["number_corrupted"][lg] += 1
 
             # 3. Làm hỏng dòng vốn đã đúng hoàn toàn (source == target)
-            if len(categories["clean_line_corrupted"]) < max_per_category and src == tgt:
+            if (
+                len(categories["clean_line_corrupted"]) < max_per_category
+                and per_lang_counts["clean_line_corrupted"][lg] < lang_cap
+                and src == tgt
+            ):
                 breakers = [display_model_name(m) for m, p_txt in model_preds.items() if p_txt != tgt]
                 if breakers:
                     item = dict(entry_base)
                     item["note"] = f"Sửa sai dòng vốn đã đúng bởi: {', '.join(breakers)}"
                     categories["clean_line_corrupted"].append(item)
+                    per_lang_counts["clean_line_corrupted"][lg] += 1
 
             # 4. Đối chứng RQ4: basic làm hỏng số hoặc tệ hơn, còn strict giữ đúng
             for llm_prefix in ("qwen3.5-2b", "qwen3.5-4b", "qwen2.5-1.5b"):
@@ -1545,6 +1579,7 @@ def extract_typical_examples(
                 s_key = f"{llm_prefix}-strict"
                 if (
                     len(categories["rq4_strict_saves_number"]) < max_per_category
+                    and per_lang_counts["rq4_strict_saves_number"][lg] < lang_cap
                     and b_key in model_preds
                     and s_key in model_preds
                 ):
@@ -1558,6 +1593,7 @@ def extract_typical_examples(
                             f"{display_model_name(b_key)}"
                         )
                         categories["rq4_strict_saves_number"].append(item)
+                        per_lang_counts["rq4_strict_saves_number"][lg] += 1
                         break
 
             # 5. Đặc trưng tiếng Anh: so sánh CoEdIT-Large vs LLM
@@ -1577,8 +1613,13 @@ def extract_typical_examples(
                 et = [x.strip().upper() for x in et.split(",") if x.strip()]
             for lbl in et:
                 lbl_up = str(lbl).strip().upper()
-                if lbl_up in ERROR_LABELS and seen_label_examples[lbl_up] < 2:
+                if (
+                    lbl_up in ERROR_LABELS
+                    and seen_label_examples[lbl_up] < 2
+                    and (lbl_up == "DAU" or len(present_langs) <= 1 or seen_label_lang[(lbl_up, lg)] < 1)
+                ):
                     seen_label_examples[lbl_up] += 1
+                    seen_label_lang[(lbl_up, lg)] += 1
                     item = dict(entry_base)
                     item["highlight_label"] = lbl_up
                     categories["by_error_label"].append(item)

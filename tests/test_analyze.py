@@ -363,6 +363,65 @@ class TestAnalyzeChartsEndToEnd(unittest.TestCase):
                 self.assertTrue(p.exists(), f"Thiếu file đầu ra: {name}")
                 self.assertGreater(p.stat().st_size, 0)
 
+    def test_extract_typical_examples_balances_languages(self) -> None:
+        """Đảm bảo danh sách ví dụ gồm cả EN và VI thay vì bị dồn 100% sang EN."""
+        gold_by_group = {
+            ("en", "heavy"): [
+                {
+                    "id": f"en_{i}",
+                    "source": f"corrupted line {i}",
+                    "target": f"clean line {i}",
+                    "error_types": ["KT"],
+                }
+                for i in range(6)
+            ]
+            + [
+                {
+                    "id": f"en_clean_{i}",
+                    "source": f"already clean {i}",
+                    "target": f"already clean {i}",
+                }
+                for i in range(6)
+            ],
+            ("vi", "heavy"): [
+                {
+                    "id": f"vi_{i}",
+                    "source": f"dong loi {i}",
+                    "target": f"dòng lỗi {i}",
+                    "error_types": ["KT", "DAU"],
+                }
+                for i in range(6)
+            ]
+            + [
+                {
+                    "id": f"vi_clean_{i}",
+                    "source": f"dòng đúng {i}",
+                    "target": f"dòng đúng {i}",
+                }
+                for i in range(6)
+            ],
+        }
+        preds_by_run = {
+            ("coedit-large", "en", "heavy"): {
+                **{f"en_{i}": f"clean line {i}" for i in range(6)},
+                **{f"en_clean_{i}": f"Broken clean {i}" for i in range(6)},
+            },
+            ("bartpho-v2", "vi", "heavy"): {
+                **{f"vi_{i}": f"dòng lỗi {i}" for i in range(6)},
+                **{f"vi_clean_{i}": f"Dòng sai {i}" for i in range(6)},
+            },
+        }
+        examples = analyze.extract_typical_examples(gold_by_group, preds_by_run, max_per_category=5)
+        for cat in ("improved_exact", "clean_line_corrupted"):
+            langs = {item["lang"] for item in examples[cat]}
+            self.assertEqual(langs, {"en", "vi"}, f"{cat} thiếu một ngôn ngữ: {langs}")
+        kt_langs = {
+            item["lang"]
+            for item in examples["by_error_label"]
+            if item.get("highlight_label") == "KT"
+        }
+        self.assertEqual(kt_langs, {"en", "vi"})
+
 
 if __name__ == "__main__":
     unittest.main()
