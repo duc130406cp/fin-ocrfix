@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
-"""Demo Gradio hậu xử lý lỗi OCR báo cáo tài chính (R2)."""
+"""Lõi demo hậu xử lý lỗi OCR báo cáo tài chính (R2).
+
+Module này không có giao diện. Nó chạy mô hình, tính nhãn cho từng dòng và quản lý cache model;
+API FastAPI ở demo/api/app.py dùng lại các hàm ở đây, giao diện Next.js nằm ở demo/web/.
+Chạy demo: xem demo/README.md.
+"""
 
 from __future__ import annotations
 
-import argparse
 import sys
+import threading
 import unicodedata
+from collections import OrderedDict
 from pathlib import Path
 from typing import Any
 
@@ -33,9 +39,167 @@ AVAILABLE_MODELS: dict[str, list[str]] = {
     ],
 }
 
-_MODEL_CACHE: dict[str, Any] = {}
+DEFAULT_MODELS: dict[str, list[str]] = {
+    "vi": ["baseline", "bmd1905/vietnamese-correction-v2", "nrl-ai/vn-spell-correction-small"],
+    "en": ["baseline", "grammarly/coedit-large"],
+}
+
+# Mô tả ngắn cho giao diện. hf_repo: checkpoint trên Hugging Face (None = không cần tải).
+MODEL_INFO: dict[str, dict[str, Any]] = {
+    "baseline": {"name": "Không sửa", "family": "baseline", "hf_repo": None,
+                 "note": "Giữ nguyên dòng OCR, dùng làm mốc so sánh."},
+    "bmd1905/vietnamese-correction-v2": {"name": "BARTpho · bmd1905", "family": "seq2seq",
+                                         "hf_repo": "bmd1905/vietnamese-correction-v2",
+                                         "note": "Seq2seq tiếng Việt, ~0,4B tham số."},
+    "nrl-ai/vn-spell-correction-small": {"name": "BARTpho · nrl-ai small", "family": "seq2seq",
+                                         "hf_repo": "nrl-ai/vn-spell-correction-small",
+                                         "note": "Seq2seq tiếng Việt, ~0,1B, train trên nhiễu kiểu OCR."},
+    "grammarly/coedit-large": {"name": "CoEdIT large", "family": "seq2seq",
+                               "hf_repo": "grammarly/coedit-large",
+                               "note": "Seq2seq tiếng Anh (Flan-T5), sửa ngữ pháp."},
+    "Qwen/Qwen3.5-2B (basic)": {"name": "Qwen3.5-2B · prompt basic", "family": "llm",
+                                "hf_repo": "Qwen/Qwen3.5-2B",
+                                "note": "LLM nhỏ, prompt cơ bản."},
+    "Qwen/Qwen3.5-2B (strict)": {"name": "Qwen3.5-2B · prompt strict", "family": "llm",
+                                 "hf_repo": "Qwen/Qwen3.5-2B",
+                                 "note": "LLM nhỏ, prompt yêu cầu giữ nguyên số liệu (RQ4)."},
+}
+
+# Ví dụ lấy nguyên văn từ data/vi_dev.jsonl và data/en_dev.jsonl (không dùng tập test).
+EXAMPLES: dict[str, list[tuple[str, str, str]]] = {
+    "vi": [
+        (
+            "Lỗi số và dấu",
+            "QUẦN TRỊ CÔNG TY NĂM 2O24\nphúc lợi trạng nô 20Z& của.",
+            "QUẢN TRỊ CÔNG TY NĂM 2024\nphúc lợi trong năm 2024 của",
+        ),
+        (
+            "Lỗi dấu và ký tự",
+            "Thách thức đối vôi ngành khai thác cảng biến:\n"
+            "kịp thời các rùi rộ và bất:cận trong quản lý điều hành, duy trì hòạt động ổn đính của công tự.",
+            "Thách thức đối với ngành khai thác cảng biển:\n"
+            "kịp thời các rủi ro và bất cập trong quản lý điều hành, duy trì hoạt động ổn định của công ty.",
+        ),
+        (
+            "Dòng đã đúng",
+            "40.3 Điều chỉnh lại lãi cơ bản trên cổ phiếu cho cho năm kết thúc ngày 31 tháng 12 năm 2023\n"
+            "phần theo Giấy chứng nhận đăng ký doanh nghiệp số 1400384433 lần đầu ngày 1 tháng 8",
+            "40.3 Điều chỉnh lại lãi cơ bản trên cổ phiếu cho cho năm kết thúc ngày 31 tháng 12 năm 2023\n"
+            "phần theo Giấy chứng nhận đăng ký doanh nghiệp số 1400384433 lần đầu ngày 1 tháng 8",
+        ),
+    ],
+    "en": [
+        (
+            "Number and character errors",
+            "of Shareholders,’in the second, phase of 2024, the\\Compaty paid:70% of tHe vatlable honus based on the EBITDA",
+            "of Shareholders, in the second phase of 2024, the Company paid 70% of the variable bonus based on the EBITDA",
+        ),
+        (
+            "Split and merged words",
+            "The financial statemeitts of the assockates dre prepared for the.sarvie'reporting period anc use,",
+            "The financial statements of the associates are prepared for the same reporting period and use",
+        ),
+        (
+            "Already-correct lines",
+            "14. REPORT OF THE BOARD OF DIRECTORS\n"
+            "Circular 53 applies to credit institutions, foreign bank branches, and customers facing",
+            "14. REPORT OF THE BOARD OF DIRECTORS\n"
+            "Circular 53 applies to credit institutions, foreign bank branches, and customers facing",
+        ),
+    ],
+}
+
+# --------------------------------------------------------------------------------------
+# Cache model (LRU): giữ tối đa N model trong bộ nhớ để không tràn VRAM.
+# --------------------------------------------------------------------------------------
+_MODEL_CACHE: "OrderedDict[str, Any]" = OrderedDict()
+_CACHE_LOCK = threading.RLock()
+MAX_LOADED_MODELS = 2
 
 
+def _free_accelerator_memory() -> None:
+    import gc
+
+    gc.collect()
+    try:
+        import torch
+
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    except ImportError:
+        pass
+
+
+def unload_models(keep: int = 0) -> list[str]:
+    """Bỏ các model dùng lâu nhất cho tới khi chỉ còn `keep` model. Trả về các key đã bỏ."""
+    removed: list[str] = []
+    with _CACHE_LOCK:
+        while len(_MODEL_CACHE) > max(keep, 0):
+            key, _ = _MODEL_CACHE.popitem(last=False)
+            removed.append(key)
+    if removed:
+        _free_accelerator_memory()
+    return removed
+
+
+def loaded_model_keys() -> list[str]:
+    with _CACHE_LOCK:
+        return list(_MODEL_CACHE.keys())
+
+
+def _cached(key: str, loader) -> Any:
+    with _CACHE_LOCK:
+        if key in _MODEL_CACHE:
+            _MODEL_CACHE.move_to_end(key)
+            return _MODEL_CACHE[key]
+    # Nhường chỗ trước khi load model mới.
+    unload_models(keep=MAX_LOADED_MODELS - 1)
+    value = loader()
+    with _CACHE_LOCK:
+        _MODEL_CACHE[key] = value
+        _MODEL_CACHE.move_to_end(key)
+    return value
+
+
+def _get_vi_seq2seq(model_id: str, dtype: str = "auto"):
+    return _cached(
+        f"vi_seq2seq::{model_id}::{dtype}",
+        lambda: run_seq2seq_vi.load_model_and_tokenizer(model_id, dtype_arg=dtype),
+    )
+
+
+def _get_en_seq2seq(model_id: str, dtype: str = "auto"):
+    # run_seq2seq_en.load_seq2seq_model_and_tokenizer -> (model, tokenizer, loaded_class, dtype)
+    return _cached(
+        f"en_seq2seq::{model_id}::{dtype}",
+        lambda: run_seq2seq_en.load_seq2seq_model_and_tokenizer(model_id, dtype_arg=dtype),
+    )
+
+
+def _get_llm(model_id: str, dtype: str = "auto"):
+    return _cached(
+        f"llm::{model_id}::{dtype}",
+        lambda: run_llm.load_model_and_tokenizer(model_id, dtype_arg=dtype),
+    )
+
+
+def is_model_downloaded(model_label: str) -> bool:
+    """True nếu checkpoint đã có trong cache Hugging Face (không cần tải khi chạy lần đầu)."""
+    repo = MODEL_INFO.get(model_label, {}).get("hf_repo")
+    if repo is None:
+        return True
+    try:
+        from huggingface_hub import try_to_load_from_cache
+
+        path = try_to_load_from_cache(repo, "config.json")
+        return isinstance(path, str)
+    except Exception:  # noqa: BLE001
+        return False
+
+
+# --------------------------------------------------------------------------------------
+# Chạy mô hình
+# --------------------------------------------------------------------------------------
 def ocr_image_to_text(image, lang: str = "vi") -> str:
     """Chạy Tesseract OCR trên ảnh đầu vào (PIL Image hoặc đường dẫn ảnh)."""
     if image is None:
@@ -67,27 +231,6 @@ def split_input_lines(text: str) -> list[str]:
     ]
 
 
-def _get_vi_seq2seq(model_id: str, dtype: str = "auto"):
-    key = f"vi_seq2seq::{model_id}::{dtype}"
-    if key not in _MODEL_CACHE:
-        _MODEL_CACHE[key] = run_seq2seq_vi.load_model_and_tokenizer(model_id, dtype_arg=dtype)
-    return _MODEL_CACHE[key]
-
-
-def _get_en_seq2seq(model_id: str, dtype: str = "auto"):
-    key = f"en_seq2seq::{model_id}::{dtype}"
-    if key not in _MODEL_CACHE:
-        _MODEL_CACHE[key] = run_seq2seq_en.load_model_and_tokenizer(model_id, dtype_arg=dtype)
-    return _MODEL_CACHE[key]
-
-
-def _get_llm(model_id: str, dtype: str = "auto"):
-    key = f"llm::{model_id}::{dtype}"
-    if key not in _MODEL_CACHE:
-        _MODEL_CACHE[key] = run_llm.load_model_and_tokenizer(model_id, dtype_arg=dtype)
-    return _MODEL_CACHE[key]
-
-
 def run_model_on_lines(
     model_label: str,
     lines: list[str],
@@ -113,18 +256,17 @@ def run_model_on_lines(
         )
 
     if model_label == "grammarly/coedit-large":
-        model, tokenizer, _, device = _get_en_seq2seq(model_label, dtype=dtype)
+        model, tokenizer, _, _ = _get_en_seq2seq(model_label, dtype=dtype)
         prefix = run_seq2seq_en.DEFAULT_COEDIT_PREFIX
-        results = run_seq2seq_en.generate_batch(
+        raw = run_seq2seq_en.generate_seq2seq_batch(
             model=model,
             tokenizer=tokenizer,
             sources=lines,
             prefix=prefix,
-            device=device,
-            max_input_length=512,
             max_new_tokens=max_new_tokens,
+            max_source_length=512,
         )
-        return [pred for pred, _ in results]
+        return [run_seq2seq_en.postprocess_seq2seq_output(r, prefix=prefix)[0] for r in raw]
 
     if model_label.startswith("Qwen/Qwen3.5-2B"):
         variant = "strict" if "strict" in model_label else "basic"
@@ -144,14 +286,52 @@ def run_model_on_lines(
     raise ValueError(f"Mô hình không được hỗ trợ: {model_label}")
 
 
+# --------------------------------------------------------------------------------------
+# Nhãn cho từng dòng & bảng tóm tắt (dùng metric của R5 để thống nhất với báo cáo)
+# --------------------------------------------------------------------------------------
+def line_stats(source: str, prediction: str, target: str | None = None) -> dict[str, Any]:
+    """Nhãn cho một dòng: đổi gì, có đổi số không, và (nếu có đáp án) tốt lên hay tệ đi."""
+    src = metrics.normalize_text(source)
+    pred = metrics.normalize_text(prediction)
+    numbers_changed = metrics.extract_numbers(pred) != metrics.extract_numbers(src)
+    stats: dict[str, Any] = {
+        "changed": pred != src,
+        # Mô hình đổi số so với OCR. Khi có đáp án: tách thành sửa đúng / làm sai số liệu.
+        "numbers_changed": numbers_changed,
+        "numbers_fixed": None,
+        "numbers_wrong": None,
+        "exact": None,
+        "worse_than_ocr": None,
+        "corrupted_clean": None,
+        "cer_ocr": None,
+        "cer_pred": None,
+    }
+    if target:
+        tgt = metrics.normalize_text(target)
+        cer_src, cer_pred = metrics.line_cer(src, tgt), metrics.line_cer(pred, tgt)
+        numbers_match_target = metrics.extract_numbers(pred) == metrics.extract_numbers(tgt)
+        stats.update(
+            numbers_fixed=numbers_changed and numbers_match_target,
+            numbers_wrong=numbers_changed and not numbers_match_target,
+            exact=pred == tgt,
+            worse_than_ocr=cer_pred > cer_src,
+            corrupted_clean=(src == tgt and pred != tgt),
+            cer_ocr=round(cer_src, 4),
+            cer_pred=round(cer_pred, 4),
+        )
+    return stats
+
+
 def compare_outputs(
     source_lines: list[str],
     model_outputs: dict[str, list[str]],
+    target_lines: list[str] | None = None,
 ) -> list[list[str]]:
-    """Tạo bảng so sánh: [Mô hình, Văn bản sau sửa, Số dòng đổi, Số liệu giữ nguyên]."""
+    """Bảng tóm tắt: [Mô hình, Văn bản sau sửa, Dòng thay đổi, Giữ số liệu (so với OCR), Khớp đáp án]."""
     rows: list[list[str]] = []
     src_nums = [metrics.extract_numbers(line) for line in source_lines]
     n_num_lines = sum(1 for nums in src_nums if nums)
+    has_target = bool(target_lines) and len(target_lines) == len(source_lines)
 
     for model_name, preds in model_outputs.items():
         changed = sum(
@@ -168,97 +348,24 @@ def compare_outputs(
             num_status = f"{kept}/{n_num_lines}"
         else:
             num_status = "-"
-        rows.append([model_name, "\n".join(preds), f"{changed}/{len(source_lines)}", num_status])
+        if has_target:
+            exact = sum(
+                1
+                for p, t in zip(preds, target_lines)
+                if metrics.normalize_text(p) == metrics.normalize_text(t)
+            )
+            exact_status = f"{exact}/{len(source_lines)}"
+        else:
+            exact_status = "-"
+        rows.append(
+            [model_name, "\n".join(preds), f"{changed}/{len(source_lines)}", num_status, exact_status]
+        )
     return rows
 
 
-def build_interface(dtype: str = "auto"):
-    import gradio as gr
-
-    def _update_models(lang: str):
-        choices = AVAILABLE_MODELS[lang]
-        default = choices[:3] if lang == "vi" else choices[:2]
-        return gr.update(choices=choices, value=default)
-
-    def _run_demo(image, manual_text: str, lang: str, selected_models: list[str]):
-        if image is not None:
-            ocr_text = ocr_image_to_text(image, lang=lang)
-        else:
-            ocr_text = manual_text or ""
-
-        lines = split_input_lines(ocr_text)
-        if not lines:
-            return ocr_text, [], "Chưa có văn bản đầu vào."
-        if not selected_models:
-            return ocr_text, [], "Hãy chọn ít nhất một mô hình để so sánh."
-
-        outputs: dict[str, list[str]] = {}
-        errors: list[str] = []
-        for model_label in selected_models:
-            try:
-                outputs[model_label] = run_model_on_lines(
-                    model_label=model_label,
-                    lines=lines,
-                    lang=lang,
-                    dtype=dtype,
-                )
-            except Exception as exc:  # noqa: BLE001
-                outputs[model_label] = [f"[Lỗi: {exc}]"]
-                errors.append(f"{model_label}: {exc}")
-
-        table = compare_outputs(lines, outputs)
-        status = "Hoàn tất." if not errors else "Có lỗi: " + "; ".join(errors)
-        return ocr_text, table, status
-
-    with gr.Blocks(title="fin-ocrfix Demo") as demo:
-        gr.Markdown("## fin-ocrfix — So sánh hậu xử lý lỗi OCR báo cáo tài chính")
-        with gr.Row():
-            with gr.Column():
-                lang_radio = gr.Radio(["vi", "en"], value="vi", label="Ngôn ngữ")
-                img_input = gr.Image(type="pil", label="Ảnh đoạn báo cáo (tùy chọn)")
-                text_input = gr.Textbox(
-                    lines=4,
-                    label="Hoặc dán trực tiếp văn bản OCR (mỗi dòng một câu)",
-                    placeholder="Doanh thu thuan nam 2025 dat 1.25O.000 trieu dong",
-                )
-                model_checks = gr.CheckboxGroup(
-                    choices=AVAILABLE_MODELS["vi"],
-                    value=AVAILABLE_MODELS["vi"][:3],
-                    label="Mô hình so sánh",
-                )
-                run_btn = gr.Button("Chạy so sánh", variant="primary")
-            with gr.Column():
-                ocr_box = gr.Textbox(lines=4, label="Văn bản OCR đầu vào", interactive=False)
-                result_table = gr.Dataframe(
-                    headers=["Mô hình", "Bản sửa", "Dòng thay đổi", "Giữ số liệu (so với OCR)"],
-                    datatype=["str", "str", "str", "str"],
-                    wrap=True,
-                )
-                status_box = gr.Textbox(label="Trạng thái", interactive=False)
-
-        lang_radio.change(_update_models, inputs=lang_radio, outputs=model_checks)
-        run_btn.click(
-            _run_demo,
-            inputs=[img_input, text_input, lang_radio, model_checks],
-            outputs=[ocr_box, result_table, status_box],
-        )
-    return demo
-
-
-def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Chạy Demo Gradio fin-ocrfix (R2).")
-    parser.add_argument("--host", type=str, default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=7860)
-    parser.add_argument("--share", action="store_true")
-    parser.add_argument("--dtype", type=str, choices=("auto", "fp16", "bf16", "fp32"), default="auto")
-    return parser.parse_args(argv)
-
-
-def main(argv: list[str] | None = None) -> None:
-    args = parse_args(argv)
-    demo = build_interface(dtype=args.dtype)
-    demo.launch(server_name=args.host, server_port=args.port, share=args.share)
-
-
 if __name__ == "__main__":
-    main()
+    print(
+        "Demo đã chuyển sang Next.js + FastAPI. Xem hướng dẫn chạy ở demo/README.md:\n"
+        "  python demo/api/app.py          # API mô hình (cổng 8000)\n"
+        "  cd demo/web && npm run dev      # giao diện (cổng 3000)"
+    )

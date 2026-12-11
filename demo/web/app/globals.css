@@ -1,0 +1,244 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * Thiết kế: "bản soát" của kiểm toán viên.
+ * Giấy xám ánh xanh, mực xanh đen, bút chì đỏ khoanh số sai, dấu tích xanh kiểm toán.
+ * Điểm nhấn duy nhất: vòng bút chì đỏ quanh con số bị đổi sai (components/pencil-ring.tsx).
+ * Giao diện chiếu lên máy chiếu nên chỉ có chế độ sáng.
+ */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-ledger);
+  --font-heading: var(--font-body);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  /* Màu riêng của bản soát */
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-rule: var(--rule);
+  --color-audit: var(--audit);
+  --color-pencil: var(--pencil);
+  --color-blue-pencil: var(--blue-pencil);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+:root {
+  color-scheme: light;
+
+  --paper: #f2f5f1; /* giấy sổ cái, xám ánh xanh */
+  --sheet: #fbfcfa; /* tờ soát đặt trên bàn */
+  --ink: #1c2a3a; /* mực xanh đen */
+  --ink-soft: #4a5868;
+  --rule: #cad8cd; /* dòng kẻ sổ cái */
+  --audit: #1e7a4c; /* dấu tích kiểm toán */
+  --pencil: #c4291c; /* bút chì đỏ */
+  --blue-pencil: #2c5bbf; /* bút chì xanh của người soát bản */
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--sheet);
+  --card-foreground: var(--ink);
+  --popover: var(--sheet);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--sheet);
+  --secondary: #e3eae4;
+  --secondary-foreground: var(--ink);
+  --muted: #e3eae4;
+  --muted-foreground: var(--ink-soft);
+  --accent: #e3eae4;
+  --accent-foreground: var(--ink);
+  --destructive: var(--pencil);
+  --border: var(--rule);
+  --input: #b4c4b8;
+  --ring: var(--blue-pencil);
+  --radius: 0.375rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "ss01";
+  }
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior: none;
+    }
+  }
+  button,
+  [role="button"],
+  label {
+    touch-action: manipulation;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+/* Dòng văn bản trên bản soát: font máy chữ, số đều độ rộng. */
+.ledger-line {
+  font-family: var(--font-ledger), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9375rem;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+
+/* Ký hiệu soát bản */
+.mark-fix {
+  color: var(--audit);
+  background: color-mix(in srgb, var(--audit) 12%, transparent);
+  text-decoration: none;
+  border-radius: 2px;
+}
+.mark-bad {
+  color: var(--pencil);
+  text-decoration: underline wavy color-mix(in srgb, var(--pencil) 70%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.mark-edit {
+  color: var(--blue-pencil);
+  text-decoration: underline solid color-mix(in srgb, var(--blue-pencil) 60%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.mark-miss {
+  text-decoration: underline dotted var(--ink-soft);
+  text-underline-offset: 4px;
+}
+/* Chữ cái nằm lẫn trong con số (O trong 2O24): đổi sang kiểu chữ nghiêng không chân để tách khỏi chữ số. */
+.mark-letter {
+  font-family: var(--font-body), sans-serif;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--blue-pencil);
+  background: color-mix(in srgb, var(--blue-pencil) 10%, transparent);
+  border-radius: 2px;
+  padding-inline: 0.06em;
+}
+/* Ký tự vô hình (U+200B, gạch nối mềm…) hiện thành mã nhỏ trong khung. */
+.mark-invisible {
+  display: inline-block;
+  font-family: var(--font-body), sans-serif;
+  font-size: 0.62em;
+  line-height: 1.2;
+  vertical-align: 0.15em;
+  padding: 0 0.25em;
+  margin-inline: 0.1em;
+  border: 1px dashed currentColor;
+  border-radius: 2px;
+  color: var(--ink-soft);
+}
+.mark-del {
+  text-decoration-line: line-through;
+  text-decoration-thickness: 1.5px;
+  font-size: 0.85em;
+  opacity: 0.85;
+  padding-inline: 0.05em;
+}
+.mark-del-ok {
+  color: var(--audit);
+}
+.mark-del-bad {
+  color: var(--pencil);
+  font-weight: 600;
+}
+.mark-del-none {
+  color: var(--blue-pencil);
+}
+
+/* Vòng bút chì đỏ: vẽ một lần khi kết quả xuất hiện. */
+.pencil-ring {
+  position: relative;
+  display: inline-block;
+  color: var(--pencil);
+  font-weight: 600;
+  padding-inline: 0.2em;
+}
+.pencil-ring svg {
+  position: absolute;
+  inset: -0.32em -0.38em;
+  width: calc(100% + 0.76em);
+  height: calc(100% + 0.64em);
+  overflow: visible;
+  pointer-events: none;
+}
+.pencil-ring path {
+  fill: none;
+  stroke: var(--pencil);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: pencil-draw 520ms cubic-bezier(0.55, 0.1, 0.3, 1) forwards;
+}
+@keyframes pencil-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pencil-ring path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Điện thoại: mỗi hàng của bản soát xếp dọc để dòng văn bản dùng hết chiều ngang. */
+@media (max-width: 639px) {
+  .proof-table,
+  .proof-table tbody,
+  .proof-table tr,
+  .proof-table th,
+  .proof-table td {
+    display: block;
+    width: auto;
+  }
+  .proof-table th {
+    padding-bottom: 0;
+  }
+  .proof-table td {
+    padding-top: 0.125rem;
+    padding-left: 0;
+  }
+  .proof-table td:empty {
+    display: none;
+  }
+}

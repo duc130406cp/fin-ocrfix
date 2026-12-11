@@ -11,6 +11,20 @@ pytest -q
 
 Pipeline tạo dữ liệu sử dụng Tesseract OCR `5.3.4` kèm gói ngôn ngữ `vie` và `eng` (`tesseract-ocr`, `tesseract-ocr-vie`).
 
+## Demo
+
+Giao diện web so sánh bản sửa của các mô hình, tô màu chỗ khác nhau và khoanh đỏ con số bị đổi sai.
+
+```powershell
+.\demo\start.ps1        # Windows
+```
+
+```bash
+./demo/start.sh         # macOS / Linux
+```
+
+Cần Python (đã `pip install -r requirements.txt`) và Node.js 20 trở lên. Chi tiết, cấu hình và xử lý sự cố: [demo/README.md](demo/README.md).
+
 ## Bộ dữ liệu R1 ngày 3–7
 
 Nguồn gồm **20 PDF số năm 2024 của 10 doanh nghiệp**, mỗi doanh nghiệp có cả VI
@@ -82,6 +96,10 @@ fin-ocrfix/
 │   ├── r3_run_all.ipynb
 │   ├── r4_qwen35_smoke_test.ipynb
 │   └── r4_run_all.ipynb
+├── demo/                        # Demo so sánh mô hình (R2), xem demo/README.md
+│   ├── api/app.py               # Máy chủ mô hình FastAPI
+│   ├── web/                     # Giao diện Next.js + shadcn/ui
+│   └── start.ps1, start.sh      # Chạy cả hai bằng một lệnh
 ├── prompts/
 │   ├── vi_basic.txt
 │   ├── vi_strict.txt
@@ -99,7 +117,7 @@ fin-ocrfix/
 │   ├── metrics.py               # Metric đánh giá (R5)
 │   ├── evaluate.py              # Chấm predictions và xuất summary.csv (R5)
 │   ├── analyze.py               # Vẽ biểu đồ RQ1–RQ4 & phân tích lỗi (R3)
-│   └── demo.py                  # Demo Gradio so sánh mô hình (R2)
+│   └── demo.py                  # Lõi demo: chạy mô hình, nhãn từng dòng, cache model (R2)
 ├── tests/
 │   ├── test_download_sources.py
 │   ├── test_build_dataset.py
@@ -111,7 +129,8 @@ fin-ocrfix/
 │   ├── test_metrics.py
 │   ├── test_evaluate.py
 │   ├── test_analyze.py
-│   └── test_demo.py
+│   ├── test_demo.py
+│   └── test_demo_api.py
 ├── requirements.txt
 └── requirements-r1.txt          # Phiên bản kiểm chứng cho pipeline R1
 ```
