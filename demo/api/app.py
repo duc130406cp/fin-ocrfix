@@ -14,7 +14,6 @@ Cấu hình qua biến môi trường (hoặc tham số dòng lệnh, xem --help
 from __future__ import annotations
 
 import argparse
-import io
 import logging
 import os
 import sys
@@ -31,12 +30,16 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
 import demo as core  # noqa: E402  (src/demo.py)
+from correction_policy import POLICY_VERSION, review_correction  # noqa: E402
+from document_ocr import (  # noqa: E402
+    MAX_DOCUMENT_BYTES, MAX_IMAGE_BYTES, MAX_PAGES, DocumentError, DocumentPage,
+    parse_region, recognize_lines, render_document,
+)
 
 log = logging.getLogger("fin-ocrfix.api")
 
 MAX_LINES = 20
 MAX_CHARS_PER_LINE = 600
-MAX_IMAGE_BYTES = 8 * 1024 * 1024
 
 
 class Settings:
@@ -151,6 +154,7 @@ class CorrectRequest(BaseModel):
     text: str = Field(..., description="Văn bản OCR, mỗi dòng một câu.")
     target: str | None = Field(None, description="Đáp án (tuỳ chọn), cùng số dòng với text.")
     models: list[str] = Field(..., min_length=1, max_length=6)
+    conservative: bool = False
 
 
 # --------------------------------------------------------------------------------------
@@ -163,12 +167,14 @@ def health() -> dict[str, Any]:
         **_runtime_info(),
         "dtype": settings.dtype,
         "tesseract": _tesseract_version(),
-        "tesseract_languages": [l for l in core.tesseract_languages() if l in ("vie", "eng")],
+        "tesseract_languages": [lang for lang in core.tesseract_languages() if lang in ("vie", "eng")],
         "loaded": core.loaded_model_keys(),
         "max_loaded_models": core.MAX_LOADED_MODELS,
         "busy": _inference_lock.locked(),
         "preload": _preload_state,
-        "limits": {"max_lines": MAX_LINES, "max_chars_per_line": MAX_CHARS_PER_LINE},
+        "limits": {"max_lines": MAX_LINES, "max_chars_per_line": MAX_CHARS_PER_LINE,
+                   "max_document_bytes": MAX_DOCUMENT_BYTES, "max_image_bytes": MAX_IMAGE_BYTES,
+                   "max_pages": MAX_PAGES},
     }
 
 
@@ -217,10 +223,7 @@ def correct(req: CorrectRequest) -> dict[str, Any]:
     warnings: list[str] = []
     targets = core.split_input_lines(req.target or "")
     if targets and len(targets) != len(lines):
-        warnings.append(
-            f"Bỏ qua đáp án vì có {len(targets)} dòng, còn văn bản OCR có {len(lines)} dòng."
-        )
-        targets = []
+        raise HTTPException(422, f"Đáp án có {len(targets)} dòng, OCR có {len(lines)} dòng. Kiểm tra lại trước khi chấm.")
 
     if not _inference_lock.acquire(timeout=settings.queue_timeout):
         raise HTTPException(503, "Máy chủ mô hình đang bận quá lâu. Thử lại sau ít phút.")
@@ -240,41 +243,64 @@ def correct(req: CorrectRequest) -> dict[str, Any]:
                         for i, (s, p) in enumerate(zip(lines, preds))
                     ],
                     error=None,
+                    load_seconds=round(core.last_load_seconds(), 2),
                 )
             except Exception as exc:  # noqa: BLE001
                 log.exception("Lỗi khi chạy %s", model)
                 entry.update(predictions=None, stats=None, error=_friendly_error(model, exc))
             entry["seconds"] = round(time.time() - t0, 2)
             results.append(entry)
+            if req.conservative and entry.get("predictions") is not None and model != "baseline":
+                decisions = [review_correction(s, p) for s, p in zip(lines, entry["predictions"])]
+                results.append({
+                    "model": f"{model}::{POLICY_VERSION}",
+                    "name": f"{entry['name']} · lọc thận trọng",
+                    "predictions": [d.text for d in decisions],
+                    "stats": [core.line_stats(s, d.text, targets[i] if targets else None)
+                              for i, (s, d) in enumerate(zip(lines, decisions))],
+                    "policy": POLICY_VERSION,
+                    "accepted": [d.accepted for d in decisions],
+                    "abstention_reasons": [list(d.reasons) for d in decisions],
+                    "error": None, "seconds": 0.0, "load_seconds": 0.0,
+                })
     finally:
         _inference_lock.release()
 
-    return {"lang": req.lang, "lines": lines, "targets": targets or None, "results": results, "warnings": warnings}
+    return {"mode": "live", "lang": req.lang, "lines": lines, "targets": targets or None,
+            "results": results, "warnings": warnings}
+
+
+def _render_upload(file: UploadFile, page: int) -> DocumentPage:
+    try:
+        return render_document(file.file.read(MAX_DOCUMENT_BYTES + 1), page)
+    except DocumentError as exc:
+        raise HTTPException(exc.status, str(exc)) from exc
+
+
+@app.post("/api/document")
+def document(file: UploadFile = File(...), page: int = Form(1, ge=1)) -> dict[str, Any]:
+    return _render_upload(file, page).preview(file.filename or "Tài liệu")
 
 
 @app.post("/api/ocr")
-async def ocr(file: UploadFile = File(...), lang: Literal["vi", "en"] = Form("vi")) -> dict[str, Any]:
+def ocr(file: UploadFile = File(...), lang: Literal["vi", "en"] = Form("vi"),
+        page: int = Form(1, ge=1), region: str | None = Form(None)) -> dict[str, Any]:
     if _tesseract_version() is None:
         raise HTTPException(
             503,
             "Máy chủ chưa cài Tesseract OCR nên chưa đọc được ảnh. Cài Tesseract kèm gói tiếng Việt, "
             "hoặc dán văn bản trực tiếp.",
         )
-    data = await file.read(MAX_IMAGE_BYTES + 1)
-    if len(data) > MAX_IMAGE_BYTES:
-        raise HTTPException(413, f"Ảnh lớn hơn {MAX_IMAGE_BYTES // (1024 * 1024)} MB. Cắt nhỏ hoặc nén ảnh.")
+    required = "vie" if lang == "vi" else "eng"
+    if required not in core.tesseract_languages():
+        raise HTTPException(503, f"Tesseract chưa có gói '{required}'. Cài thêm gói ngôn ngữ trước khi OCR.")
+    rendered = _render_upload(file, page)
     try:
-        from PIL import Image
-
-        img = Image.open(io.BytesIO(data))
-        img.load()
-    except Exception as exc:  # noqa: BLE001
-        raise HTTPException(415, "Tệp không phải ảnh đọc được (PNG, JPG…).") from exc
-    try:
-        text = core.ocr_image_to_text(img, lang=lang)
+        return recognize_lines(rendered, lang, parse_region(region))
+    except DocumentError as exc:
+        raise HTTPException(exc.status, str(exc)) from exc
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(500, f"Tesseract lỗi: {exc}. Kiểm tra đã cài gói ngôn ngữ '{lang}'.") from exc
-    return {"text": text, "lines": len(core.split_input_lines(text))}
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -293,7 +319,7 @@ def main(argv: list[str] | None = None) -> None:
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     # Bớt log mỗi lần huggingface_hub hỏi máy chủ, để các dòng quan trọng dễ thấy.
-    for noisy in ("httpx", "huggingface_hub", "urllib3"):
+    for noisy in ("httpx", "httpx2", "huggingface_hub", "urllib3", "kernels"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
     import uvicorn
 

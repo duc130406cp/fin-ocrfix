@@ -1,0 +1,74 @@
+{
+  "scope": "Synthetic PDF fixture; scanned page crop and digital page rendered through Tesseract, not a quality benchmark",
+  "cropped": {
+    "text": "Revenue in 2024 was VND 100 billion.\nProfit after tax was VND 15 billion.",
+    "lines": 2,
+    "line_boxes": [
+      {
+        "id": "p1-b1-r1-l1",
+        "text": "Revenue in 2024 was VND 100 billion.",
+        "bbox": {
+          "x": 50,
+          "y": 51,
+          "width": 921,
+          "height": 39
+        }
+      },
+      {
+        "id": "p1-b1-r1-l2",
+        "text": "Profit after tax was VND 15 billion.",
+        "bbox": {
+          "x": 50,
+          "y": 142,
+          "width": 818,
+          "height": 40
+        }
+      }
+    ],
+    "page": 1,
+    "page_count": 2,
+    "lang": "en",
+    "sha256": "1420e91a8e99ff1a9e4a0beaccc88e56105a9edfd4fe25a99aa8e230fb67319f",
+    "width": 1667,
+    "height": 2223,
+    "region": {
+      "x": 0.009999997688062263,
+      "y": 0.009999987517309331,
+      "width": 0.9400000023119377,
+      "height": 0.11000000138696563
+    }
+  },
+  "digital": {
+    "text": "Cash flows in 2024\nOperating cash flow was VND 80 billion.",
+    "lines": 2,
+    "line_boxes": [
+      {
+        "id": "p2-b1-r1-l1",
+        "text": "Cash flows in 2024",
+        "bbox": {
+          "x": 114,
+          "y": 153,
+          "width": 465,
+          "height": 42
+        }
+      },
+      {
+        "id": "p2-b1-r1-l2",
+        "text": "Operating cash flow was VND 80 billion.",
+        "bbox": {
+          "x": 113,
+          "y": 273,
+          "width": 785,
+          "height": 43
+        }
+      }
+    ],
+    "page": 2,
+    "page_count": 2,
+    "lang": "en",
+    "sha256": "1420e91a8e99ff1a9e4a0beaccc88e56105a9edfd4fe25a99aa8e230fb67319f",
+    "width": 1667,
+    "height": 2223,
+    "region": null
+  }
+}

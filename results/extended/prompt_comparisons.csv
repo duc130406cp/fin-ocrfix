@@ -1,0 +1,9 @@
+lang,noise,metric,delta_strict_minus_basic_pp,low95_pp,high95_pp
+vi,light,CER,-0.0831,-1.086,0.7626
+vi,light,WER,-0.1101,-1.277,0.871
+vi,heavy,CER,-1.3767,-4.8964,1.4204
+vi,heavy,WER,-1.1881,-4.7668,1.7941
+en,light,CER,1.1121,0.3383,1.848
+en,light,WER,1.2007,0.5257,1.8156
+en,heavy,CER,0.1678,-0.8537,1.1709
+en,heavy,WER,0.4772,-0.7759,1.7636

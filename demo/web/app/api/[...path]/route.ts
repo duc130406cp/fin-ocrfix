@@ -7,7 +7,7 @@
 const API_URL = (process.env.DEMO_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "")
 const TIMEOUT_MS = Number(process.env.DEMO_API_TIMEOUT_MS ?? 10 * 60 * 1000)
 
-const ALLOWED = new Set(["health", "models", "examples", "correct", "ocr"])
+const ALLOWED = new Set(["health", "models", "examples", "correct", "ocr", "document"])
 
 function jsonError(status: number, detail: string) {
   return Response.json({ detail }, { status })

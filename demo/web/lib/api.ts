@@ -22,11 +22,54 @@ export interface Example {
 
 export type ExamplesResponse = Record<Lang, Example[]>
 
+export interface BoundingBox {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+export interface DocumentPage {
+  name: string
+  kind: "pdf" | "image"
+  page: number
+  page_count: number
+  width: number
+  height: number
+  sha256: string
+  image_url: string
+}
+
+export interface OcrLine {
+  id: string
+  text: string
+  bbox: BoundingBox
+}
+
+export interface OcrResponse {
+  text: string
+  lines: number
+  line_boxes: OcrLine[]
+  page: number
+  page_count: number
+  width: number
+  height: number
+  lang: Lang
+  sha256: string
+  region: BoundingBox | null
+}
+
 export interface LineStats {
   changed: boolean
   numbers_changed: boolean
   numbers_fixed: boolean | null
   numbers_wrong: boolean | null
+  number_set_match: boolean | null
+  number_sequence_match: boolean | null
+  numbers_restored: boolean | null
+  numbers_remaining_wrong: boolean | null
+  broken_valid_numbers: boolean | null
+  new_number_values: boolean | null
   exact: boolean | null
   worse_than_ocr: boolean | null
   corrupted_clean: boolean | null
@@ -41,14 +84,30 @@ export interface ModelResult {
   stats: LineStats[] | null
   error: string | null
   seconds: number
+  load_seconds?: number
+  policy?: string
+  accepted?: boolean[]
+  abstention_reasons?: string[][]
 }
 
 export interface CorrectResponse {
+  mode?: "live" | "replay"
+  sample_ids?: string[]
   lang: Lang
   lines: string[]
   targets: string[] | null
   results: ModelResult[]
   warnings: string[]
+  source_line_ids?: string[]
+  document?: Omit<DocumentPage, "image_url"> & { region: BoundingBox | null }
+  ocr_lines?: OcrLine[]
+}
+
+export interface ReplayCase {
+  id: string
+  title: string
+  split: "test"
+  response: CorrectResponse
 }
 
 export interface HealthResponse {
@@ -59,7 +118,7 @@ export interface HealthResponse {
   tesseract_languages: string[]
   busy: boolean
   loaded: string[]
-  limits: { max_lines: number; max_chars_per_line: number }
+  limits: { max_lines: number; max_chars_per_line: number; max_document_bytes?: number; max_image_bytes?: number }
 }
 
 export class ApiError extends Error {
@@ -94,19 +153,28 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  replays: () => request<{ cases: ReplayCase[] }>("/replay.json"),
   health: () => request<HealthResponse>("/api/health"),
   models: () => request<ModelsResponse>("/api/models"),
   examples: () => request<ExamplesResponse>("/api/examples"),
-  correct: (payload: { lang: Lang; text: string; target?: string; models: string[] }) =>
+  correct: (payload: { lang: Lang; text: string; target?: string; models: string[]; conservative?: boolean }) =>
     request<CorrectResponse>("/api/correct", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(payload),
     }),
-  ocr: (file: File, lang: Lang) => {
+  document: (file: File, page = 1) => {
+    const form = new FormData()
+    form.set("file", file)
+    form.set("page", String(page))
+    return request<DocumentPage>("/api/document", { method: "POST", body: form })
+  },
+  ocr: (file: File, lang: Lang, page = 1, region?: BoundingBox | null) => {
     const form = new FormData()
     form.set("file", file)
     form.set("lang", lang)
-    return request<{ text: string; lines: number }>("/api/ocr", { method: "POST", body: form })
+    form.set("page", String(page))
+    if (region) form.set("region", JSON.stringify(region))
+    return request<OcrResponse>("/api/ocr", { method: "POST", body: form })
   },
 }

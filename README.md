@@ -13,7 +13,10 @@ Pipeline tạo dữ liệu sử dụng Tesseract OCR `5.3.4` kèm gói ngôn ng�
 
 ## Demo
 
-Giao diện web so sánh bản sửa của các mô hình, tô màu chỗ khác nhau và khoanh đỏ con số bị đổi sai.
+Giao diện Next.js đặt ảnh/PDF gốc bên trái, OCR thô và bản sửa theo mô hình bên
+phải. Hỗ trợ chuyển trang, phóng to, khoanh vùng OCR, chọn dòng để đối chiếu tọa
+độ và xuất JSON có truy vết. Bản OCR luôn giữ nguyên; phần thay đổi số cần kiểm
+tra được đánh dấu riêng, chỉ chấm đúng/sai khi có đáp án.
 
 ```powershell
 .\demo\start.ps1        # Windows
@@ -60,8 +63,48 @@ lưu thông số, bbox/ảnh và checksum để đối chiếu.
 Bộ mẫu 50 cặp trước đây đã được lưu tại `data/samples/week1_day1_2/`.
 **Các kết quả trong `results/dev/` hiện tương ứng bộ mẫu cũ**, cần chấm lại với
 `--gold data/samples/week1_day1_2/{vi,en}_dev.jsonl`, hoặc chạy lại mô hình trên
-dev mới. Bốn file dữ liệu mới chưa qua quy trình 100 dòng, hai người gắn nhãn
-độc lập ở B2; `error_types` vẫn để trống. Chi tiết ở `docs/r1_dataset_notes.md`.
+dev mới. QA 100 dòng đã hoàn tất với hai người chấm mỗi dòng; sáu bất đồng đã
+được chốt, nhãn đã áp vào test. `data/dataset.lock.json` lưu snapshot trước QA;
+`data/dataset.postqa.json` lưu hash sau QA và xác nhận ID/source/target không đổi.
+Hash bàn giao chuẩn hóa CRLF thành LF để đối chiếu giữa Windows và Linux.
+
+## Phạm vi NLP và kết quả đã chốt
+
+Đây là bài tập lớn môn **Xử lý ngôn ngữ tự nhiên**, khảo sát chuyển các checkpoint
+Transformer chính tả/GEC sang khôi phục nguyên văn sau OCR. Có dữ liệu VI/EN,
+18 cấu hình đối chứng và phân tích dấu, ký tự, tách/gộp từ, sửa quá tay, số và
+thuật ngữ tài chính. Đồ án không tuyên bố đánh giá toàn bộ năng lực sửa ngữ pháp
+hoặc cấu trúc câu tổng quát. Ba bài đọc và cách kế thừa được đối chiếu trong
+[báo cáo](report/main.tex).
+
+`results/summary.csv` là bảng chính thức. Các phân tích hậu nghiệm nằm riêng ở
+`results/extended/`: clean/dirty, chuyển trạng thái số, bootstrap theo tài liệu,
+gần trùng, lỗi sinh dài và đối chứng lọc thận trọng. Bộ lọc chỉ dùng source và
+prediction; có thể chặn cả sửa đúng và chưa được xác nhận trên tập độc lập mới.
+
+## Tái chạy đánh giá và chuẩn bị báo cáo
+
+Từ thư mục gốc, dùng Python UTF-8 để in tiếng Việt trên Windows:
+
+```powershell
+python -X utf8 -m pytest -q
+python -X utf8 src/evaluate.py --pred_dir results/predictions --metrics_dir results/recheck/metrics --summary results/recheck/summary.csv
+python -X utf8 src/analyze_extended.py
+python -X utf8 src/prepare_submission.py
+python -X utf8 src/build_report.py
+```
+
+Các lệnh này không dựng lại dữ liệu test hoặc chạy lại mô hình. Phân tích bổ sung
+tự đối chiếu từng ô với bảng chính thức trước khi xuất kết quả. Cách chạy inference
+nằm trong `docs/r2_bartpho_notes.md`, `docs/r3_coedit_notes.md`,
+`docs/r4_qwen_notes.md` và các notebook tương ứng. Với run mới, dùng thư mục đầu ra
+mới và truyền `--revision <commit-model>` để cố định checkpoint/tokenizer. Resume
+từ chối nếu fingerprint input/prompt/cấu hình đổi hoặc output cũ chưa có fingerprint;
+không dùng `--no_resume` để ghi đè kết quả chính thức đã chốt.
+
+Nguồn LaTeX và slide: [report/README.md](report/README.md). Kiểm chứng và giới hạn
+môi trường bàn giao: [docs/validation.md](docs/validation.md). Kịch bản bảo vệ:
+[docs/defense.md](docs/defense.md).
 
 ## Cấu trúc thư mục
 

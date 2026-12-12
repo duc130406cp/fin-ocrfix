@@ -1,5 +1,9 @@
 # R1 · Pipeline và dữ liệu ngày 3–7
 
+Trạng thái hiện tại: QA 100 dòng đã hoàn tất, nhãn đã áp dụng. `dataset.lock.json`
+là snapshot sinh trước QA; `dataset.postqa.json` là manifest sau QA. Các mục theo
+ngày dưới đây là lịch sử triển khai, không phải danh sách việc còn thiếu hiện tại.
+
 ## Cập nhật 01/12/2026
 
 Nguồn đã mở rộng thành 20 PDF số của 10 doanh nghiệp: DHG (dược), FPT (công

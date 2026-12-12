@@ -59,13 +59,12 @@ class TestDemoApi(unittest.TestCase):
         self.assertEqual(res["predictions"], ["NĂM 2O24", "chi phí"])
         self.assertEqual([s["exact"] for s in res["stats"]], [False, True])
 
-    def test_target_line_mismatch_is_warning_not_error(self) -> None:
+    def test_target_line_mismatch_requires_correction(self) -> None:
         r = self.client.post(
             "/api/correct", json={"lang": "vi", "text": "a b\nc d", "target": "a b", "models": ["baseline"]}
         )
-        self.assertEqual(r.status_code, 200)
-        self.assertIsNone(r.json()["targets"])
-        self.assertTrue(r.json()["warnings"])
+        self.assertEqual(r.status_code, 422)
+        self.assertIn("detail", r.json())
 
     def test_validation_errors(self) -> None:
         cases = [

@@ -199,6 +199,32 @@ def extract_numbers(text: str) -> list[str]:
     return NUMBER_RE.findall(normalize_text(text))
 
 
+def number_diagnostics(source: str, prediction: str, target: str | None = None) -> dict[str, Any]:
+    source_numbers = extract_numbers(source)
+    pred_numbers = extract_numbers(prediction)
+    result: dict[str, Any] = {
+        "numbers_changed": pred_numbers != source_numbers,
+        "number_set_match": None,
+        "number_sequence_match": None,
+        "numbers_restored": None,
+        "numbers_remaining_wrong": None,
+        "broken_valid_numbers": None,
+        "new_number_values": None,
+    }
+    if target is not None:
+        target_numbers = extract_numbers(target)
+        source_set, pred_set, target_set = map(set, (source_numbers, pred_numbers, target_numbers))
+        result.update(
+            number_set_match=pred_set == target_set,
+            number_sequence_match=pred_numbers == target_numbers,
+            numbers_restored=source_set != target_set and pred_set == target_set,
+            numbers_remaining_wrong=pred_set != target_set,
+            broken_valid_numbers=not ((source_set & target_set) <= pred_set),
+            new_number_values=bool(pred_set - source_set - target_set),
+        )
+    return result
+
+
 def number_preservation(
     preds: Sequence[str],
     sources: Sequence[str],

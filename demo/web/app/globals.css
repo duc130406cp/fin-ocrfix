@@ -220,25 +220,3 @@
     stroke-dashoffset: 0;
   }
 }
-
-/* Điện thoại: mỗi hàng của bản soát xếp dọc để dòng văn bản dùng hết chiều ngang. */
-@media (max-width: 639px) {
-  .proof-table,
-  .proof-table tbody,
-  .proof-table tr,
-  .proof-table th,
-  .proof-table td {
-    display: block;
-    width: auto;
-  }
-  .proof-table th {
-    padding-bottom: 0;
-  }
-  .proof-table td {
-    padding-top: 0.125rem;
-    padding-left: 0;
-  }
-  .proof-table td:empty {
-    display: none;
-  }
-}

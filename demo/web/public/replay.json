@@ -1,0 +1,593 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "vi_8a5413b452e4c8ed_heavy",
+      "title": "VI · Khôi phục số nhưng còn lỗi dấu câu",
+      "split": "test",
+      "response": {
+        "mode": "replay",
+        "sample_ids": [
+          "vi_8a5413b452e4c8ed_heavy"
+        ],
+        "lang": "vi",
+        "lines": [
+          "Mệnh giá cổ phiếu: 10:000 đồng trên một cổ phiếu:"
+        ],
+        "targets": [
+          "Mệnh giá cổ phiếu: 10.000 đồng trên một cổ phiếu."
+        ],
+        "results": [
+          {
+            "model": "baseline",
+            "name": "Không sửa",
+            "predictions": [
+              "Mệnh giá cổ phiếu: 10:000 đồng trên một cổ phiếu:"
+            ],
+            "stats": [
+              {
+                "changed": false,
+                "numbers_changed": false,
+                "number_set_match": false,
+                "number_sequence_match": false,
+                "numbers_restored": false,
+                "numbers_remaining_wrong": true,
+                "broken_valid_numbers": false,
+                "new_number_values": false,
+                "numbers_fixed": false,
+                "numbers_wrong": true,
+                "exact": false,
+                "worse_than_ocr": false,
+                "corrupted_clean": false,
+                "cer_ocr": 0.0408,
+                "cer_pred": 0.0408
+              }
+            ],
+            "error": null,
+            "seconds": 0
+          },
+          {
+            "model": "bmd1905/vietnamese-correction-v2",
+            "name": "BARTpho · bmd1905",
+            "predictions": [
+              "Mệnh giá cổ phiếu: 10:000 đồng trên một cổ phiếu:"
+            ],
+            "stats": [
+              {
+                "changed": false,
+                "numbers_changed": false,
+                "number_set_match": false,
+                "number_sequence_match": false,
+                "numbers_restored": false,
+                "numbers_remaining_wrong": true,
+                "broken_valid_numbers": false,
+                "new_number_values": false,
+                "numbers_fixed": false,
+                "numbers_wrong": true,
+                "exact": false,
+                "worse_than_ocr": false,
+                "corrupted_clean": false,
+                "cer_ocr": 0.0408,
+                "cer_pred": 0.0408
+              }
+            ],
+            "error": null,
+            "seconds": 0
+          },
+          {
+            "model": "nrl-ai/vn-spell-correction-small",
+            "name": "BARTpho · nrl-ai small",
+            "predictions": [
+              "Mệnh giá cổ phiếu: 10:00 đồng trên một cổ phiếu:"
+            ],
+            "stats": [
+              {
+                "changed": true,
+                "numbers_changed": true,
+                "number_set_match": false,
+                "number_sequence_match": false,
+                "numbers_restored": false,
+                "numbers_remaining_wrong": true,
+                "broken_valid_numbers": false,
+                "new_number_values": true,
+                "numbers_fixed": false,
+                "numbers_wrong": true,
+                "exact": false,
+                "worse_than_ocr": true,
+                "corrupted_clean": false,
+                "cer_ocr": 0.0408,
+                "cer_pred": 0.0612
+              }
+            ],
+            "error": null,
+            "seconds": 0
+          },
+          {
+            "model": "Qwen/Qwen3.5-2B (basic)",
+            "name": "Qwen3.5-2B · prompt basic",
+            "predictions": [
+              "Mệnh giá cổ phiếu: 10.000 đồng trên một cổ phiếu"
+            ],
+            "stats": [
+              {
+                "changed": true,
+                "numbers_changed": true,
+                "number_set_match": true,
+                "number_sequence_match": true,
+                "numbers_restored": true,
+                "numbers_remaining_wrong": false,
+                "broken_valid_numbers": false,
+                "new_number_values": false,
+                "numbers_fixed": true,
+                "numbers_wrong": false,
+                "exact": false,
+                "worse_than_ocr": false,
+                "corrupted_clean": false,
+                "cer_ocr": 0.0408,
+                "cer_pred": 0.0204
+              }
+            ],
+            "error": null,
+            "seconds": 0
+          },
+          {
+            "model": "Qwen/Qwen3.5-2B (strict)",
+            "name": "Qwen3.5-2B · prompt strict",
+            "predictions": [
+              "Mệnh giá cổ phiếu: 10.000 đồng trên một cổ phiếu"
+            ],
+            "stats": [
+              {
+                "changed": true,
+                "numbers_changed": true,
+                "number_set_match": true,
+                "number_sequence_match": true,
+                "numbers_restored": true,
+                "numbers_remaining_wrong": false,
+                "broken_valid_numbers": false,
+                "new_number_values": false,
+                "numbers_fixed": true,
+                "numbers_wrong": false,
+                "exact": false,
+                "worse_than_ocr": false,
+                "corrupted_clean": false,
+                "cer_ocr": 0.0408,
+                "cer_pred": 0.0204
+              }
+            ],
+            "error": null,
+            "seconds": 0
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "en_d4f8ed182332646c_heavy",
+      "title": "EN · Khôi phục dòng OCR nhiễu nặng",
+      "split": "test",
+      "response": {
+        "mode": "replay",
+        "sample_ids": [
+          "en_d4f8ed182332646c_heavy"
+        ],
+        "lang": "en",
+        "lines": [
+          "Construétion in progress represerits the:coéts of acquiring new assets that have ‘not yet been"
+        ],
+        "targets": [
+          "Construction in progress represents the costs of acquiring new assets that have not yet been"
+        ],
+        "results": [
+          {
+            "model": "baseline",
+            "name": "Không sửa",
+            "predictions": [
+              "Construétion in progress represerits the:coéts of acquiring new assets that have ‘not yet been"
+            ],
+            "stats": [
+              {
+                "changed": false,
+                "numbers_changed": false,
+                "number_set_match": true,
+                "number_sequence_match": true,
+                "numbers_restored": false,
+                "numbers_remaining_wrong": false,
+                "broken_valid_numbers": false,
+                "new_number_values": false,
+                "numbers_fixed": false,
+                "numbers_wrong": false,
+                "exact": false,
+                "worse_than_ocr": false,
+                "corrupted_clean": false,
+                "cer_ocr": 0.0652,
+                "cer_pred": 0.0652
+              }
+            ],
+            "error": null,
+            "seconds": 0
+          },
+          {
+            "model": "grammarly/coedit-large",
+            "name": "CoEdIT large",
+            "predictions": [
+              "Construction in progress represerits the cost of acquiring new assets that have not yet been"
+            ],
+            "stats": [
+              {
+                "changed": true,
+                "numbers_changed": false,
+                "number_set_match": true,
+                "number_sequence_match": true,
+                "numbers_restored": false,
+                "numbers_remaining_wrong": false,
+                "broken_valid_numbers": false,
+                "new_number_values": false,
+                "numbers_fixed": false,
+                "numbers_wrong": false,
+                "exact": false,
+                "worse_than_ocr": false,
+                "corrupted_clean": false,
+                "cer_ocr": 0.0652,
+                "cer_pred": 0.0326
+              }
+            ],
+            "error": null,
+            "seconds": 0
+          },
+          {
+            "model": "Qwen/Qwen3.5-2B (basic)",
+            "name": "Qwen3.5-2B · prompt basic",
+            "predictions": [
+              "Construction in progress represents the costs of acquiring new assets that have not yet been"
+            ],
+            "stats": [
+              {
+                "changed": true,
+                "numbers_changed": false,
+                "number_set_match": true,
+                "number_sequence_match": true,
+                "numbers_restored": false,
+                "numbers_remaining_wrong": false,
+                "broken_valid_numbers": false,
+                "new_number_values": false,
+                "numbers_fixed": false,
+                "numbers_wrong": false,
+                "exact": true,
+                "worse_than_ocr": false,
+                "corrupted_clean": false,
+                "cer_ocr": 0.0652,
+                "cer_pred": 0.0
+              }
+            ],
+            "error": null,
+            "seconds": 0
+          },
+          {
+            "model": "Qwen/Qwen3.5-2B (strict)",
+            "name": "Qwen3.5-2B · prompt strict",
+            "predictions": [
+              "Construction in progress represents the costs of acquiring new assets that have not yet been"
+            ],
+            "stats": [
+              {
+                "changed": true,
+                "numbers_changed": false,
+                "number_set_match": true,
+                "number_sequence_match": true,
+                "numbers_restored": false,
+                "numbers_remaining_wrong": false,
+                "broken_valid_numbers": false,
+                "new_number_values": false,
+                "numbers_fixed": false,
+                "numbers_wrong": false,
+                "exact": true,
+                "worse_than_ocr": false,
+                "corrupted_clean": false,
+                "cer_ocr": 0.0652,
+                "cer_pred": 0.0
+              }
+            ],
+            "error": null,
+            "seconds": 0
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "en_002db54217ac8616_light",
+      "title": "EN · Sửa quá tay trên dòng đã đúng",
+      "split": "test",
+      "response": {
+        "mode": "replay",
+        "sample_ids": [
+          "en_002db54217ac8616_light"
+        ],
+        "lang": "en",
+        "lines": [
+          "Appropriation to bonus and welfare"
+        ],
+        "targets": [
+          "Appropriation to bonus and welfare"
+        ],
+        "results": [
+          {
+            "model": "baseline",
+            "name": "Không sửa",
+            "predictions": [
+              "Appropriation to bonus and welfare"
+            ],
+            "stats": [
+              {
+                "changed": false,
+                "numbers_changed": false,
+                "number_set_match": true,
+                "number_sequence_match": true,
+                "numbers_restored": false,
+                "numbers_remaining_wrong": false,
+                "broken_valid_numbers": false,
+                "new_number_values": false,
+                "numbers_fixed": false,
+                "numbers_wrong": false,
+                "exact": true,
+                "worse_than_ocr": false,
+                "corrupted_clean": false,
+                "cer_ocr": 0.0,
+                "cer_pred": 0.0
+              }
+            ],
+            "error": null,
+            "seconds": 0
+          },
+          {
+            "model": "grammarly/coedit-large",
+            "name": "CoEdIT large",
+            "predictions": [
+              "Appropriation of bonus and welfare"
+            ],
+            "stats": [
+              {
+                "changed": true,
+                "numbers_changed": false,
+                "number_set_match": true,
+                "number_sequence_match": true,
+                "numbers_restored": false,
+                "numbers_remaining_wrong": false,
+                "broken_valid_numbers": false,
+                "new_number_values": false,
+                "numbers_fixed": false,
+                "numbers_wrong": false,
+                "exact": false,
+                "worse_than_ocr": true,
+                "corrupted_clean": true,
+                "cer_ocr": 0.0,
+                "cer_pred": 0.0588
+              }
+            ],
+            "error": null,
+            "seconds": 0
+          },
+          {
+            "model": "Qwen/Qwen3.5-2B (basic)",
+            "name": "Qwen3.5-2B · prompt basic",
+            "predictions": [
+              "Appropriation to bonus and welfare"
+            ],
+            "stats": [
+              {
+                "changed": false,
+                "numbers_changed": false,
+                "number_set_match": true,
+                "number_sequence_match": true,
+                "numbers_restored": false,
+                "numbers_remaining_wrong": false,
+                "broken_valid_numbers": false,
+                "new_number_values": false,
+                "numbers_fixed": false,
+                "numbers_wrong": false,
+                "exact": true,
+                "worse_than_ocr": false,
+                "corrupted_clean": false,
+                "cer_ocr": 0.0,
+                "cer_pred": 0.0
+              }
+            ],
+            "error": null,
+            "seconds": 0
+          },
+          {
+            "model": "Qwen/Qwen3.5-2B (strict)",
+            "name": "Qwen3.5-2B · prompt strict",
+            "predictions": [
+              "Appropriation to bonus and welfare"
+            ],
+            "stats": [
+              {
+                "changed": false,
+                "numbers_changed": false,
+                "number_set_match": true,
+                "number_sequence_match": true,
+                "numbers_restored": false,
+                "numbers_remaining_wrong": false,
+                "broken_valid_numbers": false,
+                "new_number_values": false,
+                "numbers_fixed": false,
+                "numbers_wrong": false,
+                "exact": true,
+                "worse_than_ocr": false,
+                "corrupted_clean": false,
+                "cer_ocr": 0.0,
+                "cer_pred": 0.0
+              }
+            ],
+            "error": null,
+            "seconds": 0
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "vi_48361ccb53648aaf_heavy",
+      "title": "VI · Basic/strict và lỗi sinh lặp",
+      "split": "test",
+      "response": {
+        "mode": "replay",
+        "sample_ids": [
+          "vi_48361ccb53648aaf_heavy"
+        ],
+        "lang": "vi",
+        "lines": [
+          "Gió trị phôn bổ co các tôi sản.tôi chính-HTM được xóc định bông giá trị ghỉ nhộn bạn đổu củo tôi san tới chính trừ (:] các."
+        ],
+        "targets": [
+          "Giá trị phân bổ của các tài sản tài chính HTM được xác định bằng giá trị ghi nhận ban đầu của tài sản tài chính trừ (-) các"
+        ],
+        "results": [
+          {
+            "model": "baseline",
+            "name": "Không sửa",
+            "predictions": [
+              "Gió trị phôn bổ co các tôi sản.tôi chính-HTM được xóc định bông giá trị ghỉ nhộn bạn đổu củo tôi san tới chính trừ (:] các."
+            ],
+            "stats": [
+              {
+                "changed": false,
+                "numbers_changed": false,
+                "number_set_match": true,
+                "number_sequence_match": true,
+                "numbers_restored": false,
+                "numbers_remaining_wrong": false,
+                "broken_valid_numbers": false,
+                "new_number_values": false,
+                "numbers_fixed": false,
+                "numbers_wrong": false,
+                "exact": false,
+                "worse_than_ocr": false,
+                "corrupted_clean": false,
+                "cer_ocr": 0.1707,
+                "cer_pred": 0.1707
+              }
+            ],
+            "error": null,
+            "seconds": 0
+          },
+          {
+            "model": "bmd1905/vietnamese-correction-v2",
+            "name": "BARTpho · bmd1905",
+            "predictions": [
+              "Giá trị phôn bổ co các tôi sản.tôi chính-HTM được xóc định bông giá trị phôn nhộn bạn đổu của tôi san tới chính trừ (:) các."
+            ],
+            "stats": [
+              {
+                "changed": true,
+                "numbers_changed": false,
+                "number_set_match": true,
+                "number_sequence_match": true,
+                "numbers_restored": false,
+                "numbers_remaining_wrong": false,
+                "broken_valid_numbers": false,
+                "new_number_values": false,
+                "numbers_fixed": false,
+                "numbers_wrong": false,
+                "exact": false,
+                "worse_than_ocr": false,
+                "corrupted_clean": false,
+                "cer_ocr": 0.1707,
+                "cer_pred": 0.1626
+              }
+            ],
+            "error": null,
+            "seconds": 0
+          },
+          {
+            "model": "nrl-ai/vn-spell-correction-small",
+            "name": "BARTpho · nrl-ai small",
+            "predictions": [
+              "Có trị phôn bổ có các tôi sản.tôi chính-HTM được xóc định bông giá trị ghi nhộn bạn đổu của tôi sẵn tới chính trừ (:] các."
+            ],
+            "stats": [
+              {
+                "changed": true,
+                "numbers_changed": false,
+                "number_set_match": true,
+                "number_sequence_match": true,
+                "numbers_restored": false,
+                "numbers_remaining_wrong": false,
+                "broken_valid_numbers": false,
+                "new_number_values": false,
+                "numbers_fixed": false,
+                "numbers_wrong": false,
+                "exact": false,
+                "worse_than_ocr": false,
+                "corrupted_clean": false,
+                "cer_ocr": 0.1707,
+                "cer_pred": 0.1707
+              }
+            ],
+            "error": null,
+            "seconds": 0
+          },
+          {
+            "model": "Qwen/Qwen3.5-2B (basic)",
+            "name": "Qwen3.5-2B · prompt basic",
+            "predictions": [
+              "Giá trị phi thuế thu nhập doanh nghiệp được xác định bằng giá trị ghi nhận của tài sản, tài sản cố định, tài sản hữu hình và tài sản vô hình, bao gồm các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu tư có thể chuyển đổi thành tiền tệ, các khoản đầu"
+            ],
+            "stats": [
+              {
+                "changed": true,
+                "numbers_changed": false,
+                "number_set_match": true,
+                "number_sequence_match": true,
+                "numbers_restored": false,
+                "numbers_remaining_wrong": false,
+                "broken_valid_numbers": false,
+                "new_number_values": false,
+                "numbers_fixed": false,
+                "numbers_wrong": false,
+                "exact": false,
+                "worse_than_ocr": true,
+                "corrupted_clean": false,
+                "cer_ocr": 0.1707,
+                "cer_pred": 7.878
+              }
+            ],
+            "error": null,
+            "seconds": 0
+          },
+          {
+            "model": "Qwen/Qwen3.5-2B (strict)",
+            "name": "Qwen3.5-2B · prompt strict",
+            "predictions": [
+              "Góc trị phần bổ sung các tiêu sản. Tôi chính HTM được xác định bông giá trị ghi nhộn bạn đổu củ o tôi sản tới chính trừ (:) các."
+            ],
+            "stats": [
+              {
+                "changed": true,
+                "numbers_changed": false,
+                "number_set_match": true,
+                "number_sequence_match": true,
+                "numbers_restored": false,
+                "numbers_remaining_wrong": false,
+                "broken_valid_numbers": false,
+                "new_number_values": false,
+                "numbers_fixed": false,
+                "numbers_wrong": false,
+                "exact": false,
+                "worse_than_ocr": true,
+                "corrupted_clean": false,
+                "cer_ocr": 0.1707,
+                "cer_pred": 0.187
+              }
+            ],
+            "error": null,
+            "seconds": 0
+          }
+        ],
+        "warnings": []
+      }
+    }
+  ]
+}

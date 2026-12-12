@@ -141,14 +141,9 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
 
 def load_existing_predictions(path: Path) -> dict[str, dict[str, Any]]:
     """Đọc các dòng đã dự đoán trước đó để hỗ trợ resume."""
-    existing: dict[str, dict[str, Any]] = {}
-    if not path.exists():
-        return existing
-    for rec in read_jsonl(path):
-        rec_id = str(rec.get("id", ""))
-        if rec_id:
-            existing[rec_id] = rec
-    return existing
+    from provenance import load_predictions
+
+    return load_predictions(path)
 
 
 def set_seed(seed: int) -> None:
@@ -187,11 +182,12 @@ def resolve_dtype(dtype_arg: str):
     return torch.float16
 
 
-def load_model_and_tokenizer(model_id: str, dtype_arg: str):
+def load_model_and_tokenizer(model_id: str, dtype_arg: str, revision: str | None = None):
     """Load model theo thứ tự khuyến nghị từ model card Qwen3.5 (và tương thích dự phòng Qwen2.5)."""
     import torch
     import transformers
     from transformers import AutoProcessor, AutoTokenizer
+    from provenance import portable_kernel_options
 
     dtype = resolve_dtype(dtype_arg)
     device_map = "auto" if torch.cuda.is_available() else None
@@ -206,7 +202,9 @@ def load_model_and_tokenizer(model_id: str, dtype_arg: str):
             errors[cls_name] = "không tồn tại trong phiên bản transformers hiện tại"
             continue
         try:
-            kwargs: dict[str, Any] = {"dtype": dtype}
+            kwargs: dict[str, Any] = {"dtype": dtype, **portable_kernel_options()}
+            if revision is not None:
+                kwargs["revision"] = revision
             if device_map is not None:
                 kwargs["device_map"] = device_map
             try:
@@ -234,13 +232,13 @@ def load_model_and_tokenizer(model_id: str, dtype_arg: str):
     tokenizer = None
     if is_multimodal:
         try:
-            processor = AutoProcessor.from_pretrained(model_id)
+            processor = AutoProcessor.from_pretrained(model_id, revision=revision)
             tokenizer = getattr(processor, "tokenizer", processor)
         except Exception:  # noqa: BLE001
             tokenizer = None
 
     if tokenizer is None:
-        tokenizer = AutoTokenizer.from_pretrained(model_id)
+        tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision)
 
     # Bắt buộc padding bên trái cho decoder-only LLM khi chạy batch > 1
     tokenizer.padding_side = "left"
@@ -281,6 +279,7 @@ def generate_batch(
     prompts: list[str],
     is_multimodal: bool,
     max_new_tokens: int,
+    diagnostics: list[dict[str, Any]] | None = None,
 ) -> list[tuple[str, str]]:
     """Sinh greedy cho một batch, trả về danh sách (raw_with_special, clean_without_special)."""
     import torch
@@ -292,6 +291,7 @@ def generate_batch(
     gen_kwargs: dict[str, Any] = {
         "max_new_tokens": max_new_tokens,
         "do_sample": False,
+        "num_beams": 1,
         "pad_token_id": tokenizer.pad_token_id or tokenizer.eos_token_id,
     }
     # Xoá các tham số sampling mặc định trong generation_config để tránh warning khi do_sample=False
@@ -307,6 +307,15 @@ def generate_batch(
     results: list[tuple[str, str]] = []
     for row_idx in range(outputs.shape[0]):
         new_tokens = outputs[row_idx, input_len:]
+        if diagnostics is not None:
+            eos = getattr(model.generation_config, "eos_token_id", tokenizer.eos_token_id)
+            eos_ids = set(eos if isinstance(eos, list) else [eos])
+            token_ids = new_tokens.tolist()
+            stop_index = next((i for i, token in enumerate(token_ids) if token in eos_ids), None)
+            count = len(token_ids) if stop_index is None else stop_index + 1
+            diagnostics.append({"generated_tokens_including_eos": count,
+                                "stop_reason": "eos" if stop_index is not None else
+                                "max_new_tokens" if count >= max_new_tokens else "other"})
         raw = tokenizer.decode(new_tokens, skip_special_tokens=False)
         clean = tokenizer.decode(new_tokens, skip_special_tokens=True)
         results.append((raw, clean))
@@ -420,10 +429,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Chạy thử toàn bộ pipeline (đọc dữ liệu, ghép prompt, hậu xử lý, ghi file) KHÔNG load model GPU.",
     )
+    parser.add_argument("--revision", default=None, help="Model/tokenizer commit revision.")
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> None:
+    import provenance
+
     args = parse_args(argv)
     if args.batch_size < 1:
         raise ValueError("--batch_size phải >= 1")
@@ -458,7 +470,7 @@ def main(argv: list[str] | None = None) -> None:
         print(f"[R4] Loading {model_id} (dtype={args.dtype}, device={gpu_name})...")
         t_load = time.time()
         model, tokenizer, loaded_class, dtype, is_multimodal = load_model_and_tokenizer(
-            model_id, dtype_arg=args.dtype
+            model_id, dtype_arg=args.dtype, revision=args.revision
         )
         print(
             f"[R4] Loaded via {loaded_class} ({type(model).__name__}), "
@@ -479,6 +491,19 @@ def main(argv: list[str] | None = None) -> None:
         meta_path = args.log_dir / f"{stem}.meta.json"
 
         existing = {} if args.no_resume else load_existing_predictions(out_path)
+        previous_meta = provenance.read_meta(meta_path) if existing else {}
+        run_info = provenance.run_provenance(args.data, Path(__file__), {
+            "model_id": model_id, "revision": args.revision,
+            "resolved_model_revision": provenance.model_revision(model),
+            "effective_dtype": str(dtype), "gpu": gpu_name,
+            "torch_version": torch_version, "transformers_version": transformers_version,
+            "prompt_sha256_lf": provenance.file_hash(args.prompt),
+            "dtype": args.dtype, "batch_size": args.batch_size, "seed": args.seed,
+            "max_new_tokens": args.max_new_tokens, "num_beams": 1,
+            "dry_run": args.dry_run, "lang": lang, "noise": noise, "limit": args.limit,
+        })
+        provenance.validate_resume(existing, group, previous_meta, run_info)
+        meta_path.write_text(json.dumps({**previous_meta, **run_info}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         pending = [rec for rec in group if str(rec["id"]) not in existing]
 
         print(
@@ -490,10 +515,18 @@ def main(argv: list[str] | None = None) -> None:
             out_path.unlink()
 
         t_start = time.time()
-        format_error_count = 0
-        think_count = 0
-        empty_count = 0
+        raw_path = args.log_dir / f"{stem}.raw.jsonl"
+        raw_existing = {str(row["id"]): row for row in read_jsonl(raw_path)} if existing and raw_path.exists() else {}
+        if existing and not set(existing) <= raw_existing.keys():
+            raise ValueError("Resume thiếu raw diagnostics cho output đã có; dùng thư mục đầu ra mới.")
+        if any(raw_existing[rid].get("run_fingerprint") != run_info["run_fingerprint"] for rid in existing):
+            raise ValueError("Raw diagnostics không khớp fingerprint của run.")
+        format_error_count = sum(bool(raw_existing[rid]["format_error"]) for rid in existing)
+        think_count = sum(bool(raw_existing[rid]["think_marker"]) for rid in existing)
+        empty_count = sum(not row["prediction"] for row in existing.values())
         processed_now = 0
+        if args.no_resume and raw_path.exists():
+            raw_path.unlink()
 
         batches = [
             pending[i : i + args.batch_size]
@@ -501,8 +534,9 @@ def main(argv: list[str] | None = None) -> None:
         ]
         iterator = tqdm(batches, desc=stem, unit="batch") if tqdm is not None else batches
 
-        with out_path.open("a", encoding="utf-8") as fout:
+        with out_path.open("a", encoding="utf-8") as fout, raw_path.open("a", encoding="utf-8") as raw_file:
             for batch in iterator:
+                token_diagnostics: list[dict[str, Any]] = []
                 sources = [str(rec["source"]) for rec in batch]
                 prompts = [fill_prompt(prompt_template, s) for s in sources]
 
@@ -515,9 +549,10 @@ def main(argv: list[str] | None = None) -> None:
                         prompts=prompts,
                         is_multimodal=is_multimodal,
                         max_new_tokens=args.max_new_tokens,
+                        diagnostics=token_diagnostics,
                     )
 
-                for rec, (raw_out, clean_out) in zip(batch, outputs):
+                for item_index, (rec, (raw_out, clean_out)) in enumerate(zip(batch, outputs)):
                     if has_think_marker(raw_out):
                         think_count += 1
                     pred, fmt_err = postprocess_output(clean_out)
@@ -532,10 +567,17 @@ def main(argv: list[str] | None = None) -> None:
                         "prediction": pred,
                     }
                     fout.write(json.dumps(out_rec, ensure_ascii=False) + "\n")
+                    raw_file.write(json.dumps({
+                        "id": rec["id"], "raw_output": raw_out, "decoded_output": clean_out,
+                        "format_error": fmt_err, "think_marker": has_think_marker(raw_out),
+                        "run_fingerprint": run_info["run_fingerprint"],
+                        **(token_diagnostics[item_index] if token_diagnostics else {"stop_reason": "dry_run"}),
+                    }, ensure_ascii=False) + "\n")
                     processed_now += 1
                 fout.flush()
+                raw_file.flush()
 
-        elapsed = time.time() - t_start
+        elapsed = time.time() - t_start + float(previous_meta.get("elapsed_sec", 0.0))
 
         # Đảm bảo thứ tự dòng trong file output khớp 100% với tập input
         final_map = load_existing_predictions(out_path)
@@ -549,6 +591,8 @@ def main(argv: list[str] | None = None) -> None:
                 fout.write(json.dumps(row, ensure_ascii=False) + "\n")
 
         meta = {
+            **run_info,
+            "model_revision": provenance.model_revision(model),
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
             "model_id": model_id,
             "loaded_class": loaded_class,
@@ -564,6 +608,7 @@ def main(argv: list[str] | None = None) -> None:
             "split": str(group[0].get("split", "")),
             "seed": args.seed,
             "decoding": "greedy",
+            "num_beams": 1,
             "max_new_tokens": args.max_new_tokens,
             "enable_thinking": False,
             "batch_size": args.batch_size,
@@ -572,11 +617,11 @@ def main(argv: list[str] | None = None) -> None:
             "processed_this_run": processed_now,
             "resumed_lines": len(group) - processed_now,
             "format_error_count": format_error_count,
-            "format_error_rate": round(format_error_count / processed_now, 4) if processed_now else 0.0,
+            "format_error_rate": round(format_error_count / len(group), 4) if group else 0.0,
             "think_marker_count": think_count,
             "empty_prediction_count": empty_count,
             "elapsed_sec": round(elapsed, 2),
-            "sec_per_line": round(elapsed / processed_now, 4) if processed_now else 0.0,
+            "sec_per_line": round(elapsed / len(group), 4) if group else 0.0,
             "output_path": str(out_path),
         }
         meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

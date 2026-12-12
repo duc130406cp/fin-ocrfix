@@ -1,0 +1,8 @@
+\section{Giới hạn và kết luận}
+Hiệu chỉnh OCR tài chính có sự đánh đổi rõ giữa khôi phục văn bản lỗi và làm hỏng thông tin vốn đúng. Baseline không sửa là đối chứng cần thiết, đặc biệt ở light. Kết quả cho thấy Small có lợi thế CER trên VI heavy trong khảo sát, Qwen có lợi thế WER đáng kể trên EN heavy, còn prompt strict không thắng trên mọi tiêu chí. Số đúng nguyên văn, toàn dòng đúng và tính đúng tài chính là ba mức yêu cầu khác nhau.
+
+Giới hạn chính gồm nhiễu mô phỏng từ PDF số; phép chia theo dòng trong cùng doanh nghiệp; văn bản khuôn mẫu gần trùng; đơn vị dòng có thể chưa hoàn chỉnh; chỉ một số checkpoint; dữ liệu QA theo nhãn nhỏ; regex số chưa bao phủ dấu/đơn vị/quan hệ ngữ nghĩa; các run lịch sử chưa pin đủ revision/raw output; môi trường phần cứng khác nhau nên không so tốc độ như benchmark công bằng. Không suy ra hiệu năng trên mọi bản scan hay năng lực sửa ngữ pháp/cấu trúc câu tổng quát.
+
+Hướng tiếp theo là xác nhận độc lập nhánh có quyền từ chối, bổ sung mẫu scan thật và khảo sát ngữ cảnh dòng lân cận bằng OCR khả dụng. Không đưa target test hoặc text sạch của dòng bên cạnh vào inference. Trong ứng dụng hiện tại, đầu ra phù hợp làm đề xuất cho người kiểm tra; cảnh báo thay số không thay thế kiểm toán số liệu.
+
+Nhóm cảm ơn giảng viên học phần Xử lý ngôn ngữ tự nhiên đã cung cấp nền tảng và định hướng cho bài tập lớn. Mọi bảng chính có thể được chấm lại từ predictions; phân tích bổ sung và bảng LaTeX được sinh bằng script để giảm lỗi sao chép số liệu.

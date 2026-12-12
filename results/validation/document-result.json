@@ -1,0 +1,75 @@
+{
+  "mode": "live",
+  "lang": "en",
+  "lines": [
+    "Profit after tax was VND 15 billion."
+  ],
+  "targets": null,
+  "results": [
+    {
+      "model": "baseline",
+      "name": "Không sửa",
+      "predictions": [
+        "Profit after tax was VND 15 billion."
+      ],
+      "stats": [
+        {
+          "changed": false,
+          "numbers_changed": false,
+          "number_set_match": null,
+          "number_sequence_match": null,
+          "numbers_restored": null,
+          "numbers_remaining_wrong": null,
+          "broken_valid_numbers": null,
+          "new_number_values": null,
+          "numbers_fixed": null,
+          "numbers_wrong": null,
+          "exact": null,
+          "worse_than_ocr": null,
+          "corrupted_clean": null,
+          "cer_ocr": null,
+          "cer_pred": null
+        }
+      ],
+      "error": null,
+      "load_seconds": 0,
+      "seconds": 0
+    }
+  ],
+  "warnings": [],
+  "source_line_ids": [
+    "p1-b1-r1-l2"
+  ],
+  "ocr_lines": [
+    {
+      "id": "p1-b1-r1-l1",
+      "text": "Revenue in 2024 was VND 100 billion.",
+      "bbox": {
+        "x": 50,
+        "y": 51,
+        "width": 921,
+        "height": 39
+      }
+    },
+    {
+      "id": "p1-b1-r1-l2",
+      "text": "Profit after tax was VND 15 billion.",
+      "bbox": {
+        "x": 50,
+        "y": 142,
+        "width": 818,
+        "height": 40
+      }
+    }
+  ],
+  "document": {
+    "name": "report-two-pages.pdf",
+    "kind": "pdf",
+    "page": 1,
+    "page_count": 2,
+    "width": 1667,
+    "height": 2223,
+    "sha256": "1420e91a8e99ff1a9e4a0beaccc88e56105a9edfd4fe25a99aa8e230fb67319f",
+    "region": null
+  }
+}

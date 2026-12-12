@@ -22,7 +22,7 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-[ -d "$WEB/node_modules" ] || (cd "$WEB" && npm install)
+[ -d "$WEB/node_modules" ] || (cd "$WEB" && npm ci)
 if [ "$MODE" = start ] && [ ! -f "$WEB/.next/BUILD_ID" ]; then (cd "$WEB" && npm run build); fi
 
 export PYTHONIOENCODING=utf-8 DEMO_API_URL="http://127.0.0.1:$API_PORT"
