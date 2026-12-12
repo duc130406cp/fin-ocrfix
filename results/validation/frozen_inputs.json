@@ -1,0 +1,131 @@
+{
+  "baseline_commit": "31d6e51",
+  "normalization": "CRLF to LF",
+  "all_unchanged": true,
+  "files": [
+    {
+      "path": "data/en_dev.jsonl",
+      "sha256_lf": "fe1ceb279060fb44e93a6905657ce7c87b34d0d7ca8f80dd0234ce4d7ce1094f"
+    },
+    {
+      "path": "data/en_test.jsonl",
+      "sha256_lf": "3b0fa3fe5c9a8f9e5e37072b3d3edf1025eb3f771ce030ea2b8a7428e4e2c4ff"
+    },
+    {
+      "path": "data/samples/week1_day1_2/en_dev.jsonl",
+      "sha256_lf": "0152736cdd49c1f0dca6a8b117d5f50a0c979b69413736f522e196d5caf78cca"
+    },
+    {
+      "path": "data/samples/week1_day1_2/en_test.jsonl",
+      "sha256_lf": "499036a27613c485c4a3db9edf3264d3d29965f5bd708f85d40948c3bcc32484"
+    },
+    {
+      "path": "data/samples/week1_day1_2/vi_dev.jsonl",
+      "sha256_lf": "fb0db627aeb220bc9c3ff29bf1acaeee402dde8279669bf154e28df09f05b1ab"
+    },
+    {
+      "path": "data/samples/week1_day1_2/vi_test.jsonl",
+      "sha256_lf": "33cc160f3b2037dc637c5b97d3fa2cb6acd90780e781e4d23f8ac7afa4f1d20a"
+    },
+    {
+      "path": "data/vi_dev.jsonl",
+      "sha256_lf": "e2b7cabe6bdcdb064893986b79cdb3b31bef88f1e4160a0922e80fe7c999a318"
+    },
+    {
+      "path": "data/vi_test.jsonl",
+      "sha256_lf": "4938d5898eaa4b81480b73dbca9aa8c582a84f2fd107dcd92548bfff87661010"
+    },
+    {
+      "path": "prompts/en_basic.txt",
+      "sha256_lf": "6636eced0a1d382d02395210db5c84a696f2585771f188e6c4967fba9c5489a7"
+    },
+    {
+      "path": "prompts/en_strict.txt",
+      "sha256_lf": "6f9b9c09bdad3181706e53d3fb986bf13dfb8e7d7279f5247cbae5ad73239d18"
+    },
+    {
+      "path": "prompts/vi_basic.txt",
+      "sha256_lf": "d86e58696a226ec2a514caaa4a63b3f29226302970dabd81f74042303dfa9f5c"
+    },
+    {
+      "path": "prompts/vi_strict.txt",
+      "sha256_lf": "39a60ad414a295d76995853fe9cf1148f80b3576e831aff661ffb3742cb310e8"
+    },
+    {
+      "path": "results/predictions/baseline_en_heavy.jsonl",
+      "sha256_lf": "9f7650081682e4d41910695bedc64cff274e7f9db78b7fd74fb0e5de37c91a09"
+    },
+    {
+      "path": "results/predictions/baseline_en_light.jsonl",
+      "sha256_lf": "caf63802e90fe6601378ece385c805984333f2cd331c5b10e6f9c10d3f07c1dc"
+    },
+    {
+      "path": "results/predictions/baseline_vi_heavy.jsonl",
+      "sha256_lf": "a2db1946db2f2b29221b1b2a07555130382ff8c1bf2d498196e22278e0353396"
+    },
+    {
+      "path": "results/predictions/baseline_vi_light.jsonl",
+      "sha256_lf": "700f75e6797510ee1721aff8a48fc48b8feb7fd47492eb56bf4f99f92c47b643"
+    },
+    {
+      "path": "results/predictions/coedit-large_en_heavy.jsonl",
+      "sha256_lf": "74f875867b067da287a43b9ee861a57224e236fac7c29a5a0175e87db19047d4"
+    },
+    {
+      "path": "results/predictions/coedit-large_en_light.jsonl",
+      "sha256_lf": "911961856c92d1cf0a5adbca75808e4670d4af4b50fc931cf1d9e535882e2684"
+    },
+    {
+      "path": "results/predictions/qwen3.5-2b-basic_en_heavy.jsonl",
+      "sha256_lf": "8f56652586b7d8140509e3b5bd9d5725bf5212201235bbe8d32c30b5683c062f"
+    },
+    {
+      "path": "results/predictions/qwen3.5-2b-basic_en_light.jsonl",
+      "sha256_lf": "0bd01be49f54249d354649efaf6a2922213f135e23c29dcad939241c81210dab"
+    },
+    {
+      "path": "results/predictions/qwen3.5-2b-basic_vi_heavy.jsonl",
+      "sha256_lf": "abae18e39868794e1909d632f487add5a4ca6404407aff916784ba0455fdf456"
+    },
+    {
+      "path": "results/predictions/qwen3.5-2b-basic_vi_light.jsonl",
+      "sha256_lf": "c444d2cabf77555871e1bdfa970a605e89508cb28cac71cb015226102486cb8c"
+    },
+    {
+      "path": "results/predictions/qwen3.5-2b-strict_en_heavy.jsonl",
+      "sha256_lf": "fe7da58defd62944f149ac7dc08acf1a1b17e0bb3b9723f03ea1c4649e1b48d4"
+    },
+    {
+      "path": "results/predictions/qwen3.5-2b-strict_en_light.jsonl",
+      "sha256_lf": "7b97a4a72fb964022f79bd5c6af406e2bf37363d09f645d29a65a86b210c3b56"
+    },
+    {
+      "path": "results/predictions/qwen3.5-2b-strict_vi_heavy.jsonl",
+      "sha256_lf": "bbc9fc13847da326ca1883b703cee7c3bcaded4c4924d330581fe092569abaac"
+    },
+    {
+      "path": "results/predictions/qwen3.5-2b-strict_vi_light.jsonl",
+      "sha256_lf": "403476b74f79ef20081bd2e36b6cb1682530e6c01c24bab3eadc4c41bab4ab47"
+    },
+    {
+      "path": "results/predictions/vietnamese-correction-v2_vi_heavy.jsonl",
+      "sha256_lf": "3b978e994783d68df63a062f7efe72bc3c105de6dc344a294dae357dba2c8f02"
+    },
+    {
+      "path": "results/predictions/vietnamese-correction-v2_vi_light.jsonl",
+      "sha256_lf": "28df8ebc3032a0758110742b4ac565e66c54d072775ff59200a4b2cde464dacc"
+    },
+    {
+      "path": "results/predictions/vn-spell-correction-small_vi_heavy.jsonl",
+      "sha256_lf": "44183839f6926b0717c7fa31f7532f235d36e00bdb543e0e0adcbcc38fc2d172"
+    },
+    {
+      "path": "results/predictions/vn-spell-correction-small_vi_light.jsonl",
+      "sha256_lf": "da61657442378729eb9379f269d154c98990d440d43eda140357ef8c92df69ed"
+    },
+    {
+      "path": "results/summary.csv",
+      "sha256_lf": "05a383b9aa9feb72b82590a5f26854ab07aa9cc7b7c11f2aebe5545b80cd05c2"
+    }
+  ]
+}

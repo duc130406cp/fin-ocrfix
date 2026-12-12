@@ -1,0 +1,42 @@
+% !TeX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Arial}
+\setmonofont{Consolas}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,tabularx,longtable}
+\usepackage[unicode,colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=black]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\title{Hậu xử lý lỗi OCR cho báo cáo tài chính tiếng Việt và tiếng Anh bằng Transformer\\
+\large So sánh seq2seq và LLM cỡ nhỏ, tập trung vào lỗi dấu, số liệu và thuật ngữ tài chính}
+\author{Nhóm 09 -- Học phần Xử lý ngôn ngữ tự nhiên\\[5pt]
+\small Nguyễn Việt Đức -- 24022295\\
+\small Đồng Minh Đức -- 24022289\\
+\small Trần Quốc Anh -- 24022259\\
+\small Nguyễn Công Kiên -- 24022373\\
+\small Nguyễn Văn Vũ -- 24022493}
+\date{Ngày 12 tháng 12 năm 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Chúng tôi đánh giá khả năng chuyển các checkpoint Transformer có sẵn sang hiệu chỉnh văn bản sau OCR trong miền tài chính. Bộ dữ liệu gồm 1.000 dòng gốc tiếng Việt và 500 dòng gốc tiếng Anh ở tập test, mỗi dòng có hai mức nhiễu, cùng tập dev tách riêng. Ma trận gồm 18 cấu hình với baseline không sửa, hai checkpoint BARTpho, CoEdIT và Qwen3.5-2B với hai prompt. Kết quả cho thấy hậu xử lý có thể giảm lỗi từ vựng trên nhiễu nặng nhưng làm hỏng văn bản vốn đúng khi nhiễu nhẹ. VN-Spell-Small giảm CER trên VI heavy từ 11,51\% xuống 10,91\%; Qwen basic giảm WER trên EN heavy từ 38,05\% xuống 19,95\%, đồng thời vẫn phát sinh lỗi số và sửa quá tay. Prompt ràng buộc bảo toàn số tạo đánh đổi phụ thuộc ngôn ngữ và chỉ số. Các phân tích bổ sung làm rõ sự khác biệt giữa sửa đúng toàn dòng, bảo toàn chuỗi số và độ tin cậy tài chính. Kết quả giới hạn ở các checkpoint, nhiễu mô phỏng và phép chia theo dòng đã khảo sát.
+\end{abstract}
+\tableofcontents
+\newpage
+\input{intro}
+\input{related}
+\input{data}
+\input{method}
+\input{results}
+\input{conclusion}
+\bibliographystyle{plain}
+\bibliography{refs}
+\appendix
+\input{appendix}
+\end{document}

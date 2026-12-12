@@ -9,413 +9,319 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import {
-  api,
-  ApiError,
-  type CorrectResponse,
-  type ExamplesResponse,
-  type HealthResponse,
-  type Lang,
-  type ModelsResponse,
+  api, ApiError, type BoundingBox, type CorrectResponse, type DocumentPage, type ExamplesResponse,
+  type HealthResponse, type Lang, type ModelsResponse, type OcrResponse, type ReplayCase,
 } from "@/lib/api"
-
 import { countInvisible, stripInvisible } from "@/lib/diff"
 
-import { ProofSheet } from "./proof-sheet"
+import { CorrectionPanel } from "./correction-panel"
+import { DocumentViewer } from "./document-viewer"
+import { OcrSource } from "./ocr-source"
 import { ServerStatus } from "./server-status"
-import { SummaryTable } from "./summary-table"
 
-const LANG_LABEL: Record<Lang, string> = { vi: "Tiếng Việt", en: "Tiếng Anh" }
-
-interface ServerInfo {
-  health: HealthResponse
-  models: ModelsResponse
-  examples: ExamplesResponse
-}
-
-async function fetchServerInfo(): Promise<ServerInfo> {
-  const [health, models, examples] = await Promise.all([api.health(), api.models(), api.examples()])
-  return { health, models, examples }
-}
+const errorMessage = (error: unknown) => error instanceof ApiError ? error.message : "Chưa thực hiện được. Thử lại."
 
 export function DemoApp({ initialLang }: { initialLang: Lang }) {
   const [lang, setLang] = useState<Lang>(initialLang)
-  const [text, setText] = useState("")
+  const [manualText, setManualText] = useState("")
   const [target, setTarget] = useState("")
-  const [selected, setSelected] = useState<Record<Lang, string[]>>({ vi: [], en: [] })
-
+  const [file, setFile] = useState<File | null>(null)
+  const [document, setDocument] = useState<DocumentPage | null>(null)
+  const [region, setRegion] = useState<BoundingBox | null>(null)
+  const [ocr, setOcr] = useState<OcrResponse | null>(null)
+  const [selectedLines, setSelectedLines] = useState<string[]>([])
+  const [activeLineId, setActiveLineId] = useState<string | null>(null)
+  const [selectedModels, setSelectedModels] = useState<Record<Lang, string[]>>({ vi: [], en: [] })
+  const [conservative, setConservative] = useState(false)
   const [health, setHealth] = useState<HealthResponse | null>(null)
   const [healthError, setHealthError] = useState<string | null>(null)
   const [models, setModels] = useState<ModelsResponse | null>(null)
   const [examples, setExamples] = useState<ExamplesResponse | null>(null)
-
-  const [running, setRunning] = useState(false)
+  const [replays, setReplays] = useState<ReplayCase[]>([])
+  const [infoVersion, setInfoVersion] = useState(0)
+  const [task, setTask] = useState<"document" | "ocr" | "correct" | null>(null)
   const [startedAt, setStartedAt] = useState<number | null>(null)
   const [now, setNow] = useState(0)
-  const [infoVersion, setInfoVersion] = useState(0)
+  const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
   const [result, setResult] = useState<CorrectResponse | null>(null)
-  const [runError, setRunError] = useState<string | null>(null)
-  const [ocrBusy, setOcrBusy] = useState(false)
-  const [ocrMessage, setOcrMessage] = useState<string | null>(null)
-
   const textRef = useRef<HTMLTextAreaElement>(null)
   const resultRef = useRef<HTMLDivElement>(null)
-  const ids = { text: useId(), target: useId(), file: useId(), models: useId(), lang: useId() }
+  const textId = useId()
+  const targetId = useId()
+  const modelsId = useId()
+  const langId = useId()
+  const busy = task !== null
+  const maxLines = health?.limits.max_lines ?? 20
+  const chosenLines = ocr?.line_boxes.filter((line) => selectedLines.includes(line.id)) ?? []
+  const text = ocr ? chosenLines.map((line) => line.text).join("\n") : manualText
+  const invisibleCount = countInvisible(text) + countInvisible(target)
 
-  // Ngôn ngữ nằm trên URL (?lang=en) để mở lại đúng trạng thái.
+  useEffect(() => {
+    let cancelled = false
+    Promise.all([api.health(), api.models(), api.examples()]).then(([h, m, e]) => {
+      if (cancelled) return
+      setHealth(h)
+      setModels(m)
+      setExamples(e)
+      setHealthError(null)
+      setSelectedModels((previous) => ({
+        vi: previous.vi.length ? previous.vi : m.defaults.vi,
+        en: previous.en.length ? previous.en : m.defaults.en,
+      }))
+    }).catch((reason: unknown) => {
+      if (!cancelled) { setHealth(null); setHealthError(errorMessage(reason)) }
+    })
+    return () => { cancelled = true }
+  }, [infoVersion])
+
+  useEffect(() => {
+    let cancelled = false
+    api.replays().then((data) => { if (!cancelled) setReplays(data.cases) }).catch(() => {})
+    return () => { cancelled = true }
+  }, [])
+
+  useEffect(() => {
+    if (startedAt === null) return
+    const timer = setInterval(() => setNow(Date.now()), 500)
+    return () => clearInterval(timer)
+  }, [startedAt])
+
+  const clearOcr = () => {
+    setOcr(null)
+    setSelectedLines([])
+    setActiveLineId(null)
+    setManualText("")
+    setTarget("")
+    setResult(null)
+    setError(null)
+    setNotice(null)
+  }
+
   const changeLang = (next: Lang) => {
+    if (next === lang) return
     setLang(next)
+    clearOcr()
     const url = new URL(window.location.href)
     if (next === "vi") url.searchParams.delete("lang")
     else url.searchParams.set("lang", next)
     window.history.replaceState(null, "", url)
   }
 
-  // Đọc trạng thái máy chủ, danh sách mô hình và ví dụ; đọc lại sau mỗi lần chạy.
-  useEffect(() => {
-    let cancelled = false
-    fetchServerInfo().then(
-      ({ health: h, models: m, examples: e }) => {
-        if (cancelled) return
-        setHealth(h)
-        setHealthError(null)
-        setModels(m)
-        setExamples(e)
-        setSelected((prev) => ({
-          vi: prev.vi.length ? prev.vi : m.defaults.vi,
-          en: prev.en.length ? prev.en : m.defaults.en,
-        }))
-      },
-      (err: unknown) => {
-        if (cancelled) return
-        setHealth(null)
-        setHealthError(err instanceof ApiError ? err.message : "Không đọc được trạng thái máy chủ mô hình.")
-      },
-    )
-    return () => {
-      cancelled = true
+  const loadDocument = async (source: File, page = 1) => {
+    if (busy) return
+    if (source.size > (health?.limits.max_document_bytes ?? 20 * 1024 * 1024)) {
+      setError("Tài liệu lớn hơn 20 MB. Chọn tệp nhỏ hơn.")
+      return
     }
-  }, [infoVersion])
+    setTask("document")
+    setError(null)
+    try {
+      const preview = await api.document(source, page)
+      clearOcr()
+      setFile(source)
+      setDocument(preview)
+      setRegion(null)
+    } catch (reason) { setError(errorMessage(reason)) }
+    finally { setTask(null) }
+  }
 
-  // Đồng hồ chạy khi đang chờ mô hình.
-  useEffect(() => {
-    if (startedAt === null) return
-    const t = setInterval(() => setNow(Date.now()), 500)
-    return () => clearInterval(t)
-  }, [startedAt])
-  const elapsed = startedAt === null ? 0 : Math.max(0, Math.floor((now - startedAt) / 1000))
+  const readOcr = async () => {
+    if (!file || !document || busy) return
+    setTask("ocr")
+    setError(null)
+    try {
+      const data = await api.ocr(file, lang, document.page, region)
+      setOcr(data)
+      setSelectedLines(data.line_boxes.slice(0, maxLines).map((line) => line.id))
+      setActiveLineId(data.line_boxes[0]?.id ?? null)
+      setManualText("")
+      setTarget("")
+      setResult(null)
+      setNotice(data.lines ? `Đã đọc ${data.lines} dòng từ ${region ? "vùng chọn" : "trang"}.${data.lines > maxLines ? ` Đã chọn ${maxLines} dòng đầu; các dòng còn lại vẫn hiện để bạn chọn.` : ""}` : "Không đọc được chữ. Thử vùng chọn khác hoặc ảnh rõ hơn.")
+    } catch (reason) { setError(errorMessage(reason)) }
+    finally { setTask(null) }
+  }
 
-  const toggleModel = (id: string, on: boolean) =>
-    setSelected((prev) => ({
-      ...prev,
-      [lang]: on ? [...prev[lang], id] : prev[lang].filter((m) => m !== id),
-    }))
+  const changeRegion = (next: BoundingBox | null) => {
+    clearOcr()
+    setRegion(next)
+    setNotice("Đã đổi vùng đọc. Bấm Chạy OCR để nhận dạng vùng mới.")
+  }
 
-  const applyExample = (source: string, answer: string) => {
-    setText(source)
+  const chooseLines = (ids: string[]) => {
+    setSelectedLines(ids)
+    setTarget("")
+    setResult(null)
+    if (target) setNotice("Đã thay đổi dòng được chọn; nhập lại đáp án nếu muốn chấm.")
+  }
+
+  const applyText = (source: string, answer: string) => {
+    clearOcr()
+    setDocument(null)
+    setFile(null)
+    setRegion(null)
+    setManualText(source)
     setTarget(answer)
-    setRunError(null)
   }
 
   const run = async () => {
-    if (!text.trim()) {
-      setRunError("Chưa có văn bản OCR. Dán ít nhất một dòng hoặc chọn một ví dụ.")
+    if (busy) return
+    const input = text.split("\n").map((line) => line.trim()).filter(Boolean)
+    const answers = target.split("\n").filter((line) => line.trim())
+    if (!input.length) {
+      setError(ocr ? "Chọn ít nhất một dòng OCR để chạy mô hình." : "Tải tài liệu và chạy OCR, hoặc dán văn bản OCR có sẵn.")
       textRef.current?.focus()
       return
     }
-    const chosen = (models?.models[lang] ?? []).map((m) => m.id).filter((id) => selected[lang].includes(id))
-    if (!chosen.length) {
-      setRunError("Chọn ít nhất một mô hình để so sánh.")
+    if (input.length > maxLines || input.some((line) => line.length > (health?.limits.max_chars_per_line ?? 600))) {
+      setError(`Mỗi lượt tối đa ${maxLines} dòng, mỗi dòng ${health?.limits.max_chars_per_line ?? 600} ký tự. Chọn ít dòng hơn hoặc khoanh vùng nhỏ hơn.`)
       return
     }
-    const t0 = Date.now()
-    setRunning(true)
-    setStartedAt(t0)
-    setNow(t0)
-    setRunError(null)
-    try {
-      const res = await api.correct({ lang, text, target: target.trim() || undefined, models: chosen })
-      setResult(res)
-      requestAnimationFrame(() => resultRef.current?.focus({ preventScroll: false }))
-    } catch (err) {
-      setRunError(err instanceof ApiError ? err.message : "Không chạy được. Thử lại.")
-    } finally {
-      setRunning(false)
-      setStartedAt(null)
-      setInfoVersion((v) => v + 1)
+    if (answers.length && answers.length !== input.length) {
+      setError("Đáp án và văn bản OCR cần có cùng số dòng.")
+      return
     }
+    const chosen = (models?.models[lang] ?? []).filter((model) => selectedModels[lang].includes(model.id)).map((model) => model.id)
+    if (!chosen.length) { setError("Chọn ít nhất một mô hình để so sánh."); return }
+    setTask("correct")
+    setStartedAt(Date.now())
+    setNow(Date.now())
+    setError(null)
+    try {
+      const data = await api.correct({ lang, text, target: target.trim() || undefined, models: chosen, conservative })
+      if (document && ocr) {
+        data.source_line_ids = chosenLines.map((line) => line.id)
+        data.ocr_lines = ocr.line_boxes
+        data.document = { name: document.name, kind: document.kind, page: document.page,
+          page_count: document.page_count, width: document.width, height: document.height,
+          sha256: document.sha256, region }
+      }
+      setResult(data)
+      requestAnimationFrame(() => resultRef.current?.focus({ preventScroll: true }))
+    } catch (reason) { setError(errorMessage(reason)) }
+    finally { setTask(null); setStartedAt(null); setInfoVersion((value) => value + 1) }
   }
 
-  const onPickImage = async (file: File | undefined) => {
-    if (!file) return
-    setOcrBusy(true)
-    setOcrMessage(null)
-    try {
-      const res = await api.ocr(file, lang)
-      setText(res.text)
-      setTarget("")
-      setOcrMessage(res.lines ? `Đã đọc ${res.lines} dòng từ ảnh. Kiểm tra lại rồi chạy so sánh.` : "Không đọc được chữ nào trong ảnh.")
-    } catch (err) {
-      setOcrMessage(err instanceof ApiError ? err.message : "Không đọc được ảnh.")
-    } finally {
-      setOcrBusy(false)
-    }
+  const saveResult = () => {
+    if (!result) return
+    const url = URL.createObjectURL(new Blob([JSON.stringify(result, null, 2)], { type: "application/json" }))
+    const anchor = window.document.createElement("a")
+    anchor.href = url
+    anchor.download = `fin-ocrfix-${result.lang}-${result.mode ?? "live"}.json`
+    anchor.click()
+    URL.revokeObjectURL(url)
   }
 
-  const langModels = models?.models[lang] ?? []
-  const langExamples = examples?.[lang] ?? []
-  const lineCount = text.split("\n").filter((l) => l.trim()).length
-  const invisibleCount = countInvisible(text) + countInvisible(target)
-  const maxLines = health?.limits.max_lines ?? 20
+  const elapsed = startedAt === null ? 0 : Math.max(0, Math.floor((now - startedAt) / 1000))
+  const canOcr = Boolean(health?.tesseract && health.tesseract_languages.includes(lang === "vi" ? "vie" : "eng"))
 
   return (
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-8 px-4 py-8 sm:px-8 lg:py-12">
-      <header className="flex flex-col gap-4 border-b border-rule pb-6 lg:flex-row lg:items-end lg:justify-between">
-        <div className="max-w-[62ch]">
-          <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight text-ink sm:text-[2rem]">
-            Soát lỗi OCR báo cáo tài chính
-          </h1>
-          <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-soft">
-            Đưa vào những dòng chữ nhận dạng từ bản scan, xem mỗi mô hình sửa gì. Con số bị đổi sai được khoanh đỏ.
-          </p>
+    <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-rule pb-5">
+        <div className="max-w-[70ch]">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-[1.8rem]">Soát lỗi OCR báo cáo tài chính</h1>
+          <p className="mt-2 text-sm leading-relaxed text-ink-soft">Đối chiếu tài liệu gốc, OCR thô và bản sửa của Transformer. Chọn một dòng để xem đúng vị trí trên trang.</p>
         </div>
         <ServerStatus health={health} error={healthError} />
       </header>
 
-      <div className="grid gap-10 lg:grid-cols-[minmax(320px,400px)_minmax(0,1fr)]">
-        {/* Cột nhập liệu */}
-        <form
-          className="flex flex-col gap-6"
-          onSubmit={(e) => {
-            e.preventDefault()
-            void run()
-          }}
-          aria-describedby={runError ? "loi-chay" : undefined}
-        >
-          <fieldset className="flex flex-col gap-2">
-            <legend id={ids.lang} className="mb-2 text-sm font-medium text-ink">
-              Ngôn ngữ
-            </legend>
-            <ToggleGroup
-              aria-labelledby={ids.lang}
-              value={[lang]}
-              onValueChange={(v: string[]) => v[0] && changeLang(v[0] as Lang)}
-              variant="outline"
-              spacing={0}
-            >
-              {(["vi", "en"] as Lang[]).map((l) => (
-                <ToggleGroupItem key={l} value={l} className="px-4 data-[pressed]:bg-ink data-[pressed]:text-sheet">
-                  {LANG_LABEL[l]}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-          </fieldset>
-
-          {langExamples.length > 0 && (
-            <div className="flex flex-col gap-2">
-              <p className="text-sm font-medium text-ink">Ví dụ từ tập dev</p>
-              <ul className="flex flex-col gap-1">
-                {langExamples.map((ex) => (
-                  <li key={ex.title}>
-                    <button
-                      type="button"
-                      onClick={() => applyExample(ex.source, ex.target)}
-                      className="w-full rounded-sm px-2 py-1.5 text-left text-sm text-ink underline decoration-rule underline-offset-4 transition-colors hover:bg-secondary hover:decoration-ink focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                    >
-                      {ex.title}
-                    </button>
-                  </li>
+      <form onSubmit={(event) => { event.preventDefault(); void run() }} className="rounded-md border border-rule bg-sheet p-4">
+        <fieldset disabled={busy} className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex flex-wrap items-start gap-5">
+            <div>
+              <p id={langId} className="mb-2 text-xs font-medium text-ink-soft">Ngôn ngữ OCR và mô hình</p>
+              <ToggleGroup aria-labelledby={langId} value={[lang]} variant="outline" spacing={0}
+                onValueChange={(values: string[]) => values[0] && changeLang(values[0] as Lang)}>
+                <ToggleGroupItem value="vi" className="px-3 data-[pressed]:bg-ink data-[pressed]:text-sheet">Tiếng Việt</ToggleGroupItem>
+                <ToggleGroupItem value="en" className="px-3 data-[pressed]:bg-ink data-[pressed]:text-sheet">Tiếng Anh</ToggleGroupItem>
+              </ToggleGroup>
+            </div>
+            <details className="min-w-0 max-w-xl pt-1">
+              <summary className="cursor-pointer text-sm font-medium">Chọn mô hình ({selectedModels[lang].length})</summary>
+              <fieldset className="mt-3 flex flex-wrap gap-x-5 gap-y-3">
+                <legend className="sr-only">Mô hình so sánh</legend>
+                {(models?.models[lang] ?? []).map((model) => (
+                  <label key={model.id} htmlFor={`${modelsId}-${model.id}`} className="flex cursor-pointer items-start gap-2 text-sm">
+                    <Checkbox id={`${modelsId}-${model.id}`} checked={selectedModels[lang].includes(model.id)}
+                      onCheckedChange={(checked: boolean) => setSelectedModels((previous) => ({ ...previous,
+                        [lang]: checked ? [...previous[lang], model.id] : previous[lang].filter((id) => id !== model.id) }))} />
+                    <span>{model.name}<span className="block max-w-56 text-xs text-ink-soft">{model.note}{!model.downloaded && " Cần tải checkpoint lần đầu."}</span></span>
+                  </label>
                 ))}
-              </ul>
-            </div>
+                {!models && <p className="text-xs text-ink-soft">Danh sách hiện ra khi kết nối được API.</p>}
+              </fieldset>
+              <label className="mt-3 flex items-start gap-2 text-sm">
+                <Checkbox checked={conservative} onCheckedChange={setConservative} />
+                <span>Thêm đối chứng lọc thận trọng<span className="block text-xs text-ink-soft">Giữ OCR khi đổi chuỗi số hoặc sinh bất thường; có thể từ chối cả sửa đúng.</span></span>
+              </label>
+            </details>
+          </div>
+          <div className="flex flex-col gap-1">
+            <Button type="submit" size="lg">{task === "correct" ? `Đang chạy… ${elapsed}s` : "Chạy so sánh"}</Button>
+            <span className="text-xs text-ink-soft">{ocr ? `${chosenLines.length} dòng được chọn` : "Dùng văn bản OCR bên dưới"}</span>
+          </div>
+        </fieldset>
+        {healthError && <Button type="button" variant="link" size="sm" onClick={() => setInfoVersion((value) => value + 1)}>Thử kết nối lại</Button>}
+      </form>
+
+      {error && <Alert variant="destructive" role="alert"><AlertTitle>Chưa thực hiện được</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>}
+      {notice && <p role="status" className="text-sm text-ink-soft">{notice}</p>}
+      {document && !canOcr && <p className="text-sm text-ink-soft">OCR cần Tesseract và gói {lang === "vi" ? "vie" : "eng"} trên máy chủ. Bạn vẫn có thể xem tài liệu hoặc dùng ví dụ đã lưu.</p>}
+
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <DocumentViewer key={`${document?.sha256 ?? "empty"}-${document?.page ?? 0}`} document={document}
+          lines={ocr?.line_boxes ?? []} region={region} activeLineId={activeLineId} busy={busy}
+          loading={task === "document"} ocrBusy={task === "ocr"} canOcr={canOcr}
+          onFile={(source) => void loadDocument(source)} onPage={(page) => { if (file) void loadDocument(file, page) }}
+          onRegion={changeRegion} onLine={setActiveLineId} onOcr={() => void readOcr()} />
+
+        <div className="flex min-w-0 flex-col gap-4">
+          {ocr ? <OcrSource ocr={ocr} selected={selectedLines} activeLineId={activeLineId} maxLines={maxLines}
+            disabled={busy} onSelect={chooseLines} onActivate={setActiveLineId} /> : (
+            <section className="rounded-md border border-rule bg-sheet p-4" aria-labelledby="manual-title">
+              <h2 id="manual-title" className="mb-2 font-semibold text-ink">2. OCR thô</h2>
+              <Label htmlFor={textId} className="text-sm">Văn bản OCR</Label>
+              <Textarea id={textId} ref={textRef} rows={5} disabled={busy} readOnly={Boolean(document)} value={manualText}
+                onChange={(event) => { setManualText(event.target.value); setResult(null) }}
+                spellCheck={false} autoComplete="off" translate="no" className="ledger-line mt-2 min-h-32 bg-sheet text-sm"
+                placeholder={document ? "Bấm Chạy OCR bên tài liệu gốc để nhận dạng trang hoặc vùng chọn." : "Tải tài liệu bên trái hoặc dán văn bản OCR có sẵn vào đây…"} />
+              <p className="mt-2 text-xs text-ink-soft">{document ? "OCR thô sẽ được giữ nguyên để đối chiếu." : `Mỗi lượt tối đa ${maxLines} dòng. Dán OCR có sẵn sẽ không có liên kết tọa độ.`}</p>
+              {invisibleCount > 0 && <Button type="button" variant="link" size="sm" disabled={busy}
+                onClick={() => { setManualText(stripInvisible(manualText)); setTarget(stripInvisible(target)) }}>Xóa {invisibleCount} ký tự vô hình</Button>}
+            </section>
           )}
 
-          <div className="flex flex-col gap-2">
-            <Label htmlFor={ids.text} className="text-sm font-medium text-ink">
-              Văn bản OCR
-            </Label>
-            <Textarea
-              id={ids.text}
-              ref={textRef}
-              name="ocr-text"
-              translate="no"
-              rows={5}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder={lang === "vi" ? "Doanh thu thuan nam 2025 dat 1.25O.000 trieu dong…" : "Net revenue reached VND 1,25O billion…"}
-              autoComplete="off"
-              spellCheck={false}
-              className="ledger-line min-h-32 bg-sheet text-sm"
-              aria-describedby={`${ids.text}-hint`}
-            />
-            <p id={`${ids.text}-hint`} className={`text-xs ${lineCount > maxLines ? "text-pencil" : "text-ink-soft"}`}>
-              Mỗi dòng một câu, tối đa {maxLines} dòng. Đang có {lineCount} dòng.
-            </p>
-            {invisibleCount > 0 && (
-              <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-pencil">
-                <span>
-                  Có {invisibleCount} ký tự vô hình (thường lẫn vào khi copy từ PDF hoặc Word). Chúng làm mô hình sửa sai.
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setText(stripInvisible(text))
-                    setTarget(stripInvisible(target))
-                  }}
-                  className="rounded-sm font-medium underline underline-offset-4 hover:text-ink focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                >
-                  Xoá ký tự vô hình
-                </button>
-              </div>
-            )}
+          <details className="rounded-md border border-rule bg-sheet px-4 py-3">
+            <summary className="cursor-pointer text-sm font-medium">Đánh giá với đáp án chuẩn</summary>
+            <Label htmlFor={targetId} className="mt-3 text-sm">Đáp án (không bắt buộc)</Label>
+            <Textarea id={targetId} rows={3} value={target} disabled={busy} onChange={(event) => { setTarget(event.target.value); setResult(null) }}
+              className="ledger-line mt-2 bg-sheet text-sm" spellCheck={false} translate="no" />
+            <p className="mt-2 text-xs leading-relaxed text-ink-soft">Đáp án phải cùng thứ tự và số dòng được chọn. Khi chưa có đáp án, hệ thống chỉ đánh dấu thay đổi để bạn kiểm tra trên tài liệu gốc.</p>
+          </details>
+
+          <div ref={resultRef} tabIndex={-1} aria-busy={task === "correct"} className="min-w-0 focus:outline-none">
+            {result ? <CorrectionPanel data={result} activeLineId={activeLineId} onLine={setActiveLineId} onExport={saveResult} />
+              : <section className="rounded-md border border-rule bg-sheet p-5"><h2 className="font-semibold text-ink">Bản soát</h2>
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft">Sau khi có OCR, chọn dòng và mô hình rồi bấm Chạy so sánh. Bản sửa hiện ở đây; tài liệu và OCR thô vẫn được giữ để đối chiếu.</p></section>}
           </div>
-
-          <div className="flex flex-col gap-2">
-            <Label htmlFor={ids.target} className="text-sm font-medium text-ink">
-              Đáp án <span className="font-normal text-ink-soft">(không bắt buộc)</span>
-            </Label>
-            <Textarea
-              id={ids.target}
-              name="ocr-target"
-              translate="no"
-              rows={3}
-              value={target}
-              onChange={(e) => setTarget(e.target.value)}
-              placeholder={lang === "vi" ? "Doanh thu thuần năm 2025 đạt 1.250.000 triệu đồng…" : "Net revenue reached VND 1,250 billion…"}
-              autoComplete="off"
-              spellCheck={false}
-              className="ledger-line min-h-20 bg-sheet text-sm"
-              aria-describedby={`${ids.target}-hint`}
-            />
-            <p id={`${ids.target}-hint`} className="text-xs text-ink-soft">
-              Có đáp án cùng số dòng thì phần mô hình sửa được chấm đúng hoặc sai.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <p className="text-sm font-medium text-ink">Đọc chữ từ ảnh</p>
-            {health && !health.tesseract ? (
-              <p className="text-xs text-ink-soft">
-                Máy chủ chưa cài Tesseract nên chưa đọc được ảnh. Dán văn bản OCR vào ô trên, hoặc cài Tesseract theo
-                hướng dẫn trong demo/README.md.
-              </p>
-            ) : health && !health.tesseract_languages.includes(lang === "vi" ? "vie" : "eng") ? (
-              <p className="text-xs text-ink-soft">
-                Tesseract chưa có gói ngôn ngữ {lang === "vi" ? "tiếng Việt (vie)" : "tiếng Anh (eng)"}. Cài thêm gói
-                này theo hướng dẫn trong demo/README.md.
-              </p>
-            ) : (
-              <>
-                <label
-                  htmlFor={ids.file}
-                  className="inline-flex w-fit cursor-pointer items-center rounded-sm border border-input bg-sheet px-3 py-1.5 text-sm text-ink transition-colors hover:bg-secondary focus-within:ring-2 focus-within:ring-ring"
-                >
-                  {ocrBusy ? "Đang đọc ảnh…" : "Chọn ảnh đoạn báo cáo"}
-                  <input
-                    id={ids.file}
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp,image/tiff"
-                    className="sr-only"
-                    disabled={ocrBusy}
-                    onChange={(e) => {
-                      void onPickImage(e.target.files?.[0])
-                      e.target.value = ""
-                    }}
-                  />
-                </label>
-                {ocrMessage && (
-                  <p aria-live="polite" className="text-xs text-ink-soft">
-                    {ocrMessage}
-                  </p>
-                )}
-              </>
-            )}
-          </div>
-
-          <fieldset className="flex flex-col gap-1">
-            <legend id={ids.models} className="mb-2 text-sm font-medium text-ink">
-              Mô hình so sánh
-            </legend>
-            {langModels.length === 0 && (
-              <p className="text-xs text-ink-soft">Danh sách mô hình hiện ra khi máy chủ mô hình chạy.</p>
-            )}
-            {langModels.map((m) => {
-              const id = `${ids.models}-${m.id}`
-              return (
-                <label
-                  key={m.id}
-                  htmlFor={id}
-                  className="flex cursor-pointer items-start gap-3 rounded-sm px-2 py-2 transition-colors hover:bg-secondary"
-                >
-                  <Checkbox
-                    id={id}
-                    className="mt-0.5"
-                    checked={selected[lang].includes(m.id)}
-                    onCheckedChange={(v: boolean) => toggleModel(m.id, v)}
-                  />
-                  <span className="flex min-w-0 flex-col">
-                    <span className="text-sm font-medium text-ink" translate="no">
-                      {m.name}
-                    </span>
-                    <span className="text-xs leading-snug text-ink-soft">
-                      {m.note}
-                      {!m.downloaded && " Lần đầu chạy sẽ tải checkpoint về máy."}
-                    </span>
-                  </span>
-                </label>
-              )
-            })}
-          </fieldset>
-
-          <div className="flex flex-col gap-3">
-            <Button type="submit" size="lg" disabled={running} className="h-10 w-full text-[0.9375rem]">
-              {running ? `Đang chạy… ${elapsed}s` : "Chạy so sánh"}
-            </Button>
-            <p aria-live="polite" className="text-xs text-ink-soft">
-              {running && "Lần đầu chạy mỗi mô hình cần vài giây để nạp vào bộ nhớ."}
-            </p>
-            {runError && (
-              <Alert variant="destructive" id="loi-chay" role="alert">
-                <AlertTitle>Chưa chạy được</AlertTitle>
-                <AlertDescription>{runError}</AlertDescription>
-              </Alert>
-            )}
-          </div>
-        </form>
-
-        {/* Bản soát */}
-        <div
-          id="ket-qua"
-          ref={resultRef}
-          tabIndex={-1}
-          aria-busy={running}
-          className="min-w-0 rounded-md border border-rule bg-sheet px-5 py-6 focus:outline-none sm:px-8"
-        >
-          <h2 className="mb-6 text-lg font-semibold text-ink">Bản soát</h2>
-          {!result ? (
-            <p className="max-w-[60ch] text-[0.9375rem] leading-relaxed text-ink-soft">
-              Chọn một ví dụ ở cột trái hoặc dán dòng OCR, chọn mô hình rồi bấm Chạy so sánh. Bản sửa của từng mô
-              hình sẽ hiện ở đây, xếp dưới dòng OCR để so từng ký tự.
-            </p>
-          ) : (
-            <div className="flex flex-col gap-10">
-              {result.warnings.length > 0 && (
-                <ul className="flex flex-col gap-1 text-sm text-pencil">
-                  {result.warnings.map((w) => (
-                    <li key={w}>{w}</li>
-                  ))}
-                </ul>
-              )}
-              <ProofSheet data={result} />
-              <section aria-labelledby="tom-tat">
-                <h3 id="tom-tat" className="mb-3 text-sm font-semibold text-ink">
-                  Tóm tắt theo mô hình
-                </h3>
-                <SummaryTable data={result} />
-              </section>
-            </div>
-          )}
         </div>
       </div>
+
+      <details className="rounded-md border border-rule bg-sheet p-4">
+        <summary className="cursor-pointer text-sm font-medium">Ví dụ dev và phát lại kết quả</summary>
+        <div className="mt-3 grid gap-4 md:grid-cols-2">
+          <div><p className="mb-2 text-xs font-medium text-ink-soft">Ví dụ văn bản từ tập dev</p>
+            {(examples?.[lang] ?? []).map((example) => <Button key={example.title} type="button" size="sm" variant="link" disabled={busy}
+              onClick={() => applyText(example.source, example.target)}>{example.title}</Button>)}
+          </div>
+          <div><p className="mb-2 text-xs leading-relaxed text-ink-soft">Replay từ tập test đã chốt, không chạy mô hình trực tiếp và không kèm ảnh gốc.</p>
+            <div className="flex flex-col items-start gap-2">{replays.map((item) => <button key={item.id} type="button" disabled={busy}
+              className="rounded-sm text-left text-sm underline underline-offset-4 disabled:opacity-50"
+              onClick={() => { changeLang(item.response.lang); applyText(item.response.lines.join("\n"), item.response.targets?.join("\n") ?? ""); setResult(item.response) }}>{item.title}</button>)}</div>
+          </div>
+        </div>
+      </details>
     </div>
   )
 }

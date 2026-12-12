@@ -164,14 +164,9 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
 
 def load_existing_predictions(path: Path) -> dict[str, dict[str, Any]]:
     """Đọc các dòng đã dự đoán trước đó để hỗ trợ resume."""
-    existing: dict[str, dict[str, Any]] = {}
-    if not path.exists():
-        return existing
-    for rec in read_jsonl(path):
-        rec_id = str(rec.get("id", ""))
-        if rec_id:
-            existing[rec_id] = rec
-    return existing
+    from provenance import load_predictions
+
+    return load_predictions(path)
 
 
 def set_seed(seed: int) -> None:
@@ -221,12 +216,13 @@ def resolve_seq2seq_dtype(dtype_arg: str):
     return torch.float32
 
 
-def load_seq2seq_model_and_tokenizer(model_id: str, dtype_arg: str):
+def load_seq2seq_model_and_tokenizer(model_id: str, dtype_arg: str, revision: str | None = None):
     """Load AutoModelForSeq2SeqLM + AutoTokenizer cho CoEdIT (T5ForConditionalGeneration)."""
     import importlib.util
     import torch
     import transformers
     from transformers import AutoTokenizer
+    from provenance import portable_kernel_options
 
     dtype = resolve_seq2seq_dtype(dtype_arg)
     has_cuda = torch.cuda.is_available()
@@ -247,6 +243,11 @@ def load_seq2seq_model_and_tokenizer(model_id: str, dtype_arg: str):
         if has_cuda and has_accelerate:
             load_attempts.append({"device_map": "auto"})
         load_attempts.append({})
+        for attempt in load_attempts:
+            attempt.update(portable_kernel_options())
+        if revision is not None:
+            for attempt in load_attempts:
+                attempt["revision"] = revision
 
         for base_kwargs in load_attempts:
             try:
@@ -277,7 +278,7 @@ def load_seq2seq_model_and_tokenizer(model_id: str, dtype_arg: str):
         )
 
     model.eval()
-    tokenizer = AutoTokenizer.from_pretrained(model_id)
+    tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision)
     # Encoder-decoder T5 dùng right padding chuẩn kết hợp attention_mask
     tokenizer.padding_side = "right"
     if tokenizer.pad_token_id is None and tokenizer.eos_token_id is not None:
@@ -465,10 +466,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Chạy thử toàn bộ pipeline (đọc dữ liệu, ghép prefix, hậu xử lý, ghi file) KHÔNG load model GPU.",
     )
+    parser.add_argument("--revision", default=None, help="Model/tokenizer commit revision.")
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> list[Path]:
+    import provenance
+
     args = parse_args(argv)
     if args.batch_size < 1:
         raise ValueError("--batch_size phải >= 1")
@@ -495,7 +499,7 @@ def main(argv: list[str] | None = None) -> list[Path]:
         print(f"[R3] Loading {model_id} (dtype={args.dtype}, device={gpu_name})...")
         t_load = time.time()
         model, tokenizer, loaded_class, dtype = load_seq2seq_model_and_tokenizer(
-            model_id, dtype_arg=args.dtype
+            model_id, dtype_arg=args.dtype, revision=args.revision
         )
         print(
             f"[R3] Loaded via {loaded_class} ({type(model).__name__}), "
@@ -587,6 +591,18 @@ def main(argv: list[str] | None = None) -> list[Path]:
                     prev_meta = {}
 
             existing = {} if args.no_resume else load_existing_predictions(out_path)
+            run_info = provenance.run_provenance(data_path, Path(__file__), {
+                "model_id": model_id, "revision": args.revision, "dtype": args.dtype,
+                "resolved_model_revision": provenance.model_revision(model),
+                "effective_dtype": str(dtype), "gpu": gpu_name,
+                "torch_version": torch_version, "transformers_version": transformers_version,
+                "batch_size": args.batch_size, "seed": args.seed, "num_beams": 1,
+                "max_new_tokens": args.max_new_tokens, "max_source_length": args.max_source_length,
+                "prefix": args.prefix, "dry_run": args.dry_run,
+                "lang": lang, "noise": noise, "limit": args.limit,
+            })
+            provenance.validate_resume(existing, group, prev_meta, run_info)
+            meta_path.write_text(json.dumps({**prev_meta, **run_info}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             pending = [rec for rec in group if str(rec["id"]) not in existing]
 
             print(
@@ -668,7 +684,8 @@ def main(argv: list[str] | None = None) -> list[Path]:
                     fout.write(json.dumps(row, ensure_ascii=False) + "\n")
 
             # Thống kê trên toàn bộ tập output hoàn chỉnh (bảo toàn chính xác cả khi resume)
-            norm_ws = lambda s: re.sub(r"\s+", " ", unicodedata.normalize("NFC", str(s))).strip()
+            def norm_ws(value: str) -> str:
+                return re.sub(r"\s+", " ", unicodedata.normalize("NFC", str(value))).strip()
             total_empty_count = sum(1 for row in ordered_rows if not norm_ws(row["prediction"]))
             total_unchanged_count = sum(
                 1 for row in ordered_rows if norm_ws(row["prediction"]) == norm_ws(row["source"])
@@ -694,6 +711,8 @@ def main(argv: list[str] | None = None) -> list[Path]:
                 }
 
             meta = {
+                **run_info,
+                "model_revision": provenance.model_revision(model),
                 "timestamp_utc": datetime.now(timezone.utc).isoformat(),
                 "model_id": model_id,
                 "loaded_class": loaded_class or prev_meta.get("loaded_class"),

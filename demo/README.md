@@ -1,6 +1,8 @@
 # Demo fin-ocrfix
 
-Trang web so sánh cách các mô hình sửa lỗi OCR trong báo cáo tài chính. Mỗi dòng OCR được đặt cạnh đáp án và bản sửa của từng mô hình, có tô màu chỗ khác nhau:
+Trang Next.js đối chiếu ảnh/PDF báo cáo tài chính với OCR và bản sửa Transformer.
+Bên trái là trang gốc; bên phải giữ OCR thô và các tab kết quả theo mô hình.
+Khi có đáp án chuẩn, phần tô màu có ý nghĩa:
 
 | Ký hiệu | Nghĩa |
 |---|---|
@@ -12,6 +14,35 @@ Trang web so sánh cách các mô hình sửa lỗi OCR trong báo cáo tài ch�
 | Chữ nghiêng xanh dương | Chữ cái nằm lẫn trong con số, ví dụ `O` trong `2O24` |
 
 Không nhập đáp án thì phần bị đổi được gạch chân xanh dương, còn con số bị đổi vẫn được khoanh đỏ để người xem kiểm lại.
+
+## Luồng trình diễn tài liệu
+
+1. Chọn tiếng Việt/Anh rồi tải ảnh hoặc PDF. Chuyển trang, phóng to nếu cần.
+2. Bấm **Khoanh vùng**, kéo chọn một đoạn văn bản, hoặc đọc toàn trang bằng
+   **Chạy OCR**. PDF số và PDF scan đều được render thành ảnh rồi qua Tesseract;
+   không lấy lớp text PDF để giả lập OCR.
+3. Bấm dòng OCR hoặc vùng chữ trên ảnh để đối chiếu vị trí. OCR thô được giữ
+   nguyên. Mỗi lượt inference chọn tối đa 20 dòng, tối đa 600 ký tự/dòng; mọi
+   dòng OCR vẫn hiện, kể cả dòng chưa được chọn.
+4. Mở **Chọn mô hình**, bấm **Chạy so sánh**, xem các tab bản sửa và bật/tắt tô
+   thay đổi. **Đánh giá với đáp án chuẩn** là tùy chọn, cùng thứ tự/số dòng đã chọn.
+5. **Xuất kết quả JSON** lưu OCR, predictions, metric, ID dòng, bbox theo pixel
+   trang render, số trang, vùng OCR chuẩn hóa và SHA-256 của tệp. Không nhúng lại
+   ảnh base64 vào kết quả.
+
+Đổi trang, vùng hoặc ngôn ngữ sẽ xóa OCR/kết quả cũ để tránh đối chiếu nhầm.
+Không giữ kết quả nhiều trang trong một phiên; xử lý/xuất từng trang. Có thể dán
+OCR có sẵn khi chưa tải tài liệu, nhưng chế độ này không có tọa độ trên ảnh.
+Ví dụ dev và replay nằm trong mục thu gọn riêng; replay luôn có nhãn rõ.
+
+Ảnh tối đa 8 MB/12 triệu pixel, PDF tối đa 20 MB/200 trang; không nhận PDF có mật
+khẩu. Trang PDF render tối đa khoảng 200 DPI, giới hạn cạnh 4.000 pixel và diện
+tích 12 triệu pixel. OCR dùng `--psm 6`, phù hợp đoạn chữ; với bảng nhiều cột nên
+khoanh từng vùng. Demo chưa khôi phục cấu trúc bảng hoặc kiểm tra phép tính kế toán.
+
+Ảnh dưới dùng fixture PDF tự sinh, minh họa liên kết dòng thứ 2 với trang gốc:
+
+![Đối chiếu PDF, OCR và kết quả theo dòng](artifacts/document.png)
 
 ## Chạy nhanh
 
@@ -30,7 +61,7 @@ Yêu cầu:
 ./demo/start.sh
 ```
 
-Lần đầu chạy, script tự `npm install` và `npm run build`. Sau đó nó bật máy chủ mô hình, nạp sẵn 2 model BARTpho, bật giao diện và mở **http://localhost:3000**. Bấm `Ctrl+C` để tắt cả hai.
+Lần đầu chạy, script tự `npm ci` và `npm run build`. Sau đó nó bật máy chủ mô hình, nạp sẵn 2 model BARTpho, bật giao diện và mở **http://localhost:3000**. Bấm `Ctrl+C` để tắt cả hai.
 
 Tuỳ chọn của `start.ps1`:
 
@@ -38,6 +69,7 @@ Tuỳ chọn của `start.ps1`:
 |---|---|
 | `-Dev` | Chế độ phát triển, tự tải lại khi sửa code giao diện |
 | `-Rebuild` | Build lại giao diện trước khi chạy (sau khi `git pull`) |
+| `-Check -Preload ""` | Kiểm tra khởi động API/web rồi tự tắt cả hai, không mở trình duyệt |
 | `-Preload "a,b"` | Model nạp sẵn khi khởi động. `-Preload ""` để không nạp sẵn |
 | `-ApiPort 8001 -WebPort 3001` | Đổi cổng nếu cổng mặc định đang bận |
 
@@ -71,7 +103,7 @@ Trình duyệt ──► Next.js (demo/web, cổng 3000)
   - Một khoá GPU: các yêu cầu xếp hàng, không chạy chồng.
   - Giữ tối đa 2 model trong bộ nhớ (LRU), model dùng lâu nhất bị giải phóng trước.
   - Gặp lỗi tràn VRAM thì tự giải phóng cache rồi thử lại một lần.
-  - Giới hạn tối đa 20 dòng, mỗi dòng tối đa 600 ký tự, ảnh tối đa 8 MB.
+  - Giới hạn inference 20 dòng/lượt, 600 ký tự/dòng; OCR không cắt mất dòng thừa.
   - Mỗi mô hình lỗi riêng, không làm hỏng kết quả của mô hình khác.
   - Mọi thông báo lỗi bằng tiếng Việt, kèm cách khắc phục.
 
@@ -83,7 +115,13 @@ Trình duyệt ──► Next.js (demo/web, cổng 3000)
 | `GET /api/models` | Danh sách mô hình theo ngôn ngữ, mô hình nào đã tải về máy |
 | `GET /api/examples` | Ví dụ lấy từ `vi_dev` / `en_dev` (không dùng tập test) |
 | `POST /api/correct` | `{lang, text, target?, models[]}` → bản sửa và nhãn từng dòng |
-| `POST /api/ocr` | Ảnh → văn bản bằng Tesseract (cần cài Tesseract) |
+| `POST /api/document` | Multipart `file`, `page` (từ 1) → ảnh trang render, kích thước, số trang, SHA-256; không cần Tesseract |
+| `POST /api/ocr` | Multipart `file`, `lang`, `page`, `region?` → OCR thô và bbox dòng; cần Tesseract |
+
+`region` là chuỗi JSON `{x,y,width,height}` trong [0,1] theo trang render.
+Bbox trả về dùng pixel của toàn trang, đã cộng offset vùng cắt. Hai endpoint
+nhận lại file mỗi lượt, không tạo kho lưu tài liệu. Metadata tọa độ trong JSON
+xuất được frontend gắn vào response hiệu chỉnh, không đưa ảnh vào Transformer.
 
 ### Cấu hình máy chủ mô hình
 
@@ -101,10 +139,40 @@ Truyền qua tham số dòng lệnh (`python demo/api/app.py --help`) hoặc bi�
 ## Kiểm thử
 
 ```bash
-pytest tests/test_demo.py tests/test_demo_api.py   # lõi demo + API (CPU, không cần GPU)
+pytest tests/test_demo.py tests/test_demo_api.py tests/test_document_ocr.py
 cd demo/web && npm test                            # logic tô màu (vitest)
 cd demo/web && npm run typecheck && npm run lint
 ```
+
+Kiểm thử trình duyệt dùng Playwright, tự quản lý máy chủ và dọn tiến trình:
+
+```powershell
+cd demo/web
+npm.cmd ci
+npx.cmd playwright install chromium
+npm.cmd run build
+npm.cmd run test:e2e
+```
+
+Đặt `DEMO_LIVE_MODELS=1` để chạy thêm model thật, `DEMO_LIVE_OCR=1` để kiểm tra
+tải ảnh/PDF, vùng cắt và tọa độ với Tesseract. Checkpoint cần có sẵn hoặc được tải lần đầu. Bản ghi kiểm
+thử thật và ảnh chụp nằm trong `demo/artifacts/`; replay luôn được ghi rõ là kết
+quả test lưu sẵn. Video có thể tạo lại bằng `npm.cmd run record:demo` khi API/web
+đang chạy trên cổng 8017/3017, hoặc đặt `DEMO_WEB_URL` theo địa chỉ đang dùng.
+
+Môi trường demo đã kiểm chứng được liệt kê trong `requirements-demo.txt`
+(Python 3.11; CUDA chọn theo hướng dẫn PyTorch). Nó khác môi trường sinh dữ liệu
+R1 trong `requirements-r1.txt`. Loader tắt Hub kernel tùy chọn trên các phiên bản
+Transformers hỗ trợ để dùng đường PyTorch chuẩn; không cần Triton riêng cho demo.
+
+Nếu PowerShell chặn script, có thể chạy `powershell -ExecutionPolicy Bypass -File
+demo/start.ps1` từ thư mục gốc; thay đổi này chỉ áp dụng cho tiến trình đó. Script
+dùng `npm.cmd`, không đổi execution policy của hệ thống. Log nằm trong `demo/.logs/`.
+
+Nhãn số liệu phân biệt tập số khớp đáp án, còn lỗi số, mất số vốn đúng và khác
+thứ tự/số lần lặp. Tô màu là công cụ căn chỉnh trực quan, không phải cùng một
+thước đo với NumPres. Không có đáp án thì chỉ báo thay số cần kiểm tra. Nhánh lọc
+thận trọng là đối chứng hậu nghiệm, có thể từ chối cả sửa đúng.
 
 ## Xử lý sự cố
 
@@ -114,22 +182,30 @@ cd demo/web && npm run typecheck && npm run lint
 | "Cổng 3000 đang bị tiến trình PID … dùng" | Còn một máy chủ cũ chưa tắt: `taskkill /PID <pid> /T /F`, hoặc dùng `-WebPort 3001` |
 | Lần đầu chạy một mô hình rất lâu | Đang tải checkpoint từ Hugging Face (CoEdIT khoảng 3 GB, Qwen vài GB). Xem tiến độ ở cửa sổ máy chủ mô hình |
 | "GPU không đủ bộ nhớ" | Bỏ bớt mô hình, hoặc chạy với `DEMO_MAX_LOADED_MODELS=1` |
-| Không tải được ảnh lên | Máy chưa cài Tesseract hoặc thiếu gói tiếng Việt. Xem mục "Cài Tesseract" bên dưới |
-| Lỗi `huggingface-hub` / `transformers` không tương thích | `pip install "huggingface-hub<2.0"` |
+| Xem được tài liệu nhưng không chạy OCR | Cài Tesseract và gói ngôn ngữ tương ứng, rồi khởi động lại API |
+| Không mở được ảnh/PDF | Kiểm tra loại tệp, giới hạn kích thước/số trang và PDF không có mật khẩu |
+| Lỗi `huggingface-hub` / `transformers` không tương thích | Dùng môi trường đã kiểm chứng trong `requirements-demo.txt`; không trộn phiên bản từ run lịch sử |
 
 ## Cài Tesseract (để đọc chữ từ ảnh)
 
-Tính năng tải ảnh lên cần chương trình Tesseract OCR kèm gói tiếng Việt. Không có Tesseract thì demo vẫn chạy, chỉ phải dán văn bản OCR vào thay vì tải ảnh.
+Nhận dạng chữ từ ảnh/PDF cần Tesseract kèm gói ngôn ngữ. Không có Tesseract vẫn
+xem được tài liệu, dùng replay hoặc dán văn bản OCR có sẵn trước khi tải tài liệu.
 
 **Windows:**
 ```powershell
 winget install --id UB-Mannheim.TesseractOCR -e
-# Bộ cài mặc định chỉ có tiếng Anh. Thêm gói tiếng Việt (mở PowerShell bằng quyền Administrator):
+$tessDataDir = Join-Path $env:LOCALAPPDATA "fin-ocrfix\tessdata"
+New-Item -ItemType Directory -Path $tessDataDir -Force | Out-Null
+Copy-Item "C:\Program Files\Tesseract-OCR\tessdata\eng.traineddata" $tessDataDir
 Invoke-WebRequest https://github.com/tesseract-ocr/tessdata_fast/raw/main/vie.traineddata `
-  -OutFile "C:\Program Files\Tesseract-OCR\tessdata\vie.traineddata"
+  -OutFile (Join-Path $tessDataDir "vie.traineddata")
 ```
 
 Bộ cài không thêm Tesseract vào PATH. Demo tự tìm trong `C:\Program Files\Tesseract-OCR`; nếu cài chỗ khác, đặt biến `TESSERACT_CMD` trỏ tới `tesseract.exe`.
+
+Demo ưu tiên `TESSDATA_PREFIX` nếu đã đặt; nếu chưa, nó tự dùng thư mục ngôn ngữ
+riêng ở `%LOCALAPPDATA%/fin-ocrfix/tessdata` khi có `eng.traineddata`, nên thêm
+gói tiếng Việt không cần quyền ghi vào Program Files.
 
 Nếu winget báo "đã cài" mà thư mục trên không tồn tại, cài đè bằng `winget install --id UB-Mannheim.TesseractOCR -e --force`.
 

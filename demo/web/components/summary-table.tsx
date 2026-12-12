@@ -13,21 +13,21 @@ export function SummaryTable({ data }: { data: CorrectResponse }) {
         <TableRow className="border-rule">
           <TableHead className="text-ink-soft">Mô hình</TableHead>
           <TableHead className="text-right text-ink-soft">Dòng bị đổi</TableHead>
-          <TableHead className="text-right text-ink-soft">{hasTarget ? "Làm sai số liệu" : "Đổi số liệu"}</TableHead>
+          <TableHead className="text-right text-ink-soft">{hasTarget ? "Mất số vốn đúng" : "Đổi số liệu"}</TableHead>
           {hasTarget && (
             <>
               <TableHead className="text-right text-ink-soft">Khớp đáp án</TableHead>
               <TableHead className="text-right text-ink-soft">Tệ hơn OCR</TableHead>
             </>
           )}
-          <TableHead className="text-right text-ink-soft">Thời gian</TableHead>
+          <TableHead className="text-right text-ink-soft">Tổng thời gian</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {data.results.map((r) => {
           const s = r.stats ?? []
           const count = (f: (x: (typeof s)[number]) => boolean | null) => s.filter((x) => f(x)).length
-          const numbers = count((x) => (hasTarget ? x.numbers_wrong : x.numbers_changed))
+          const numbers = count((x) => (hasTarget ? x.broken_valid_numbers : x.numbers_changed))
           const worse = count((x) => x.worse_than_ocr)
           return (
             <TableRow key={r.model} className="border-rule">
@@ -58,7 +58,12 @@ export function SummaryTable({ data }: { data: CorrectResponse }) {
                   )}
                 </>
               )}
-              <TableCell className="text-right text-ink-soft">{seconds.format(r.seconds)}&nbsp;s</TableCell>
+              <TableCell className="text-right text-ink-soft">
+                {data.mode === "replay" || r.policy ? "—" : `${seconds.format(r.seconds)} s`}
+                {data.mode !== "replay" && Boolean(r.load_seconds) && (
+                  <span className="block text-xs">nạp {seconds.format(r.load_seconds ?? 0)} s</span>
+                )}
+              </TableCell>
             </TableRow>
           )
         })}

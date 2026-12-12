@@ -104,14 +104,9 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
 
 
 def load_existing_predictions(path: Path) -> dict[str, dict[str, Any]]:
-    existing: dict[str, dict[str, Any]] = {}
-    if not path.exists():
-        return existing
-    for rec in read_jsonl(path):
-        rec_id = str(rec.get("id", ""))
-        if rec_id:
-            existing[rec_id] = rec
-    return existing
+    from provenance import load_predictions
+
+    return load_predictions(path)
 
 
 def set_seed(seed: int) -> None:
@@ -149,14 +144,17 @@ def resolve_dtype(dtype_arg: str):
     return torch.float16
 
 
-def load_model_and_tokenizer(model_id: str, dtype_arg: str):
+def load_model_and_tokenizer(model_id: str, dtype_arg: str, revision: str | None = None):
     import torch
     from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+    from provenance import portable_kernel_options
 
     dtype = resolve_dtype(dtype_arg)
-    tokenizer = AutoTokenizer.from_pretrained(model_id)
+    tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision)
 
-    kwargs: dict[str, Any] = {"dtype": dtype}
+    kwargs: dict[str, Any] = {"dtype": dtype, **portable_kernel_options()}
+    if revision is not None:
+        kwargs["revision"] = revision
     try:
         model = AutoModelForSeq2SeqLM.from_pretrained(model_id, **kwargs)
     except TypeError:
@@ -243,10 +241,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--no_resume", action="store_true")
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--dry_run", action="store_true")
+    parser.add_argument("--revision", default=None, help="Model/tokenizer commit revision.")
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> None:
+    import provenance
+
     args = parse_args(argv)
     if args.batch_size < 1:
         raise ValueError("--batch_size phải >= 1")
@@ -275,7 +276,9 @@ def main(argv: list[str] | None = None) -> None:
         transformers_version = transformers.__version__
         gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU"
         t_load = time.time()
-        model, tokenizer, dtype, device = load_model_and_tokenizer(model_id, dtype_arg=args.dtype)
+        model, tokenizer, dtype, device = load_model_and_tokenizer(
+            model_id, dtype_arg=args.dtype, revision=args.revision
+        )
         print(f"[R2] Loaded {model_id} ({dtype}, {gpu_name}) in {time.time() - t_load:.1f}s")
 
     try:
@@ -292,6 +295,18 @@ def main(argv: list[str] | None = None) -> None:
         meta_path = args.log_dir / f"{stem}.meta.json"
 
         existing = {} if args.no_resume else load_existing_predictions(out_path)
+        previous_meta = provenance.read_meta(meta_path) if existing else {}
+        run_info = provenance.run_provenance(args.data, Path(__file__), {
+            "model_id": model_id, "revision": args.revision, "dtype": args.dtype,
+            "resolved_model_revision": provenance.model_revision(model),
+            "effective_dtype": str(dtype), "gpu": gpu_name,
+            "torch_version": torch_version, "transformers_version": transformers_version,
+            "batch_size": args.batch_size, "seed": args.seed, "num_beams": 1,
+            "max_new_tokens": args.max_new_tokens, "max_input_length": args.max_input_length,
+            "dry_run": args.dry_run, "lang": lang, "noise": noise, "limit": args.limit,
+        })
+        provenance.validate_resume(existing, group, previous_meta, run_info)
+        meta_path.write_text(json.dumps({**previous_meta, **run_info}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         pending = [rec for rec in group if str(rec["id"]) not in existing]
 
         if args.no_resume and out_path.exists():
@@ -334,7 +349,7 @@ def main(argv: list[str] | None = None) -> None:
                     processed_now += 1
                 fout.flush()
 
-        elapsed = time.time() - t_start
+        elapsed = time.time() - t_start + float(previous_meta.get("elapsed_sec", 0.0))
 
         diag: dict[str, Any] = {}
         if tokenizer is not None:
@@ -359,6 +374,8 @@ def main(argv: list[str] | None = None) -> None:
                 fout.write(json.dumps(row, ensure_ascii=False) + "\n")
 
         meta = {
+            **run_info,
+            "model_revision": provenance.model_revision(model),
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
             "model_id": model_id,
             "dtype": str(dtype),
@@ -371,6 +388,7 @@ def main(argv: list[str] | None = None) -> None:
             "split": str(group[0].get("split", "")),
             "seed": args.seed,
             "decoding": "greedy",
+            "num_beams": 1,
             "max_new_tokens": args.max_new_tokens,
             "max_input_length": args.max_input_length,
             "batch_size": args.batch_size,
@@ -378,14 +396,14 @@ def main(argv: list[str] | None = None) -> None:
             "total_lines": len(group),
             "processed_this_run": processed_now,
             "resumed_lines": len(group) - processed_now,
-            "empty_prediction_count": empty_count,
+            "empty_prediction_count": sum(not row["prediction"] for row in ordered_rows),
             "unchanged_count": sum(
                 1 for row in ordered_rows
                 if postprocess_output(str(row["source"])) == row["prediction"]
             ),
             **diag,
             "elapsed_sec": round(elapsed, 2),
-            "sec_per_line": round(elapsed / processed_now, 4) if processed_now else 0.0,
+            "sec_per_line": round(elapsed / len(group), 4) if group else 0.0,
             "output_path": str(out_path),
         }
         meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

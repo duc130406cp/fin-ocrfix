@@ -6,7 +6,7 @@
   "rejection_rate_either": 0.0,
   "exceeds_10pct_threshold": false,
   "reject_agreement_rate": 1.0,
-  "reject_cohen_kappa": 1.0,
+  "reject_cohen_kappa": null,
   "label_exact_match_rate": 0.94,
   "label_mean_jaccard": 0.9808,
   "per_label_agreement": {

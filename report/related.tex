@@ -1,0 +1,20 @@
+\section{Nghiên cứu liên quan}
+Pham và cộng sự~\cite{pham2013} xem phục hồi dấu tiếng Việt như dịch từ văn bản không dấu sang văn bản có dấu bằng SMT. Đây là tiền đề cho cách nhìn hiệu chỉnh như ánh xạ chuỗi có điều kiện; công trình này không dùng Transformer và không giải quyết đầy đủ nhiễu OCR tài chính. Trong đồ án, sai dấu được xem cùng các lỗi chữ gốc và tách/gộp từ, thay vì giả định chữ không dấu đã được nhận dạng chính xác.
+
+Do và cộng sự~\cite{do2025} sử dụng nội dung ebook làm nguồn tham chiếu cho hậu xử lý OCR tài liệu lịch sử tiếng Việt với hỗ trợ của LLM. Thiết lập đó có nguồn văn bản tham chiếu hỗ trợ hiệu chỉnh. Đồ án hiện tại chỉ đưa văn bản OCR vào mô hình tại inference; target PDF chỉ dùng để chấm. Vì vậy không so trực tiếp điểm đánh giá của hai thiết lập và không coi target của tập test là nguồn truy xuất khi triển khai.
+
+Kanerva và cộng sự~\cite{kanerva2025} khảo sát hậu hiệu chỉnh OCR lịch sử Anh/Phần Lan, trong đó hiệu quả phụ thuộc ngôn ngữ, độ dài đoạn và xử lý sinh thừa. Đồ án khảo sát một miền khác -- báo cáo tài chính VI/EN -- đồng thời chú trọng bảo toàn số và thuật ngữ. Sự phụ thuộc điều kiện và rủi ro sinh thừa là động cơ cho baseline không sửa và phân tích các lần thất bại.
+
+CoEdIT~\cite{raheja2023} là hệ thống biên tập văn bản theo chỉ dẫn. Chỉ dẫn sửa ngữ pháp của checkpoint có thể dẫn đến thay đổi hợp lý về câu nhưng không khớp nguyên văn dòng PDF. BARTpho~\cite{tran2022} cung cấp nền tảng seq2seq tiếng Việt cho hai checkpoint hiệu chỉnh được khảo sát. Khác biệt dữ liệu huấn luyện, kích thước và chỉ dẫn là các yếu tố gây nhiễu khi diễn giải so sánh kiến trúc.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Công trình & Liên hệ & Khác biệt cần giữ rõ \\
+\midrule
+Pham et al. & Phục hồi dấu theo ngữ cảnh & SMT; không phải Transformer/OCR tài chính. \\
+Do et al. & Hậu OCR, dấu và tham chiếu & Có nguồn ebook hỗ trợ; đồ án không dùng gold tại inference. \\
+Kanerva et al. & Đánh giá LLM và sinh thừa & Tài liệu lịch sử Anh/Phần Lan, không phải benchmark hiện tại. \\
+Đồ án này & VI/EN, đối chứng model và prompt & Nhiễu mô phỏng, dòng vật lý, metric tài chính và QA nhỏ. \\
+\bottomrule
+\end{tabularx}\end{center}

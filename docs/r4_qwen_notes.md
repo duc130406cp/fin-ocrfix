@@ -1,5 +1,12 @@
 # R4 · Ghi chú Qwen3.5-2B & prompt (Tuần 1, ngày 1–2)
 
+Các kết quả smoke/dev dưới đây là lịch sử. Ma trận test đầy đủ có 8 cấu hình Qwen
+trong `results/summary.csv`; cả ba few-shot mỗi ngôn ngữ hiện khớp dev, không lấy
+test. Phân tích RQ4 tích hợp nằm ở `report/results.tex`, phân tích độ bất định và
+đối chứng hậu nghiệm ở `results/extended/`. Các run mới hỗ trợ pin revision,
+fingerprint khi resume và raw output riêng; revision run lịch sử chưa ghi nhận
+được để trống trong inventory, không suy từ Hub hiện tại.
+
 Người phụ trách: R4 (Đồng Minh Đức). Tham chiếu: Plan4project C1, C4, C7.
 
 ## 1. Thông tin từ model card (đọc 27/11/2026)

@@ -1,0 +1,29 @@
+{
+  "version": "r1-postqa-v1",
+  "status": "qa_completed_consensus_applied",
+  "parent_lock": "data/dataset.lock.json",
+  "parent_snapshot_commit": "f08e437",
+  "hash_normalization": "CRLF replaced by LF before SHA-256; UTF-8 otherwise unchanged",
+  "annotation_changes": {
+    "data/vi_test.jsonl": {
+      "records": 2000,
+      "rows_with_updated_labels": 42,
+      "source_target_and_ids_unchanged": true
+    },
+    "data/en_test.jsonl": {
+      "records": 1000,
+      "rows_with_updated_labels": 23,
+      "source_target_and_ids_unchanged": true
+    }
+  },
+  "files_sha256_lf": {
+    "data/en_test.jsonl": "3b0fa3fe5c9a8f9e5e37072b3d3edf1025eb3f771ce030ea2b8a7428e4e2c4ff",
+    "data/vi_test.jsonl": "4938d5898eaa4b81480b73dbca9aa8c582a84f2fd107dcd92548bfff87661010",
+    "data/en_dev.jsonl": "fe1ceb279060fb44e93a6905657ce7c87b34d0d7ca8f80dd0234ce4d7ce1094f",
+    "data/vi_dev.jsonl": "e2b7cabe6bdcdb064893986b79cdb3b31bef88f1e4160a0922e80fe7c999a318",
+    "data/qa/adjudication.csv": "ee15f8b2b8aeda4d241480c4d29182b43a6e5bbdd7adb271ef1da485660a610a",
+    "data/qa/qa_summary.json": "4e94f8c3b5e7dfeb25297773020a676c124b738c7834087355b6b6f9c5281aa8",
+    "data/terms.csv": "7fc71bd72349b74b2e2eb710519e7ed2e38b21a8d679086e693f123342aa0c23",
+    "data/sources.csv": "99dcde919998136f8f373fc10398c8d425fb1b20765484b0d539b453574aa2b6"
+  }
+}

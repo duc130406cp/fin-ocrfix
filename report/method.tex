@@ -1,0 +1,43 @@
+\section{Phương pháp và giao thức đánh giá}
+\subsection{Hiệu chỉnh văn bản bằng Transformer}
+Với văn bản OCR $x$ và tham chiếu $y$, nhiệm vụ là sinh $\hat y$ gần nguyên văn $y$. Các mô hình phân rã xác suất chuỗi theo $p(y\mid x)=\prod_t p(y_t\mid y_{<t},x)$. Greedy chọn token có xác suất cao nhất từng bước; đây không phải phép tìm tối ưu toàn cục trên mọi chuỗi.
+
+Attention có dạng $\operatorname{softmax}(QK^T/\sqrt{d_k})V$. Trong encoder--decoder, encoder biểu diễn toàn bộ đầu vào, decoder sinh tự hồi quy và dùng cross-attention để điều kiện hóa trên đầu vào. LLM decoder-only dùng causal attention trên tiền tố gồm chỉ dẫn, few-shot và OCR, rồi tiếp tục sinh câu trả lời. Ngữ cảnh có thể giúp khôi phục dấu và từ hợp lý, đồng thời khiến mô hình viết lại hoặc đoán thông tin thiếu. Nhóm chỉ inference; few-shot không cập nhật trọng số.
+
+Qwen3.5 là bộ giải mã lai: cấu hình checkpoint 2B dùng 18 lớp linear attention và 6 lớp full attention, với thành phần GatedDeltaNet. Công thức attention trên mô tả cơ chế attention chuẩn, không có nghĩa mọi lớp của Qwen đều dùng đúng phép tính full attention đó. Việc dùng class đa phương thức để load checkpoint không thay đổi thiết lập chỉ đưa text vào ở thực nghiệm này.
+
+\subsection{Checkpoint và cấu hình}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Cấu hình & Checkpoint / nền tảng & Đầu vào và giới hạn \\
+\midrule
+BARTpho-v2 & bmd1905/vietnamese-correction-v2; khoảng 0,4B & Văn bản VI, không prefix; input 512 token. \\
+VN-Spell-Small & nrl-ai/vn-spell-correction-small; khoảng 0,1B & Văn bản VI; input 256 token. \\
+CoEdIT & grammarly/coedit-large; Flan-T5-large khoảng 0,8B & Prefix sửa ngữ pháp EN; input 512 token. \\
+Qwen & Qwen/Qwen3.5-2B; LLM khoảng 2B & Chỉ text, thinking tắt; basic/strict, ba ví dụ từ dev. \\
+Baseline & Không sửa & Prediction giữ nguyên source. \\
+\bottomrule
+\end{tabularx}\end{center}
+
+Các run dùng seed 42, greedy và tối đa 256 token mới. Qwen basic/strict giữ cùng few-shot, khác phần ràng buộc giữ số. Không lấy test làm few-shot. Tổng 18 cấu hình: baseline 4, hai seq2seq VI 4, CoEdIT EN 2, Qwen hai ngôn ngữ/hai mức nhiễu/hai prompt 8. Prompt, target và predictions chính thức được giữ nguyên sau khi chốt.
+
+Hậu xử lý Qwen loại thinking nếu có, lấy dòng đầu không rỗng, bỏ nhãn/ngoặc bao ngoài, chuẩn hóa NFC; đây không phải kiểm tra tính đúng nội dung. Các model khác cũng chuẩn hóa khoảng trắng/NFC theo giao thức. Output và model revision lịch sử không đủ thông tin để phục dựng mọi raw output; các run mới có fingerprint cấu hình và lưu raw Qwen.
+
+\subsection{Metric}
+CER và WER là tổng edit distance trên corpus chia tổng số ký tự/token tham chiếu, sau NFC và gộp khoảng trắng. Token WER tách theo khoảng trắng: tiếng Việt gần với âm tiết, không tương đương word segmentation. Giữ hoa thường và dấu câu vì nhiệm vụ khôi phục nguyên văn.
+
+\begin{itemize}
+\item Worse: tỷ lệ dòng có CER prediction cao hơn source; CleanBad: trong dòng source đúng, tỷ lệ prediction không còn khớp.
+\item NumPres: trên dòng có số, tập chuỗi số trong prediction bằng tập số target. Broken-valid là số dòng làm mất ít nhất một giá trị số vốn có cả trong source và target.
+\item TermPres: tỷ lệ lượt thuật ngữ tham chiếu còn xuất hiện trong prediction; từ điển 53 VI/52 EN, ưu tiên cụm dài, tránh đếm chồng lấn. Đây gần với recall, không kiểm tra đầy đủ ý nghĩa hay thuật ngữ chèn thêm.
+\item DER: tỷ lệ khác dấu trên các cặp âm tiết căn được cùng chữ gốc; báo cùng mẫu số/coverage, vì xóa hoặc sai chữ gốc có thể làm thay đổi mẫu số.
+\item Exact-line fix theo nhãn: tỷ lệ prediction khớp toàn dòng trong nhóm QA mang nhãn DAU/KT/SO/TACH/MAT; không phải tỷ lệ sửa từng sự kiện lỗi độc lập.
+\end{itemize}
+
+NumPres không xét thứ tự, số lần lặp, dấu âm, ngoặc kế toán hoặc quan hệ giữa số và khoản mục. Các phép kiểm tra ordered/multiset, chuyển trạng thái số và số mới chèn được báo riêng; không thay metric chính C5.
+
+\subsection{Phân tích bổ sung}
+Paired cluster bootstrap theo \texttt{doc\_id}, 10.000 lượt, seed 42, tính lại tỷ lệ corpus bằng cùng mẫu tài liệu cho hai hệ thống. Khoảng percentile 95\% là thăm dò trên 10 cluster/ngôn ngữ, chưa hiệu chỉnh nhiều so sánh; không đại diện đảm bảo chuyển sang doanh nghiệp mới. Cách so cặp kế thừa nguyên tắc bootstrap trong đánh giá NLP~\cite{koehn2004}.
+
+Một nhánh hậu nghiệm \texttt{conservative-v1} chỉ nhận source/prediction: giữ source nếu rỗng, output rỗng, chuỗi số đổi, độ dài vượt $\max(3|x|,|x|+120)$ hoặc xuất hiện trigram lặp ít nhất ba lần nhiều hơn source. Threshold là quy tắc cố định, không tối ưu theo target test. Vì ý tưởng được đề xuất sau khi đã xem test, kết quả là exploratory; chưa có xác nhận độc lập. Coverage là số dòng có thay đổi được chấp nhận chia tổng số dòng. Nhánh này có thể từ chối cả sửa đúng như 2O24 thành 2024.

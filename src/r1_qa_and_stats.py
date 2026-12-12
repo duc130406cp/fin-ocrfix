@@ -112,7 +112,7 @@ def cohen_kappa(y1: list[bool], y2: list[bool]) -> float | None:
     p2_true = sum(y2) / n
     pe = p1_true * p2_true + (1.0 - p1_true) * (1.0 - p2_true)
     if math.isclose(1.0 - pe, 0.0, abs_tol=1e-12):
-        return 1.0 if math.isclose(po, 1.0, abs_tol=1e-12) else None
+        return None
     return (po - pe) / (1.0 - pe)
 
 
@@ -606,7 +606,7 @@ def export_qa_package(
 # ==============================================================================
 
 
-def aggregate_qa_sheets(qa_dir: Path) -> dict[str, Any]:
+def aggregate_qa_sheets(qa_dir: Path, *, write_adjudication: bool = True) -> dict[str, Any]:
     master_path = qa_dir / "qa_master_100.csv"
     if not master_path.exists():
         raise FileNotFoundError(f"Thiếu file master: {master_path}")
@@ -723,11 +723,12 @@ def aggregate_qa_sheets(qa_dir: Path) -> dict[str, Any]:
     (qa_dir / "qa_summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    adj_cols = list(adjudication_rows[0].keys()) if adjudication_rows else []
-    with (qa_dir / "adjudication.csv").open("w", encoding="utf-8-sig", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=adj_cols)
-        writer.writeheader()
-        writer.writerows(adjudication_rows)
+    if write_adjudication:
+        adj_cols = list(adjudication_rows[0].keys()) if adjudication_rows else []
+        with (qa_dir / "adjudication.csv").open("w", encoding="utf-8-sig", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=adj_cols)
+            writer.writeheader()
+            writer.writerows(adjudication_rows)
 
     return summary
 
@@ -798,6 +799,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
     p_agg = sub.add_parser("aggregate-qa", help="Tổng hợp 5 phiếu chấm và tính độ đồng thuận.")
     p_agg.add_argument("--qa_dir", type=Path, default=Path("data/qa"))
+    p_agg.add_argument("--summary_only", action="store_true", help="Giữ nguyên các quyết định đồng thuận đã chốt.")
 
     p_apply = sub.add_parser(
         "apply-labels", help="Cập nhật trường error_types vào vi_test/en_test sau khi chốt."
@@ -829,7 +831,7 @@ def main(argv: list[str] | None = None) -> None:
         )
         print(f"[R1][export-qa] Đã xuất {info['total_lines']} dòng vào {args.out_dir}: {info}")
     elif args.command == "aggregate-qa":
-        summary = aggregate_qa_sheets(args.qa_dir)
+        summary = aggregate_qa_sheets(args.qa_dir, write_adjudication=not args.summary_only)
         print(f"[R1][aggregate-qa] Tổng kết: {json.dumps(summary, ensure_ascii=False)}")
     elif args.command == "apply-labels":
         updated = apply_consensus_labels(args.labels, args.data_dir)

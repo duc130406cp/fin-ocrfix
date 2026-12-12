@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import sys
 import threading
+import time
 import unicodedata
 from collections import OrderedDict
 from pathlib import Path
@@ -115,6 +116,7 @@ EXAMPLES: dict[str, list[tuple[str, str, str]]] = {
 _MODEL_CACHE: "OrderedDict[str, Any]" = OrderedDict()
 _CACHE_LOCK = threading.RLock()
 MAX_LOADED_MODELS = 2
+_RUN_TIMING = threading.local()
 
 
 def _free_accelerator_memory() -> None:
@@ -154,7 +156,9 @@ def _cached(key: str, loader) -> Any:
             return _MODEL_CACHE[key]
     # Nhường chỗ trước khi load model mới.
     unload_models(keep=MAX_LOADED_MODELS - 1)
+    started = time.perf_counter()
     value = loader()
+    _RUN_TIMING.load_seconds = getattr(_RUN_TIMING, "load_seconds", 0.0) + time.perf_counter() - started
     with _CACHE_LOCK:
         _MODEL_CACHE[key] = value
         _MODEL_CACHE.move_to_end(key)
@@ -225,9 +229,13 @@ def configure_tesseract() -> str | None:
     if path is None:
         return None
     try:
+        import os
         import pytesseract
 
         pytesseract.pytesseract.tesseract_cmd = path
+        local_data = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local/share")) / "fin-ocrfix/tessdata"
+        if (local_data / "eng.traineddata").exists():
+            os.environ.setdefault("TESSDATA_PREFIX", str(local_data))
     except ImportError:
         return None
     return path
@@ -268,7 +276,7 @@ def ocr_image_to_text(image, lang: str = "vi") -> str:
         )
 
     img = Image.open(image) if isinstance(image, (str, Path)) else image
-    raw = pytesseract.image_to_string(img, lang=tess_lang, config="--psm 6")
+    raw = pytesseract.image_to_string(img, lang=tess_lang, config="--psm 6", timeout=30)
     lines = [
         unicodedata.normalize("NFC", line.strip())
         for line in raw.splitlines()
@@ -292,6 +300,7 @@ def run_model_on_lines(
     dtype: str = "auto",
     max_new_tokens: int = 256,
 ) -> list[str]:
+    _RUN_TIMING.load_seconds = 0.0
     if not lines:
         return []
     if model_label == "baseline":
@@ -340,6 +349,10 @@ def run_model_on_lines(
     raise ValueError(f"Mô hình không được hỗ trợ: {model_label}")
 
 
+def last_load_seconds() -> float:
+    return float(getattr(_RUN_TIMING, "load_seconds", 0.0))
+
+
 # --------------------------------------------------------------------------------------
 # Nhãn cho từng dòng & bảng tóm tắt (dùng metric của R5 để thống nhất với báo cáo)
 # --------------------------------------------------------------------------------------
@@ -347,26 +360,22 @@ def line_stats(source: str, prediction: str, target: str | None = None) -> dict[
     """Nhãn cho một dòng: đổi gì, có đổi số không, và (nếu có đáp án) tốt lên hay tệ đi."""
     src = metrics.normalize_text(source)
     pred = metrics.normalize_text(prediction)
-    numbers_changed = metrics.extract_numbers(pred) != metrics.extract_numbers(src)
+    numbers = metrics.number_diagnostics(src, pred, target)
     stats: dict[str, Any] = {
         "changed": pred != src,
-        # Mô hình đổi số so với OCR. Khi có đáp án: tách thành sửa đúng / làm sai số liệu.
-        "numbers_changed": numbers_changed,
-        "numbers_fixed": None,
-        "numbers_wrong": None,
+        **numbers,
+        "numbers_fixed": numbers["numbers_restored"],
+        "numbers_wrong": numbers["numbers_remaining_wrong"],
         "exact": None,
         "worse_than_ocr": None,
         "corrupted_clean": None,
         "cer_ocr": None,
         "cer_pred": None,
     }
-    if target:
+    if target is not None:
         tgt = metrics.normalize_text(target)
         cer_src, cer_pred = metrics.line_cer(src, tgt), metrics.line_cer(pred, tgt)
-        numbers_match_target = metrics.extract_numbers(pred) == metrics.extract_numbers(tgt)
         stats.update(
-            numbers_fixed=numbers_changed and numbers_match_target,
-            numbers_wrong=numbers_changed and not numbers_match_target,
             exact=pred == tgt,
             worse_than_ocr=cer_pred > cer_src,
             corrupted_clean=(src == tgt and pred != tgt),

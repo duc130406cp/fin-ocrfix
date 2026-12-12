@@ -13,6 +13,7 @@
 param(
     [switch]$Dev,
     [switch]$Rebuild,
+    [switch]$Check,
     [string]$Preload = "bmd1905/vietnamese-correction-v2,nrl-ai/vn-spell-correction-small",
     [int]$ApiPort = 8000,
     [int]$WebPort = 3000,
@@ -22,6 +23,8 @@ param(
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $WebDir = Join-Path $PSScriptRoot "web"
+$LogDir = Join-Path $PSScriptRoot ".logs"
+New-Item -ItemType Directory -Path $LogDir -Force | Out-Null
 
 function Test-PortBusy([int]$Port) {
     return $null -ne (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)
@@ -43,14 +46,14 @@ foreach ($port in @($ApiPort, $WebPort)) {
 }
 
 if (-not (Test-Path (Join-Path $WebDir "node_modules"))) {
-    Write-Host "Cài thư viện giao diện (npm install)…"
-    Push-Location $WebDir; npm install; $ok = $?; Pop-Location
-    if (-not $ok) { Write-Host "npm install lỗi." -ForegroundColor Red; exit 1 }
+    Write-Host "Cài thư viện giao diện (npm ci)…"
+    Push-Location $WebDir; npm.cmd ci; $ok = $?; Pop-Location
+    if (-not $ok) { Write-Host "npm ci lỗi." -ForegroundColor Red; exit 1 }
 }
 
 if (-not $Dev -and ($Rebuild -or -not (Test-Path (Join-Path $WebDir ".next\BUILD_ID")))) {
     Write-Host "Build giao diện (npm run build)…"
-    Push-Location $WebDir; npm run build; $ok = $?; Pop-Location
+    Push-Location $WebDir; npm.cmd run build; $ok = $?; Pop-Location
     if (-not $ok) { Write-Host "Build lỗi." -ForegroundColor Red; exit 1 }
 }
 
@@ -64,22 +67,32 @@ $webScript = if ($Dev) { "dev" } else { "start" }
 $api = $null; $web = $null
 try {
     Write-Host "Khởi động máy chủ mô hình ở http://127.0.0.1:$ApiPort …"
-    $api = Start-Process -FilePath $Python -ArgumentList $apiArgs -WorkingDirectory $RepoRoot -NoNewWindow -PassThru
+    $api = Start-Process -FilePath $Python -ArgumentList $apiArgs -WorkingDirectory $RepoRoot `
+        -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $LogDir "api.log") `
+        -RedirectStandardError (Join-Path $LogDir "api-error.log")
 
     $ready = $false
     for ($i = 0; $i -lt 120 -and -not $api.HasExited; $i++) {
         try { Invoke-RestMethod "http://127.0.0.1:$ApiPort/api/health" -TimeoutSec 2 | Out-Null; $ready = $true; break }
         catch { Start-Sleep -Milliseconds 500 }
     }
-    if (-not $ready) { throw "Máy chủ mô hình không khởi động được. Xem lỗi ở trên (thiếu thư viện? chạy: pip install -r requirements.txt)." }
+    if (-not $ready) { throw "Máy chủ mô hình không khởi động được. Xem demo/.logs/api-error.log." }
 
     Write-Host "Khởi động giao diện ở http://localhost:$WebPort …"
     $web = Start-Process -FilePath "npm.cmd" -ArgumentList @("run", $webScript, "--", "-p", "$WebPort") `
-        -WorkingDirectory $WebDir -NoNewWindow -PassThru
+        -WorkingDirectory $WebDir -WindowStyle Hidden -PassThru `
+        -RedirectStandardOutput (Join-Path $LogDir "web.log") `
+        -RedirectStandardError (Join-Path $LogDir "web-error.log")
 
+    $webReady = $false
     for ($i = 0; $i -lt 120 -and -not $web.HasExited; $i++) {
-        try { Invoke-WebRequest "http://127.0.0.1:$WebPort/" -UseBasicParsing -TimeoutSec 2 | Out-Null; break }
+        try { Invoke-WebRequest "http://127.0.0.1:$WebPort/" -UseBasicParsing -TimeoutSec 2 | Out-Null; $webReady = $true; break }
         catch { Start-Sleep -Milliseconds 500 }
+    }
+    if (-not $webReady) { throw "Giao diện không khởi động được. Xem demo/.logs/web-error.log." }
+    if ($Check) {
+        Write-Host "API và giao diện đã sẵn sàng; kết thúc kiểm tra khởi động." -ForegroundColor Green
+        return
     }
     Start-Process "http://localhost:$WebPort"
     Write-Host "Demo đang chạy. Bấm Ctrl+C để tắt." -ForegroundColor Green

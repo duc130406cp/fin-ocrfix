@@ -14,6 +14,8 @@ export const MARK_LABEL: Record<SegmentKind, string> = {
   del: "Mô hình đã xoá",
 }
 
+export const numberMarkLabel = (withTarget: boolean) => withTarget ? MARK_LABEL.num : "Số đã đổi, cần kiểm tra"
+
 const INS_CLASS: Partial<Record<SegmentKind, string>> = {
   fix: "mark-fix",
   bad: "mark-bad",
@@ -98,7 +100,7 @@ export function DiffLine({
     <span className="ledger-line" translate="no">
       {groups.map((g, gi) =>
         g.ring !== undefined ? (
-          <PencilRing key={gi} label={MARK_LABEL.num}>
+          <PencilRing key={gi} label={numberMarkLabel(target != null)}>
             {g.segs.map((s, si) => (
               <Mark key={si} seg={s} />
             ))}

@@ -1,0 +1,57 @@
+\section{Kết quả và thảo luận}
+Các bảng chính lấy trực tiếp từ \texttt{results/summary.csv}, đã được chấm lại đủ 18 cấu hình và đối chiếu từng ô. Đơn vị là \% trừ khi ghi khác; mỗi cấu hình VI có 1.000 dòng/mức nhiễu, EN có 500 dòng/mức nhiễu.
+
+\subsection{RQ1: Chất lượng hiệu chỉnh}
+\input{generated/results_vi}
+\input{generated/results_en}
+Trên light, không cấu hình hiệu chỉnh nào giảm CER so baseline. BARTpho-v2 và CoEdIT thường thay đổi hình thức của dòng đã đúng. VN-Spell-Small VI light giảm WER từ 5,59\% xuống 4,62\% nhưng CER tăng từ 1,31\% lên 1,51\%, cho thấy các thước đo phản ánh các khía cạnh khác nhau.
+
+Trên VI heavy, VN-Spell-Small giảm CER từ 11,51\% xuống 10,91\%, WER từ 38,37\% xuống 31,06\%; CER tốt hơn baseline ở 9/10 tài liệu. Qwen basic giảm WER còn 31,56\% nhưng CER tăng lên 16,35\%. Trên EN heavy, Qwen basic đạt CER 8,42\%, WER 19,95\%, so baseline 9,19\%/38,05\%. CoEdIT giảm WER xuống 35,24\% nhưng tăng CER lên 10,71\%.
+
+Đây là kết quả của các checkpoint/cấu hình cụ thể. Khác biệt dữ liệu huấn luyện, số tham số, prefix/prompt và ngôn ngữ chưa được cô lập, nên không suy ra một họ kiến trúc luôn tốt hơn họ còn lại.
+
+\subsection{RQ2: Sửa quá tay, số liệu và thuật ngữ}
+\input{generated/behavior}
+CoEdIT EN light khôi phục nguyên văn 4/77 dòng OCR sai nhưng làm hỏng 268/423 dòng OCR đúng. BARTpho-v2 VI light khôi phục 16/444 nhưng làm hỏng 404/556. Small VI light có 81 dòng khôi phục và 55 dòng sạch bị hỏng, đưa số dòng exact-match từ 556 lên 582 dù CER tăng. Không trừ hai tỷ lệ dùng mẫu số khác nhau.
+
+Qwen basic VI heavy có 122 dòng exact-match, cao hơn 98 của Small, nhưng bị phạt CER nhiều bởi các lần sinh sai nặng. Một output dài 1.063 ký tự cho target 123 ký tự; 10 dòng xấu nhất chiếm 50,64\% phần edit distance tăng thêm trên các dòng bị làm tệ. Strict vẫn có một output 1.016 ký tự cho target 124 ký tự. Tỷ lệ format-error thấp không chứng minh nội dung an toàn: lặp trên một dòng có thể không bị bộ lọc định dạng phát hiện.
+
+Trên VI heavy, Qwen basic khôi phục tập số ở 11/200 dòng có số trước đó sai, nhưng làm 5 dòng vốn có tập số đúng thành sai. Strict tương ứng 10 và 4. Broken-valid của cả hai là 7 dòng, vì chỉ số này còn xét mất một số đúng trong dòng vốn đã có lỗi số khác. Trên EN heavy, cả hai bản phục hồi tập số ở 3 dòng và làm mất tính đúng ở 1 dòng trước đó đúng; broken-valid basic/strict là 3/2.
+
+Qwen nâng TermPres EN heavy từ 65,79\% lên 85,53\%. Tuy nhiên mỗi tập EN chỉ có 76 lượt thuật ngữ tham chiếu, VI 181 lượt; cần báo mẫu số và không diễn giải TermPres như đánh giá đầy đủ ý nghĩa tài chính.
+
+Có sự khác nhau giữa quy tắc set và thứ tự/lặp: ở dòng \texttt{vi\_ed140d192f08c269\_light}, Qwen lặp ngày 01/3/2024 nhưng NumPres theo set vẫn đạt. Trên VI heavy, mỗi bản Qwen còn tạo giá trị số mới ở 6 dòng target không có số; các giá trị này chưa có trong source. Các lỗi đó không được NumPres trên nhóm \texttt{has\_number} bao phủ đầy đủ.
+
+\subsection{RQ3: Dấu tiếng Việt và năm loại lỗi}
+DER VI heavy giảm từ 14,74\% xuống 6,51\% với Qwen basic, 6,79\% với strict và 7,59\% với Small. Mẫu số căn được khác nhau giữa cấu hình, nên đây là lỗi dấu có điều kiện trên âm tiết căn được cùng chữ gốc, không phải tỷ lệ mọi âm tiết được phục hồi.
+
+Trên mẫu QA, exact-line fix DAU VI light của Small đạt 3/5, Qwen 2/5. Nhóm SO chỉ có 9 dòng VI heavy và 3 EN heavy, không mô hình nào đạt exact-line trên các dòng này. Điều đó không chứng minh mô hình không thể sửa số: một dòng có nhiều loại lỗi, sửa được số nhưng còn sai dấu câu vẫn bị tính là chưa khớp toàn dòng.
+
+Ví dụ \texttt{vi\_8a5413b452e4c8ed\_heavy}: OCR có ``Mệnh giá cổ phiếu: 10:000 đồng trên một cổ phiếu:'', Qwen basic sửa thành ``Mệnh giá cổ phiếu: 10.000 đồng trên một cổ phiếu''; số được khôi phục nhưng thiếu dấu chấm cuối so target. Kết luận phù hợp là khả năng khôi phục số có tồn tại nhưng chưa đủ tin cậy, không phải bất khả thi.
+
+\subsection{RQ4: Đánh đổi basic và strict}
+VI heavy: strict giảm CER từ 16,35\% xuống 14,97\%, CleanBad từ 19,12\% xuống 14,71\%, nhưng vẫn cao hơn CER baseline 11,51\%. Ở VI light, broken-valid tăng từ 3 lên 6. EN heavy: strict giảm broken-valid từ 3 xuống 2 nhưng CER/WER tăng từ 8,42\%/19,95\% lên 8,59\%/20,43\%; CleanBad tăng từ 22,22\% lên 27,78\% (8/36 thành 10/36). Một dòng trong nhóm sạch EN heavy tương đương 2,78 điểm phần trăm.
+
+Vì vậy strict không tốt hơn trên mọi thước đo. Câu ràng buộc giữ số là một tác động mềm lên sinh văn bản, không phải ràng buộc chương trình bảo đảm giữ nguyên từng số.
+
+\subsection{Độ bất định theo tài liệu}
+\input{generated/uncertainty}
+Khoảng CER Qwen EN heavy còn đi qua 0, trong khi khoảng WER nằm hoàn toàn phía giảm lỗi trong phân tích bootstrap này. Chênh lệch CER strict trừ basic VI heavy là $-1,377$ điểm phần trăm, khoảng 95\% $[-4,896;1,420]$; chưa đủ để khẳng định strict vượt trội ổn định giữa tài liệu. Các khoảng là thăm dò trên 10 cluster, không phải bảo đảm tổng quát hóa.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=.98\linewidth]{../results/extended/cer_uncertainty_en.png}
+\caption{Chênh lệch CER so OCR và khoảng cluster bootstrap. Trái 0 là tốt hơn; cùng mẫu tài liệu được dùng cho cặp hệ thống.}
+\end{figure}
+
+\subsection{Đối chứng lọc thận trọng hậu nghiệm}
+\input{generated/policy}
+Với Qwen basic EN heavy, bộ lọc giảm CER từ 8,42\% xuống 7,82\% nhưng WER tăng từ 19,95\% lên 20,75\%; NumPres trở về 68,12\% như baseline thay vì 69,57\%. Broken-valid bằng 0 theo định nghĩa chuỗi số do bộ lọc từ chối thay số. Đây là tính chất thiết kế, không phải bằng chứng phát hiện được mọi rủi ro tài chính. Bộ lọc vẫn làm hỏng dòng đúng bởi các thay đổi chữ, dấu câu và thuật ngữ.
+
+Nhánh này minh họa đánh đổi giữa chấp nhận sửa và hạn chế rủi ro. Không điều chỉnh threshold theo test; kết quả được tách khỏi bảng benchmark chính và cần xác nhận trên tập độc lập trước khi dùng làm kết luận cải tiến tổng quát.
+
+\subsection{Demo và kiểm chứng triển khai}
+Frontend Next.js gọi FastAPI, dùng lại inference và metric Python. Có hai chế độ được gắn nhãn rõ: chạy model trực tiếp và phát lại predictions test đã lưu. Khi không có đáp án, giao diện chỉ cảnh báo thay số cần kiểm tra. Trường hợp có đáp án phân biệt còn lỗi số, mất số vốn đúng, khớp tập số và khác thứ tự/lần lặp. Bộ lọc thận trọng được hiển thị như đối chứng riêng, không thay đầu ra thô.
+
+Giao diện đặt ảnh/PDF gốc bên trái, OCR thô bất biến và bản sửa theo tab mô hình bên phải. Có chọn trang, zoom, khoanh vùng và liên kết dòng với bbox trên trang render. PDF số và scan đều raster hóa rồi qua Tesseract, không lấy text nhúng làm OCR. Toàn bộ dòng OCR được hiển thị; tối đa 20 dòng được chọn cho mỗi lượt inference. Xuất JSON kèm ID dòng, tọa độ, trang, vùng và hash tài liệu để truy vết.
+
+Demo dùng Tesseract \texttt{--psm 6} cho đoạn, khác benchmark \texttt{--psm 7} trên crop một dòng; chưa phục hồi cấu trúc bảng nhiều cột. Tổng thời gian có thể gồm tải/nạp model; thời gian nạp được báo riêng khi có. Bằng chứng kiểm thử trên môi trường bàn giao được ghi trong \texttt{docs/validation.md}; fixture tự sinh chỉ kiểm tra tích hợp, không phải đánh giá chất lượng scan tài chính thật.
