@@ -56,6 +56,7 @@ export interface HealthResponse {
   device: string
   gpu: string | null
   tesseract: string | null
+  tesseract_languages: string[]
   busy: boolean
   loaded: string[]
   limits: { max_lines: number; max_chars_per_line: number }

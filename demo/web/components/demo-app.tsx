@@ -295,7 +295,13 @@ export function DemoApp({ initialLang }: { initialLang: Lang }) {
             <p className="text-sm font-medium text-ink">Đọc chữ từ ảnh</p>
             {health && !health.tesseract ? (
               <p className="text-xs text-ink-soft">
-                Máy chủ chưa cài Tesseract nên chưa đọc được ảnh. Dán văn bản OCR vào ô trên.
+                Máy chủ chưa cài Tesseract nên chưa đọc được ảnh. Dán văn bản OCR vào ô trên, hoặc cài Tesseract theo
+                hướng dẫn trong demo/README.md.
+              </p>
+            ) : health && !health.tesseract_languages.includes(lang === "vi" ? "vie" : "eng") ? (
+              <p className="text-xs text-ink-soft">
+                Tesseract chưa có gói ngôn ngữ {lang === "vi" ? "tiếng Việt (vie)" : "tiếng Anh (eng)"}. Cài thêm gói
+                này theo hướng dẫn trong demo/README.md.
               </p>
             ) : (
               <>

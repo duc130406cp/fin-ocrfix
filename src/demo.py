@@ -198,6 +198,54 @@ def is_model_downloaded(model_label: str) -> bool:
 
 
 # --------------------------------------------------------------------------------------
+# Tesseract
+# --------------------------------------------------------------------------------------
+def find_tesseract() -> str | None:
+    """Đường dẫn tesseract: biến TESSERACT_CMD, PATH, rồi thư mục cài mặc định trên Windows.
+
+    Bộ cài Tesseract cho Windows (UB-Mannheim) không tự thêm vào PATH nên phải tự tìm.
+    """
+    import os
+    import shutil
+
+    candidates = [os.environ.get("TESSERACT_CMD"), shutil.which("tesseract")]
+    for base in (os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)"), os.environ.get("LOCALAPPDATA")):
+        if base:
+            candidates.append(os.path.join(base, "Tesseract-OCR", "tesseract.exe"))
+            candidates.append(os.path.join(base, "Programs", "Tesseract-OCR", "tesseract.exe"))
+    for c in candidates:
+        if c and os.path.isfile(c):
+            return c
+    return None
+
+
+def configure_tesseract() -> str | None:
+    """Trỏ pytesseract tới tesseract tìm được. Trả về đường dẫn, hoặc None nếu chưa cài."""
+    path = find_tesseract()
+    if path is None:
+        return None
+    try:
+        import pytesseract
+
+        pytesseract.pytesseract.tesseract_cmd = path
+    except ImportError:
+        return None
+    return path
+
+
+def tesseract_languages() -> list[str]:
+    """Các gói ngôn ngữ Tesseract đã cài (rỗng nếu chưa cài Tesseract)."""
+    if configure_tesseract() is None:
+        return []
+    try:
+        import pytesseract
+
+        return sorted(pytesseract.get_languages(config=""))
+    except Exception:  # noqa: BLE001
+        return []
+
+
+# --------------------------------------------------------------------------------------
 # Chạy mô hình
 # --------------------------------------------------------------------------------------
 def ocr_image_to_text(image, lang: str = "vi") -> str:
@@ -211,9 +259,15 @@ def ocr_image_to_text(image, lang: str = "vi") -> str:
         raise RuntimeError(
             "Thiếu thư viện pytesseract hoặc Pillow để chạy OCR ảnh."
         ) from exc
+    if configure_tesseract() is None:
+        raise RuntimeError("Chưa cài Tesseract OCR.")
+    tess_lang = "vie" if lang == "vi" else "eng"
+    if tess_lang not in tesseract_languages():
+        raise RuntimeError(
+            f"Tesseract chưa có gói ngôn ngữ '{tess_lang}'. Cài thêm {tess_lang}.traineddata vào thư mục tessdata."
+        )
 
     img = Image.open(image) if isinstance(image, (str, Path)) else image
-    tess_lang = "vie" if lang == "vi" else "eng"
     raw = pytesseract.image_to_string(img, lang=tess_lang, config="--psm 6")
     lines = [
         unicodedata.normalize("NFC", line.strip())

@@ -114,8 +114,28 @@ cd demo/web && npm run typecheck && npm run lint
 | "Cổng 3000 đang bị tiến trình PID … dùng" | Còn một máy chủ cũ chưa tắt: `taskkill /PID <pid> /T /F`, hoặc dùng `-WebPort 3001` |
 | Lần đầu chạy một mô hình rất lâu | Đang tải checkpoint từ Hugging Face (CoEdIT khoảng 3 GB, Qwen vài GB). Xem tiến độ ở cửa sổ máy chủ mô hình |
 | "GPU không đủ bộ nhớ" | Bỏ bớt mô hình, hoặc chạy với `DEMO_MAX_LOADED_MODELS=1` |
-| Không tải được ảnh lên | Máy chưa cài Tesseract. Windows: cài bản UB-Mannheim, chọn thêm gói Vietnamese |
+| Không tải được ảnh lên | Máy chưa cài Tesseract hoặc thiếu gói tiếng Việt. Xem mục "Cài Tesseract" bên dưới |
 | Lỗi `huggingface-hub` / `transformers` không tương thích | `pip install "huggingface-hub<2.0"` |
+
+## Cài Tesseract (để đọc chữ từ ảnh)
+
+Tính năng tải ảnh lên cần chương trình Tesseract OCR kèm gói tiếng Việt. Không có Tesseract thì demo vẫn chạy, chỉ phải dán văn bản OCR vào thay vì tải ảnh.
+
+**Windows:**
+```powershell
+winget install --id UB-Mannheim.TesseractOCR -e
+# Bộ cài mặc định chỉ có tiếng Anh. Thêm gói tiếng Việt (mở PowerShell bằng quyền Administrator):
+Invoke-WebRequest https://github.com/tesseract-ocr/tessdata_fast/raw/main/vie.traineddata `
+  -OutFile "C:\Program Files\Tesseract-OCR\tessdata\vie.traineddata"
+```
+
+Bộ cài không thêm Tesseract vào PATH. Demo tự tìm trong `C:\Program Files\Tesseract-OCR`; nếu cài chỗ khác, đặt biến `TESSERACT_CMD` trỏ tới `tesseract.exe`.
+
+Nếu winget báo "đã cài" mà thư mục trên không tồn tại, cài đè bằng `winget install --id UB-Mannheim.TesseractOCR -e --force`.
+
+**Ubuntu / Colab:** `sudo apt-get install tesseract-ocr tesseract-ocr-vie`
+
+Gói tiếng Việt dùng bản `tessdata_fast`, giống gói `tesseract-ocr-vie` của Ubuntu mà R1 dùng để tạo dữ liệu, để OCR trên demo gần với dữ liệu thí nghiệm.
 
 ## Ghi chú thiết kế
 

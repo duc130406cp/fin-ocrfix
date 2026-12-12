@@ -89,6 +89,8 @@ def _friendly_error(model: str, exc: BaseException) -> str:
 
 
 def _tesseract_version() -> str | None:
+    if core.configure_tesseract() is None:
+        return None
     try:
         import pytesseract
 
@@ -161,6 +163,7 @@ def health() -> dict[str, Any]:
         **_runtime_info(),
         "dtype": settings.dtype,
         "tesseract": _tesseract_version(),
+        "tesseract_languages": [l for l in core.tesseract_languages() if l in ("vie", "eng")],
         "loaded": core.loaded_model_keys(),
         "max_loaded_models": core.MAX_LOADED_MODELS,
         "busy": _inference_lock.locked(),
