@@ -1,0 +1,353 @@
+{
+  "plan": "ke_hoach_v2 4.7: generated pairs with word boxes stay outside git",
+  "pairs_dir": "FIN_OCRFIX_DATA/v2/pairs",
+  "base_dir": "FIN_OCRFIX_DATA/v2/base_decontam",
+  "documents": {
+    "BMI_2024_BCTN_EN": {
+      "split": "train",
+      "pairs": 1682,
+      "sha256": "fa11a5bf978a68e20b3acbd875ce1bf5df2d60b069bd194deaaedf6ee9d0cf7c",
+      "analysis_sha256": "b01896028a4bff064cd4cdd0e93a346565604f221567d59bae249c766ec2dc8f"
+    },
+    "BMI_2024_BCTN_VI": {
+      "split": "train",
+      "pairs": 1796,
+      "sha256": "355df8950324bd406e02cba4074df7d02fc2cc95a1eabd3d9242945ea7a1997d",
+      "analysis_sha256": "5421336b4fdedd0f0552e50db1888bd8c48448c3f598d0d154b2a64c164f8de3"
+    },
+    "CTG_2024_BCTN_EN": {
+      "split": "train",
+      "pairs": 5000,
+      "sha256": "c6363809901cd5f86e7c11cc0fd4bf7b0587f86942cdfee19b3a323e00bd4bfc",
+      "analysis_sha256": "8553766eebafd4175fd5e2a9bde799aad3343402f4df1fc07f62caa888d8bc60"
+    },
+    "CTG_2024_BCTN_VI": {
+      "split": "train",
+      "pairs": 5000,
+      "sha256": "7eda6f6e91080abfc9b0ef42ca8e2a9f4e657413f5b32de8b8865efba1838a7c",
+      "analysis_sha256": "62d700a758d4600a5f3832edc21c4127eb450c9c135dd70cec80d840baa56352"
+    },
+    "DBD_2024_BCTN_EN": {
+      "split": "train",
+      "pairs": 1760,
+      "sha256": "002c2f890b887a69edd5cfc7dcc150c76f8e87ee685f4e2e588004c4de1571cb",
+      "analysis_sha256": "a025d0752e1a792c09fabe4f700f1dc32f0c2b849ed159861d14ba162afa9bdf"
+    },
+    "DBD_2024_BCTN_VI": {
+      "split": "train",
+      "pairs": 1802,
+      "sha256": "f676a8f56f0becb3fc5c0e10f73a2efffe0a88b30ce9b15305bfecfd8aa440a1",
+      "analysis_sha256": "b627ec73860cbf8bf692fa4ccdd546e3111a24975c0bebbc5619b4befb244bcd"
+    },
+    "GEX_2024_BCTN_EN": {
+      "split": "train",
+      "pairs": 2454,
+      "sha256": "21d1e496ebfb0e06080e508c3d4384c3d9f45a25e52fab93c9d74fa64fce950e",
+      "analysis_sha256": "ee1bb677c9a297fbf1197c48da3984a3cef9afddfc3bfd299143ef6368e19205"
+    },
+    "GEX_2024_BCTN_VI": {
+      "split": "train",
+      "pairs": 2462,
+      "sha256": "1d54722204886b49cf8fe47de1f4b728e9885d3fce212ddf6eea654c852653dc",
+      "analysis_sha256": "12a065d4eea089927d84ec965964eebe833c15b40e19fd92a6e32752e57c8e7f"
+    },
+    "HAH_2024_BCTN_EN": {
+      "split": "train",
+      "pairs": 974,
+      "sha256": "93a12f4e6a7bb9411f25eeced6371e6efbcb3c391dbee7199df1d3eb234247aa",
+      "analysis_sha256": "ca007850107c51583a45c824cd5f21125b3d318f38a891501c221643e27db462"
+    },
+    "HAH_2024_BCTN_VI": {
+      "split": "train",
+      "pairs": 766,
+      "sha256": "28d4f4253bee8a70704bed7a2f79780223bb039e9bd93d9a16f9ad15bb897fb1",
+      "analysis_sha256": "2dce31305e7a516884386b9c0c1dd764da31806b5d960e085ac4c47c2c19cf5e"
+    },
+    "HCM_2024_BCTN_EN": {
+      "split": "train",
+      "pairs": 2676,
+      "sha256": "da3c6bd36f6ae7cd441743c643e2402ce2037e9a518e7153777f9ed80b0e0147",
+      "analysis_sha256": "389bf070394a5da6b055967689c4c9b321a225305e059e718682a4fb9d7926cf"
+    },
+    "HCM_2024_BCTN_VI": {
+      "split": "train",
+      "pairs": 2694,
+      "sha256": "5ad7fcea8d4c17953b1a105cfd2c53669b9aefc522eca9dfb8ab5200caddfeda",
+      "analysis_sha256": "c82fab96edee9678eeb4677ec2e72ed794d8427d061c93a73ca9e40dc418f376"
+    },
+    "HDB_2024_BCTN_EN_FSNOTES": {
+      "split": "train",
+      "pairs": 1248,
+      "sha256": "3343e53916308534ee9a76b24e63416babdfc0c5b514ad37e864e2c041df2cb5",
+      "analysis_sha256": "7897982c2b3a1a0d38e6f82bbb81f2611e259be40c34199066b122115d73d813"
+    },
+    "HDB_2024_BCTN_EN_MAIN": {
+      "split": "train",
+      "pairs": 3752,
+      "sha256": "259b832b5e81a72d993640304bb8d48e3cea168ba92e4e1d3e670bf3a8710d6c",
+      "analysis_sha256": "b5c4b2f3191579498d50ffd8614e96669f95b4ca4e81dc3eb165486a94139c94"
+    },
+    "HDB_2024_BCTN_VI_FSNOTES": {
+      "split": "train",
+      "pairs": 1014,
+      "sha256": "c383cb69f1d4205a6a01623240df2874d0f388860fb5ad19dc06cdafef801921",
+      "analysis_sha256": "c88c0c50d30fa97cf764c072866430a5c385aa08f3230ee87d5ec5dbb55748ce"
+    },
+    "HDB_2024_BCTN_VI_MAIN": {
+      "split": "train",
+      "pairs": 3986,
+      "sha256": "8aa66214678eeb5397680c7ddf6138ccc053d1bd1ed544448875c5480f75ca8d",
+      "analysis_sha256": "fe40a681ff7f3d1fa04b55f3cccc9ce84312774188434ce0eb3ef4a50eefe5db"
+    },
+    "MBB_2024_BCTN_EN": {
+      "split": "train",
+      "pairs": 5000,
+      "sha256": "ce19b1dbaac1b1c9b93c8de5d15709fa7dd28901bbada287b09cab1af1b995dd",
+      "analysis_sha256": "dab3d3f0e1455c873a06f111527c41b27a7ba3fa21ee14f8e8035163c79549aa"
+    },
+    "MBB_2024_BCTN_VI": {
+      "split": "train",
+      "pairs": 5000,
+      "sha256": "0f39b0209c4d422991e8796217997ea3a45e155c959f84ba68d809d9a523177f",
+      "analysis_sha256": "9dd9df2e7c53ea20badfe8644b33d2598b49fad2a6a0d6b3c901965af64d4b86"
+    },
+    "MSB_2024_BCTN_EN": {
+      "split": "train",
+      "pairs": 5000,
+      "sha256": "d18cba9ecf88c145f4771e27d44e1ff83602b63b233c06c9dee0b6b8aa4239fd",
+      "analysis_sha256": "887acf1146f3849f74e65e5b8a7d7cc951098bac598f61b0535fc32f50a9507b"
+    },
+    "MSB_2024_BCTN_VI": {
+      "split": "train",
+      "pairs": 5000,
+      "sha256": "2da35ed87e41aeb085a5a925b5bfdfaf6542c12028a33a14bf672d3328a9fcbe",
+      "analysis_sha256": "8213c070dd4e2895d93749f0fe72a97d909fb3dded96a6b8df61bf1d29a08f36"
+    },
+    "MSN_2024_BCTN_EN": {
+      "split": "train",
+      "pairs": 3726,
+      "sha256": "5149989e49841997956c0b201d66723f87642e978411013355778ccf3a6fb63b",
+      "analysis_sha256": "0d20a8ccc3d035bf8acf3f5db8a85f57295ad0da53477db7685b7d31a6279913"
+    },
+    "MSN_2024_BCTN_VI": {
+      "split": "train",
+      "pairs": 3994,
+      "sha256": "b0f53ee96964a7d3b9bc39d718b5d7cb4e54659359337da96d073f4a95f5f7c8",
+      "analysis_sha256": "95cb164c0e57259b0b002c3e223b74ac92ea4ea156f1f80d255553053facd6e9"
+    },
+    "NLG_2023_BCTN_EN": {
+      "split": "train",
+      "pairs": 1996,
+      "sha256": "305ab367aa2d5d40b5a3e85e8ddd6863f5985ed89fc5e92827ae6fc8bc58732e",
+      "analysis_sha256": "78577fa96df49fc00e121a86c16ab745376ee20284724b5fee1484ffe5609a5d"
+    },
+    "NLG_2023_BCTN_VI": {
+      "split": "train",
+      "pairs": 2238,
+      "sha256": "2fe4b245cb27b2c7e2abc6a648095eb1efa713552b63127b1d82e15a565d71c7",
+      "analysis_sha256": "714f6debed7791de6db6a8a6b9313d4222104cdd122360f22911d638173e3840"
+    },
+    "PET_2024_BCTN_EN": {
+      "split": "train",
+      "pairs": 2500,
+      "sha256": "7f5193d84d347f2ab30c172131381497c4c2eac218a9f52f97bf717ce43ee6fd",
+      "analysis_sha256": "55f7b42e55086e6b98aa1e1c65829c5ed329c03ae9afc1c14786d3f58658ea2a"
+    },
+    "PET_2024_BCTN_VI": {
+      "split": "train",
+      "pairs": 2440,
+      "sha256": "2fbcfc8db4feca2b1469c3b3bcd22e8359559ec8819e0cae853a53fac82bf1dd",
+      "analysis_sha256": "a38217fd0f25f0a2307bfba6c3716c3d26ba0f3db5d91c9cdf5bbfaff83ff957"
+    },
+    "POW_2024_BCTN_EN": {
+      "split": "train",
+      "pairs": 4104,
+      "sha256": "8c96561789d1721df2f2045ecc28da80ad068bdcf4e32cbf02f2555988ac3f2f",
+      "analysis_sha256": "c83faf4545514762201aa4c9b7655a7b36f75afcd4531be1a837c319ae289b85"
+    },
+    "POW_2024_BCTN_VI": {
+      "split": "train",
+      "pairs": 3612,
+      "sha256": "2b83936bfca9c474dec0a306e1c2b60461486ddfe7bdb0f568daefa3a08317b3",
+      "analysis_sha256": "57f73ca4c9bd52e8967677176090ece8c42c812149a0c749978c803fc987a70f"
+    },
+    "PVI_2024_BCTN_EN": {
+      "split": "train",
+      "pairs": 3564,
+      "sha256": "87c8759594fb5d6b19a2ec342b74fc15df0e577ab4511e4a77e08b69fb57a5e3",
+      "analysis_sha256": "31c2667f26d1e6ab908e757849b2a838ee0f5b5531002acdab98884756156a96"
+    },
+    "PVI_2024_BCTN_VI": {
+      "split": "train",
+      "pairs": 3628,
+      "sha256": "f894dd886fd791ac68561dd02f3e7647ff2a06f798e65bc4d89f2c2cacf2226a",
+      "analysis_sha256": "1111cf9037fc522cf27a9a3c992734d5421e46b24a91c877b202b5cffe2b009f"
+    },
+    "PVS_2024_BCTN_EN": {
+      "split": "train",
+      "pairs": 4456,
+      "sha256": "897b172d76acb4528d64d2102baebd6be1fa146e53d5860755f239126d566d9f",
+      "analysis_sha256": "bdd1274e855c59fd9c12f5fe8f5b1e6c8ee3eb78a6f4cf29ea3f495a038a3501"
+    },
+    "PVS_2024_BCTN_VI": {
+      "split": "train",
+      "pairs": 4300,
+      "sha256": "c9d8100e911db59a1eec8290915277d2e392b2ea2beb8d6eeddb98bde8da72a0",
+      "analysis_sha256": "d4ad09a9b12af79087fab373cc0e8a6886ecaea9e07213bf5537e3bcf4cb8876"
+    },
+    "SHB_2024_BCTN_EN": {
+      "split": "train",
+      "pairs": 5000,
+      "sha256": "56502ae028a6b0d32a3a3f50ce8222c5349404ef11e0fb60cdbaff8dd910b882",
+      "analysis_sha256": "ea73b56a7549bf21679c95e2d1169a15a1d029929c3c83fc1b11415ee4bf2749"
+    },
+    "SHB_2024_BCTN_VI": {
+      "split": "train",
+      "pairs": 5000,
+      "sha256": "e12ee25e0f814826eb8dce8de1b89b9ceee2da19b5d66ecf95e51cd8f61741c3",
+      "analysis_sha256": "c5cb150b0bf034d787a48f1d92bbdbca21898a280f8101fb607adf9864e5d29d"
+    },
+    "STG_2024_BCTN_EN": {
+      "split": "train",
+      "pairs": 860,
+      "sha256": "6b0962342178d5add106678e92449ea750d95a6af02f5aab5ddf6907e27aa53c",
+      "analysis_sha256": "71f8ab3567a553acc5c0139c52a44141c3bcae22b39baf9ef476dedfab43f03e"
+    },
+    "STG_2024_BCTN_VI": {
+      "split": "train",
+      "pairs": 976,
+      "sha256": "c1c177d9c0dde6627e224d784b9fa9ab0e5fcb84931637b1cbfccff1794ee5e8",
+      "analysis_sha256": "980cd229c01a204dd6238b941ee3b3c99154d34b06ce6675b02214ad2de0b25e"
+    },
+    "STK_2024_BCTN_EN": {
+      "split": "train",
+      "pairs": 3152,
+      "sha256": "b3ecddac489ab0efcb3fb2bde9b47f430caa368d9efc34006f0b5a387aa0e528",
+      "analysis_sha256": "6716f33d0d0624f000866b21a45990e31c38646686b576bda9d6b0e3abfd8e91"
+    },
+    "STK_2024_BCTN_VI": {
+      "split": "train",
+      "pairs": 2958,
+      "sha256": "a75e686c4d97ebb5733924d8e03d49449df51ed4fb29fa4615799b7c01a9f102",
+      "analysis_sha256": "5cd9175462decc4916e02a069bda888d75d4a69bb178627ad3038ab5a526d1c4"
+    },
+    "TCB_2024_BCTN_EN": {
+      "split": "train",
+      "pairs": 5000,
+      "sha256": "62a7241ea9f4ad481f22d39e24b9f3de221d665810336367baa81b061f1d198c",
+      "analysis_sha256": "709ca672ca6887b3f4489d17a7ea6c19d46aa2e94c08c427646adf03a8b7a67c"
+    },
+    "TCB_2024_BCTN_VI": {
+      "split": "train",
+      "pairs": 5000,
+      "sha256": "f6426307c1c3155e039de1a2248df50e333141206c48507486d9eafa59ebddf0",
+      "analysis_sha256": "5b1137a9ace7ad8cf0c667bf940565318967944723bb5da87bb9c87018403ac9"
+    },
+    "VHM_2024_BCTN_EN": {
+      "split": "train",
+      "pairs": 3022,
+      "sha256": "6416c645d8a217fd340fbda5631eff6b6639345eb81c883c409163e762e5efcc",
+      "analysis_sha256": "d330c192cb5071a3f08014b78487b3fc27ea77b993055319de4e47e9b2e12023"
+    },
+    "VHM_2024_BCTN_VI": {
+      "split": "train",
+      "pairs": 3306,
+      "sha256": "9844607024f606a7fed16ada2f1de98f4095b8b3f92314a0c340e69757847f18",
+      "analysis_sha256": "89f24312f29ebb61f0e9976ef3ad767661e095a9a77e329150d40b3a5d1e1b47"
+    },
+    "VJC_2024_BCTN_EN": {
+      "split": "train",
+      "pairs": 5000,
+      "sha256": "bce6d12aaaafc34f67f767d43fafd7123b3f6b571e3d9c21a57395f0f2766436",
+      "analysis_sha256": "f3860ab79fd286df27fc8ef61ff2ef810bcfe9e68aa45235ffbda37e313d6090"
+    },
+    "VNM_2024_BCTN_EN": {
+      "split": "train",
+      "pairs": 2862,
+      "sha256": "bb278daadec37682ad4d1d7e1b190764a614baec1c5bf3fde26fc7c87bfa3c99",
+      "analysis_sha256": "dcae17ab13af857fcc9dd6f2ec794dd08e9747973fd3eb1ef68b1c305f199412"
+    },
+    "VNM_2024_BCTN_VI": {
+      "split": "train",
+      "pairs": 3090,
+      "sha256": "91e3a85fc6fedc486fc6779fe48677908304aaf6efb15345079350c6bd21711b",
+      "analysis_sha256": "4d2976c985f5914755dc479a8690587c438e73d8fe9b45357ad0d3434efaf514"
+    },
+    "VPB_2024_BCTN_EN": {
+      "split": "train",
+      "pairs": 5000,
+      "sha256": "1493c6f74f164d69bf60dcf7773bb9a8c505cac6d5c6b64677ac585d3d1f8208",
+      "analysis_sha256": "88cec75af4c03c7ae20d870de676d348fc38ae4b9cbcf101f2b6818a5dbc353c"
+    },
+    "VPB_2024_BCTN_VI": {
+      "split": "train",
+      "pairs": 5000,
+      "sha256": "dc5942334eabcc777c3148820cfb7cd76b744011ba62086363ba87cbd4df7068",
+      "analysis_sha256": "35c42fa3249c4ba24a824f55dde16f3194af901895fbd521ebce07aa48cfceb6"
+    },
+    "VRE_2024_BCTN_EN": {
+      "split": "train",
+      "pairs": 2242,
+      "sha256": "d30ac493ba3e8881570798308ae7a334984a5d7d67011615bc0eb28e1b18146f",
+      "analysis_sha256": "29e9a1749823fb367f7eff8fe8c9a11e4775d04c0c561c0ad2500f00cf52a959"
+    },
+    "VRE_2024_BCTN_VI": {
+      "split": "train",
+      "pairs": 2348,
+      "sha256": "a71fb9f2a7195f2bf0472ccd1a9c9f2abc20a680e2cc189c4668615ac2b6059b",
+      "analysis_sha256": "9fbbc023dadf08313d07ae73f492631cdcb8421532a4c04546c0a4df08cf7cf1"
+    },
+    "BMP_2024_BCTN_EN": {
+      "split": "val_train",
+      "pairs": 2228,
+      "sha256": "996f6e22ea0f1ff754d0a80dc5e936ee9628bd08395f127a6e298f0e666622af",
+      "analysis_sha256": "1afb105649389b6e4bb6dc8f0663fd49fd7bd6ed9feaf5b9920de385cc545fa6"
+    },
+    "BMP_2024_BCTN_VI": {
+      "split": "val_train",
+      "pairs": 2780,
+      "sha256": "eb1156d470020c12b3c460d62eba798f7ea8cae312ad5ba0ee8b4639719df982",
+      "analysis_sha256": "e833a63b2443eac88d7c045af8cfaac99225fd7f09c7c33ab7ec7a1d27005f63"
+    },
+    "BVH_2024_BCTN_EN": {
+      "split": "val_train",
+      "pairs": 5000,
+      "sha256": "940712edb418ef90eed32d0e606ed7ef7c0d8b9950f737fdeb0256437e4ffd69",
+      "analysis_sha256": "5317a8ef47f1779221d49d283781941136b092f5b73852c10c704d066cc3bb11"
+    },
+    "BVH_2024_BCTN_VI": {
+      "split": "val_train",
+      "pairs": 5000,
+      "sha256": "1587ca123aa815d263b84aec167398831a237fdf9063cc0a50c464cc30e65270",
+      "analysis_sha256": "f83d61a4ad8a3c923cdf429690fd12c8df0adec15e516669214de2091439b61d"
+    },
+    "KDC_2024_BCTN_EN": {
+      "split": "val_train",
+      "pairs": 3102,
+      "sha256": "d7675c79cb8458092dae9afdf20a8ebc67768d6801f0cf891197c01204af6cd6",
+      "analysis_sha256": "c913b29859f65fbc7f592c77aa70f8265e573f01cc6b73a466f269491662000f"
+    },
+    "KDC_2024_BCTN_VI": {
+      "split": "val_train",
+      "pairs": 3224,
+      "sha256": "748c46d4e3c54c4904f5cd16e0ac690d5d499cbafc41694292587b395f74911f",
+      "analysis_sha256": "013572b8637f89820cbea49fabb1f55adb40554dff68f0db32170245ca8e72ac"
+    },
+    "STB_2024_BCTN_EN": {
+      "split": "val_train",
+      "pairs": 2380,
+      "sha256": "d79f2bb218b849d4a5c93909efbb9c5c6778a3362aa56829a203c3061de0cf38",
+      "analysis_sha256": "c7f23e25b7049eafd897fd6fccfcffc89f76a8ca4039f3994ca9675fdc9b1794"
+    },
+    "STB_2024_BCTN_VI": {
+      "split": "val_train",
+      "pairs": 2788,
+      "sha256": "e6ff933535a18d51fc0eb0e631d281b1bdf74a1f1837d068d3262ef5285cf9ed",
+      "analysis_sha256": "0c2214a9d9747f7a7bf7f65c786e6bd235eb1cf9f839309186f3c66272dbd28c"
+    }
+  },
+  "totals": {
+    "train": 159440,
+    "val_train": 26502
+  }
+}

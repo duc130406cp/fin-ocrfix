@@ -1,0 +1,168 @@
+{
+  "seed": 20261214,
+  "procedure": {
+    "rank_key": "sha256('<seed>:<lang>:<ticker>') dạng hex, tăng dần",
+    "vi": "LPB (ngân hàng duy nhất của pool) luôn được rút; 7 mã phi ngân hàng có khóa xếp hạng nhỏ nhất",
+    "en": "liệt kê theo thứ tự từ điển mọi tổ hợp 5 mã (itertools.combinations trên danh sách mã đã sắp xếp) có ít nhất 1 ngân hàng và tối đa 2 công ty chứng khoán; chọn tổ hợp thứ int(sha256('<seed>:en:subset'), 16) mod số tổ hợp",
+    "replacement": "mã không đạt hạn ngạch được thay bằng mã chưa từng được rút có khóa nhỏ nhất cùng tầng; hết tầng thì lấy mã chưa rút có khóa nhỏ nhất trong pool mà vẫn giữ ràng buộc; lặp tới khi mọi mã được rút đều đạt",
+    "quota": "extract_candidates v1 nguyên trạng trên khoảng trang BCTC; bỏ đích trùng chính xác giữa các tài liệu cùng ngôn ngữ trong cùng tập (đích trùng không tính cho tài liệu nào); VI cần >= 20 dòng có số và >= 80 dòng không số, EN cần >= 50 dòng",
+    "implementation": "src/sources_v2.py (draw, initial_draw, en_subsets, quota_counts)"
+  },
+  "pool": {
+    "vi": {
+      "bank": [
+        "LPB"
+      ],
+      "non_bank": [
+        "TRA",
+        "PC1",
+        "KDH",
+        "DXG",
+        "HPT",
+        "BAF",
+        "BSI",
+        "LHG",
+        "NBB",
+        "HQC",
+        "CTF"
+      ]
+    },
+    "en": {
+      "bank": [
+        "VBB",
+        "SSB"
+      ],
+      "securities": [
+        "VCI",
+        "VDS",
+        "DSE",
+        "AGR"
+      ],
+      "other": [
+        "CTD",
+        "VNG",
+        "VCS"
+      ]
+    }
+  },
+  "dropped_before_draw": {
+    "VTP": "phông chữ hỏng ở các trang tường thuật; mật độ dấu trên khoảng BCTC 143,5, dưới dải 151,8–168,6 của pool"
+  },
+  "en_valid_subsets": 75,
+  "rank_order": {
+    "vi": {
+      "bank": [
+        "LPB"
+      ],
+      "non_bank": [
+        "CTF",
+        "TRA",
+        "HPT",
+        "BAF",
+        "NBB",
+        "DXG",
+        "PC1",
+        "KDH",
+        "HQC",
+        "BSI",
+        "LHG"
+      ]
+    },
+    "en": {
+      "bank": [
+        "VBB",
+        "SSB"
+      ],
+      "securities": [
+        "VDS",
+        "AGR",
+        "VCI",
+        "DSE"
+      ],
+      "other": [
+        "CTD",
+        "VNG",
+        "VCS"
+      ]
+    }
+  },
+  "initial": {
+    "vi": [
+      "LPB",
+      "CTF",
+      "TRA",
+      "HPT",
+      "BAF",
+      "NBB",
+      "DXG",
+      "PC1"
+    ],
+    "en": [
+      "DSE",
+      "SSB",
+      "VBB",
+      "VCI",
+      "VCS"
+    ]
+  },
+  "drawn": {
+    "vi": [
+      "BAF",
+      "CTF",
+      "DXG",
+      "HPT",
+      "LPB",
+      "NBB",
+      "PC1",
+      "TRA"
+    ],
+    "en": [
+      "DSE",
+      "SSB",
+      "VBB",
+      "VCI",
+      "VCS"
+    ]
+  },
+  "n_vi": 8,
+  "replacements": {
+    "vi": [],
+    "en": []
+  },
+  "rounds": {
+    "vi": [
+      {
+        "drawn": [
+          "LPB",
+          "CTF",
+          "TRA",
+          "HPT",
+          "BAF",
+          "NBB",
+          "DXG",
+          "PC1"
+        ],
+        "failed": []
+      }
+    ],
+    "en": [
+      {
+        "drawn": [
+          "DSE",
+          "SSB",
+          "VBB",
+          "VCI",
+          "VCS"
+        ],
+        "failed": []
+      }
+    ]
+  },
+  "val_quota_failed": [],
+  "environment": {
+    "pymupdf": "1.28.0",
+    "python": "3.12.3",
+    "build_dataset_sha256": "84e74fe080665579c051798a56947216c74dbaa764c4ff2abb762b520ce92f38",
+    "image_id": "sha256:fa8185f75fec3bc3672367aed96e5da5e0df293782f706de37274d84fae4cb7d"
+  }
+}

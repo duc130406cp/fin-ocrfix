@@ -1,6 +1,5 @@
 import type { HealthResponse } from "@/lib/api"
 
-/** Một dòng trạng thái máy chủ mô hình, đặt ở đầu trang. */
 export function ServerStatus({ health, error }: { health: HealthResponse | null; error: string | null }) {
   let dot = "bg-ink-soft/40"
   let text = "Đang kiểm tra máy chủ mô hình…"

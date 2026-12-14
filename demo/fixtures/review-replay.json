@@ -1,0 +1,24 @@
+{
+  "source": "chi phi trong nam nay tang",
+  "prediction": "chi phí trong nam nay tang",
+  "review_edits": [
+    {
+      "id": "ba93172f76308f5a-0",
+      "edit_id": "ba93172f76308f5a-0",
+      "type": "Dấu",
+      "span": {"start": 4, "end": 7},
+      "source": "phi",
+      "replacement": "phí",
+      "ocr_confidences": [],
+      "ocr_confidence": {"min": null, "mean": null},
+      "model_confidence": null,
+      "decision": "pending",
+      "reason": "insufficient_confidence",
+      "touches_number": false,
+      "touches_unit": false,
+      "touches_abbreviation": false
+    }
+  ],
+  "decisions": {"ba93172f76308f5a-0": "accept"},
+  "text": "chi phí trong nam nay tang"
+}

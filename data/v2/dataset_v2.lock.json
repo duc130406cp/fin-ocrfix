@@ -1,0 +1,890 @@
+{
+  "version": "v2-g1",
+  "plan": "ke_hoach_v2 4.1-4.7, 5.6, 5.7; eval_protocol_v2 section 2 and 9",
+  "amendments": [
+    {
+      "date": "2026-12-14",
+      "id": "ligatures",
+      "change": "Latin ligatures U+FB00-FB06 of the PDF text layer folded to plain letters (ff, fi, fl, ffi, ffl, st, st) in every target of the OCR-mode mix and in control sources (ocr_mix compose), in the RQ3b corpus text (decontam RQ3b candidates; ids keep the text-layer string) and in report lines of the grammar data; Tesseract output, pairs and base_decontam unchanged",
+      "regenerated": [
+        "data/v2/{train,valtrain}_ocr_mix_{vi,en}.jsonl",
+        "data/v2/ocr_mix_summary.json",
+        "data/v2/decontam_report.json",
+        "data/v2/rq3b_corpus_meta.json",
+        "FIN_OCRFIX_DATA/v2/rq3b"
+      ]
+    },
+    {
+      "date": "2026-12-14",
+      "id": "grammar_decontam",
+      "change": "grammar data filtered with the plan 4.4 rules of decontam.py (line, containment, scan proxy; report sentences also on their joined paragraph) on source and target of every report and public-corpus row, against the 4.4 targets plus FinGram labels, scan and scan-app targets and context lines; the earlier 8-gram and ratio-90 rules kept; bmd1905 topped up in seeded pool order",
+      "regenerated": [
+        "data/v2/grammar_val.jsonl",
+        "data/v2/grammar_meta.json",
+        "FIN_OCRFIX_DATA/v2/grammar"
+      ]
+    }
+  ],
+  "v1_lock": {
+    "path": "data/dataset.lock.json",
+    "sha256": "abfb3fa6745eb30ac91706d1737103fd28353855b5d3a86d53fd567ab4665288",
+    "build_script_sha256": "b09d0cb82d304e39c3dadfadc8302a81ce601c93d8bcc038758eb9bb1ef6031c"
+  },
+  "environment": {
+    "docker_image": "fin-ocrfix-datagen:1",
+    "docker_image_id": "sha256:fa8185f75fec3bc3672367aed96e5da5e0df293782f706de37274d84fae4cb7d",
+    "os": "Ubuntu 24.04.5 LTS",
+    "omp_thread_limit": "1",
+    "dockerfile_sha256_lf": "6f02357934d6f8b65fc9320c1eb5a00326d2ef4fbf396598122c4eaf157b1af0",
+    "versions": {
+      "tesseract": "5.3.4",
+      "leptonica": "1.82.0",
+      "traineddata_sha256": {
+        "eng": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+        "vie": "79df64caf7bcfb2a27df5042ecb6121e196eada34da774956995747636d5bfa1"
+      },
+      "ocr_config": "--psm 7",
+      "pytesseract": "0.3.13",
+      "pymupdf": "1.28.0",
+      "pillow": "12.2.0",
+      "python": "3.12.3"
+    }
+  },
+  "seeds": {
+    "testB_draw": 20261214,
+    "build_dataset_val_testB": 42,
+    "datagen_v2": 42,
+    "decontam_cap": 42,
+    "ocr_mix": 42,
+    "fingram_pool": {
+      "test": 20261214,
+      "dev": 20261215
+    },
+    "scan_set": 20261214,
+    "scan_labels": 20261214,
+    "grammar_data": 20261214,
+    "qa_v2": 20261214,
+    "fingram_test": 20261214,
+    "fingram_dev": 20261215
+  },
+  "code_sha256_lf": {
+    "src/build_dataset.py": "b09d0cb82d304e39c3dadfadc8302a81ce601c93d8bcc038758eb9bb1ef6031c",
+    "src/build_eval_v2.py": "31200d8e658210ea3c50b883c157b9fc05d9b68b90e1e86b5585799e24271dad",
+    "src/datagen_v2.py": "4ae2456e7898313bb1463c61da18a9816ec024219fe9a5e2c57154d36cff11f3",
+    "src/decontam.py": "e07df9a2241e8f9eec086dea832125fc6b71a751f6332c59dda0fec45ad69241",
+    "src/fingram_build.py": "420c679e619393cb9d002b7b777e6d5afe343e1e052f0b5716bd70ceaff95fb4",
+    "src/fingram_pool.py": "3d67d8a1af1997299f26a7ee09d0c66469da32a75450fe0af23636add6aad8c4",
+    "src/gec_eval.py": "bdb26f8ed6faed000a23ed5f1b0a31d0f3defc537f037fdaad645dcda51ee0d5",
+    "src/grammar_data.py": "1477d88cd048ad9262d03d3c0f05e1a6bb8d49039864e66c28f98aacff661186",
+    "src/ocr_mix.py": "7ead39639f3522effacaf499e138fc8b4cc550a2bd3d8410a7bac9881c6e31a1",
+    "src/qa_v2.py": "5f7223bb3f0b2ab8fdbdec59d3ed836efdc5364c93cc43945970fda29e66373a",
+    "src/scan_set.py": "3997829abf030dcf97fbb87bee57bb2ec1e1f1a4c3fd0518a6f02820fa936241",
+    "src/sources_v2.py": "cc3e07560bf92c34e1fdbd5bdb19552d66186ec3437cd3173b5f886a486abcfe",
+    "src/train_base.py": "b27972e1ad731bf90815fb246b7b5b8239d6bf2d436be3e46180fffc7d8ef05d",
+    "src/lock_v2.py": "07f91332bc09a7e6fe3a3d6b7fed1293698a3a4491439b6f22cae9f89f61c854",
+    "src/metrics.py": "898558d2d68e85114b69aff08ae28fc05b8ac12d3106665bff7e7901902f11ce",
+    "src/metrics_v2.py": "2dc997a37104f47e6b0d6fdb1e14445cc76f52c28d861d04fa6018611aff74a9",
+    "src/edits.py": "8730b2cec93f3a8c60a57799f109cb80c8acccabec7520fedff0ff2914b9b886",
+    "src/reverse_decontam.py": "4284f49a40d2f8d473645f491dfc532660ca3ec8480eb994b34c032a0a9b3430"
+  },
+  "counts": {
+    "records": {
+      "val_vi": 800,
+      "val_en": 400,
+      "testB_vi": 1600,
+      "testB_en": 500,
+      "train_ocr_mix_vi": 100533,
+      "train_ocr_mix_en": 106533,
+      "valtrain_ocr_mix_vi": 17912,
+      "valtrain_ocr_mix_en": 16507,
+      "scan_crops": 755,
+      "scan_eval_vi": 180,
+      "scan_eval_en": 119,
+      "scan_app_vi": 80,
+      "fingram_pool_test_vi": 500,
+      "fingram_pool_test_en": 500,
+      "fingram_pool_dev_vi": 150,
+      "fingram_pool_dev_en": 150,
+      "fingram_test_vi": 200,
+      "fingram_test_en": 190,
+      "fingram_dev_vi": 79,
+      "fingram_dev_en": 73,
+      "grammar_val": 1998
+    },
+    "train_unique_base_lines": {
+      "vi": 38560,
+      "en": 40883
+    },
+    "train_base_lines": {
+      "vi": 38705,
+      "en": 41015
+    },
+    "val_train_base_lines": {
+      "vi": 6896,
+      "en": 6355
+    },
+    "pairs": {
+      "train": 159440,
+      "val_train": 26502
+    },
+    "ocr_mix": {
+      "train/vi": 100533,
+      "train/en": 106533,
+      "val_train/vi": 17912,
+      "val_train/en": 16507
+    }
+  },
+  "c1_delta": {
+    "rule": "0.1 x unweighted mean over documents of OCR CER (metrics.corpus_cer of source vs target) on light records of test v1 + test-B, per language",
+    "inputs": {
+      "data/vi_test.jsonl": "80865f411370c48a0d742ec05e9f5c8b4e0741cfb9ace4fd9cf0c8c6148a8c42",
+      "data/v2/testB_vi.jsonl": "e1fb09ec673833c8db7bcdf8cb3945b0dbe363436fcb1e4fe3aa881cb293e630",
+      "data/en_test.jsonl": "2265032a1b301c808c6a7d83ca42ee112a93b3a934c616c11fb7702c8f600909",
+      "data/v2/testB_en.jsonl": "740beb3515338e78213c673aba176d2414127de00b42c20926c7a539ce9556a9"
+    },
+    "languages": {
+      "vi": {
+        "documents": 18,
+        "mean_doc_cer": 0.01586278,
+        "delta": 0.00158628,
+        "delta_points": 0.158628,
+        "doc_cer": {
+          "DHG_2024_BCTN_VI": 0.04371859,
+          "FPT_2024_BCTN_VI": 0.00412675,
+          "GMD_2024_BCTN_VI": 0.00984123,
+          "HPG_2024_BCTN_VI": 0.00346844,
+          "IMP_2024_BCTN_VI": 0.00520587,
+          "PNJ_2024_BCTN_VI": 0.00435846,
+          "REE_2024_BCTN_VI": 0.009942,
+          "SAB_2024_BCTN_VI": 0.02040098,
+          "SSI_2024_BCTN_VI": 0.02273667,
+          "VCB_2024_BCTN_VI": 0.00607112,
+          "BAF_2024_BCTN_VI": 0.08240871,
+          "CTF_2024_BCTN_VI": 0.03917411,
+          "DXG_2024_BCTN_VI": 0.00764481,
+          "HPT_2024_BCTN_VI": 0.0033736,
+          "LPB_2024_BCTN_VI": 0.01087852,
+          "NBB_2024_BCTN_VI": 0.00601257,
+          "PC1_2024_BCTN_VI": 0.00176391,
+          "TRA_2024_BCTN_VI": 0.00440371
+        }
+      },
+      "en": {
+        "documents": 15,
+        "mean_doc_cer": 0.0021896,
+        "delta": 0.00021896,
+        "delta_points": 0.021896,
+        "doc_cer": {
+          "DHG_2024_BCTN_EN": 0.00279969,
+          "FPT_2024_BCTN_EN": 0.00213523,
+          "GMD_2024_BCTN_EN": 0.00412182,
+          "HPG_2024_BCTN_EN": 0.00177096,
+          "IMP_2024_BCTN_EN": 0.00190892,
+          "PNJ_2024_BCTN_EN": 0.00179641,
+          "REE_2024_BCTN_EN": 0.00275255,
+          "SAB_2024_BCTN_EN": 0.00094697,
+          "SSI_2024_BCTN_EN": 0.00640114,
+          "VCB_2024_BCTN_EN": 0.00177672,
+          "DSE_2024_BCTN_EN": 0.00260602,
+          "SSB_2024_BCTN_EN": 0.00072939,
+          "VBB_2024_BCTN_EN": 0.0017912,
+          "VCI_2024_BCTN_EN": 0.00130695,
+          "VCS_2024_BCTN_EN": 0.0
+        }
+      }
+    }
+  },
+  "rq3b_eval": {
+    "rule": "light record of every VI base line in data/vi_test.jsonl then data/v2/testB_vi.jsonl, file order; source = metrics.strip_vi_diacritics(target); JSON lines with keys id, doc_id, source, target",
+    "lines": 1800,
+    "documents": 18,
+    "sha256": "5a596d0db2f2b5fe55d908a6224ff92df993fe33b4f8438ab65219bfb02bacc0"
+  },
+  "files": {
+    "data/v2/decontam_dryrun.json": {
+      "bytes": 33929,
+      "sha256": "2d46b08c9fdb8044168b6da6035a4d134030b08f6456631a3eeb3f923f793426",
+      "stage": "g1"
+    },
+    "data/v2/decontam_removed.jsonl": {
+      "bytes": 3554179,
+      "sha256": "b8987ef619d899d687119ed19ae3890079a6b519f268cddea48d6637c7313566",
+      "stage": "g1"
+    },
+    "data/v2/decontam_report.json": {
+      "bytes": 44797,
+      "sha256": "0aa28d2bef1488738a8eaec2c8508dfa1b1f3af00ca1d8395c7fb3d9d9d0ba82",
+      "stage": "g1"
+    },
+    "data/v2/dev_context.jsonl": {
+      "bytes": 119903,
+      "sha256": "a11d79b822345d969f70c0aad2f76059c179fc7672d19ac4f5fca6093f82cba7",
+      "stage": "g1"
+    },
+    "data/v2/dev_context_targets.jsonl": {
+      "bytes": 45432,
+      "sha256": "504ddbb35d6171f7b76dd567fb893def2e0bb6db7f8ef32e3cf2b8b2f4c7e777",
+      "stage": "g1"
+    },
+    "data/v2/fingram_dev_en.jsonl": {
+      "bytes": 30186,
+      "sha256": "7e39382c6b05a97715eb0d861c774ce6855f6a82d638c97d1ca8261de61153ec",
+      "stage": "fingram_dev: before 2026-12-15 07:00"
+    },
+    "data/v2/fingram_dev_en.m2": {
+      "bytes": 13725,
+      "sha256": "496fa0101cc2234f39395bb24cdaf5a9644c510322b9780252fe402fd0004a9f",
+      "stage": "fingram_dev: before 2026-12-15 07:00"
+    },
+    "data/v2/fingram_dev_meta.json": {
+      "bytes": 6424,
+      "sha256": "d2c1cc101637258d642b3b2ebcc47465d0d16d781504496cc1ff2d505ef83753",
+      "stage": "fingram_dev: before 2026-12-15 07:00"
+    },
+    "data/v2/fingram_dev_vi.jsonl": {
+      "bytes": 34616,
+      "sha256": "e42b2ae938fe6032a8b221e77aabffd08ea4d200302c7bc188db2dee86403b4c",
+      "stage": "fingram_dev: before 2026-12-15 07:00"
+    },
+    "data/v2/fingram_dev_vi.m2": {
+      "bytes": 16103,
+      "sha256": "303a07d8b0c0e3b984e18fe5551a06757e490b43ab9e4b4db7ca5f0c4adf3232",
+      "stage": "fingram_dev: before 2026-12-15 07:00"
+    },
+    "data/v2/fingram_pool_dev_en.jsonl": {
+      "bytes": 69858,
+      "sha256": "1c7d7131687e1ff63f0e12011cadee450130cdbe8cf8d01581e9b739748cb03c",
+      "stage": "g1"
+    },
+    "data/v2/fingram_pool_dev_vi.jsonl": {
+      "bytes": 70776,
+      "sha256": "3fb13ffaf2aee889982e92cf4f434a1a0cc78b9bfc02aa7ff1c654580ae6e9b4",
+      "stage": "g1"
+    },
+    "data/v2/fingram_pool_meta.json": {
+      "bytes": 8164,
+      "sha256": "98f08a015908639dd1f170872a08b61f1ffae52376e1ff6c778940e966d8a744",
+      "stage": "g1"
+    },
+    "data/v2/fingram_pool_test_en.jsonl": {
+      "bytes": 231697,
+      "sha256": "5af3a88c2714271a19c12a0b780b6e0389ebd0e070f0e855506923d915badefa",
+      "stage": "g1"
+    },
+    "data/v2/fingram_pool_test_vi.jsonl": {
+      "bytes": 229062,
+      "sha256": "caf611174f04f0b677ff3909d56c6acfdef4b6d0aaf6c91409374827f3581170",
+      "stage": "g1"
+    },
+    "data/v2/fingram_test_en.jsonl": {
+      "bytes": 83435,
+      "sha256": "9e389a5614658c782882d02eccce2be23a195f21cd35a2eccb42e0033c982d6e",
+      "stage": "fingram_test: sentences before 2026-12-15 07:00, labels before 15:00"
+    },
+    "data/v2/fingram_test_en.m2": {
+      "bytes": 38162,
+      "sha256": "5e98b27bd509d9cda0f9c6e1a6854e2cb1181031330220e7a6cd921895b11143",
+      "stage": "fingram_test: sentences before 2026-12-15 07:00, labels before 15:00"
+    },
+    "data/v2/fingram_test_meta.json": {
+      "bytes": 6973,
+      "sha256": "02dd794f8eb646851ef8f26c658e35f59c1314dfd78e21809b298eea487fb828",
+      "stage": "fingram_test: sentences before 2026-12-15 07:00, labels before 15:00"
+    },
+    "data/v2/fingram_test_vi.jsonl": {
+      "bytes": 86998,
+      "sha256": "c01ff3e09c4b406c8f946c8bf01796fcd091ad337d1a26854e6e2acc7afe84cb",
+      "stage": "fingram_test: sentences before 2026-12-15 07:00, labels before 15:00"
+    },
+    "data/v2/fingram_test_vi.m2": {
+      "bytes": 40186,
+      "sha256": "140bf9d91f2f985d3cb7952f016cb2422d872a1e2c2caf54296c20e482d58351",
+      "stage": "fingram_test: sentences before 2026-12-15 07:00, labels before 15:00"
+    },
+    "data/v2/frozen_pixel_sha256.jsonl": {
+      "bytes": 384000,
+      "sha256": "a26d0f045707826f91aca5f1df012f5be2aedaaa73300dfda2782de2301fbf2c",
+      "stage": "g1"
+    },
+    "data/v2/gate0_report.json": {
+      "bytes": 3446,
+      "sha256": "5dbe0b698cc4c158735a4fe4944b5fb496c7acfbb46c45be311a6b6fa7e1a754",
+      "stage": "g1"
+    },
+    "data/v2/grammar_meta.json": {
+      "bytes": 14240,
+      "sha256": "2dd2a791453438207d74dc9dd4b3e7affd945fe3717cb2930fc20bb04554b464",
+      "stage": "grammar data (G5): before 2026-12-15 07:00"
+    },
+    "data/v2/grammar_val.jsonl": {
+      "bytes": 1199393,
+      "sha256": "c572fa63f00c5436a69775459cf97eced045a8ef726ab9485352283202d45c13",
+      "stage": "grammar data (G5): before 2026-12-15 07:00"
+    },
+    "data/v2/ocr_confusion.json": {
+      "bytes": 36106,
+      "sha256": "c58d977d49f8bfe08ad7392e99bfd0ace7c3ad6f433dd103ecd1536399343325",
+      "stage": "g1"
+    },
+    "data/v2/ocr_mix_summary.json": {
+      "bytes": 10279,
+      "sha256": "b64c476ee5f8f5c1a268be8eb74fbd01068dee471f488bcef9c9da7182559e55",
+      "stage": "g1"
+    },
+    "data/v2/overlap_scores.jsonl": {
+      "bytes": 1207703,
+      "sha256": "dadbb7893f596d7d8e2ea26cca0982b96a91f89958288d4cbde581e7ebe7f88f",
+      "stage": "g1"
+    },
+    "data/v2/ownership.csv": {
+      "bytes": 21557,
+      "sha256": "5f54c8e0dcdf6c81be062180f709e32af100e0a07025a58d467e77f47cba7cb0",
+      "stage": "g1"
+    },
+    "data/v2/pairs_manifest.json": {
+      "bytes": 14791,
+      "sha256": "01c3b261ed7acfc460ff4a8fac656ead9a8c40a49102306e2b33416ee511815f",
+      "stage": "g1"
+    },
+    "data/v2/qa_trainval.json": {
+      "bytes": 102071,
+      "sha256": "ec30da3bf38b92e7f4861dddf7ced48c5728c13ae226607ea60ad8fa78ff6946",
+      "stage": "QA 100 lines: reader 2 and arbitration pending"
+    },
+    "data/v2/qa_verify.json": {
+      "bytes": 34629,
+      "sha256": "f67f882882e7cc2ced5644372fdecadf573202f04e5fd764af1056940041c6a5",
+      "stage": "g1"
+    },
+    "data/v2/quota_check.csv": {
+      "bytes": 1939,
+      "sha256": "e43aa74813f2387f5371f2366f0ea0c6ab05bab2f8a3af9298d4b1979cea2688",
+      "stage": "g1"
+    },
+    "data/v2/reverse_decontam.json": {
+      "bytes": 3459,
+      "sha256": "7398d6df96139014d64c4909f23e4880f2fa2993ca6b6b5c289ba08bc2a379ae",
+      "stage": "reverse decontamination: rerun when FinGram labels and scan targets lock"
+    },
+    "data/v2/rq3b_corpus_meta.json": {
+      "bytes": 1281,
+      "sha256": "ed3300ca924b90b2bb7a3342f9343f427b22a973182888245fd00582165537c7",
+      "stage": "g1"
+    },
+    "data/v2/scan_app_vi.jsonl": {
+      "bytes": 38274,
+      "sha256": "829a7b1e892eadb36a39162027d89bfb5761816d6a38a5a7a4b9ca97ade6967c",
+      "stage": "scan app targets: before 2026-12-15 14:00"
+    },
+    "data/v2/scan_crops.jsonl": {
+      "bytes": 818505,
+      "sha256": "b775177ccefffcfc975d99976c879eab8943dc463a6c4405cfe75ce605b90a0d",
+      "stage": "g1"
+    },
+    "data/v2/scan_eval_en.jsonl": {
+      "bytes": 55099,
+      "sha256": "0b8403bf7ca0af4e15adf9af0fd89c517dbdd50ecce575d9a78b38a02a142b98",
+      "stage": "scan targets: before 2026-12-15 14:00"
+    },
+    "data/v2/scan_eval_vi.jsonl": {
+      "bytes": 88145,
+      "sha256": "30e33004a7d60337b2d6e41c64ab27f5faabf8edabac894d5a312a88aaba822b",
+      "stage": "scan targets: before 2026-12-15 14:00"
+    },
+    "data/v2/scan_labels_meta.json": {
+      "bytes": 5771,
+      "sha256": "9b2d092795a98371d7f4144f37471a324a6a9237faaa4c43f996ae007791a28f",
+      "stage": "scan targets: before 2026-12-15 14:00"
+    },
+    "data/v2/scan_meta.json": {
+      "bytes": 15529,
+      "sha256": "e0babe8e84a6c9bffc4c697e41c99de458b7a4e5ef81725f802d76e6cbb6aa81",
+      "stage": "g1"
+    },
+    "data/v2/scan_pages.jsonl": {
+      "bytes": 177077,
+      "sha256": "3a41899087a19ffcf50d312506124d87a61ac9e24be262cb30bc7236f9e071a8",
+      "stage": "g1"
+    },
+    "data/v2/sidecars_meta.json": {
+      "bytes": 2173,
+      "sha256": "fa540f167c43d6cfc656a85f854cb61e11d8fa4b787735b3cf73d79aecbbae6e",
+      "stage": "g1"
+    },
+    "data/v2/sources_scan.csv": {
+      "bytes": 9053,
+      "sha256": "618333c292e6668852fcc3374f53222b27a1c4814c1f9cce0ae36dfeb55b5059",
+      "stage": "g1"
+    },
+    "data/v2/sources_testB.csv": {
+      "bytes": 6132,
+      "sha256": "a426041a747e192c06297326c50d738362599bd1b614dff73e9ec39bf33ec50a",
+      "stage": "g1"
+    },
+    "data/v2/sources_testB_pool.csv": {
+      "bytes": 9938,
+      "sha256": "6ccc2977895b7ff6a03f663d58c7f66fca1341dce008d020c22db6f150a0ac8a",
+      "stage": "g1"
+    },
+    "data/v2/sources_train.csv": {
+      "bytes": 20265,
+      "sha256": "21edb349543fb3340eb51d1cd82617e3221f17fa340ded0f1778d6ba1cf54ebb",
+      "stage": "g1"
+    },
+    "data/v2/sources_val.csv": {
+      "bytes": 3203,
+      "sha256": "f08cf7c3409c09965b615f87090bdb1e7d50670a9e065889ded9ab1482f13883",
+      "stage": "g1"
+    },
+    "data/v2/sources_valtrain.csv": {
+      "bytes": 3241,
+      "sha256": "a997eb2fcb774c9f03efe2658c5df0382eea47eaa7370eb90fe72be779e9fbee",
+      "stage": "g1"
+    },
+    "data/v2/spotcheck/fingram_dev.csv": {
+      "bytes": 4817,
+      "sha256": "b59963a1d6c45d9175a2b4bbde8e34f396882aa2225aae0be6e56a6c0c3205b2",
+      "stage": "fingram spot-check: filled by the team"
+    },
+    "data/v2/spotcheck/fingram_test.csv": {
+      "bytes": 12794,
+      "sha256": "e6468f48ea8583cef3ec656bbd0b741c982e1f55a469538d7f5e028e5c3fc95b",
+      "stage": "fingram spot-check: filled by the team"
+    },
+    "data/v2/spotcheck/qa_trainval.csv": {
+      "bytes": 1506,
+      "sha256": "41aaf6ea2740a532143a15769f4a00362548104af93a414fc14d2f2c111ad22b",
+      "stage": "QA spot-check: filled by the team"
+    },
+    "data/v2/spotcheck/scan_app.csv": {
+      "bytes": 1895,
+      "sha256": "a1517c3e5b9ed74d2e983787964d126d760a8bf935423293a853be3aab0c911c",
+      "stage": "scan spot-check: filled by the team"
+    },
+    "data/v2/spotcheck/scan_eval.csv": {
+      "bytes": 6835,
+      "sha256": "e2a0bd99c3248de0a5c07330debaedaa43417ea7b5549c90850e2cd3f46cce7c",
+      "stage": "scan spot-check: filled by the team"
+    },
+    "data/v2/test_context.jsonl": {
+      "bytes": 1830385,
+      "sha256": "0efa89c162ba83f889051ac12eab2d80b2b2f9f8e118025e532c4eaf91fc0b0d",
+      "stage": "g1"
+    },
+    "data/v2/test_context_targets.jsonl": {
+      "bytes": 706482,
+      "sha256": "4a56b0f420da4b3746d0bf815fffa72fc5978f283732f47d00b19da2c6d5a6cb",
+      "stage": "g1"
+    },
+    "data/v2/testB_build_meta.json": {
+      "bytes": 16428,
+      "sha256": "7fbd29b772b3cbb89b0acbfeee1c726e52a73ac88d3204c542d28355f451db5d",
+      "stage": "g1"
+    },
+    "data/v2/testB_context.jsonl": {
+      "bytes": 1289690,
+      "sha256": "9508ffb3258f71302a3d2ebfcd4356a39398cd3a580d174c37acc99a3f14b78f",
+      "stage": "g1"
+    },
+    "data/v2/testB_context_targets.jsonl": {
+      "bytes": 505864,
+      "sha256": "2e36326432641ad15d2d7ffa379fcf38691f996ee80c5c46086f4bfcaa7a83ae",
+      "stage": "g1"
+    },
+    "data/v2/testB_draw.json": {
+      "bytes": 3649,
+      "sha256": "bce3e1e5df0b04b26bf8a2e79117133e0680d050c3c38411dfa6b3c3e33b0d62",
+      "stage": "g1"
+    },
+    "data/v2/testB_en.jsonl": {
+      "bytes": 179242,
+      "sha256": "740beb3515338e78213c673aba176d2414127de00b42c20926c7a539ce9556a9",
+      "stage": "g1"
+    },
+    "data/v2/testB_line_manifest.jsonl": {
+      "bytes": 792090,
+      "sha256": "d0dbbae6d5c3cb8b2be47694e31ce5b353e5bddd5b4038bc7fbfaa195017d964",
+      "stage": "g1"
+    },
+    "data/v2/testB_sidecars_meta.json": {
+      "bytes": 2228,
+      "sha256": "18d649b3fa510a9dea59920b9a94f5eaa9be9f84086a44004efd6ee857c08569",
+      "stage": "g1"
+    },
+    "data/v2/testB_stats.json": {
+      "bytes": 9553,
+      "sha256": "8c8fce125abdf83e7e7ab4f8f643dc17a323678367b7ddb9111dc3b1c7d46a68",
+      "stage": "g1"
+    },
+    "data/v2/testB_vi.jsonl": {
+      "bytes": 651252,
+      "sha256": "e1fb09ec673833c8db7bcdf8cb3945b0dbe363436fcb1e4fe3aa881cb293e630",
+      "stage": "g1"
+    },
+    "data/v2/train_base_summary.json": {
+      "bytes": 105246,
+      "sha256": "6a3d685b8b64c293f239790a825c0e8b6aa64eb14ecb614ddc0bfb0a1d9ebddb",
+      "stage": "g1"
+    },
+    "data/v2/train_ocr_mix_en.jsonl": {
+      "bytes": 42640655,
+      "sha256": "cea630cc9270ceb050d28854afcdbe8be74922ce47abeb534f2dbfbdd057b3f6",
+      "stage": "g1"
+    },
+    "data/v2/train_ocr_mix_vi.jsonl": {
+      "bytes": 43237839,
+      "sha256": "e0d9fd55eb325527e9efa887c6d86463f79bc7cc7bb8424fc578f313f4f16fbb",
+      "stage": "g1"
+    },
+    "data/v2/val_build_meta.json": {
+      "bytes": 9984,
+      "sha256": "a6a7c5cca78e44a864f4a40c605c310ec7f767dafb71b23afc97dadb61c18808",
+      "stage": "g1"
+    },
+    "data/v2/val_context.jsonl": {
+      "bytes": 746450,
+      "sha256": "ce25b13c5c6efb8c9e1923de807f470ec6abd1c90d1420f2f9e384f522858490",
+      "stage": "g1"
+    },
+    "data/v2/val_context_targets.jsonl": {
+      "bytes": 285812,
+      "sha256": "97adbef0aef1e335c7842117dcf37251fd3118d648eca2975badf1965aa5e2b6",
+      "stage": "g1"
+    },
+    "data/v2/val_en.jsonl": {
+      "bytes": 143629,
+      "sha256": "643de7aa87a61768b69122855cefc9f3c51eff8e1b701562a59a79c78e0cde55",
+      "stage": "g1"
+    },
+    "data/v2/val_line_manifest.jsonl": {
+      "bytes": 464356,
+      "sha256": "58a44dd70af260ecaede031956383af323327a9d2751034586f925e616faaee2",
+      "stage": "g1"
+    },
+    "data/v2/val_sidecars_meta.json": {
+      "bytes": 2208,
+      "sha256": "635aa473be98c560d8cc2c9936ccdb087cdc26a6f845fe7ac03be2abb603ec39",
+      "stage": "g1"
+    },
+    "data/v2/val_stats.json": {
+      "bytes": 7200,
+      "sha256": "991830ad89d293cd681abe239840bb8e13602a3f871c9a1739a1ef78a6ace10d",
+      "stage": "g1"
+    },
+    "data/v2/val_vi.jsonl": {
+      "bytes": 327092,
+      "sha256": "08e2a9be1781381e4b01a8103a80c5c5ac3cb298ed0847f6f4cf2cc293b5f2cf",
+      "stage": "g1"
+    },
+    "data/v2/valtrain_ocr_mix_en.jsonl": {
+      "bytes": 6754323,
+      "sha256": "b3604e4e534e662bdbc306437d9df8bd0fe3d27a2804ea3908942ad1e28558d4",
+      "stage": "g1"
+    },
+    "data/v2/valtrain_ocr_mix_vi.jsonl": {
+      "bytes": 7782226,
+      "sha256": "131668a0bcc34097d19d3f7deeb6bcbfee2336a5a63c3c68547f15d7abc7b26d",
+      "stage": "g1"
+    }
+  },
+  "ignored_files": {
+    "data/v2/dev_ocr_features.jsonl": {
+      "bytes": 205451,
+      "sha256": "32f286c7e9b243baa5bcfba9ca27a7d960ee14c5cf042397da4295111f11d6c9"
+    },
+    "data/v2/scan_ocr_features.jsonl": {
+      "bytes": 628997,
+      "sha256": "b14b36bf833e409b093ee1782814aa12eda7274db9b11211319ad119669bbc99"
+    },
+    "data/v2/test_ocr_features.jsonl": {
+      "bytes": 3075851,
+      "sha256": "c4c0b0ba5482d9cf7cc61beb98bc383cc0fc41f9636d8ddaadb0cf5e19a1a87f"
+    },
+    "data/v2/testB_ocr_features.jsonl": {
+      "bytes": 2243554,
+      "sha256": "2d8b15388d7bab029a6daabe9d41fc98946351c9bd52ea953a02b772adb7cf3c"
+    },
+    "data/v2/val_ocr_features.jsonl": {
+      "bytes": 1246044,
+      "sha256": "49688ec3ab3be4bc9cb2595273611f5cbb729c9b1d3138e778727a8a1eee776f"
+    }
+  },
+  "large_artefacts": {
+    "pairs": {
+      "dir": "FIN_OCRFIX_DATA/v2/pairs",
+      "pattern": "*.jsonl",
+      "files": 114,
+      "bytes": 493616147,
+      "digest": "3872e53a8de4d1913ff6ab26442841aecb48da3d47b6b7a1d6e4ccd94eeb6aef",
+      "sha256": {
+        "BMI_2024_BCTN_EN.analysis.jsonl": "b01896028a4bff064cd4cdd0e93a346565604f221567d59bae249c766ec2dc8f",
+        "BMI_2024_BCTN_EN.jsonl": "fa11a5bf978a68e20b3acbd875ce1bf5df2d60b069bd194deaaedf6ee9d0cf7c",
+        "BMI_2024_BCTN_VI.analysis.jsonl": "5421336b4fdedd0f0552e50db1888bd8c48448c3f598d0d154b2a64c164f8de3",
+        "BMI_2024_BCTN_VI.jsonl": "355df8950324bd406e02cba4074df7d02fc2cc95a1eabd3d9242945ea7a1997d",
+        "BMP_2024_BCTN_EN.analysis.jsonl": "1afb105649389b6e4bb6dc8f0663fd49fd7bd6ed9feaf5b9920de385cc545fa6",
+        "BMP_2024_BCTN_EN.jsonl": "996f6e22ea0f1ff754d0a80dc5e936ee9628bd08395f127a6e298f0e666622af",
+        "BMP_2024_BCTN_VI.analysis.jsonl": "e833a63b2443eac88d7c045af8cfaac99225fd7f09c7c33ab7ec7a1d27005f63",
+        "BMP_2024_BCTN_VI.jsonl": "eb1156d470020c12b3c460d62eba798f7ea8cae312ad5ba0ee8b4639719df982",
+        "BVH_2024_BCTN_EN.analysis.jsonl": "5317a8ef47f1779221d49d283781941136b092f5b73852c10c704d066cc3bb11",
+        "BVH_2024_BCTN_EN.jsonl": "940712edb418ef90eed32d0e606ed7ef7c0d8b9950f737fdeb0256437e4ffd69",
+        "BVH_2024_BCTN_VI.analysis.jsonl": "f83d61a4ad8a3c923cdf429690fd12c8df0adec15e516669214de2091439b61d",
+        "BVH_2024_BCTN_VI.jsonl": "1587ca123aa815d263b84aec167398831a237fdf9063cc0a50c464cc30e65270",
+        "CTG_2024_BCTN_EN.analysis.jsonl": "8553766eebafd4175fd5e2a9bde799aad3343402f4df1fc07f62caa888d8bc60",
+        "CTG_2024_BCTN_EN.jsonl": "c6363809901cd5f86e7c11cc0fd4bf7b0587f86942cdfee19b3a323e00bd4bfc",
+        "CTG_2024_BCTN_VI.analysis.jsonl": "62d700a758d4600a5f3832edc21c4127eb450c9c135dd70cec80d840baa56352",
+        "CTG_2024_BCTN_VI.jsonl": "7eda6f6e91080abfc9b0ef42ca8e2a9f4e657413f5b32de8b8865efba1838a7c",
+        "DBD_2024_BCTN_EN.analysis.jsonl": "a025d0752e1a792c09fabe4f700f1dc32f0c2b849ed159861d14ba162afa9bdf",
+        "DBD_2024_BCTN_EN.jsonl": "002c2f890b887a69edd5cfc7dcc150c76f8e87ee685f4e2e588004c4de1571cb",
+        "DBD_2024_BCTN_VI.analysis.jsonl": "b627ec73860cbf8bf692fa4ccdd546e3111a24975c0bebbc5619b4befb244bcd",
+        "DBD_2024_BCTN_VI.jsonl": "f676a8f56f0becb3fc5c0e10f73a2efffe0a88b30ce9b15305bfecfd8aa440a1",
+        "GEX_2024_BCTN_EN.analysis.jsonl": "ee1bb677c9a297fbf1197c48da3984a3cef9afddfc3bfd299143ef6368e19205",
+        "GEX_2024_BCTN_EN.jsonl": "21d1e496ebfb0e06080e508c3d4384c3d9f45a25e52fab93c9d74fa64fce950e",
+        "GEX_2024_BCTN_VI.analysis.jsonl": "12a065d4eea089927d84ec965964eebe833c15b40e19fd92a6e32752e57c8e7f",
+        "GEX_2024_BCTN_VI.jsonl": "1d54722204886b49cf8fe47de1f4b728e9885d3fce212ddf6eea654c852653dc",
+        "HAH_2024_BCTN_EN.analysis.jsonl": "ca007850107c51583a45c824cd5f21125b3d318f38a891501c221643e27db462",
+        "HAH_2024_BCTN_EN.jsonl": "93a12f4e6a7bb9411f25eeced6371e6efbcb3c391dbee7199df1d3eb234247aa",
+        "HAH_2024_BCTN_VI.analysis.jsonl": "2dce31305e7a516884386b9c0c1dd764da31806b5d960e085ac4c47c2c19cf5e",
+        "HAH_2024_BCTN_VI.jsonl": "28d4f4253bee8a70704bed7a2f79780223bb039e9bd93d9a16f9ad15bb897fb1",
+        "HCM_2024_BCTN_EN.analysis.jsonl": "389bf070394a5da6b055967689c4c9b321a225305e059e718682a4fb9d7926cf",
+        "HCM_2024_BCTN_EN.jsonl": "da3c6bd36f6ae7cd441743c643e2402ce2037e9a518e7153777f9ed80b0e0147",
+        "HCM_2024_BCTN_VI.analysis.jsonl": "c82fab96edee9678eeb4677ec2e72ed794d8427d061c93a73ca9e40dc418f376",
+        "HCM_2024_BCTN_VI.jsonl": "5ad7fcea8d4c17953b1a105cfd2c53669b9aefc522eca9dfb8ab5200caddfeda",
+        "HDB_2024_BCTN_EN_FSNOTES.analysis.jsonl": "7897982c2b3a1a0d38e6f82bbb81f2611e259be40c34199066b122115d73d813",
+        "HDB_2024_BCTN_EN_FSNOTES.jsonl": "3343e53916308534ee9a76b24e63416babdfc0c5b514ad37e864e2c041df2cb5",
+        "HDB_2024_BCTN_EN_MAIN.analysis.jsonl": "b5c4b2f3191579498d50ffd8614e96669f95b4ca4e81dc3eb165486a94139c94",
+        "HDB_2024_BCTN_EN_MAIN.jsonl": "259b832b5e81a72d993640304bb8d48e3cea168ba92e4e1d3e670bf3a8710d6c",
+        "HDB_2024_BCTN_VI_FSNOTES.analysis.jsonl": "c88c0c50d30fa97cf764c072866430a5c385aa08f3230ee87d5ec5dbb55748ce",
+        "HDB_2024_BCTN_VI_FSNOTES.jsonl": "c383cb69f1d4205a6a01623240df2874d0f388860fb5ad19dc06cdafef801921",
+        "HDB_2024_BCTN_VI_MAIN.analysis.jsonl": "fe40a681ff7f3d1fa04b55f3cccc9ce84312774188434ce0eb3ef4a50eefe5db",
+        "HDB_2024_BCTN_VI_MAIN.jsonl": "8aa66214678eeb5397680c7ddf6138ccc053d1bd1ed544448875c5480f75ca8d",
+        "KDC_2024_BCTN_EN.analysis.jsonl": "c913b29859f65fbc7f592c77aa70f8265e573f01cc6b73a466f269491662000f",
+        "KDC_2024_BCTN_EN.jsonl": "d7675c79cb8458092dae9afdf20a8ebc67768d6801f0cf891197c01204af6cd6",
+        "KDC_2024_BCTN_VI.analysis.jsonl": "013572b8637f89820cbea49fabb1f55adb40554dff68f0db32170245ca8e72ac",
+        "KDC_2024_BCTN_VI.jsonl": "748c46d4e3c54c4904f5cd16e0ac690d5d499cbafc41694292587b395f74911f",
+        "MBB_2024_BCTN_EN.analysis.jsonl": "dab3d3f0e1455c873a06f111527c41b27a7ba3fa21ee14f8e8035163c79549aa",
+        "MBB_2024_BCTN_EN.jsonl": "ce19b1dbaac1b1c9b93c8de5d15709fa7dd28901bbada287b09cab1af1b995dd",
+        "MBB_2024_BCTN_VI.analysis.jsonl": "9dd9df2e7c53ea20badfe8644b33d2598b49fad2a6a0d6b3c901965af64d4b86",
+        "MBB_2024_BCTN_VI.jsonl": "0f39b0209c4d422991e8796217997ea3a45e155c959f84ba68d809d9a523177f",
+        "MSB_2024_BCTN_EN.analysis.jsonl": "887acf1146f3849f74e65e5b8a7d7cc951098bac598f61b0535fc32f50a9507b",
+        "MSB_2024_BCTN_EN.jsonl": "d18cba9ecf88c145f4771e27d44e1ff83602b63b233c06c9dee0b6b8aa4239fd",
+        "MSB_2024_BCTN_VI.analysis.jsonl": "8213c070dd4e2895d93749f0fe72a97d909fb3dded96a6b8df61bf1d29a08f36",
+        "MSB_2024_BCTN_VI.jsonl": "2da35ed87e41aeb085a5a925b5bfdfaf6542c12028a33a14bf672d3328a9fcbe",
+        "MSN_2024_BCTN_EN.analysis.jsonl": "0d20a8ccc3d035bf8acf3f5db8a85f57295ad0da53477db7685b7d31a6279913",
+        "MSN_2024_BCTN_EN.jsonl": "5149989e49841997956c0b201d66723f87642e978411013355778ccf3a6fb63b",
+        "MSN_2024_BCTN_VI.analysis.jsonl": "95cb164c0e57259b0b002c3e223b74ac92ea4ea156f1f80d255553053facd6e9",
+        "MSN_2024_BCTN_VI.jsonl": "b0f53ee96964a7d3b9bc39d718b5d7cb4e54659359337da96d073f4a95f5f7c8",
+        "NLG_2023_BCTN_EN.analysis.jsonl": "78577fa96df49fc00e121a86c16ab745376ee20284724b5fee1484ffe5609a5d",
+        "NLG_2023_BCTN_EN.jsonl": "305ab367aa2d5d40b5a3e85e8ddd6863f5985ed89fc5e92827ae6fc8bc58732e",
+        "NLG_2023_BCTN_VI.analysis.jsonl": "714f6debed7791de6db6a8a6b9313d4222104cdd122360f22911d638173e3840",
+        "NLG_2023_BCTN_VI.jsonl": "2fe4b245cb27b2c7e2abc6a648095eb1efa713552b63127b1d82e15a565d71c7",
+        "PET_2024_BCTN_EN.analysis.jsonl": "55f7b42e55086e6b98aa1e1c65829c5ed329c03ae9afc1c14786d3f58658ea2a",
+        "PET_2024_BCTN_EN.jsonl": "7f5193d84d347f2ab30c172131381497c4c2eac218a9f52f97bf717ce43ee6fd",
+        "PET_2024_BCTN_VI.analysis.jsonl": "a38217fd0f25f0a2307bfba6c3716c3d26ba0f3db5d91c9cdf5bbfaff83ff957",
+        "PET_2024_BCTN_VI.jsonl": "2fbcfc8db4feca2b1469c3b3bcd22e8359559ec8819e0cae853a53fac82bf1dd",
+        "POW_2024_BCTN_EN.analysis.jsonl": "c83faf4545514762201aa4c9b7655a7b36f75afcd4531be1a837c319ae289b85",
+        "POW_2024_BCTN_EN.jsonl": "8c96561789d1721df2f2045ecc28da80ad068bdcf4e32cbf02f2555988ac3f2f",
+        "POW_2024_BCTN_VI.analysis.jsonl": "57f73ca4c9bd52e8967677176090ece8c42c812149a0c749978c803fc987a70f",
+        "POW_2024_BCTN_VI.jsonl": "2b83936bfca9c474dec0a306e1c2b60461486ddfe7bdb0f568daefa3a08317b3",
+        "PVI_2024_BCTN_EN.analysis.jsonl": "31c2667f26d1e6ab908e757849b2a838ee0f5b5531002acdab98884756156a96",
+        "PVI_2024_BCTN_EN.jsonl": "87c8759594fb5d6b19a2ec342b74fc15df0e577ab4511e4a77e08b69fb57a5e3",
+        "PVI_2024_BCTN_VI.analysis.jsonl": "1111cf9037fc522cf27a9a3c992734d5421e46b24a91c877b202b5cffe2b009f",
+        "PVI_2024_BCTN_VI.jsonl": "f894dd886fd791ac68561dd02f3e7647ff2a06f798e65bc4d89f2c2cacf2226a",
+        "PVS_2024_BCTN_EN.analysis.jsonl": "bdd1274e855c59fd9c12f5fe8f5b1e6c8ee3eb78a6f4cf29ea3f495a038a3501",
+        "PVS_2024_BCTN_EN.jsonl": "897b172d76acb4528d64d2102baebd6be1fa146e53d5860755f239126d566d9f",
+        "PVS_2024_BCTN_VI.analysis.jsonl": "d4ad09a9b12af79087fab373cc0e8a6886ecaea9e07213bf5537e3bcf4cb8876",
+        "PVS_2024_BCTN_VI.jsonl": "c9d8100e911db59a1eec8290915277d2e392b2ea2beb8d6eeddb98bde8da72a0",
+        "SHB_2024_BCTN_EN.analysis.jsonl": "ea73b56a7549bf21679c95e2d1169a15a1d029929c3c83fc1b11415ee4bf2749",
+        "SHB_2024_BCTN_EN.jsonl": "56502ae028a6b0d32a3a3f50ce8222c5349404ef11e0fb60cdbaff8dd910b882",
+        "SHB_2024_BCTN_VI.analysis.jsonl": "c5cb150b0bf034d787a48f1d92bbdbca21898a280f8101fb607adf9864e5d29d",
+        "SHB_2024_BCTN_VI.jsonl": "e12ee25e0f814826eb8dce8de1b89b9ceee2da19b5d66ecf95e51cd8f61741c3",
+        "STB_2024_BCTN_EN.analysis.jsonl": "c7f23e25b7049eafd897fd6fccfcffc89f76a8ca4039f3994ca9675fdc9b1794",
+        "STB_2024_BCTN_EN.jsonl": "d79f2bb218b849d4a5c93909efbb9c5c6778a3362aa56829a203c3061de0cf38",
+        "STB_2024_BCTN_VI.analysis.jsonl": "0c2214a9d9747f7a7bf7f65c786e6bd235eb1cf9f839309186f3c66272dbd28c",
+        "STB_2024_BCTN_VI.jsonl": "e6ff933535a18d51fc0eb0e631d281b1bdf74a1f1837d068d3262ef5285cf9ed",
+        "STG_2024_BCTN_EN.analysis.jsonl": "71f8ab3567a553acc5c0139c52a44141c3bcae22b39baf9ef476dedfab43f03e",
+        "STG_2024_BCTN_EN.jsonl": "6b0962342178d5add106678e92449ea750d95a6af02f5aab5ddf6907e27aa53c",
+        "STG_2024_BCTN_VI.analysis.jsonl": "980cd229c01a204dd6238b941ee3b3c99154d34b06ce6675b02214ad2de0b25e",
+        "STG_2024_BCTN_VI.jsonl": "c1c177d9c0dde6627e224d784b9fa9ab0e5fcb84931637b1cbfccff1794ee5e8",
+        "STK_2024_BCTN_EN.analysis.jsonl": "6716f33d0d0624f000866b21a45990e31c38646686b576bda9d6b0e3abfd8e91",
+        "STK_2024_BCTN_EN.jsonl": "b3ecddac489ab0efcb3fb2bde9b47f430caa368d9efc34006f0b5a387aa0e528",
+        "STK_2024_BCTN_VI.analysis.jsonl": "5cd9175462decc4916e02a069bda888d75d4a69bb178627ad3038ab5a526d1c4",
+        "STK_2024_BCTN_VI.jsonl": "a75e686c4d97ebb5733924d8e03d49449df51ed4fb29fa4615799b7c01a9f102",
+        "TCB_2024_BCTN_EN.analysis.jsonl": "709ca672ca6887b3f4489d17a7ea6c19d46aa2e94c08c427646adf03a8b7a67c",
+        "TCB_2024_BCTN_EN.jsonl": "62a7241ea9f4ad481f22d39e24b9f3de221d665810336367baa81b061f1d198c",
+        "TCB_2024_BCTN_VI.analysis.jsonl": "5b1137a9ace7ad8cf0c667bf940565318967944723bb5da87bb9c87018403ac9",
+        "TCB_2024_BCTN_VI.jsonl": "f6426307c1c3155e039de1a2248df50e333141206c48507486d9eafa59ebddf0",
+        "VHM_2024_BCTN_EN.analysis.jsonl": "d330c192cb5071a3f08014b78487b3fc27ea77b993055319de4e47e9b2e12023",
+        "VHM_2024_BCTN_EN.jsonl": "6416c645d8a217fd340fbda5631eff6b6639345eb81c883c409163e762e5efcc",
+        "VHM_2024_BCTN_VI.analysis.jsonl": "89f24312f29ebb61f0e9976ef3ad767661e095a9a77e329150d40b3a5d1e1b47",
+        "VHM_2024_BCTN_VI.jsonl": "9844607024f606a7fed16ada2f1de98f4095b8b3f92314a0c340e69757847f18",
+        "VJC_2024_BCTN_EN.analysis.jsonl": "f3860ab79fd286df27fc8ef61ff2ef810bcfe9e68aa45235ffbda37e313d6090",
+        "VJC_2024_BCTN_EN.jsonl": "bce6d12aaaafc34f67f767d43fafd7123b3f6b571e3d9c21a57395f0f2766436",
+        "VNM_2024_BCTN_EN.analysis.jsonl": "dcae17ab13af857fcc9dd6f2ec794dd08e9747973fd3eb1ef68b1c305f199412",
+        "VNM_2024_BCTN_EN.jsonl": "bb278daadec37682ad4d1d7e1b190764a614baec1c5bf3fde26fc7c87bfa3c99",
+        "VNM_2024_BCTN_VI.analysis.jsonl": "4d2976c985f5914755dc479a8690587c438e73d8fe9b45357ad0d3434efaf514",
+        "VNM_2024_BCTN_VI.jsonl": "91e3a85fc6fedc486fc6779fe48677908304aaf6efb15345079350c6bd21711b",
+        "VPB_2024_BCTN_EN.analysis.jsonl": "88cec75af4c03c7ae20d870de676d348fc38ae4b9cbcf101f2b6818a5dbc353c",
+        "VPB_2024_BCTN_EN.jsonl": "1493c6f74f164d69bf60dcf7773bb9a8c505cac6d5c6b64677ac585d3d1f8208",
+        "VPB_2024_BCTN_VI.analysis.jsonl": "35c42fa3249c4ba24a824f55dde16f3194af901895fbd521ebce07aa48cfceb6",
+        "VPB_2024_BCTN_VI.jsonl": "dc5942334eabcc777c3148820cfb7cd76b744011ba62086363ba87cbd4df7068",
+        "VRE_2024_BCTN_EN.analysis.jsonl": "29e9a1749823fb367f7eff8fe8c9a11e4775d04c0c561c0ad2500f00cf52a959",
+        "VRE_2024_BCTN_EN.jsonl": "d30ac493ba3e8881570798308ae7a334984a5d7d67011615bc0eb28e1b18146f",
+        "VRE_2024_BCTN_VI.analysis.jsonl": "9fbbc023dadf08313d07ae73f492631cdcb8421532a4c04546c0a4df08cf7cf1",
+        "VRE_2024_BCTN_VI.jsonl": "a71fb9f2a7195f2bf0472ccd1a9c9f2abc20a680e2cc189c4668615ac2b6059b"
+      }
+    },
+    "base_decontam": {
+      "dir": "FIN_OCRFIX_DATA/v2/base_decontam",
+      "pattern": "*.lines.jsonl",
+      "files": 57,
+      "bytes": 152600358,
+      "digest": "88b425745e4d8443b482131cd9a7563af7bf346277f071c91bf1e4638476b7ed",
+      "sha256": {
+        "BMI_2024_BCTN_EN.lines.jsonl": "d558ee65f775411255f1fa9941118d794c732651fd1dc443fa7f1d18560c816e",
+        "BMI_2024_BCTN_VI.lines.jsonl": "fb1abb76aca7d0b590f52d69ad110184c939b9685a099a6c81af418a54af9197",
+        "BMP_2024_BCTN_EN.lines.jsonl": "2a5cf75fdc9bedc88474f2e17532f75ffce02220074dcd0c46e190b2fd88eda8",
+        "BMP_2024_BCTN_VI.lines.jsonl": "6cecda713413646f93d520c1a8fbc03350149b4cb9352adc75c3323c7586c6ce",
+        "BVH_2024_BCTN_EN.lines.jsonl": "951d077fa94683c7bd4d0c198c4eeaff563d053b5a2eb4723b338b515e4aa5fe",
+        "BVH_2024_BCTN_VI.lines.jsonl": "cee31e05a5caedeb128501dcca73737f896946ca8b8d1ce2b54f88ac3ea3fcc1",
+        "CTG_2024_BCTN_EN.lines.jsonl": "38ad63a07d9aab4b02b3e612b1e5f6996e51996fe01f550ccfb1e826b034543c",
+        "CTG_2024_BCTN_VI.lines.jsonl": "fed799d95b28077c1eed2693ec5ab7cc75382e702f958dc4bea72d74361de13d",
+        "DBD_2024_BCTN_EN.lines.jsonl": "6a9ad960a50b6c8e80af76689c702758841b1d1466b60526902cacc64aaef370",
+        "DBD_2024_BCTN_VI.lines.jsonl": "711b5255f91ef4605443c4b27fe0d6d41b03c56587ffbeea99e4d76c84dce0ff",
+        "GEX_2024_BCTN_EN.lines.jsonl": "5b3a2beb4b12f71ef563b38e89d61bd1ea396718f4b5df98a7b8a715fae525a7",
+        "GEX_2024_BCTN_VI.lines.jsonl": "30bf0a49e5f2479fec9b4a4c7a99368d0fb38e400cdb9820794217c362e6062e",
+        "HAH_2024_BCTN_EN.lines.jsonl": "8af3717d2de9e33c4c05c9fc50bfcf782816344fb10f78d2f3f9b2192e884e63",
+        "HAH_2024_BCTN_VI.lines.jsonl": "e4e89b913dea2b4840248d075e361674ff678e18f3da2932ff10fa610a98cf12",
+        "HCM_2024_BCTN_EN.lines.jsonl": "9f7cf9b60ab74e07fff0f54873cb39538f7520fbaa3654741cc80ef7b42da29e",
+        "HCM_2024_BCTN_VI.lines.jsonl": "95964768ef5499d79052dc5bac9f530de22b29c561fa4bb19ca38631a0ca8922",
+        "HDB_2024_BCTN_EN_FSNOTES.lines.jsonl": "9bcbdf1a83451da6ecb3c88c5e5881ede59d1633ef0820d8fc8e2d3e2c1f6e30",
+        "HDB_2024_BCTN_EN_MAIN.lines.jsonl": "8d3d284fa5b5fa56977d6c719a00f44a80f29820ff6fd3637b64202451152310",
+        "HDB_2024_BCTN_VI_FSNOTES.lines.jsonl": "dec0ab904b6505739b1ca4becc725558d8576f756d317747baa6c90529c825df",
+        "HDB_2024_BCTN_VI_MAIN.lines.jsonl": "17099c883d39aa5c1244609df03e7a1821733e60868195c629a9d726c7e97ba6",
+        "KDC_2024_BCTN_EN.lines.jsonl": "ae6c2fb4913a98cd2083a42d403294ff6c1b56b476327dc6738d6183b73a2a94",
+        "KDC_2024_BCTN_VI.lines.jsonl": "276f3c61b06d73fe561a14259d9eeb4d2dd8194e3f811ca1a67428254644325c",
+        "MBB_2024_BCTN_EN.lines.jsonl": "9b9e6eac6c70f6a577685d7e151c11831aa4400c7053fb357e4e5d3167763071",
+        "MBB_2024_BCTN_VI.lines.jsonl": "28a7d17a84401cd18c3a07bc2819ebcc58db51bf926300a648184efef354ea12",
+        "MSB_2024_BCTN_EN.lines.jsonl": "8b9608288d0a997254d6b945384020c79506747d4c40457fb3fdb5ff6ced8110",
+        "MSB_2024_BCTN_VI.lines.jsonl": "f80439688b0b0a8aaea32643a81d5cdbd63c0a63719023089e9127590ea9611b",
+        "MSN_2024_BCTN_EN.lines.jsonl": "9baf488b0be489cb31d408af5fd5f394f4da6e8ca646a09886fdf9ba822378a0",
+        "MSN_2024_BCTN_VI.lines.jsonl": "07c08f60056dcb7e2603a7b414bc751025e356744b7fa1a1172c408aaefa7739",
+        "NLG_2023_BCTN_EN.lines.jsonl": "ab1c2086d55d8d0f1818e27c3ca4013f32db662aa00992dd27554dde0b421eea",
+        "NLG_2023_BCTN_VI.lines.jsonl": "d1adc9a762983e3b7b450243a55b48e9c8b6ccb05060d27a0b31438b51002c2c",
+        "PET_2024_BCTN_EN.lines.jsonl": "d4236349ad38f6134e19b8221d7ddd2adb900c85c5e7582b701855d5532f4c95",
+        "PET_2024_BCTN_VI.lines.jsonl": "14e69c4010e1ed7e14fbe954fa8ffde17acd8074524c5d6f34fc6924484b1ab0",
+        "POW_2024_BCTN_EN.lines.jsonl": "cdf822e5919fdee7a3acec619ef9a2768b4c48aa22b0c7173df9501dfbe8a1cf",
+        "POW_2024_BCTN_VI.lines.jsonl": "40b9a6d48c55e52fa54eabe1e2f0e2285edaf1d058c0d7171d5ee90708f94c5a",
+        "PVI_2024_BCTN_EN.lines.jsonl": "b7e5cde25739c7ae5c422585e1c1216a287685e61716de6b77ef9a4623d8e3c3",
+        "PVI_2024_BCTN_VI.lines.jsonl": "5e6edef5083a1361791a1796cd9720e07bcbdaa7987ac6cf52e9cd125f716897",
+        "PVS_2024_BCTN_EN.lines.jsonl": "647d477f7dfb894c5516bb96dfc1d215fe076d17fb6e7cf48a64371534e77718",
+        "PVS_2024_BCTN_VI.lines.jsonl": "70e07217c5e70cb4aaa2ed9fffefd043c4215e0eaf69c3288b11dd981854292b",
+        "SHB_2024_BCTN_EN.lines.jsonl": "7f5c2bd7403ca6617e29f4630552653dee11d42832d487ff839e225ac8403b3d",
+        "SHB_2024_BCTN_VI.lines.jsonl": "fda3caefa10376f0ddce4939e28d5aa67f1d3190d21c1f175b3833523caae727",
+        "STB_2024_BCTN_EN.lines.jsonl": "7e16691f9b7145094ec4d97b62eb0a1763847e940f74775b38c2a40d94ece64c",
+        "STB_2024_BCTN_VI.lines.jsonl": "207086147e64ed3cd918f867625e8dcf0827e4fca2393ed584943edb1e2357e9",
+        "STG_2024_BCTN_EN.lines.jsonl": "c4f17a56e79f34a51183a6180d967ecd362276d8b06d26ab30df43be95a057d1",
+        "STG_2024_BCTN_VI.lines.jsonl": "bebe0be7369d3cfdcafb9203750a38455cc9a041dba490826bce0bde9f29f924",
+        "STK_2024_BCTN_EN.lines.jsonl": "2b5e9cad8f8b4b0555f62b415d4f50c8201ee9db73d7a536fa29d570f432b56c",
+        "STK_2024_BCTN_VI.lines.jsonl": "3216290ae5b66e4542774202a7788c17ccaccd90b9b331baf72c8779a23ce1e8",
+        "TCB_2024_BCTN_EN.lines.jsonl": "5f53b96e039e308925e889edeaeece423f5feaf2d79231b6d6cd1edd0270c9a0",
+        "TCB_2024_BCTN_VI.lines.jsonl": "046b3d8e2e0d5b49c01775fa3b353a872aaa6f0f0157859625e7d3456bbffd9d",
+        "VHM_2024_BCTN_EN.lines.jsonl": "01be6fa3419c8a908008027ffd70819915f197672c3a27250c4acc77ad1a1be2",
+        "VHM_2024_BCTN_VI.lines.jsonl": "6f455a7f435dde7fa77850295f0f0a0db35cefec7caf0e24e1c075d1fcca97f9",
+        "VJC_2024_BCTN_EN.lines.jsonl": "aa889a1f95caafedc617b68f0061e4604506713accc6cf7f6d98926d643808d7",
+        "VNM_2024_BCTN_EN.lines.jsonl": "00bec3529adb6a48f2270f97c4d00e84371a8a69e7501cdd8159fac595f0a428",
+        "VNM_2024_BCTN_VI.lines.jsonl": "c666904b7500761cf6d41d28eaf8c6bba9f8c03b120015279a04d9b2b6349f8e",
+        "VPB_2024_BCTN_EN.lines.jsonl": "b544e6ed717481d10ecf7441b3ded645437cb1e3e19be4d013ee1b04a467cace",
+        "VPB_2024_BCTN_VI.lines.jsonl": "7100d7e16698756cd0b8910670c55d9325650458a49f29528e310adac82a77da",
+        "VRE_2024_BCTN_EN.lines.jsonl": "01420494ea969dafe9714bc5635b97a80f7d0fc03da218a50617ee8105b7fec7",
+        "VRE_2024_BCTN_VI.lines.jsonl": "e42e6d9d58e05bb63ed7e288322e20a51fb86cb11309cee5dc1ecb22e8350a51"
+      }
+    },
+    "rq3b": {
+      "dir": "FIN_OCRFIX_DATA/v2/rq3b",
+      "pattern": "*.jsonl",
+      "files": 1,
+      "bytes": 18935013,
+      "digest": "2b3f56c2668bd0b967ce9d884fda4586b5a2d1ca4a77bb2340c475609467e71d",
+      "sha256": {
+        "rq3b_corpus_vi.jsonl": "f749013ab8e0f9620fe139707283d7009a212bc200054a2841e91ed33b6d9708"
+      }
+    },
+    "grammar": {
+      "dir": "FIN_OCRFIX_DATA/v2/grammar",
+      "pattern": "*.jsonl",
+      "files": 2,
+      "bytes": 58768915,
+      "digest": "2088f44efa4205e5e1d0c15fe802f7cf97300739d033096effe50fccf185bbd0",
+      "sha256": {
+        "grammar_train.jsonl": "5ab39ee993b085000872f22bbee430c78bd67738c94fc986af3c6562da10a68a",
+        "grammar_train_llm.jsonl": "f8b520a22f651ce287be7dc79616a59fc2a3913dec64b7ac3334c7fabecb3755"
+      }
+    },
+    "fingram_paragraphs": {
+      "dir": "FIN_OCRFIX_DATA/v2/fingram",
+      "pattern": "*",
+      "files": 3,
+      "bytes": 20983026,
+      "digest": "9fa2158fb235def754f465e1ec673ad5eb0a913aece4da444ab2551bc9cc229f",
+      "sha256": {
+        "paragraphs_dev.jsonl": "1a2844039f0d4aa4c3b8e9e26a1537263804c25a09ab5a3c68e89e421b20d751",
+        "paragraphs_meta.json": "04a025e34801ab4ab957c20b692ba62c6aa88b283aad3b648a71daf3dc4d91eb",
+        "paragraphs_test.jsonl": "bf108beb81e3089a68e54824ef144dcf7f804720e2d0b1e8fad4a4783c096835"
+      }
+    },
+    "scan_crops": {
+      "dir": "FIN_OCRFIX_DATA/v2/scan/crops",
+      "pattern": "*.png",
+      "files": 755,
+      "bytes": 27820179,
+      "digest": "91450559ab9c25f20be45c196a9e3b0e43acec3740feed981e5a1b48187490d0"
+    },
+    "build_val": {
+      "dir": "FIN_OCRFIX_DATA/v2/build_val",
+      "pattern": "*.json*",
+      "files": 7,
+      "bytes": 946176,
+      "digest": "c6e22e1ebf04b2fb9b9c396b1f2c2dcbe4f751115a634992a249c35afa1e48ee",
+      "sha256": {
+        "build_provenance.json": "f0dfa50ce39171d79fd61bc0f50037d8ab648c195a4582e6933c5da1619b5a49",
+        "dataset.meta.json": "a6a7c5cca78e44a864f4a40c605c310ec7f767dafb71b23afc97dadb61c18808",
+        "en_dev.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "en_test.jsonl": "643de7aa87a61768b69122855cefc9f3c51eff8e1b701562a59a79c78e0cde55",
+        "line_manifest.jsonl": "58a44dd70af260ecaede031956383af323327a9d2751034586f925e616faaee2",
+        "vi_dev.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "vi_test.jsonl": "08e2a9be1781381e4b01a8103a80c5c5ac3cb298ed0847f6f4cf2cc293b5f2cf"
+      }
+    },
+    "build_testB": {
+      "dir": "FIN_OCRFIX_DATA/v2/build_testB",
+      "pattern": "*.json*",
+      "files": 7,
+      "bytes": 1640133,
+      "digest": "692cb55b8fade1da0058642b088e8eacc52e3551365c92827042947479a00175",
+      "sha256": {
+        "build_provenance.json": "0d34243e4479ed297bf203a553fc9a427208e4e1790a350585ff38e09ee76e8c",
+        "dataset.meta.json": "7fbd29b772b3cbb89b0acbfeee1c726e52a73ac88d3204c542d28355f451db5d",
+        "en_dev.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "en_test.jsonl": "740beb3515338e78213c673aba176d2414127de00b42c20926c7a539ce9556a9",
+        "line_manifest.jsonl": "d0dbbae6d5c3cb8b2be47694e31ce5b353e5bddd5b4038bc7fbfaa195017d964",
+        "vi_dev.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "vi_test.jsonl": "e1fb09ec673833c8db7bcdf8cb3945b0dbe363436fcb1e4fe3aa881cb293e630"
+      }
+    }
+  },
+  "verification": {
+    "path": "data/v2/qa_verify.json",
+    "passed": false,
+    "checks": {
+      "splits": true,
+      "recipes": true,
+      "files": true,
+      "gate0_recheck": true,
+      "determinism_generate": true,
+      "determinism_ocr_mix": true,
+      "ligatures": true,
+      "decontam": false,
+      "grammar_units": true
+    }
+  }
+}

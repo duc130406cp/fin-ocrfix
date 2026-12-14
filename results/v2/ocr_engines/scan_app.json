@@ -1,0 +1,224 @@
+{
+  "set": "scan_app_vi",
+  "gold": "data/v2/scan_app_vi.jsonl",
+  "tesseract": "5.4.0.20240606",
+  "environment": {
+    "machine": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+    "gpu": "NVIDIA GeForce RTX 2060",
+    "vietocr_device": "cuda",
+    "rapidocr_device": "cpu",
+    "onnxruntime": "1.28.0",
+    "rapidocr": "3.10.1",
+    "torch": "2.6.0+cu124",
+    "seconds_per_page": {
+      "tesseract": {
+        "mean": 7.03808686326508,
+        "median": 7.2181700000001,
+        "pages": 49
+      },
+      "rapidocr": {
+        "mean": 2.937513524490024,
+        "median": 2.8239670999973896,
+        "pages": 49
+      },
+      "rapidocr+vietocr": {
+        "mean": 5.137457563265789,
+        "median": 5.06555080000544,
+        "pages": 49
+      }
+    }
+  },
+  "page": {
+    "tesseract": {
+      "n_lines": 80,
+      "cer": 0.06822852445540485,
+      "wer": 0.1460885956644675,
+      "exact_line_rate": 0.275,
+      "empty_lines": 0,
+      "der_fixed": 0.058823529411764705,
+      "syl_er": 0.06693711967545639,
+      "syl_n": 986,
+      "num_n": 66,
+      "num_acc": 0.8636363636363636,
+      "num_errors": 9,
+      "num_spurious": 7,
+      "num_tokens": 66,
+      "num_tokens_missed": 9,
+      "num_tokens_extra": 18,
+      "number_lines": {
+        "n_lines": 42,
+        "cer": 0.10604732690622261,
+        "num_n": 66,
+        "num_acc": 0.8636363636363636,
+        "num_errors": 9,
+        "num_tokens": 66,
+        "num_tokens_missed": 9,
+        "num_tokens_extra": 15
+      }
+    },
+    "rapidocr": {
+      "n_lines": 80,
+      "cer": 0.11241265926839293,
+      "wer": 0.49198868991517436,
+      "exact_line_rate": 0.0625,
+      "empty_lines": 0,
+      "der_fixed": 0.20588235294117646,
+      "syl_er": 0.5223123732251521,
+      "syl_n": 986,
+      "num_n": 66,
+      "num_acc": 0.9848484848484849,
+      "num_errors": 1,
+      "num_spurious": 1,
+      "num_tokens": 66,
+      "num_tokens_missed": 1,
+      "num_tokens_extra": 3,
+      "number_lines": {
+        "n_lines": 42,
+        "cer": 0.09947414548641542,
+        "num_n": 66,
+        "num_acc": 0.9848484848484849,
+        "num_errors": 1,
+        "num_tokens": 66,
+        "num_tokens_missed": 1,
+        "num_tokens_extra": 3
+      }
+    },
+    "rapidocr+vietocr": {
+      "n_lines": 80,
+      "cer": 0.013769009453349773,
+      "wer": 0.049010367577756835,
+      "exact_line_rate": 0.625,
+      "empty_lines": 0,
+      "der_fixed": 0.02535496957403651,
+      "syl_er": 0.02738336713995943,
+      "syl_n": 986,
+      "num_n": 66,
+      "num_acc": 0.9545454545454546,
+      "num_errors": 3,
+      "num_spurious": 0,
+      "num_tokens": 66,
+      "num_tokens_missed": 3,
+      "num_tokens_extra": 2,
+      "number_lines": {
+        "n_lines": 42,
+        "cer": 0.02147239263803681,
+        "num_n": 66,
+        "num_acc": 0.9545454545454546,
+        "num_errors": 3,
+        "num_tokens": 66,
+        "num_tokens_missed": 3,
+        "num_tokens_extra": 2
+      }
+    }
+  },
+  "crop": {
+    "tesseract": {
+      "n_lines": 80,
+      "cer": 0.030004110152075627,
+      "wer": 0.09707822808671066,
+      "exact_line_rate": 0.3125,
+      "empty_lines": 0,
+      "der_fixed": 0.058823529411764705,
+      "syl_er": 0.06490872210953347,
+      "syl_n": 986,
+      "num_n": 66,
+      "num_acc": 0.9242424242424242,
+      "num_errors": 5,
+      "num_spurious": 3,
+      "num_tokens": 66,
+      "num_tokens_missed": 5,
+      "num_tokens_extra": 6,
+      "number_lines": {
+        "n_lines": 42,
+        "cer": 0.03856266432953549,
+        "num_n": 66,
+        "num_acc": 0.9242424242424242,
+        "num_errors": 5,
+        "num_tokens": 66,
+        "num_tokens_missed": 5,
+        "num_tokens_extra": 5
+      }
+    },
+    "rapidocr": {
+      "n_lines": 80,
+      "cer": 0.13070283600493218,
+      "wer": 0.5240339302544769,
+      "exact_line_rate": 0.0125,
+      "empty_lines": 4,
+      "der_fixed": 0.21399594320486814,
+      "syl_er": 0.5385395537525355,
+      "syl_n": 986,
+      "num_n": 66,
+      "num_acc": 0.9242424242424242,
+      "num_errors": 5,
+      "num_spurious": 1,
+      "num_tokens": 66,
+      "num_tokens_missed": 5,
+      "num_tokens_extra": 5,
+      "number_lines": {
+        "n_lines": 42,
+        "cer": 0.12182296231375986,
+        "num_n": 66,
+        "num_acc": 0.9242424242424242,
+        "num_errors": 5,
+        "num_tokens": 66,
+        "num_tokens_missed": 5,
+        "num_tokens_extra": 4
+      }
+    },
+    "vietocr": {
+      "n_lines": 80,
+      "cer": 0.0896013152486642,
+      "wer": 0.11592836946277098,
+      "exact_line_rate": 0.3875,
+      "empty_lines": 0,
+      "der_fixed": 0.030425963488843813,
+      "syl_er": 0.06389452332657201,
+      "syl_n": 986,
+      "num_n": 66,
+      "num_acc": 0.6212121212121212,
+      "num_errors": 25,
+      "num_spurious": 2,
+      "num_tokens": 66,
+      "num_tokens_missed": 25,
+      "num_tokens_extra": 9,
+      "number_lines": {
+        "n_lines": 42,
+        "cer": 0.16608238387379493,
+        "num_n": 66,
+        "num_acc": 0.6212121212121212,
+        "num_errors": 25,
+        "num_tokens": 66,
+        "num_tokens_missed": 25,
+        "num_tokens_extra": 7
+      }
+    },
+    "rapidocr+vietocr": {
+      "n_lines": 80,
+      "cer": 0.060008220304151254,
+      "wer": 0.11687087653157399,
+      "exact_line_rate": 0.425,
+      "empty_lines": 4,
+      "der_fixed": 0.03144016227180527,
+      "syl_er": 0.04259634888438134,
+      "syl_n": 986,
+      "num_n": 66,
+      "num_acc": 0.8484848484848485,
+      "num_errors": 10,
+      "num_spurious": 5,
+      "num_tokens": 66,
+      "num_tokens_missed": 9,
+      "num_tokens_extra": 11,
+      "number_lines": {
+        "n_lines": 42,
+        "cer": 0.06792287467134094,
+        "num_n": 66,
+        "num_acc": 0.8484848484848485,
+        "num_errors": 10,
+        "num_tokens": 66,
+        "num_tokens_missed": 9,
+        "num_tokens_extra": 7
+      }
+    }
+  }
+}

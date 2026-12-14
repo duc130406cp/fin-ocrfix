@@ -1,0 +1,1417 @@
+{
+  "plan": "ke_hoach_v2 4.1-4.7; independent G1 verification",
+  "splits": {
+    "passed": true,
+    "sets": {
+      "test_v1": [
+        "DHG",
+        "FPT",
+        "GMD",
+        "HPG",
+        "IMP",
+        "PNJ",
+        "REE",
+        "SAB",
+        "SSI",
+        "VCB"
+      ],
+      "train": [
+        "BMI",
+        "CTG",
+        "DBD",
+        "GEX",
+        "HAH",
+        "HCM",
+        "HDB",
+        "MBB",
+        "MSB",
+        "MSN",
+        "NLG",
+        "PET",
+        "POW",
+        "PVI",
+        "PVS",
+        "SHB",
+        "STG",
+        "STK",
+        "TCB",
+        "VHM",
+        "VJC",
+        "VNM",
+        "VPB",
+        "VRE"
+      ],
+      "val": [
+        "BMP",
+        "BVH",
+        "KDC",
+        "STB"
+      ],
+      "val_train": [
+        "BMP",
+        "BVH",
+        "KDC",
+        "STB"
+      ],
+      "testB_pool": [
+        "AGR",
+        "BAF",
+        "BSI",
+        "CTD",
+        "CTF",
+        "DSE",
+        "DXG",
+        "HPT",
+        "HQC",
+        "KDH",
+        "LHG",
+        "LPB",
+        "NBB",
+        "PC1",
+        "SSB",
+        "TRA",
+        "VBB",
+        "VCI",
+        "VCS",
+        "VDS",
+        "VNG"
+      ],
+      "testB": [
+        "BAF",
+        "CTF",
+        "DSE",
+        "DXG",
+        "HPT",
+        "LPB",
+        "NBB",
+        "PC1",
+        "SSB",
+        "TRA",
+        "VBB",
+        "VCI",
+        "VCS"
+      ],
+      "scan": [
+        "ACB",
+        "EIB",
+        "NVL",
+        "PDR"
+      ],
+      "scan_app": [
+        "KHG",
+        "RAL"
+      ],
+      "fingram_test": [
+        "BAF",
+        "CTF",
+        "DSE",
+        "DXG",
+        "HPT",
+        "LPB",
+        "NBB",
+        "PC1",
+        "SSB",
+        "TRA",
+        "VBB",
+        "VCI",
+        "VCS"
+      ],
+      "fingram_dev": [
+        "BMP",
+        "BVH",
+        "KDC",
+        "STB"
+      ]
+    },
+    "train_overlap": {
+      "test_v1": [],
+      "val": [],
+      "testB_pool": [],
+      "testB": [],
+      "scan": [],
+      "scan_app": [],
+      "fingram_test": [],
+      "fingram_dev": [],
+      "val_train": []
+    },
+    "data_companies": {
+      "base_decontam/train": [
+        "BMI",
+        "CTG",
+        "DBD",
+        "GEX",
+        "HAH",
+        "HCM",
+        "HDB",
+        "MBB",
+        "MSB",
+        "MSN",
+        "NLG",
+        "PET",
+        "POW",
+        "PVI",
+        "PVS",
+        "SHB",
+        "STG",
+        "STK",
+        "TCB",
+        "VHM",
+        "VJC",
+        "VNM",
+        "VPB",
+        "VRE"
+      ],
+      "base_decontam/val_train": [
+        "BMP",
+        "BVH",
+        "KDC",
+        "STB"
+      ],
+      "train_ocr_mix": [
+        "BMI",
+        "CTG",
+        "DBD",
+        "GEX",
+        "HAH",
+        "HCM",
+        "HDB",
+        "MBB",
+        "MSB",
+        "MSN",
+        "NLG",
+        "PET",
+        "POW",
+        "PVI",
+        "PVS",
+        "SHB",
+        "STG",
+        "STK",
+        "TCB",
+        "VHM",
+        "VJC",
+        "VNM",
+        "VPB",
+        "VRE"
+      ],
+      "valtrain_ocr_mix": [
+        "BMP",
+        "BVH",
+        "KDC",
+        "STB"
+      ],
+      "rq3b_corpus": [
+        "BMI",
+        "CTG",
+        "DBD",
+        "GEX",
+        "HAH",
+        "HCM",
+        "HDB",
+        "MBB",
+        "MSB",
+        "MSN",
+        "NLG",
+        "PET",
+        "POW",
+        "PVI",
+        "PVS",
+        "SHB",
+        "STG",
+        "STK",
+        "TCB",
+        "VHM",
+        "VNM",
+        "VPB",
+        "VRE"
+      ],
+      "grammar/synthetic_train": [
+        "BMI",
+        "CTG",
+        "DBD",
+        "GEX",
+        "HAH",
+        "HCM",
+        "HDB",
+        "MBB",
+        "MSB",
+        "MSN",
+        "NLG",
+        "PET",
+        "POW",
+        "PVI",
+        "PVS",
+        "SHB",
+        "STG",
+        "STK",
+        "TCB",
+        "VHM",
+        "VJC",
+        "VNM",
+        "VPB",
+        "VRE"
+      ],
+      "grammar/synthetic_val": [
+        "BMP",
+        "BVH",
+        "KDC",
+        "STB"
+      ]
+    },
+    "data_outside_split": {
+      "base_decontam/train": [],
+      "train_ocr_mix": [],
+      "rq3b_corpus": [],
+      "grammar/synthetic_train": [],
+      "base_decontam/val_train": [],
+      "valtrain_ocr_mix": [],
+      "grammar/synthetic_val": []
+    },
+    "ownership_rows": 86,
+    "tickers_without_ownership_row": [],
+    "set_tag_mismatch": [],
+    "control_links_train_to_eval": [],
+    "below_control_cross_links": [
+      {
+        "ticker": "DHG",
+        "parent_or_group": "SCIC",
+        "related_to": "SAB;TRA"
+      },
+      {
+        "ticker": "SAB",
+        "parent_or_group": "SCIC",
+        "related_to": "DHG;TRA"
+      },
+      {
+        "ticker": "CTG",
+        "parent_or_group": "State shareholder, SBV as owner representative",
+        "related_to": "VCB"
+      },
+      {
+        "ticker": "BMI",
+        "parent_or_group": "SCIC (state holder)",
+        "related_to": "DHG;SAB;TRA"
+      },
+      {
+        "ticker": "MSN",
+        "parent_or_group": "SK Investment Vina I (SK Group)",
+        "related_to": "IMP"
+      },
+      {
+        "ticker": "VNM",
+        "parent_or_group": "SCIC (state holder)",
+        "related_to": "DHG;SAB;TRA"
+      },
+      {
+        "ticker": "VNM",
+        "parent_or_group": "F&N Dairy Investments + F&NBev Manufacturing (Fraser and Neave, TCC/ThaiBev family)",
+        "related_to": "SAB"
+      },
+      {
+        "ticker": "VNM",
+        "parent_or_group": "Platinum Victory Pte Ltd (Jardine Cycle & Carriage)",
+        "related_to": "REE"
+      },
+      {
+        "ticker": "GEX",
+        "parent_or_group": "Eximbank (EIB) held by GEX",
+        "related_to": "EIB"
+      },
+      {
+        "ticker": "TRA",
+        "parent_or_group": "SCIC (state holder)",
+        "related_to": "DHG;SAB"
+      },
+      {
+        "ticker": "EIB",
+        "parent_or_group": "Gelex Group (GEX)",
+        "related_to": "GEX"
+      },
+      {
+        "ticker": "BID",
+        "parent_or_group": "State Bank of Vietnam (state holder)",
+        "related_to": "VCB"
+      }
+    ]
+  },
+  "recipes": {
+    "v1": {
+      "vi": {
+        "records": 2000,
+        "base_lines": 1000,
+        "documents": 10,
+        "lines_per_doc": [
+          96,
+          100,
+          101
+        ],
+        "numeric_per_doc": [
+          20
+        ],
+        "numeric_share": 0.2,
+        "noise_levels": [
+          "heavy",
+          "light"
+        ],
+        "every_base_has_light_and_heavy": true,
+        "unique_ids": true,
+        "fields": [
+          "doc_id",
+          "error_types",
+          "has_number",
+          "id",
+          "lang",
+          "noise",
+          "page",
+          "source",
+          "split",
+          "target"
+        ]
+      },
+      "en": {
+        "records": 1000,
+        "base_lines": 500,
+        "documents": 10,
+        "lines_per_doc": [
+          50
+        ],
+        "numeric_per_doc": [
+          8,
+          10,
+          13,
+          15,
+          18,
+          20
+        ],
+        "numeric_share": 0.276,
+        "noise_levels": [
+          "heavy",
+          "light"
+        ],
+        "every_base_has_light_and_heavy": true,
+        "unique_ids": true,
+        "fields": [
+          "doc_id",
+          "error_types",
+          "has_number",
+          "id",
+          "lang",
+          "noise",
+          "page",
+          "source",
+          "split",
+          "target"
+        ]
+      }
+    },
+    "sets": {
+      "val": {
+        "meta_equal_to_v1": {
+          "seed": true,
+          "render_dpi": true,
+          "margin_px": true,
+          "noise_settings": true,
+          "ocr_config": true,
+          "versions": true,
+          "split_policy": true
+        },
+        "build_script_sha256_lf": "b09d0cb82d304e39c3dadfadc8302a81ce601c93d8bcc038758eb9bb1ef6031c",
+        "build_script_matches_v1_lock": true,
+        "dev_lines": 0,
+        "vi": {
+          "records": 800,
+          "base_lines": 400,
+          "documents": 4,
+          "lines_per_doc": [
+            100
+          ],
+          "numeric_per_doc": [
+            20
+          ],
+          "numeric_share": 0.2,
+          "noise_levels": [
+            "heavy",
+            "light"
+          ],
+          "every_base_has_light_and_heavy": true,
+          "unique_ids": true,
+          "fields": [
+            "doc_id",
+            "error_types",
+            "has_number",
+            "id",
+            "lang",
+            "noise",
+            "page",
+            "source",
+            "split",
+            "target"
+          ],
+          "ids_shared_with_v1": 0,
+          "ids_shared_with_other_v2_set": 0,
+          "matches_recipe": true
+        },
+        "en": {
+          "records": 400,
+          "base_lines": 200,
+          "documents": 4,
+          "lines_per_doc": [
+            50
+          ],
+          "numeric_per_doc": [
+            8,
+            9,
+            10,
+            14
+          ],
+          "numeric_share": 0.205,
+          "noise_levels": [
+            "heavy",
+            "light"
+          ],
+          "every_base_has_light_and_heavy": true,
+          "unique_ids": true,
+          "fields": [
+            "doc_id",
+            "error_types",
+            "has_number",
+            "id",
+            "lang",
+            "noise",
+            "page",
+            "source",
+            "split",
+            "target"
+          ],
+          "ids_shared_with_v1": 0,
+          "ids_shared_with_other_v2_set": 0,
+          "matches_recipe": true
+        }
+      },
+      "testB": {
+        "meta_equal_to_v1": {
+          "seed": true,
+          "render_dpi": true,
+          "margin_px": true,
+          "noise_settings": true,
+          "ocr_config": true,
+          "versions": true,
+          "split_policy": true
+        },
+        "build_script_sha256_lf": "b09d0cb82d304e39c3dadfadc8302a81ce601c93d8bcc038758eb9bb1ef6031c",
+        "build_script_matches_v1_lock": true,
+        "dev_lines": 0,
+        "vi": {
+          "records": 1600,
+          "base_lines": 800,
+          "documents": 8,
+          "lines_per_doc": [
+            100
+          ],
+          "numeric_per_doc": [
+            20
+          ],
+          "numeric_share": 0.2,
+          "noise_levels": [
+            "heavy",
+            "light"
+          ],
+          "every_base_has_light_and_heavy": true,
+          "unique_ids": true,
+          "fields": [
+            "doc_id",
+            "error_types",
+            "has_number",
+            "id",
+            "lang",
+            "noise",
+            "page",
+            "source",
+            "split",
+            "target"
+          ],
+          "ids_shared_with_v1": 0,
+          "ids_shared_with_other_v2_set": 0,
+          "matches_recipe": true
+        },
+        "en": {
+          "records": 500,
+          "base_lines": 250,
+          "documents": 5,
+          "lines_per_doc": [
+            50
+          ],
+          "numeric_per_doc": [
+            11,
+            12,
+            13,
+            15
+          ],
+          "numeric_share": 0.264,
+          "noise_levels": [
+            "heavy",
+            "light"
+          ],
+          "every_base_has_light_and_heavy": true,
+          "unique_ids": true,
+          "fields": [
+            "doc_id",
+            "error_types",
+            "has_number",
+            "id",
+            "lang",
+            "noise",
+            "page",
+            "source",
+            "split",
+            "target"
+          ],
+          "ids_shared_with_v1": 0,
+          "ids_shared_with_other_v2_set": 0,
+          "matches_recipe": true
+        }
+      }
+    },
+    "passed": true
+  },
+  "files": {
+    "passed": true,
+    "files": 77,
+    "total_bytes": 117616672,
+    "largest": [
+      [
+        "data/v2/train_ocr_mix_vi.jsonl",
+        43237839
+      ],
+      [
+        "data/v2/train_ocr_mix_en.jsonl",
+        42640655
+      ],
+      [
+        "data/v2/valtrain_ocr_mix_vi.jsonl",
+        7782226
+      ],
+      [
+        "data/v2/valtrain_ocr_mix_en.jsonl",
+        6754323
+      ],
+      [
+        "data/v2/decontam_removed.jsonl",
+        3554179
+      ]
+    ],
+    "problems": {},
+    "multi_schema_jsonl": {
+      "data/v2/decontam_removed.jsonl": 2,
+      "data/v2/train_ocr_mix_en.jsonl": 3,
+      "data/v2/train_ocr_mix_vi.jsonl": 3,
+      "data/v2/valtrain_ocr_mix_en.jsonl": 3,
+      "data/v2/valtrain_ocr_mix_vi.jsonl": 3
+    }
+  },
+  "gate0_recheck": {
+    "passed": true,
+    "summary": {
+      "records": 3200,
+      "base_id_match": 3200,
+      "png_match": 3200,
+      "pixel_match": 3200,
+      "ocr_match": 3200,
+      "string_match": 3200,
+      "data_equals_string": 3200
+    },
+    "pixel_hashes": "compared",
+    "docker_image_id": "sha256:fa8185f75fec3bc3672367aed96e5da5e0df293782f706de37274d84fae4cb7d",
+    "durations": {
+      "load_and_pdf_sha256_s": 1.95,
+      "render_noise_ocr_s": 123.15,
+      "total_s": 125.11
+    }
+  },
+  "determinism_generate": {
+    "base_lines_requested": 200,
+    "base_lines_rerun": 200,
+    "missing_base_lines": [],
+    "pair_rows_rerun": 400,
+    "pair_rows_identical": 400,
+    "pair_rows_mismatched": [],
+    "analysis_rows_identical": 200,
+    "analysis_rows_mismatched": [],
+    "passed": true,
+    "command": "datagen_v2 generate --extract_dir /data/v2/base_decontam --pdf_dir /data --ids <determinism_ids.txt> --workers 12"
+  },
+  "determinism_ocr_mix": {
+    "passed": true,
+    "files": {
+      "ocr_confusion.json": {
+        "identical": true,
+        "sha256": "c58d977d49f8bfe08ad7392e99bfd0ace7c3ad6f433dd103ecd1536399343325"
+      },
+      "ocr_mix_summary.json": {
+        "identical": true,
+        "sha256": "b64c476ee5f8f5c1a268be8eb74fbd01068dee471f488bcef9c9da7182559e55"
+      },
+      "pairs_manifest.json": {
+        "identical": true,
+        "sha256": "01c3b261ed7acfc460ff4a8fac656ead9a8c40a49102306e2b33416ee511815f"
+      },
+      "train_ocr_mix_vi.jsonl": {
+        "identical": true,
+        "sha256": "e0d9fd55eb325527e9efa887c6d86463f79bc7cc7bb8424fc578f313f4f16fbb"
+      },
+      "train_ocr_mix_en.jsonl": {
+        "identical": true,
+        "sha256": "cea630cc9270ceb050d28854afcdbe8be74922ce47abeb534f2dbfbdd057b3f6"
+      },
+      "valtrain_ocr_mix_vi.jsonl": {
+        "identical": true,
+        "sha256": "131668a0bcc34097d19d3f7deeb6bcbfee2336a5a63c3c68547f15d7abc7b26d"
+      },
+      "valtrain_ocr_mix_en.jsonl": {
+        "identical": true,
+        "sha256": "b3604e4e534e662bdbc306437d9df8bd0fe3d27a2804ea3908942ad1e28558d4"
+      }
+    }
+  },
+  "ligatures": {
+    "passed": true,
+    "training": {
+      "train_ocr_mix_vi/target": 0,
+      "train_ocr_mix_vi/control_source": 0,
+      "train_ocr_mix_en/target": 0,
+      "train_ocr_mix_en/control_source": 0,
+      "valtrain_ocr_mix_vi/target": 0,
+      "valtrain_ocr_mix_vi/control_source": 0,
+      "valtrain_ocr_mix_en/target": 0,
+      "valtrain_ocr_mix_en/control_source": 0,
+      "rq3b_corpus_vi/text": 0,
+      "grammar_train/synthetic": 0,
+      "grammar_train_llm/synthetic": 0,
+      "grammar_val/synthetic": 0
+    },
+    "evaluation_targets_reported": {
+      "fingram_pool_test/en": 2,
+      "fingram_test/en": 2
+    },
+    "ocr_sources_reported": {
+      "train_ocr_mix_vi": 0,
+      "train_ocr_mix_en": 0,
+      "valtrain_ocr_mix_vi": 0,
+      "valtrain_ocr_mix_en": 0
+    }
+  },
+  "decontam": {
+    "passed": false,
+    "families_passed": {
+      "ocr_mode": false,
+      "rq3b": false,
+      "grammar": true
+    },
+    "sample_per_set": 100,
+    "partial_limit_per_set": 60,
+    "seed": 20261214,
+    "units": {
+      "vi": {
+        "train_line": 38265,
+        "control": 8027,
+        "context": 45778,
+        "rq3b": 90557,
+        "grammar_report": 11398,
+        "grammar_public": 44285,
+        "val_train_line": 6866,
+        "train_pages": 3505
+      },
+      "en": {
+        "train_line": 40695,
+        "control": 8500,
+        "context": 50974,
+        "grammar_report": 12887,
+        "grammar_public": 43209,
+        "val_train_line": 6343,
+        "train_pages": 3728
+      }
+    },
+    "sets": {
+      "dev_v1/vi": {
+        "kind": "standard",
+        "unique_targets": 50,
+        "similarity_sample": 50,
+        "ocr_mode": {
+          "max_ratio": 84.75,
+          "max_partial_ge_cutoff": 94.74,
+          "violations": {},
+          "max_token_set_balanced": 92.31,
+          "passed": true
+        },
+        "rq3b": {
+          "max_ratio": 84.75,
+          "max_partial_ge_cutoff": 94.74,
+          "violations": {},
+          "max_token_set_balanced": 93.62,
+          "passed": true
+        },
+        "grammar": {
+          "max_ratio": 74.51,
+          "max_partial_ge_cutoff": 0.0,
+          "violations": {},
+          "max_token_set_balanced": 0.0,
+          "passed": true
+        },
+        "train_pages_containment_approx": 0,
+        "val_train": {
+          "max_ratio": 78.26,
+          "ratio_hits": 0,
+          "containment_hits": 0
+        }
+      },
+      "fingram_dev/vi": {
+        "kind": "standard",
+        "unique_targets": 104,
+        "similarity_sample": 100,
+        "ocr_mode": {
+          "max_ratio": 84.62,
+          "max_partial_ge_cutoff": 94.74,
+          "violations": {},
+          "max_token_set_balanced": 91.43,
+          "passed": true
+        },
+        "rq3b": {
+          "max_ratio": 84.85,
+          "max_partial_ge_cutoff": 94.74,
+          "violations": {},
+          "max_token_set_balanced": 93.55,
+          "passed": true
+        },
+        "grammar": {
+          "max_ratio": 70.0,
+          "max_partial_ge_cutoff": 0.0,
+          "violations": {},
+          "max_token_set_balanced": 0.0,
+          "passed": true
+        },
+        "train_pages_containment_approx": 0,
+        "val_train": {
+          "max_ratio": 80.0,
+          "ratio_hits": 0,
+          "containment_hits": 0
+        }
+      },
+      "fingram_pool_dev/vi": {
+        "kind": "standard",
+        "unique_targets": 150,
+        "similarity_sample": 100,
+        "ocr_mode": {
+          "max_ratio": 84.62,
+          "max_partial_ge_cutoff": 94.74,
+          "violations": {},
+          "max_token_set_balanced": 91.43,
+          "passed": true
+        },
+        "rq3b": {
+          "max_ratio": 84.62,
+          "max_partial_ge_cutoff": 94.74,
+          "violations": {},
+          "max_token_set_balanced": 93.55,
+          "passed": true
+        },
+        "grammar": {
+          "max_ratio": 83.12,
+          "max_partial_ge_cutoff": 0.0,
+          "violations": {},
+          "max_token_set_balanced": 0.0,
+          "passed": true
+        },
+        "train_pages_containment_approx": 0,
+        "val_train": {
+          "max_ratio": 82.93,
+          "ratio_hits": 0,
+          "containment_hits": 0
+        }
+      },
+      "fingram_pool_test/vi": {
+        "kind": "standard",
+        "unique_targets": 499,
+        "similarity_sample": 100,
+        "ocr_mode": {
+          "max_ratio": 83.72,
+          "max_partial_ge_cutoff": 94.74,
+          "violations": {},
+          "max_token_set_balanced": 93.75,
+          "passed": true
+        },
+        "rq3b": {
+          "max_ratio": 83.72,
+          "max_partial_ge_cutoff": 94.74,
+          "violations": {},
+          "max_token_set_balanced": 94.12,
+          "passed": true
+        },
+        "grammar": {
+          "max_ratio": 72.55,
+          "max_partial_ge_cutoff": 94.12,
+          "violations": {},
+          "max_token_set_balanced": 0.0,
+          "passed": true
+        },
+        "train_pages_containment_approx": 1,
+        "val_train": {
+          "max_ratio": 74.29,
+          "ratio_hits": 0,
+          "containment_hits": 0
+        }
+      },
+      "fingram_test/vi": {
+        "kind": "standard",
+        "unique_targets": 286,
+        "similarity_sample": 100,
+        "ocr_mode": {
+          "max_ratio": 84.44,
+          "max_partial_ge_cutoff": 94.12,
+          "violations": {},
+          "max_token_set_balanced": 92.96,
+          "passed": true
+        },
+        "rq3b": {
+          "max_ratio": 84.44,
+          "max_partial_ge_cutoff": 94.55,
+          "violations": {},
+          "max_token_set_balanced": 94.12,
+          "passed": true
+        },
+        "grammar": {
+          "max_ratio": 71.79,
+          "max_partial_ge_cutoff": 94.12,
+          "violations": {},
+          "max_token_set_balanced": 0.0,
+          "passed": true
+        },
+        "train_pages_containment_approx": 0,
+        "val_train": {
+          "max_ratio": 79.31,
+          "ratio_hits": 0,
+          "containment_hits": 0
+        }
+      },
+      "scan_app_gold/vi": {
+        "kind": "standard",
+        "unique_targets": 70,
+        "similarity_sample": 70,
+        "ocr_mode": {
+          "max_ratio": 81.63,
+          "max_partial_ge_cutoff": 92.31,
+          "violations": {},
+          "max_token_set_balanced": 93.33,
+          "passed": true
+        },
+        "rq3b": {
+          "max_ratio": 82.93,
+          "max_partial_ge_cutoff": 93.75,
+          "violations": {},
+          "max_token_set_balanced": 92.96,
+          "passed": true
+        },
+        "grammar": {
+          "max_ratio": 65.73,
+          "max_partial_ge_cutoff": 0.0,
+          "violations": {},
+          "max_token_set_balanced": 0.0,
+          "passed": true
+        },
+        "train_pages_containment_approx": 0,
+        "val_train": {
+          "max_ratio": 77.27,
+          "ratio_hits": 0,
+          "containment_hits": 0
+        }
+      },
+      "scan_app_proxy/vi": {
+        "kind": "proxy",
+        "unique_targets": 171,
+        "similarity_sample": 171,
+        "ocr_mode": {
+          "max_ratio": 79.17,
+          "max_partial_ge_cutoff": 89.74,
+          "violations": {},
+          "passed": true
+        },
+        "rq3b": {
+          "max_ratio": 79.31,
+          "max_partial_ge_cutoff": 89.74,
+          "violations": {},
+          "passed": true
+        },
+        "grammar": {
+          "max_ratio": 68.66,
+          "max_partial_ge_cutoff": 88.37,
+          "violations": {},
+          "passed": true
+        },
+        "train_pages_containment_approx": 0,
+        "val_train": {
+          "max_ratio": 73.24,
+          "ratio_hits": 0,
+          "containment_hits": 0
+        }
+      },
+      "scan_gold/vi": {
+        "kind": "standard",
+        "unique_targets": 167,
+        "similarity_sample": 100,
+        "ocr_mode": {
+          "max_ratio": 80.65,
+          "max_partial_ge_cutoff": 94.12,
+          "violations": {},
+          "max_token_set_balanced": 94.29,
+          "passed": true
+        },
+        "rq3b": {
+          "max_ratio": 80.81,
+          "max_partial_ge_cutoff": 94.44,
+          "violations": {},
+          "max_token_set_balanced": 94.29,
+          "passed": true
+        },
+        "grammar": {
+          "max_ratio": 71.3,
+          "max_partial_ge_cutoff": 0.0,
+          "violations": {},
+          "max_token_set_balanced": 94.29,
+          "passed": true
+        },
+        "train_pages_containment_approx": 0,
+        "val_train": {
+          "max_ratio": 73.17,
+          "ratio_hits": 0,
+          "containment_hits": 0
+        }
+      },
+      "scan_proxy/vi": {
+        "kind": "proxy",
+        "unique_targets": 341,
+        "similarity_sample": 341,
+        "ocr_mode": {
+          "max_ratio": 78.99,
+          "max_partial_ge_cutoff": 89.66,
+          "violations": {
+            "train_line": {
+              "containment": 3
+            },
+            "context": {
+              "containment": 3
+            }
+          },
+          "passed": false
+        },
+        "rq3b": {
+          "max_ratio": 79.37,
+          "max_partial_ge_cutoff": 89.66,
+          "violations": {
+            "rq3b": {
+              "containment": 4
+            }
+          },
+          "passed": false
+        },
+        "grammar": {
+          "max_ratio": 73.68,
+          "max_partial_ge_cutoff": 88.89,
+          "violations": {},
+          "passed": true
+        },
+        "train_pages_containment_approx": 5,
+        "val_train": {
+          "max_ratio": 78.79,
+          "ratio_hits": 0,
+          "containment_hits": 0
+        }
+      },
+      "testB/vi": {
+        "kind": "standard",
+        "unique_targets": 798,
+        "similarity_sample": 100,
+        "ocr_mode": {
+          "max_ratio": 82.24,
+          "max_partial_ge_cutoff": 94.74,
+          "violations": {},
+          "max_token_set_balanced": 91.8,
+          "passed": true
+        },
+        "rq3b": {
+          "max_ratio": 83.54,
+          "max_partial_ge_cutoff": 94.74,
+          "violations": {},
+          "max_token_set_balanced": 91.8,
+          "passed": true
+        },
+        "grammar": {
+          "max_ratio": 74.42,
+          "max_partial_ge_cutoff": 91.43,
+          "violations": {},
+          "max_token_set_balanced": 0.0,
+          "passed": true
+        },
+        "train_pages_containment_approx": 0,
+        "val_train": {
+          "max_ratio": 81.69,
+          "ratio_hits": 0,
+          "containment_hits": 0
+        }
+      },
+      "test_v1/vi": {
+        "kind": "standard",
+        "unique_targets": 997,
+        "similarity_sample": 100,
+        "ocr_mode": {
+          "max_ratio": 84.38,
+          "max_partial_ge_cutoff": 93.83,
+          "violations": {},
+          "max_token_set_balanced": 94.36,
+          "passed": true
+        },
+        "rq3b": {
+          "max_ratio": 84.38,
+          "max_partial_ge_cutoff": 94.44,
+          "violations": {},
+          "max_token_set_balanced": 94.36,
+          "passed": true
+        },
+        "grammar": {
+          "max_ratio": 65.49,
+          "max_partial_ge_cutoff": 0.0,
+          "violations": {},
+          "max_token_set_balanced": 0.0,
+          "passed": true
+        },
+        "train_pages_containment_approx": 0,
+        "val_train": {
+          "max_ratio": 78.95,
+          "ratio_hits": 0,
+          "containment_hits": 0
+        }
+      },
+      "val/vi": {
+        "kind": "standard",
+        "unique_targets": 400,
+        "similarity_sample": 100,
+        "ocr_mode": {
+          "max_ratio": 82.76,
+          "max_partial_ge_cutoff": 94.44,
+          "violations": {},
+          "max_token_set_balanced": 93.1,
+          "passed": true
+        },
+        "rq3b": {
+          "max_ratio": 84.78,
+          "max_partial_ge_cutoff": 94.44,
+          "violations": {},
+          "max_token_set_balanced": 93.1,
+          "passed": true
+        },
+        "grammar": {
+          "max_ratio": 83.87,
+          "max_partial_ge_cutoff": 0.0,
+          "violations": {},
+          "max_token_set_balanced": 90.91,
+          "passed": true
+        },
+        "train_pages_containment_approx": 0,
+        "val_train": {
+          "max_ratio": 75.38,
+          "ratio_hits": 0,
+          "containment_hits": 0
+        }
+      },
+      "dev_v1/en": {
+        "kind": "standard",
+        "unique_targets": 50,
+        "similarity_sample": 50,
+        "ocr_mode": {
+          "max_ratio": 83.8,
+          "max_partial_ge_cutoff": 94.29,
+          "violations": {},
+          "max_token_set_balanced": 93.75,
+          "passed": true
+        },
+        "grammar": {
+          "max_ratio": 80.56,
+          "max_partial_ge_cutoff": 0.0,
+          "violations": {},
+          "max_token_set_balanced": 0.0,
+          "passed": true
+        },
+        "train_pages_containment_approx": 0,
+        "val_train": {
+          "max_ratio": 80.0,
+          "ratio_hits": 0,
+          "containment_hits": 0
+        }
+      },
+      "fingram_dev/en": {
+        "kind": "standard",
+        "unique_targets": 100,
+        "similarity_sample": 100,
+        "ocr_mode": {
+          "max_ratio": 81.69,
+          "max_partial_ge_cutoff": 94.34,
+          "violations": {},
+          "max_token_set_balanced": 94.38,
+          "passed": true
+        },
+        "grammar": {
+          "max_ratio": 74.39,
+          "max_partial_ge_cutoff": 94.74,
+          "violations": {},
+          "max_token_set_balanced": 0.0,
+          "passed": true
+        },
+        "train_pages_containment_approx": 0,
+        "val_train": {
+          "max_ratio": 79.12,
+          "ratio_hits": 0,
+          "containment_hits": 0
+        }
+      },
+      "fingram_pool_dev/en": {
+        "kind": "standard",
+        "unique_targets": 150,
+        "similarity_sample": 100,
+        "ocr_mode": {
+          "max_ratio": 82.86,
+          "max_partial_ge_cutoff": 94.12,
+          "violations": {},
+          "max_token_set_balanced": 94.38,
+          "passed": true
+        },
+        "grammar": {
+          "max_ratio": 82.57,
+          "max_partial_ge_cutoff": 0.0,
+          "violations": {},
+          "max_token_set_balanced": 93.33,
+          "passed": true
+        },
+        "train_pages_containment_approx": 0,
+        "val_train": {
+          "max_ratio": 80.56,
+          "ratio_hits": 0,
+          "containment_hits": 0
+        }
+      },
+      "fingram_pool_test/en": {
+        "kind": "standard",
+        "unique_targets": 500,
+        "similarity_sample": 100,
+        "ocr_mode": {
+          "max_ratio": 84.06,
+          "max_partial_ge_cutoff": 93.94,
+          "violations": {},
+          "max_token_set_balanced": 0.0,
+          "passed": true
+        },
+        "grammar": {
+          "max_ratio": 81.76,
+          "max_partial_ge_cutoff": 92.86,
+          "violations": {},
+          "max_token_set_balanced": 0.0,
+          "passed": true
+        },
+        "train_pages_containment_approx": 0,
+        "val_train": {
+          "max_ratio": 78.87,
+          "ratio_hits": 0,
+          "containment_hits": 0
+        }
+      },
+      "fingram_test/en": {
+        "kind": "standard",
+        "unique_targets": 282,
+        "similarity_sample": 100,
+        "ocr_mode": {
+          "max_ratio": 84.92,
+          "max_partial_ge_cutoff": 93.33,
+          "violations": {},
+          "max_token_set_balanced": 93.41,
+          "passed": true
+        },
+        "grammar": {
+          "max_ratio": 81.76,
+          "max_partial_ge_cutoff": 0.0,
+          "violations": {},
+          "max_token_set_balanced": 0.0,
+          "passed": true
+        },
+        "train_pages_containment_approx": 0,
+        "val_train": {
+          "max_ratio": 78.87,
+          "ratio_hits": 0,
+          "containment_hits": 0
+        }
+      },
+      "scan_gold/en": {
+        "kind": "standard",
+        "unique_targets": 106,
+        "similarity_sample": 100,
+        "ocr_mode": {
+          "max_ratio": 82.76,
+          "max_partial_ge_cutoff": 93.33,
+          "violations": {},
+          "max_token_set_balanced": 93.88,
+          "passed": true
+        },
+        "grammar": {
+          "max_ratio": 79.27,
+          "max_partial_ge_cutoff": 0.0,
+          "violations": {},
+          "max_token_set_balanced": 93.88,
+          "passed": true
+        },
+        "train_pages_containment_approx": 0,
+        "val_train": {
+          "max_ratio": 72.46,
+          "ratio_hits": 0,
+          "containment_hits": 0
+        }
+      },
+      "scan_proxy/en": {
+        "kind": "proxy",
+        "unique_targets": 167,
+        "similarity_sample": 167,
+        "ocr_mode": {
+          "max_ratio": 79.81,
+          "max_partial_ge_cutoff": 93.33,
+          "violations": {
+            "control": {
+              "partial": 2,
+              "containment": 2
+            }
+          },
+          "passed": false
+        },
+        "grammar": {
+          "max_ratio": 79.27,
+          "max_partial_ge_cutoff": 89.19,
+          "violations": {},
+          "passed": true
+        },
+        "train_pages_containment_approx": 0,
+        "val_train": {
+          "max_ratio": 71.7,
+          "ratio_hits": 0,
+          "containment_hits": 0
+        }
+      },
+      "testB/en": {
+        "kind": "standard",
+        "unique_targets": 250,
+        "similarity_sample": 100,
+        "ocr_mode": {
+          "max_ratio": 84.92,
+          "max_partial_ge_cutoff": 96.97,
+          "violations": {
+            "control": {
+              "partial": 1
+            }
+          },
+          "max_token_set_balanced": 93.92,
+          "passed": false
+        },
+        "grammar": {
+          "max_ratio": 77.98,
+          "max_partial_ge_cutoff": 94.55,
+          "violations": {},
+          "max_token_set_balanced": 0.0,
+          "passed": true
+        },
+        "train_pages_containment_approx": 0,
+        "val_train": {
+          "max_ratio": 73.94,
+          "ratio_hits": 0,
+          "containment_hits": 0
+        }
+      },
+      "test_v1/en": {
+        "kind": "standard",
+        "unique_targets": 498,
+        "similarity_sample": 100,
+        "ocr_mode": {
+          "max_ratio": 84.85,
+          "max_partial_ge_cutoff": 94.74,
+          "violations": {},
+          "max_token_set_balanced": 94.92,
+          "passed": true
+        },
+        "grammar": {
+          "max_ratio": 78.26,
+          "max_partial_ge_cutoff": 90.62,
+          "violations": {},
+          "max_token_set_balanced": 0.0,
+          "passed": true
+        },
+        "train_pages_containment_approx": 1,
+        "val_train": {
+          "max_ratio": 80.49,
+          "ratio_hits": 0,
+          "containment_hits": 0
+        }
+      },
+      "val/en": {
+        "kind": "standard",
+        "unique_targets": 199,
+        "similarity_sample": 100,
+        "ocr_mode": {
+          "max_ratio": 84.75,
+          "max_partial_ge_cutoff": 92.42,
+          "violations": {},
+          "max_token_set_balanced": 93.33,
+          "passed": true
+        },
+        "grammar": {
+          "max_ratio": 74.03,
+          "max_partial_ge_cutoff": 92.0,
+          "violations": {},
+          "max_token_set_balanced": 92.68,
+          "passed": true
+        },
+        "train_pages_containment_approx": 0,
+        "val_train": {
+          "max_ratio": 82.35,
+          "ratio_hits": 0,
+          "containment_hits": 0
+        }
+      }
+    },
+    "detail": {
+      "path": "FIN_OCRFIX_DATA\\v2\\qa\\decontam_check.json",
+      "sha256": "398ed1dfa001550d9566624f3adf137971b9a859d2c62825753d1aec23a683cc"
+    }
+  },
+  "grammar_units": {
+    "passed": true,
+    "scope": "grammar_train.jsonl and grammar_train_llm.jsonl rows built from train reports (origin synthetic_*), source and target, against every target of plan 4.4",
+    "languages": {
+      "vi": {
+        "unique_texts": 11398,
+        "records": 15262,
+        "flagged_texts_by_rule": {
+          "ratio": 0,
+          "proxy_ratio": 0,
+          "partial": 0,
+          "proxy_partial": 0
+        },
+        "flagged_texts": 0,
+        "flagged_records": 0
+      },
+      "en": {
+        "unique_texts": 12887,
+        "records": 16623,
+        "flagged_texts_by_rule": {
+          "ratio": 0,
+          "proxy_ratio": 0,
+          "partial": 0,
+          "proxy_partial": 0
+        },
+        "flagged_texts": 0,
+        "flagged_records": 0
+      }
+    }
+  },
+  "passed": false
+}

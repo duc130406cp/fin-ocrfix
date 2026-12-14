@@ -1,0 +1,6 @@
+fingram_dev: n=16 wrong=0 rate=0.000 CI95=[0.000, 0.206] no_majority=0
+fingram_test: n=39 wrong=0 rate=0.000 CI95=[0.000, 0.090] no_majority=0
+scan_eval: n=30 wrong=1 rate=0.033 CI95=[0.001, 0.172] no_majority=0
+scan_app: n=8 wrong=0 rate=0.000 CI95=[0.000, 0.369] no_majority=0
+qa_trainval: n=10 wrong=0 rate=0.000 CI95=[0.000, 0.308] no_majority=0
+review: 3 (nhóm xem lại 2 dòng không đủ đa số ngày 15/12: cả hai nhãn đúng)

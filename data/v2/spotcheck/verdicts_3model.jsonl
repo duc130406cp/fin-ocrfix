@@ -1,0 +1,103 @@
+{"set": "fingram_dev", "id": "fg_dev_vi_ac670f1f79c42469", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_dev", "id": "fg_dev_vi_ea9d4ef0999b6ca2", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_dev", "id": "fg_dev_vi_b092d8d880eda8ac", "decision": "correct", "votes": {"claude": "correct", "codex": "unsure", "agy": "correct"}, "fixes": {}, "notes": {"codex": "Grammatical as a report heading, but a noun phrase rather than a complete sentence."}}
+{"set": "fingram_dev", "id": "fg_dev_vi_a878d411e871a306", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_dev", "id": "fg_dev_vi_2f219d99ae23a494", "decision": "correct", "votes": {"claude": "correct", "codex": "unsure", "agy": "correct"}, "fixes": {}, "notes": {"codex": "A report heading/noun phrase rather than a complete sentence; the role of “Tài sản” is unclear."}}
+{"set": "fingram_dev", "id": "fg_dev_vi_924a85bdd25a00fa", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_dev", "id": "fg_dev_vi_9ed6e41f3bd8e3e5", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_dev", "id": "fg_dev_vi_134317a17727cab4", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_dev", "id": "fg_dev_en_8fd41d61da05d00e", "decision": "correct", "votes": {"claude": "correct", "codex": "wrong", "agy": "correct"}, "fixes": {"codex": "The insurance market was further impacted by a triple blow: a crisis in customer trust, tighter bancassurance regulations, and major losses caused by natural disasters and floods."}, "notes": {"codex": "“Dual blow” conflicts with the three distinct blows listed."}}
+{"set": "fingram_dev", "id": "fg_dev_en_ecac96af8509eff2", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_dev", "id": "fg_dev_en_8d8937f9070eba32", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_dev", "id": "fg_dev_en_9de40ad67e856224", "decision": "correct", "votes": {"claude": "correct", "codex": "unsure", "agy": "correct"}, "fixes": {}, "notes": {"codex": "Grammatical as a title, but not a complete sentence."}}
+{"set": "fingram_dev", "id": "fg_dev_en_f08ae4d6b4bd44c5", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_dev", "id": "fg_dev_en_e624d5163885f4ec", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_dev", "id": "fg_dev_en_844fd5405dcf6874", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_dev", "id": "fg_dev_en_f1e3c3473bfed9fe", "decision": "correct", "votes": {"claude": "correct", "codex": "unsure", "agy": "correct"}, "fixes": {}, "notes": {"codex": "A table heading with no finite verb; acceptability depends on whether sentence fragments are allowed."}}
+{"set": "fingram_test", "id": "fg_test_vi_0460d358a54b0607", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_vi_c860175bbdd97d0a", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_vi_d1abc7c4aea81c0b", "decision": "correct", "votes": {"claude": "unsure", "codex": "unsure", "agy": "correct"}, "fixes": {}, "notes": {"claude": "tác động về môi trường is acceptable Vietnamese; inserted error is debatable", "codex": "“Tác động về môi trường” can mean environmental impacts; whether it is a preposition error is debatable."}, "group_review": "correct"}
+{"set": "fingram_test", "id": "fg_test_vi_a3e37f4941b78420", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_vi_0fb9c628eadc2a58", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_vi_8394a2793ed92c99", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_vi_7d4137121d9fae7f", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_vi_91b052f0feef1edd", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_vi_5741923f6244ed5a", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_vi_e6016656ff5282bb", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_vi_6ef9c7b06101c188", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_vi_8e1ff62b1a201437", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_vi_b9eb09d97e27f8f5", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_vi_32b75850ea9dff6a", "decision": "correct", "votes": {"claude": "correct", "codex": "unsure", "agy": "correct"}, "fixes": {}, "notes": {"codex": "Grammatical as a heading, but not a complete sentence."}}
+{"set": "fingram_test", "id": "fg_test_vi_b8c8e45875d0ed3f", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_vi_d57ae484148da97e", "decision": "correct", "votes": {"claude": "correct", "codex": "unsure", "agy": "correct"}, "fixes": {}, "notes": {"codex": "A financial line-item noun phrase rather than a complete sentence."}}
+{"set": "fingram_test", "id": "fg_test_vi_71877964a466fe55", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_vi_4e6e4597a92c0576", "decision": "correct", "votes": {"claude": "correct", "codex": "unsure", "agy": "correct"}, "fixes": {}, "notes": {"codex": "Appears to be an income line-item heading rather than a complete sentence."}}
+{"set": "fingram_test", "id": "fg_test_vi_5a5342a1d006bdf1", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_vi_1ddc0d85b6043aea", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_en_e74200b9da2b84c9", "decision": "correct", "votes": {"claude": "correct", "codex": "unsure", "agy": "correct"}, "fixes": {}, "notes": {"codex": "The comma is fixed, but the reference remains a gerund fragment with a questionable parallel list."}}
+{"set": "fingram_test", "id": "fg_test_en_0f0edd4608be2f1d", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_en_dc2eb5aa33190c4f", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_en_3e1b0674a799e271", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_en_283c4ef859cbaa08", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_en_e3d2a0806615b226", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_en_d9a7e6fba32f6624", "decision": "correct", "votes": {"claude": "correct", "codex": "unsure", "agy": "correct"}, "fixes": {}, "notes": {"codex": "Word order is fixed, but “has adopted … from the very first days of foundation” remains awkward; fluency is debatable."}}
+{"set": "fingram_test", "id": "fg_test_en_5858b2567040f632", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_en_2405c98d1cb98b15", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_en_95ee80369e4753ed", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_en_7085bb153c62b45c", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_en_84a0e436cf65b255", "decision": "correct", "votes": {"claude": "correct", "codex": "unsure", "agy": "correct"}, "fixes": {}, "notes": {"codex": "A gerund fragment with no finite main clause; may be acceptable only as a bullet or heading."}}
+{"set": "fingram_test", "id": "fg_test_en_d0b181c4a62bc1d1", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_en_a78b16ec0c283355", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_en_829d6c6a0a7b50a8", "decision": "correct", "votes": {"claude": "correct", "codex": "unsure", "agy": "correct"}, "fixes": {}, "notes": {"codex": "Ends with “that:” and needs the omitted exception list to form a complete sentence."}}
+{"set": "fingram_test", "id": "fg_test_en_975139f016340e3a", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_en_a3d0e5f2c0afbf0b", "decision": "correct", "votes": {"claude": "correct", "codex": "unsure", "agy": "correct"}, "fixes": {}, "notes": {"codex": "The article correction works for a job title, but the reference is not a complete sentence."}}
+{"set": "fingram_test", "id": "fg_test_en_869a2cf87ef89577", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "fingram_test", "id": "fg_test_en_bf58db23e35960bb", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_ACB_vi_p016_l015", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_ACB_vi_p017_l029", "decision": "wrong", "votes": {"claude": "wrong", "codex": "correct", "agy": "wrong"}, "fixes": {"claude": "- Trường hợp giá bán nợ cao hơn già trị ghi sổ của khoản nợ thi phần chênh lệch cao hơn được", "agy": "- Trường hợp giá bán nợ cao hơn già trị ghi sổ của khoản nợ thì phần chênh lệch cao hơn được"}, "notes": {"claude": "image shows già (grave) and thi (no grave), not giá/thì", "agy": "Image shows typo \"già trị\" with grave accent, not \"giá trị\"."}}
+{"set": "scan_eval", "id": "scan_ACB_vi_p026_l043", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_ACB_vi_p030_l030", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_ACB_vi_p040_l007", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_ACB_vi_p073_l007", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_ACB_vi_p094_l011", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_EIB_en_p009_l007", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_EIB_en_p013_l017", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_EIB_en_p036_l018", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_EIB_en_p058_l003", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_EIB_vi_p028_l004", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_EIB_vi_p047_l013", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_EIB_vi_p058_l029", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_EIB_vi_p059_l010", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_NVL_en_p046_l026", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_NVL_en_p051_l027", "decision": "correct", "votes": {"claude": "correct", "codex": "unsure", "agy": "wrong"}, "fixes": {"agy": "The land rental fees and land use taxes payable by the subsidiary to the State were determined based on Notification No. 10"}, "notes": {"codex": "An additional “10”-like fragment is visible at the far right; its characters and relation to the line are unclear.", "agy": "Label omits \"10\" visible at the end of the line after \"Notification No.\"."}, "group_review": "correct"}
+{"set": "scan_eval", "id": "scan_NVL_en_p056_l028", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_NVL_vi_p028_l025", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_NVL_vi_p057_l011", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_NVL_vi_p061_l046", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_NVL_vi_p082_l038", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_NVL_vi_p084_l022", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_PDR_vi_p007_l025", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_PDR_vi_p015_l039", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_PDR_vi_p020_l029", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_PDR_vi_p021_l038", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_PDR_vi_p028_l033", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_PDR_vi_p035_l016", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_eval", "id": "scan_PDR_vi_p057_l042", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_app", "id": "scan_app_KHG_vi_p009_l003", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_app", "id": "scan_app_KHG_vi_p009_l032", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_app", "id": "scan_app_KHG_vi_p017_l034", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_app", "id": "scan_app_KHG_vi_p028_l031", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_app", "id": "scan_app_RAL_vi_p017_l042", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_app", "id": "scan_app_RAL_vi_p019_l014", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_app", "id": "scan_app_RAL_vi_p020_l000", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "scan_app", "id": "scan_app_RAL_vi_p033_l007", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "qa_trainval", "id": "qa_32", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "qa_trainval", "id": "qa_77", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "qa_trainval", "id": "qa_7", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "qa_trainval", "id": "qa_64", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "qa_trainval", "id": "qa_96", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "qa_trainval", "id": "qa_54", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "qa_trainval", "id": "qa_53", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "qa_trainval", "id": "qa_92", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "qa_trainval", "id": "qa_73", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}
+{"set": "qa_trainval", "id": "qa_61", "decision": "correct", "votes": {"claude": "correct", "codex": "correct", "agy": "correct"}, "fixes": {}, "notes": {}}

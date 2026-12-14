@@ -1,0 +1,232 @@
+{
+  "plan": "ke_hoach_v2 5.6",
+  "split": "dev",
+  "seed": 20261215,
+  "quotas": {
+    "llm": 12,
+    "natural": 6,
+    "rule": 12,
+    "correct": 50
+  },
+  "min_strange": 10,
+  "oversample": {
+    "error": 1.4,
+    "correct": 1.2
+  },
+  "inputs": {
+    "candidates": "907c40c083b37b44dfc02bbcf2cd501b39c35bf5186ab03d236498cac52793e1",
+    "validated": "3812923b4b155cd6d51a2ead45ea5fe2a1a39f5db23965ee783585816d8b8884",
+    "validation": "d81da90866e0fe1e8b0aad28eb932b0848a4b765482fd2270c303c639f3e53b1"
+  },
+  "counts": {
+    "vi": {
+      "strata": {
+        "llm": 12,
+        "natural": 5,
+        "rule": 12,
+        "correct": 50
+      },
+      "origins": {
+        "correct": 50,
+        "llm": 12,
+        "llm_fill": 5,
+        "rule": 12
+      },
+      "types": {
+        "conjunction_pair": 3,
+        "function_word": 4,
+        "phrase_structure": 5,
+        "preposition": 3,
+        "punctuation": 4,
+        "sentence_structure": 2,
+        "spelling": 4,
+        "word_order": 4
+      },
+      "strange": 30,
+      "documents": 4,
+      "total": 79
+    },
+    "en": {
+      "strata": {
+        "llm": 12,
+        "natural": 6,
+        "rule": 12,
+        "correct": 43
+      },
+      "origins": {
+        "correct": 43,
+        "llm": 12,
+        "llm_fill": 1,
+        "natural": 5,
+        "rule": 12
+      },
+      "types": {
+        "agreement": 3,
+        "article": 7,
+        "function_word": 4,
+        "noun_number": 2,
+        "preposition": 5,
+        "punctuation": 3,
+        "sentence_structure": 2,
+        "verb_tense": 2,
+        "word_order": 2
+      },
+      "strange": 19,
+      "documents": 4,
+      "total": 73
+    }
+  },
+  "shortfall": {
+    "vi": {
+      "natural": 1
+    },
+    "en": {
+      "correct": 7
+    }
+  },
+  "files": {
+    "fingram_dev_vi.jsonl": "e42b2ae938fe6032a8b221e77aabffd08ea4d200302c7bc188db2dee86403b4c",
+    "fingram_dev_vi.m2": "303a07d8b0c0e3b984e18fe5551a06757e490b43ab9e4b4db7ca5f0c4adf3232",
+    "fingram_dev_en.jsonl": "7e39382c6b05a97715eb0d861c774ce6855f6a82d638c97d1ca8261de61153ec",
+    "fingram_dev_en.m2": "496fa0101cc2234f39395bb24cdaf5a9644c510322b9780252fe402fd0004a9f",
+    "spotcheck/fingram_dev.csv": "b59963a1d6c45d9175a2b4bbde8e34f396882aa2225aae0be6e56a6c0c3205b2"
+  },
+  "validation": {
+    "split": "dev",
+    "validators": {
+      "a": {
+        "model": "Claude sonnet (Claude Code subagent, 2026-12-14); instruction text not stored, same type list and output fields as validator B",
+        "prompt": null
+      },
+      "b": {
+        "model": "gpt-6.1-sol, codex-cli 0.171.0, reasoning effort high, read-only sandbox",
+        "prompt": {
+          "sha256": "197b67bc289cea6a001a8add8c0122da883023f8e817ed513321246983d8817f",
+          "text": "You validate FinGram dev candidates (plan section 5.6). For each candidate (fields id, lang, source, target; you do NOT see stratum or origin, and you must not look them up), decide independently: does the source contain exactly one grammar, usage or spelling error (or none, for items where source equals target)? Is the target fluent and a minimal correction of the source? Are all numbers, units, names and financial terms unchanged? Assign your own error type from: structure, phrase, function_word, punctuation, agreement, article, number_form, tense_aspect, preposition, word_order, missing_constituent, run_on, spelling, none. Verdict accept or reject, with a short reason when rejecting.\nAnswer ONLY with JSON {\"verdicts\":[{\"id\",\"verdict\",\"type\",\"reason\"}]}.",
+          "files": 4
+        }
+      }
+    },
+    "arbiter": {
+      "model": "claude-opus-5-5"
+    },
+    "candidates": 206,
+    "kappa_before_arbitration": {
+      "all": {
+        "accept": 0.2605,
+        "type": 0.7469,
+        "n": 206
+      },
+      "vi": {
+        "accept": 0.1031,
+        "type": 0.8782,
+        "n": 103
+      },
+      "en": {
+        "accept": 0.3137,
+        "type": 0.6271,
+        "n": 103
+      }
+    },
+    "routes": {
+      "accepted_arbiter": 25,
+      "accepted_validators": 149,
+      "rejected_arbiter": 24,
+      "rejected_validators": 8
+    },
+    "arbitrated": 49,
+    "rejects": {
+      "both_rejected": 8,
+      "not_an_error": 6,
+      "other_error": 4,
+      "fragment": 6,
+      "correct_has_error": 7,
+      "uncertain": 1
+    },
+    "rejects_by_stratum": {
+      "en/correct": {
+        "both_rejected": 7,
+        "correct_has_error": 7,
+        "fragment": 3
+      },
+      "en/natural": {
+        "not_an_error": 2
+      },
+      "en/rule": {
+        "not_an_error": 1,
+        "other_error": 3
+      },
+      "vi/correct": {
+        "both_rejected": 1,
+        "fragment": 1
+      },
+      "vi/llm": {
+        "fragment": 1,
+        "other_error": 1
+      },
+      "vi/natural": {
+        "not_an_error": 3,
+        "uncertain": 1
+      },
+      "vi/rule": {
+        "fragment": 1
+      }
+    },
+    "type_match": {
+      "sentence_structure": [
+        "structure",
+        "missing_constituent",
+        "run_on"
+      ],
+      "word_order": [
+        "word_order"
+      ],
+      "phrase_structure": [
+        "phrase"
+      ],
+      "function_word": [
+        "function_word"
+      ],
+      "conjunction_pair": [
+        "function_word",
+        "structure"
+      ],
+      "punctuation": [
+        "punctuation",
+        "run_on"
+      ],
+      "agreement": [
+        "agreement"
+      ],
+      "article": [
+        "article"
+      ],
+      "noun_number": [
+        "number_form"
+      ],
+      "verb_tense": [
+        "tense_aspect"
+      ],
+      "preposition": [
+        "preposition"
+      ],
+      "spelling": [
+        "spelling"
+      ]
+    },
+    "acceptance_rule": "both accept and both self-assigned types match the intended types (none for correct items); both reject is final; otherwise the arbiter decides, unarbitrated items are rejected",
+    "inputs": {
+      "candidates": "907c40c083b37b44dfc02bbcf2cd501b39c35bf5186ab03d236498cac52793e1",
+      "val_a": "a098b92c3e4110fa7f45b1469f72b86f9ef2eaa11c00d8bcc11869fdfd5131e2",
+      "val_b": "fabf25a9d9a42fd469fc68ee68531e11da8d53606c9cf24d8669e8d93099f986",
+      "arbitration": "8e69ca4221f343bacf1144b978a5639aa33cd9c6f9b4c9accd658ddff4c0ae87",
+      "validated": "3812923b4b155cd6d51a2ead45ea5fe2a1a39f5db23965ee783585816d8b8884"
+    }
+  },
+  "spotcheck": {
+    "share": 0.1,
+    "rows": 16,
+    "seed": 20261215,
+    "order": "sha256(<seed>:<split>:<lang>:spotcheck:<id>)"
+  }
+}

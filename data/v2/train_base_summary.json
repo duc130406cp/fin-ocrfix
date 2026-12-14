@@ -1,0 +1,4492 @@
+{
+  "plan": "ke_hoach_v2 4.1 (train, val-train, cap), 4.3 (extractor, gates, sections)",
+  "inputs": {
+    "sources": {
+      "data/v2/sources_train.csv": "21edb349543fb3340eb51d1cd82617e3221f17fa340ded0f1778d6ba1cf54ebb",
+      "data/v2/sources_valtrain.csv": "a997eb2fcb774c9f03efe2658c5df0382eea47eaa7370eb90fe72be779e9fbee"
+    },
+    "extract_dir": "FIN_OCRFIX_DATA/v2/extract",
+    "extract_config": {
+      "allow_bg_image": true,
+      "split_spreads": true,
+      "max_drawings": 5000,
+      "min_vi_density": 0.07,
+      "max_foreign_ratio": 0.02,
+      "min_gate_letters": 200
+    },
+    "extract_text_layer_threshold": 1000000000.0,
+    "versions": {
+      "tesseract": "5.3.4",
+      "leptonica": "1.82.0",
+      "traineddata_sha256": {
+        "eng": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+        "vie": "79df64caf7bcfb2a27df5042ecb6121e196eada34da774956995747636d5bfa1"
+      },
+      "ocr_config": "--psm 7",
+      "pytesseract": "0.3.13",
+      "pymupdf": "1.28.0",
+      "pillow": "12.2.0",
+      "python": "3.12.3"
+    }
+  },
+  "text_layer_gate": {
+    "threshold": 0.068908,
+    "calibration": {
+      "threshold": 0.068908,
+      "quantile": 0.99,
+      "rule": "nearest-rank quantile of pooled clean-image CER per page or spread half, pages without a background image, whole PDFs of the val companies",
+      "units": 1886,
+      "documents": [
+        "BMP_2024_BCTN_EN",
+        "BMP_2024_BCTN_VI",
+        "BVH_2024_BCTN_EN",
+        "BVH_2024_BCTN_VI",
+        "KDC_2024_BCTN_EN",
+        "KDC_2024_BCTN_VI",
+        "STB_2024_BCTN_EN",
+        "STB_2024_BCTN_VI"
+      ],
+      "distribution": {
+        "p50": 0.002577,
+        "p90": 0.037631,
+        "p95": 0.048387,
+        "p99": 0.068908,
+        "max": 0.347826
+      },
+      "units_above": 18
+    }
+  },
+  "section_rule": {
+    "no_fs_range": "narrative (FS absent or image-only in the PDF)",
+    "outside_fs_range": "narrative",
+    "inside_fs_range": "datagen_v2.page_section marker if present; otherwise notes if the previous page in the range is notes, else statements"
+  },
+  "shared_language_files": [
+    "pdf/HAH/HAH_2024_annual_report_vien.pdf"
+  ],
+  "shared_file_rule": "lines whose language is 'unk' are dropped from both languages",
+  "val_train_rule": "whole val PDFs minus the val FS page range (sources_valtrain.csv fs_page_start..fs_page_end); those lines are not written",
+  "cap": {
+    "lines_per_company_language": 2500,
+    "notes_weight": 2.0,
+    "seed": 42,
+    "method": "weighted sampling without replacement, key u^(1/w), u = (int(sha256('<seed>:<base_id>')[:16], 16) + 0.5) / 2^64; unselected eligible lines kept with gate 'cap'",
+    "dedup": "exact duplicate targets within (split, company, lang) keep the first by (doc_id, page, half, y, x)"
+  },
+  "auxiliary_slice": "not built: plan 4.3 excludes short lines and table cells from OCR-mode data",
+  "floor": {
+    "min_unique_base_lines_per_language_after_decontam": 25000,
+    "train_unique_before_decontam": {
+      "vi": 42665,
+      "en": 42483
+    },
+    "note": "floor is checked after leakage filtering (plan 4.1, 4.4)"
+  },
+  "totals": {
+    "train/vi": {
+      "selected": 43235,
+      "unique_targets": 42665,
+      "cross_company_exact_duplicates": 570,
+      "eligible_before_cap": 54849,
+      "companies": 23,
+      "companies_capped": 7,
+      "by_section": {
+        "notes": 7783,
+        "statements": 3594,
+        "narrative": 31858
+      },
+      "section_share": {
+        "notes": 0.18,
+        "statements": 0.0831,
+        "narrative": 0.7369
+      },
+      "eligible_section_share": {
+        "notes": 0.166,
+        "statements": 0.07,
+        "narrative": 0.7639
+      },
+      "numeric_share": 0.2393,
+      "by_extraction_path": {
+        "v1": 11784,
+        "spread_left": 13213,
+        "spread_right": 12644,
+        "bg_image+spread_right": 2390,
+        "bg_image+spread_left": 2690,
+        "bg_image": 514
+      },
+      "gate_drops": {
+        "duplicate_in_company": 906,
+        "foreign_letters": 22,
+        "format_chars": 1,
+        "hidden_ocr": 30,
+        "language": 541,
+        "language_shared_file": 25,
+        "low_vi_density": 2251,
+        "text_layer": 1970
+      },
+      "val_fs_range_lines_removed": 0
+    },
+    "train/en": {
+      "selected": 42788,
+      "unique_targets": 42483,
+      "cross_company_exact_duplicates": 305,
+      "eligible_before_cap": 53087,
+      "companies": 24,
+      "companies_capped": 8,
+      "by_section": {
+        "notes": 5757,
+        "statements": 4992,
+        "narrative": 32039
+      },
+      "section_share": {
+        "notes": 0.1345,
+        "statements": 0.1167,
+        "narrative": 0.7488
+      },
+      "eligible_section_share": {
+        "notes": 0.1256,
+        "statements": 0.1045,
+        "narrative": 0.7699
+      },
+      "numeric_share": 0.242,
+      "by_extraction_path": {
+        "v1": 11700,
+        "spread_left": 12936,
+        "spread_right": 12669,
+        "bg_image+spread_right": 2258,
+        "bg_image+spread_left": 2719,
+        "bg_image": 506
+      },
+      "gate_drops": {
+        "duplicate_in_company": 804,
+        "foreign_letters": 1,
+        "format_chars": 16,
+        "hidden_ocr": 11,
+        "language": 572,
+        "language_shared_file": 25,
+        "text_layer": 158
+      },
+      "val_fs_range_lines_removed": 0
+    },
+    "val_train/vi": {
+      "selected": 7168,
+      "unique_targets": 7158,
+      "cross_company_exact_duplicates": 10,
+      "eligible_before_cap": 10686,
+      "companies": 4,
+      "companies_capped": 1,
+      "by_section": {
+        "notes": 0,
+        "statements": 0,
+        "narrative": 7168
+      },
+      "section_share": {
+        "notes": 0.0,
+        "statements": 0.0,
+        "narrative": 1.0
+      },
+      "eligible_section_share": {
+        "notes": 0.0,
+        "statements": 0.0,
+        "narrative": 1.0
+      },
+      "numeric_share": 0.1699,
+      "by_extraction_path": {
+        "spread_right": 2173,
+        "bg_image+spread_left": 351,
+        "spread_left": 2723,
+        "bg_image": 194,
+        "bg_image+spread_right": 284,
+        "v1": 1443
+      },
+      "gate_drops": {
+        "language": 3,
+        "text_layer": 99
+      },
+      "val_fs_range_lines_removed": 3943
+    },
+    "val_train/en": {
+      "selected": 6498,
+      "unique_targets": 6496,
+      "cross_company_exact_duplicates": 2,
+      "eligible_before_cap": 10255,
+      "companies": 4,
+      "companies_capped": 1,
+      "by_section": {
+        "notes": 0,
+        "statements": 0,
+        "narrative": 6498
+      },
+      "section_share": {
+        "notes": 0.0,
+        "statements": 0.0,
+        "narrative": 1.0
+      },
+      "eligible_section_share": {
+        "notes": 0.0,
+        "statements": 0.0,
+        "narrative": 1.0
+      },
+      "numeric_share": 0.2061,
+      "by_extraction_path": {
+        "spread_left": 1983,
+        "bg_image+spread_left": 230,
+        "spread_right": 1552,
+        "bg_image": 10,
+        "bg_image+spread_right": 227,
+        "v1": 2496
+      },
+      "gate_drops": {
+        "foreign_letters": 7,
+        "language": 25,
+        "text_layer": 22
+      },
+      "val_fs_range_lines_removed": 3586
+    }
+  },
+  "companies": {
+    "train/BMI/en": {
+      "documents": [
+        "BMI_2024_BCTN_EN"
+      ],
+      "extracted": 881,
+      "eligible": 868,
+      "selected": 868,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 868
+      },
+      "selected_by_section": {
+        "narrative": 868
+      },
+      "selected_numeric": 200,
+      "gate_drops": {
+        "language": 11,
+        "hidden_ocr": 2
+      }
+    },
+    "train/BMI/vi": {
+      "documents": [
+        "BMI_2024_BCTN_VI"
+      ],
+      "extracted": 992,
+      "eligible": 979,
+      "selected": 979,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 979
+      },
+      "selected_by_section": {
+        "narrative": 979
+      },
+      "selected_numeric": 214,
+      "gate_drops": {
+        "language": 9,
+        "hidden_ocr": 4
+      }
+    },
+    "train/CTG/en": {
+      "documents": [
+        "CTG_2024_BCTN_EN"
+      ],
+      "extracted": 6964,
+      "eligible": 6915,
+      "selected": 2500,
+      "capped": true,
+      "eligible_by_section": {
+        "narrative": 5803,
+        "notes": 1042,
+        "statements": 70
+      },
+      "selected_by_section": {
+        "narrative": 1910,
+        "notes": 573,
+        "statements": 17
+      },
+      "selected_numeric": 582,
+      "gate_drops": {
+        "language": 5,
+        "text_layer": 33,
+        "format_chars": 11
+      }
+    },
+    "train/CTG/vi": {
+      "documents": [
+        "CTG_2024_BCTN_VI"
+      ],
+      "extracted": 7394,
+      "eligible": 5690,
+      "selected": 2500,
+      "capped": true,
+      "eligible_by_section": {
+        "narrative": 4900,
+        "notes": 765,
+        "statements": 25
+      },
+      "selected_by_section": {
+        "narrative": 2002,
+        "notes": 488,
+        "statements": 10
+      },
+      "selected_numeric": 566,
+      "gate_drops": {
+        "language": 7,
+        "text_layer": 1697
+      }
+    },
+    "train/DBD/en": {
+      "documents": [
+        "DBD_2024_BCTN_EN"
+      ],
+      "extracted": 1081,
+      "eligible": 1065,
+      "selected": 1065,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 680,
+        "statements": 340,
+        "notes": 45
+      },
+      "selected_by_section": {
+        "narrative": 680,
+        "statements": 340,
+        "notes": 45
+      },
+      "selected_numeric": 264,
+      "gate_drops": {
+        "hidden_ocr": 9,
+        "language": 7
+      }
+    },
+    "train/DBD/vi": {
+      "documents": [
+        "DBD_2024_BCTN_VI"
+      ],
+      "extracted": 1347,
+      "eligible": 1319,
+      "selected": 1319,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 828,
+        "notes": 128,
+        "statements": 363
+      },
+      "selected_by_section": {
+        "narrative": 828,
+        "notes": 128,
+        "statements": 363
+      },
+      "selected_numeric": 328,
+      "gate_drops": {
+        "language": 2,
+        "hidden_ocr": 26
+      }
+    },
+    "train/GEX/en": {
+      "documents": [
+        "GEX_2024_BCTN_EN"
+      ],
+      "extracted": 1271,
+      "eligible": 1267,
+      "selected": 1267,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 1196,
+        "statements": 66,
+        "notes": 5
+      },
+      "selected_by_section": {
+        "narrative": 1196,
+        "statements": 66,
+        "notes": 5
+      },
+      "selected_numeric": 249,
+      "gate_drops": {
+        "language": 4
+      }
+    },
+    "train/GEX/vi": {
+      "documents": [
+        "GEX_2024_BCTN_VI"
+      ],
+      "extracted": 1355,
+      "eligible": 1352,
+      "selected": 1352,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 1272,
+        "statements": 35,
+        "notes": 45
+      },
+      "selected_by_section": {
+        "narrative": 1272,
+        "statements": 35,
+        "notes": 45
+      },
+      "selected_numeric": 260,
+      "gate_drops": {
+        "language": 3
+      }
+    },
+    "train/HAH/en": {
+      "documents": [
+        "HAH_2024_BCTN_EN"
+      ],
+      "extracted": 938,
+      "eligible": 493,
+      "selected": 493,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 493
+      },
+      "selected_by_section": {
+        "narrative": 493
+      },
+      "selected_numeric": 162,
+      "gate_drops": {
+        "language": 420,
+        "language_shared_file": 25
+      }
+    },
+    "train/HAH/vi": {
+      "documents": [
+        "HAH_2024_BCTN_VI"
+      ],
+      "extracted": 938,
+      "eligible": 420,
+      "selected": 420,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 420
+      },
+      "selected_by_section": {
+        "narrative": 420
+      },
+      "selected_numeric": 113,
+      "gate_drops": {
+        "language_shared_file": 25,
+        "language": 493
+      }
+    },
+    "train/HCM/en": {
+      "documents": [
+        "HCM_2024_BCTN_EN"
+      ],
+      "extracted": 1550,
+      "eligible": 1546,
+      "selected": 1546,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 615,
+        "statements": 931
+      },
+      "selected_by_section": {
+        "narrative": 615,
+        "statements": 931
+      },
+      "selected_numeric": 384,
+      "gate_drops": {
+        "format_chars": 1,
+        "language": 3
+      }
+    },
+    "train/HCM/vi": {
+      "documents": [
+        "HCM_2024_BCTN_VI"
+      ],
+      "extracted": 1749,
+      "eligible": 1749,
+      "selected": 1749,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 662,
+        "statements": 1055,
+        "notes": 32
+      },
+      "selected_by_section": {
+        "narrative": 662,
+        "statements": 1055,
+        "notes": 32
+      },
+      "selected_numeric": 425,
+      "gate_drops": {}
+    },
+    "train/HDB/en": {
+      "documents": [
+        "HDB_2024_BCTN_EN_FSNOTES",
+        "HDB_2024_BCTN_EN_MAIN"
+      ],
+      "extracted": 3931,
+      "eligible": 3123,
+      "selected": 2500,
+      "capped": true,
+      "eligible_by_section": {
+        "statements": 49,
+        "notes": 805,
+        "narrative": 2269
+      },
+      "selected_by_section": {
+        "statements": 37,
+        "notes": 762,
+        "narrative": 1701
+      },
+      "selected_numeric": 564,
+      "gate_drops": {
+        "language": 3,
+        "format_chars": 1,
+        "duplicate_in_company": 804
+      }
+    },
+    "train/HDB/vi": {
+      "documents": [
+        "HDB_2024_BCTN_VI_FSNOTES",
+        "HDB_2024_BCTN_VI_MAIN"
+      ],
+      "extracted": 4584,
+      "eligible": 3659,
+      "selected": 2500,
+      "capped": true,
+      "eligible_by_section": {
+        "statements": 51,
+        "notes": 918,
+        "narrative": 2690
+      },
+      "selected_by_section": {
+        "statements": 33,
+        "notes": 796,
+        "narrative": 1671
+      },
+      "selected_numeric": 567,
+      "gate_drops": {
+        "text_layer": 17,
+        "duplicate_in_company": 906,
+        "language": 2
+      }
+    },
+    "train/MBB/en": {
+      "documents": [
+        "MBB_2024_BCTN_EN"
+      ],
+      "extracted": 3425,
+      "eligible": 3386,
+      "selected": 2500,
+      "capped": true,
+      "eligible_by_section": {
+        "narrative": 2389,
+        "statements": 901,
+        "notes": 96
+      },
+      "selected_by_section": {
+        "narrative": 1757,
+        "statements": 656,
+        "notes": 87
+      },
+      "selected_numeric": 698,
+      "gate_drops": {
+        "text_layer": 1,
+        "language": 38
+      }
+    },
+    "train/MBB/vi": {
+      "documents": [
+        "MBB_2024_BCTN_VI"
+      ],
+      "extracted": 4165,
+      "eligible": 4135,
+      "selected": 2500,
+      "capped": true,
+      "eligible_by_section": {
+        "narrative": 3039,
+        "statements": 278,
+        "notes": 818
+      },
+      "selected_by_section": {
+        "narrative": 1676,
+        "statements": 166,
+        "notes": 658
+      },
+      "selected_numeric": 637,
+      "gate_drops": {
+        "language": 5,
+        "text_layer": 25
+      }
+    },
+    "train/MSB/en": {
+      "documents": [
+        "MSB_2024_BCTN_EN"
+      ],
+      "extracted": 3059,
+      "eligible": 3055,
+      "selected": 2500,
+      "capped": true,
+      "eligible_by_section": {
+        "narrative": 3055
+      },
+      "selected_by_section": {
+        "narrative": 2500
+      },
+      "selected_numeric": 747,
+      "gate_drops": {
+        "language": 4
+      }
+    },
+    "train/MSB/vi": {
+      "documents": [
+        "MSB_2024_BCTN_VI"
+      ],
+      "extracted": 2979,
+      "eligible": 2976,
+      "selected": 2500,
+      "capped": true,
+      "eligible_by_section": {
+        "narrative": 2976
+      },
+      "selected_by_section": {
+        "narrative": 2500
+      },
+      "selected_numeric": 750,
+      "gate_drops": {
+        "language": 2,
+        "text_layer": 1
+      }
+    },
+    "train/MSN/en": {
+      "documents": [
+        "MSN_2024_BCTN_EN"
+      ],
+      "extracted": 2008,
+      "eligible": 2001,
+      "selected": 2001,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 1476,
+        "statements": 525
+      },
+      "selected_by_section": {
+        "narrative": 1476,
+        "statements": 525
+      },
+      "selected_numeric": 442,
+      "gate_drops": {
+        "language": 4,
+        "text_layer": 3
+      }
+    },
+    "train/MSN/vi": {
+      "documents": [
+        "MSN_2024_BCTN_VI"
+      ],
+      "extracted": 2265,
+      "eligible": 2257,
+      "selected": 2257,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 1653,
+        "statements": 228,
+        "notes": 376
+      },
+      "selected_by_section": {
+        "narrative": 1653,
+        "statements": 228,
+        "notes": 376
+      },
+      "selected_numeric": 485,
+      "gate_drops": {
+        "language": 3,
+        "text_layer": 5
+      }
+    },
+    "train/NLG/en": {
+      "documents": [
+        "NLG_2023_BCTN_EN"
+      ],
+      "extracted": 1100,
+      "eligible": 1099,
+      "selected": 1099,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 767,
+        "statements": 267,
+        "notes": 65
+      },
+      "selected_by_section": {
+        "narrative": 767,
+        "statements": 267,
+        "notes": 65
+      },
+      "selected_numeric": 244,
+      "gate_drops": {
+        "text_layer": 1
+      }
+    },
+    "train/NLG/vi": {
+      "documents": [
+        "NLG_2023_BCTN_VI"
+      ],
+      "extracted": 1424,
+      "eligible": 1419,
+      "selected": 1419,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 977,
+        "notes": 193,
+        "statements": 249
+      },
+      "selected_by_section": {
+        "narrative": 977,
+        "notes": 193,
+        "statements": 249
+      },
+      "selected_numeric": 297,
+      "gate_drops": {
+        "text_layer": 5
+      }
+    },
+    "train/PET/en": {
+      "documents": [
+        "PET_2024_BCTN_EN"
+      ],
+      "extracted": 1407,
+      "eligible": 1405,
+      "selected": 1405,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 925,
+        "statements": 299,
+        "notes": 181
+      },
+      "selected_by_section": {
+        "narrative": 925,
+        "statements": 299,
+        "notes": 181
+      },
+      "selected_numeric": 317,
+      "gate_drops": {
+        "language": 1,
+        "foreign_letters": 1
+      }
+    },
+    "train/PET/vi": {
+      "documents": [
+        "PET_2024_BCTN_VI"
+      ],
+      "extracted": 1558,
+      "eligible": 1557,
+      "selected": 1557,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 1030,
+        "notes": 177,
+        "statements": 350
+      },
+      "selected_by_section": {
+        "narrative": 1030,
+        "notes": 177,
+        "statements": 350
+      },
+      "selected_numeric": 342,
+      "gate_drops": {
+        "text_layer": 1
+      }
+    },
+    "train/POW/en": {
+      "documents": [
+        "POW_2024_BCTN_EN"
+      ],
+      "extracted": 2229,
+      "eligible": 2210,
+      "selected": 2210,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 1563,
+        "notes": 303,
+        "statements": 344
+      },
+      "selected_by_section": {
+        "narrative": 1563,
+        "notes": 303,
+        "statements": 344
+      },
+      "selected_numeric": 697,
+      "gate_drops": {
+        "language": 15,
+        "text_layer": 4
+      }
+    },
+    "train/POW/vi": {
+      "documents": [
+        "POW_2024_BCTN_VI"
+      ],
+      "extracted": 2344,
+      "eligible": 2319,
+      "selected": 2319,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 1530,
+        "notes": 343,
+        "statements": 446
+      },
+      "selected_by_section": {
+        "narrative": 1530,
+        "notes": 343,
+        "statements": 446
+      },
+      "selected_numeric": 710,
+      "gate_drops": {
+        "language": 3,
+        "text_layer": 22
+      }
+    },
+    "train/PVI/en": {
+      "documents": [
+        "PVI_2024_BCTN_EN"
+      ],
+      "extracted": 1901,
+      "eligible": 1899,
+      "selected": 1899,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 1436,
+        "statements": 57,
+        "notes": 406
+      },
+      "selected_by_section": {
+        "narrative": 1436,
+        "statements": 57,
+        "notes": 406
+      },
+      "selected_numeric": 439,
+      "gate_drops": {
+        "format_chars": 2
+      }
+    },
+    "train/PVI/vi": {
+      "documents": [
+        "PVI_2024_BCTN_VI"
+      ],
+      "extracted": 2181,
+      "eligible": 2143,
+      "selected": 2143,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 1629,
+        "notes": 469,
+        "statements": 45
+      },
+      "selected_by_section": {
+        "narrative": 1629,
+        "notes": 469,
+        "statements": 45
+      },
+      "selected_numeric": 435,
+      "gate_drops": {
+        "text_layer": 37,
+        "format_chars": 1
+      }
+    },
+    "train/PVS/en": {
+      "documents": [
+        "PVS_2024_BCTN_EN"
+      ],
+      "extracted": 2277,
+      "eligible": 2273,
+      "selected": 2273,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 2273
+      },
+      "selected_by_section": {
+        "narrative": 2273
+      },
+      "selected_numeric": 520,
+      "gate_drops": {
+        "language": 1,
+        "text_layer": 3
+      }
+    },
+    "train/PVS/vi": {
+      "documents": [
+        "PVS_2024_BCTN_VI"
+      ],
+      "extracted": 4570,
+      "eligible": 2305,
+      "selected": 2305,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 2305
+      },
+      "selected_by_section": {
+        "narrative": 2305
+      },
+      "selected_numeric": 638,
+      "gate_drops": {
+        "foreign_letters": 5,
+        "text_layer": 8,
+        "language": 4,
+        "low_vi_density": 2248
+      }
+    },
+    "train/SHB/en": {
+      "documents": [
+        "SHB_2024_BCTN_EN"
+      ],
+      "extracted": 3755,
+      "eligible": 3753,
+      "selected": 2500,
+      "capped": true,
+      "eligible_by_section": {
+        "narrative": 2951,
+        "notes": 312,
+        "statements": 490
+      },
+      "selected_by_section": {
+        "narrative": 1893,
+        "notes": 272,
+        "statements": 335
+      },
+      "selected_numeric": 522,
+      "gate_drops": {
+        "language": 2
+      }
+    },
+    "train/SHB/vi": {
+      "documents": [
+        "SHB_2024_BCTN_VI"
+      ],
+      "extracted": 4236,
+      "eligible": 4198,
+      "selected": 2500,
+      "capped": true,
+      "eligible_by_section": {
+        "narrative": 3301,
+        "statements": 58,
+        "notes": 839
+      },
+      "selected_by_section": {
+        "narrative": 1815,
+        "statements": 35,
+        "notes": 650
+      },
+      "selected_numeric": 547,
+      "gate_drops": {
+        "text_layer": 38
+      }
+    },
+    "train/STG/en": {
+      "documents": [
+        "STG_2024_BCTN_EN"
+      ],
+      "extracted": 463,
+      "eligible": 449,
+      "selected": 449,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 449
+      },
+      "selected_by_section": {
+        "narrative": 449
+      },
+      "selected_numeric": 100,
+      "gate_drops": {
+        "text_layer": 4,
+        "language": 10
+      }
+    },
+    "train/STG/vi": {
+      "documents": [
+        "STG_2024_BCTN_VI"
+      ],
+      "extracted": 546,
+      "eligible": 531,
+      "selected": 531,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 531
+      },
+      "selected_by_section": {
+        "narrative": 531
+      },
+      "selected_numeric": 126,
+      "gate_drops": {
+        "foreign_letters": 15
+      }
+    },
+    "train/STK/en": {
+      "documents": [
+        "STK_2024_BCTN_EN"
+      ],
+      "extracted": 1840,
+      "eligible": 1745,
+      "selected": 1745,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 1382,
+        "notes": 331,
+        "statements": 32
+      },
+      "selected_by_section": {
+        "narrative": 1382,
+        "notes": 331,
+        "statements": 32
+      },
+      "selected_numeric": 585,
+      "gate_drops": {
+        "text_layer": 94,
+        "language": 1
+      }
+    },
+    "train/STK/vi": {
+      "documents": [
+        "STK_2024_BCTN_VI"
+      ],
+      "extracted": 1900,
+      "eligible": 1858,
+      "selected": 1858,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 1417,
+        "notes": 413,
+        "statements": 28
+      },
+      "selected_by_section": {
+        "narrative": 1417,
+        "notes": 413,
+        "statements": 28
+      },
+      "selected_numeric": 628,
+      "gate_drops": {
+        "text_layer": 36,
+        "low_vi_density": 3,
+        "foreign_letters": 2,
+        "language": 1
+      }
+    },
+    "train/TCB/en": {
+      "documents": [
+        "TCB_2024_BCTN_EN"
+      ],
+      "extracted": 3263,
+      "eligible": 3258,
+      "selected": 2500,
+      "capped": true,
+      "eligible_by_section": {
+        "narrative": 2252,
+        "statements": 108,
+        "notes": 898
+      },
+      "selected_by_section": {
+        "narrative": 1610,
+        "statements": 73,
+        "notes": 817
+      },
+      "selected_numeric": 456,
+      "gate_drops": {
+        "language": 4,
+        "text_layer": 1
+      }
+    },
+    "train/TCB/vi": {
+      "documents": [
+        "TCB_2024_BCTN_VI"
+      ],
+      "extracted": 3837,
+      "eligible": 3831,
+      "selected": 2500,
+      "capped": true,
+      "eligible_by_section": {
+        "narrative": 2627,
+        "statements": 180,
+        "notes": 1024
+      },
+      "selected_by_section": {
+        "narrative": 1530,
+        "statements": 111,
+        "notes": 859
+      },
+      "selected_numeric": 450,
+      "gate_drops": {
+        "text_layer": 2,
+        "language": 4
+      }
+    },
+    "train/VHM/en": {
+      "documents": [
+        "VHM_2024_BCTN_EN"
+      ],
+      "extracted": 1763,
+      "eligible": 1758,
+      "selected": 1758,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 867,
+        "notes": 414,
+        "statements": 477
+      },
+      "selected_by_section": {
+        "narrative": 867,
+        "notes": 414,
+        "statements": 477
+      },
+      "selected_numeric": 442,
+      "gate_drops": {
+        "text_layer": 4,
+        "language": 1
+      }
+    },
+    "train/VHM/vi": {
+      "documents": [
+        "VHM_2024_BCTN_VI"
+      ],
+      "extracted": 2372,
+      "eligible": 2368,
+      "selected": 2368,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 1289,
+        "notes": 767,
+        "statements": 312
+      },
+      "selected_by_section": {
+        "narrative": 1289,
+        "notes": 767,
+        "statements": 312
+      },
+      "selected_numeric": 573,
+      "gate_drops": {
+        "text_layer": 4
+      }
+    },
+    "train/VJC/en": {
+      "documents": [
+        "VJC_2024_BCTN_EN"
+      ],
+      "extracted": 2765,
+      "eligible": 2734,
+      "selected": 2500,
+      "capped": true,
+      "eligible_by_section": {
+        "narrative": 2005,
+        "notes": 304,
+        "statements": 425
+      },
+      "selected_by_section": {
+        "narrative": 1811,
+        "notes": 300,
+        "statements": 389
+      },
+      "selected_numeric": 571,
+      "gate_drops": {
+        "language": 31
+      }
+    },
+    "train/VNM/en": {
+      "documents": [
+        "VNM_2024_BCTN_EN"
+      ],
+      "extracted": 1509,
+      "eligible": 1502,
+      "selected": 1502,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 1440,
+        "statements": 62
+      },
+      "selected_by_section": {
+        "narrative": 1440,
+        "statements": 62
+      },
+      "selected_numeric": 367,
+      "gate_drops": {
+        "language": 7
+      }
+    },
+    "train/VNM/vi": {
+      "documents": [
+        "VNM_2024_BCTN_VI"
+      ],
+      "extracted": 1729,
+      "eligible": 1669,
+      "selected": 1669,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 1596,
+        "statements": 73
+      },
+      "selected_by_section": {
+        "narrative": 1596,
+        "statements": 73
+      },
+      "selected_numeric": 430,
+      "gate_drops": {
+        "text_layer": 58,
+        "language": 2
+      }
+    },
+    "train/VPB/en": {
+      "documents": [
+        "VPB_2024_BCTN_EN"
+      ],
+      "extracted": 4076,
+      "eligible": 4075,
+      "selected": 2500,
+      "capped": true,
+      "eligible_by_section": {
+        "narrative": 2838,
+        "statements": 37,
+        "notes": 1200
+      },
+      "selected_by_section": {
+        "narrative": 1545,
+        "statements": 20,
+        "notes": 935
+      },
+      "selected_numeric": 528,
+      "gate_drops": {
+        "format_chars": 1
+      }
+    },
+    "train/VPB/vi": {
+      "documents": [
+        "VPB_2024_BCTN_VI"
+      ],
+      "extracted": 4626,
+      "eligible": 4625,
+      "selected": 2500,
+      "capped": true,
+      "eligible_by_section": {
+        "narrative": 3213,
+        "notes": 1393,
+        "statements": 19
+      },
+      "selected_by_section": {
+        "narrative": 1509,
+        "notes": 982,
+        "statements": 9
+      },
+      "selected_numeric": 503,
+      "gate_drops": {
+        "language": 1
+      }
+    },
+    "train/VRE/en": {
+      "documents": [
+        "VRE_2024_BCTN_EN"
+      ],
+      "extracted": 1218,
+      "eligible": 1208,
+      "selected": 1208,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 882,
+        "statements": 65,
+        "notes": 261
+      },
+      "selected_by_section": {
+        "narrative": 882,
+        "statements": 65,
+        "notes": 261
+      },
+      "selected_numeric": 275,
+      "gate_drops": {
+        "text_layer": 10
+      }
+    },
+    "train/VRE/vi": {
+      "documents": [
+        "VRE_2024_BCTN_VI"
+      ],
+      "extracted": 1504,
+      "eligible": 1490,
+      "selected": 1490,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 1037,
+        "statements": 46,
+        "notes": 407
+      },
+      "selected_by_section": {
+        "narrative": 1037,
+        "statements": 46,
+        "notes": 407
+      },
+      "selected_numeric": 320,
+      "gate_drops": {
+        "text_layer": 14
+      }
+    },
+    "val_train/BMP/en": {
+      "documents": [
+        "BMP_2024_BCTN_EN"
+      ],
+      "extracted": 1167,
+      "eligible": 1163,
+      "selected": 1163,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 1163
+      },
+      "selected_by_section": {
+        "narrative": 1163
+      },
+      "selected_numeric": 202,
+      "gate_drops": {
+        "language": 4
+      }
+    },
+    "val_train/BMP/vi": {
+      "documents": [
+        "BMP_2024_BCTN_VI"
+      ],
+      "extracted": 1489,
+      "eligible": 1484,
+      "selected": 1484,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 1484
+      },
+      "selected_by_section": {
+        "narrative": 1484
+      },
+      "selected_numeric": 238,
+      "gate_drops": {
+        "text_layer": 4,
+        "language": 1
+      }
+    },
+    "val_train/BVH/en": {
+      "documents": [
+        "BVH_2024_BCTN_EN"
+      ],
+      "extracted": 6285,
+      "eligible": 6257,
+      "selected": 2500,
+      "capped": true,
+      "eligible_by_section": {
+        "narrative": 6257
+      },
+      "selected_by_section": {
+        "narrative": 2500
+      },
+      "selected_numeric": 649,
+      "gate_drops": {
+        "text_layer": 1,
+        "language": 20,
+        "foreign_letters": 7
+      }
+    },
+    "val_train/BVH/vi": {
+      "documents": [
+        "BVH_2024_BCTN_VI"
+      ],
+      "extracted": 6026,
+      "eligible": 6018,
+      "selected": 2500,
+      "capped": true,
+      "eligible_by_section": {
+        "narrative": 6018
+      },
+      "selected_by_section": {
+        "narrative": 2500
+      },
+      "selected_numeric": 456,
+      "gate_drops": {
+        "text_layer": 6,
+        "language": 2
+      }
+    },
+    "val_train/KDC/en": {
+      "documents": [
+        "KDC_2024_BCTN_EN"
+      ],
+      "extracted": 1595,
+      "eligible": 1595,
+      "selected": 1595,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 1595
+      },
+      "selected_by_section": {
+        "narrative": 1595
+      },
+      "selected_numeric": 237,
+      "gate_drops": {}
+    },
+    "val_train/KDC/vi": {
+      "documents": [
+        "KDC_2024_BCTN_VI"
+      ],
+      "extracted": 1721,
+      "eligible": 1692,
+      "selected": 1692,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 1692
+      },
+      "selected_by_section": {
+        "narrative": 1692
+      },
+      "selected_numeric": 262,
+      "gate_drops": {
+        "text_layer": 29
+      }
+    },
+    "val_train/STB/en": {
+      "documents": [
+        "STB_2024_BCTN_EN"
+      ],
+      "extracted": 1262,
+      "eligible": 1240,
+      "selected": 1240,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 1240
+      },
+      "selected_by_section": {
+        "narrative": 1240
+      },
+      "selected_numeric": 251,
+      "gate_drops": {
+        "text_layer": 21,
+        "language": 1
+      }
+    },
+    "val_train/STB/vi": {
+      "documents": [
+        "STB_2024_BCTN_VI"
+      ],
+      "extracted": 1552,
+      "eligible": 1492,
+      "selected": 1492,
+      "capped": false,
+      "eligible_by_section": {
+        "narrative": 1492
+      },
+      "selected_by_section": {
+        "narrative": 1492
+      },
+      "selected_numeric": 262,
+      "gate_drops": {
+        "text_layer": 60
+      }
+    }
+  },
+  "documents": {
+    "BMI_2024_BCTN_EN": {
+      "split": "train",
+      "lang": "en",
+      "page_range": [
+        1,
+        92
+      ],
+      "fs_range": null,
+      "extract_stats": {
+        "pages": 92,
+        "raw_lines": 4091,
+        "table_or_columns": 415,
+        "invalid_text": 2676,
+        "page_margin": 100,
+        "repeated_lines": 19,
+        "candidates": 881
+      },
+      "extract_gates": {
+        "spread_pages_split": 86,
+        "spread_crossing_lines": 0,
+        "bg_image_pages_kept": 3,
+        "hidden_ocr_pages": 2,
+        "language_lines": 11,
+        "hidden_ocr_lines": 2,
+        "kept_lines": 868
+      },
+      "page_drops": {
+        "hidden_ocr_pages": 2,
+        "text_layer_units": 0
+      },
+      "line_drops": {
+        "hidden_ocr": 2,
+        "language": 11
+      },
+      "lines_written": 881,
+      "selected": 868,
+      "selected_by_section": {
+        "narrative": 868
+      },
+      "section_source": {
+        "no_fs_range": 881
+      }
+    },
+    "BMI_2024_BCTN_VI": {
+      "split": "train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        92
+      ],
+      "fs_range": null,
+      "extract_stats": {
+        "pages": 92,
+        "raw_lines": 3843,
+        "table_or_columns": 490,
+        "invalid_text": 2237,
+        "page_margin": 98,
+        "repeated_lines": 26,
+        "candidates": 992
+      },
+      "extract_gates": {
+        "spread_pages_split": 82,
+        "spread_crossing_lines": 0,
+        "bg_image_pages_kept": 3,
+        "hidden_ocr_pages": 2,
+        "language_lines": 9,
+        "hidden_ocr_lines": 4,
+        "kept_lines": 979
+      },
+      "page_drops": {
+        "hidden_ocr_pages": 2,
+        "text_layer_units": 0
+      },
+      "line_drops": {
+        "hidden_ocr": 4,
+        "language": 9
+      },
+      "lines_written": 992,
+      "selected": 979,
+      "selected_by_section": {
+        "narrative": 979
+      },
+      "section_source": {
+        "no_fs_range": 992
+      }
+    },
+    "BMP_2024_BCTN_EN": {
+      "split": "val_train",
+      "lang": "en",
+      "page_range": [
+        1,
+        111
+      ],
+      "fs_range": [
+        86,
+        110
+      ],
+      "extract_stats": {
+        "pages": 111,
+        "no_text_pages": 1,
+        "raw_lines": 10898,
+        "invalid_text": 7793,
+        "table_or_columns": 1327,
+        "page_margin": 12,
+        "non_horizontal": 45,
+        "repeated_lines": 206,
+        "candidates": 1515
+      },
+      "extract_gates": {
+        "spread_pages_split": 102,
+        "spread_crossing_lines": 0,
+        "bg_image_pages_kept": 12,
+        "language_lines": 4,
+        "kept_lines": 1511
+      },
+      "page_drops": {
+        "no_text_pages": 1,
+        "text_layer_units": 0,
+        "val_fs_range_pages": 25
+      },
+      "line_drops": {
+        "language": 4,
+        "val_fs_range": 348
+      },
+      "lines_written": 1167,
+      "selected": 1163,
+      "selected_by_section": {
+        "narrative": 1163
+      },
+      "section_source": {
+        "outside_fs_range": 1167
+      }
+    },
+    "BMP_2024_BCTN_VI": {
+      "split": "val_train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        111
+      ],
+      "fs_range": [
+        86,
+        110
+      ],
+      "extract_stats": {
+        "pages": 111,
+        "no_text_pages": 1,
+        "raw_lines": 10660,
+        "invalid_text": 6378,
+        "table_or_columns": 1898,
+        "page_margin": 132,
+        "non_horizontal": 71,
+        "repeated_lines": 301,
+        "candidates": 1880
+      },
+      "extract_gates": {
+        "spread_pages_split": 103,
+        "spread_crossing_lines": 0,
+        "bg_image_pages_kept": 12,
+        "language_lines": 2,
+        "kept_lines": 1878
+      },
+      "page_drops": {
+        "no_text_pages": 1,
+        "text_layer_units": 2,
+        "val_fs_range_pages": 25
+      },
+      "line_drops": {
+        "language": 1,
+        "text_layer": 4,
+        "val_fs_range": 391
+      },
+      "lines_written": 1489,
+      "selected": 1484,
+      "selected_by_section": {
+        "narrative": 1484
+      },
+      "section_source": {
+        "outside_fs_range": 1489
+      }
+    },
+    "BVH_2024_BCTN_EN": {
+      "split": "val_train",
+      "lang": "en",
+      "page_range": [
+        1,
+        495
+      ],
+      "fs_range": [
+        316,
+        437
+      ],
+      "extract_stats": {
+        "pages": 495,
+        "raw_lines": 28598,
+        "invalid_text": 17379,
+        "page_margin": 234,
+        "table_or_columns": 2726,
+        "non_horizontal": 2,
+        "no_text_pages": 1,
+        "repeated_lines": 430,
+        "candidates": 7827
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 4,
+        "foreign_letters_pages": 1,
+        "language_lines": 20,
+        "foreign_letters_lines": 7,
+        "kept_lines": 7800
+      },
+      "page_drops": {
+        "foreign_letters_pages": 1,
+        "no_text_pages": 1,
+        "text_layer_units": 1,
+        "val_fs_range_pages": 122
+      },
+      "line_drops": {
+        "cap": 3757,
+        "foreign_letters": 7,
+        "language": 20,
+        "text_layer": 1,
+        "val_fs_range": 1542
+      },
+      "lines_written": 6285,
+      "selected": 2500,
+      "selected_by_section": {
+        "narrative": 2500
+      },
+      "section_source": {
+        "outside_fs_range": 6285
+      }
+    },
+    "BVH_2024_BCTN_VI": {
+      "split": "val_train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        442
+      ],
+      "fs_range": [
+        352,
+        412
+      ],
+      "extract_stats": {
+        "pages": 442,
+        "raw_lines": 30752,
+        "invalid_text": 14789,
+        "page_margin": 965,
+        "table_or_columns": 6527,
+        "non_horizontal": 22,
+        "repeated_lines": 737,
+        "candidates": 7712
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 63,
+        "spread_pages_split": 123,
+        "spread_crossing_lines": 34,
+        "vector_heavy_pages_skipped": 2,
+        "language_lines": 2,
+        "kept_lines": 7710
+      },
+      "page_drops": {
+        "text_layer_units": 4,
+        "val_fs_range_pages": 61,
+        "vector_heavy_pages": 2
+      },
+      "line_drops": {
+        "cap": 3518,
+        "language": 2,
+        "text_layer": 6,
+        "val_fs_range": 1686
+      },
+      "lines_written": 6026,
+      "selected": 2500,
+      "selected_by_section": {
+        "narrative": 2500
+      },
+      "section_source": {
+        "outside_fs_range": 6026
+      }
+    },
+    "CTG_2024_BCTN_EN": {
+      "split": "train",
+      "lang": "en",
+      "page_range": [
+        1,
+        186
+      ],
+      "fs_range": [
+        145,
+        185
+      ],
+      "extract_stats": {
+        "pages": 186,
+        "raw_lines": 21068,
+        "page_margin": 285,
+        "invalid_text": 11892,
+        "table_or_columns": 1729,
+        "no_text_pages": 2,
+        "non_horizontal": 26,
+        "repeated_lines": 172,
+        "candidates": 6964
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 40,
+        "spread_pages_split": 181,
+        "spread_crossing_lines": 0,
+        "language_lines": 5,
+        "format_chars_lines": 11,
+        "kept_lines": 6948
+      },
+      "page_drops": {
+        "no_text_pages": 2,
+        "text_layer_units": 7
+      },
+      "line_drops": {
+        "cap": 4415,
+        "format_chars": 11,
+        "language": 5,
+        "text_layer": 33
+      },
+      "lines_written": 6964,
+      "selected": 2500,
+      "selected_by_section": {
+        "narrative": 1910,
+        "notes": 573,
+        "statements": 17
+      },
+      "section_source": {
+        "outside_fs_range": 5848,
+        "marker": 1105,
+        "inherited": 11
+      }
+    },
+    "CTG_2024_BCTN_VI": {
+      "split": "train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        186
+      ],
+      "fs_range": [
+        145,
+        185
+      ],
+      "extract_stats": {
+        "pages": 186,
+        "raw_lines": 20359,
+        "page_margin": 408,
+        "invalid_text": 9982,
+        "no_text_pages": 2,
+        "table_or_columns": 2245,
+        "non_horizontal": 49,
+        "repeated_lines": 281,
+        "candidates": 7394
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 40,
+        "spread_pages_split": 181,
+        "spread_crossing_lines": 0,
+        "language_lines": 7,
+        "kept_lines": 7387
+      },
+      "page_drops": {
+        "no_text_pages": 2,
+        "text_layer_units": 76
+      },
+      "line_drops": {
+        "cap": 3190,
+        "language": 7,
+        "text_layer": 1697
+      },
+      "lines_written": 7394,
+      "selected": 2500,
+      "selected_by_section": {
+        "narrative": 2002,
+        "notes": 488,
+        "statements": 10
+      },
+      "section_source": {
+        "outside_fs_range": 6138,
+        "marker": 1241,
+        "inherited": 11,
+        "fs_range_default": 4
+      }
+    },
+    "DBD_2024_BCTN_EN": {
+      "split": "train",
+      "lang": "en",
+      "page_range": [
+        1,
+        81
+      ],
+      "fs_range": [
+        58,
+        80
+      ],
+      "extract_stats": {
+        "pages": 81,
+        "rotated_pages_skipped": 1,
+        "no_text_pages": 2,
+        "raw_lines": 7344,
+        "invalid_text": 5345,
+        "table_or_columns": 854,
+        "page_margin": 34,
+        "repeated_lines": 30,
+        "candidates": 1081
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 77,
+        "spread_pages_split": 69,
+        "spread_crossing_lines": 2,
+        "hidden_ocr_pages": 5,
+        "hidden_ocr_lines": 9,
+        "language_lines": 7,
+        "kept_lines": 1065
+      },
+      "page_drops": {
+        "hidden_ocr_pages": 5,
+        "no_text_pages": 2,
+        "rotated_pages": 1,
+        "text_layer_units": 0
+      },
+      "line_drops": {
+        "hidden_ocr": 9,
+        "language": 7
+      },
+      "lines_written": 1081,
+      "selected": 1065,
+      "selected_by_section": {
+        "narrative": 680,
+        "statements": 340,
+        "notes": 45
+      },
+      "section_source": {
+        "outside_fs_range": 696,
+        "marker": 269,
+        "fs_range_default": 116
+      }
+    },
+    "DBD_2024_BCTN_VI": {
+      "split": "train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        81
+      ],
+      "fs_range": [
+        58,
+        80
+      ],
+      "extract_stats": {
+        "pages": 81,
+        "rotated_pages_skipped": 1,
+        "raw_lines": 7726,
+        "invalid_text": 5021,
+        "table_or_columns": 1225,
+        "page_margin": 74,
+        "no_text_pages": 1,
+        "repeated_lines": 59,
+        "candidates": 1347
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 79,
+        "spread_pages_split": 73,
+        "spread_crossing_lines": 4,
+        "hidden_ocr_pages": 8,
+        "language_lines": 2,
+        "hidden_ocr_lines": 26,
+        "kept_lines": 1319
+      },
+      "page_drops": {
+        "hidden_ocr_pages": 8,
+        "no_text_pages": 1,
+        "rotated_pages": 1,
+        "text_layer_units": 0
+      },
+      "line_drops": {
+        "hidden_ocr": 26,
+        "language": 2
+      },
+      "lines_written": 1347,
+      "selected": 1319,
+      "selected_by_section": {
+        "narrative": 828,
+        "notes": 128,
+        "statements": 363
+      },
+      "section_source": {
+        "outside_fs_range": 848,
+        "marker": 271,
+        "inherited": 73,
+        "fs_range_default": 155
+      }
+    },
+    "GEX_2024_BCTN_EN": {
+      "split": "train",
+      "lang": "en",
+      "page_range": [
+        1,
+        61
+      ],
+      "fs_range": [
+        51,
+        61
+      ],
+      "extract_stats": {
+        "pages": 61,
+        "rotated_pages_skipped": 2,
+        "raw_lines": 5248,
+        "invalid_text": 3341,
+        "table_or_columns": 577,
+        "page_margin": 23,
+        "non_horizontal": 28,
+        "no_text_pages": 1,
+        "repeated_lines": 8,
+        "candidates": 1271
+      },
+      "extract_gates": {
+        "spread_pages_split": 49,
+        "spread_crossing_lines": 1,
+        "vector_heavy_pages_skipped": 1,
+        "language_lines": 4,
+        "kept_lines": 1267
+      },
+      "page_drops": {
+        "no_text_pages": 1,
+        "rotated_pages": 2,
+        "text_layer_units": 0,
+        "vector_heavy_pages": 1
+      },
+      "line_drops": {
+        "language": 4
+      },
+      "lines_written": 1271,
+      "selected": 1267,
+      "selected_by_section": {
+        "narrative": 1196,
+        "statements": 66,
+        "notes": 5
+      },
+      "section_source": {
+        "outside_fs_range": 1200,
+        "fs_range_default": 34,
+        "marker": 37
+      }
+    },
+    "GEX_2024_BCTN_VI": {
+      "split": "train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        61
+      ],
+      "fs_range": [
+        51,
+        61
+      ],
+      "extract_stats": {
+        "pages": 61,
+        "rotated_pages_skipped": 2,
+        "raw_lines": 5072,
+        "page_margin": 135,
+        "invalid_text": 2700,
+        "table_or_columns": 812,
+        "non_horizontal": 52,
+        "no_text_pages": 1,
+        "repeated_lines": 18,
+        "candidates": 1355
+      },
+      "extract_gates": {
+        "spread_pages_split": 49,
+        "spread_crossing_lines": 1,
+        "vector_heavy_pages_skipped": 1,
+        "language_lines": 3,
+        "kept_lines": 1352
+      },
+      "page_drops": {
+        "no_text_pages": 1,
+        "rotated_pages": 2,
+        "text_layer_units": 0,
+        "vector_heavy_pages": 1
+      },
+      "line_drops": {
+        "language": 3
+      },
+      "lines_written": 1355,
+      "selected": 1352,
+      "selected_by_section": {
+        "narrative": 1272,
+        "statements": 35,
+        "notes": 45
+      },
+      "section_source": {
+        "outside_fs_range": 1275,
+        "fs_range_default": 33,
+        "marker": 47
+      }
+    },
+    "HAH_2024_BCTN_EN": {
+      "split": "train",
+      "lang": "en",
+      "page_range": [
+        1,
+        179
+      ],
+      "fs_range": null,
+      "extract_stats": {
+        "pages": 179,
+        "raw_lines": 4607,
+        "page_margin": 67,
+        "invalid_text": 2749,
+        "no_text_pages": 4,
+        "table_or_columns": 735,
+        "rotated_pages_skipped": 96,
+        "repeated_lines": 118,
+        "candidates": 938
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 1,
+        "language_lines": 420,
+        "kept_lines": 518
+      },
+      "page_drops": {
+        "no_text_pages": 4,
+        "rotated_pages": 96,
+        "text_layer_units": 0
+      },
+      "line_drops": {
+        "language": 420,
+        "language_shared_file": 25
+      },
+      "lines_written": 938,
+      "selected": 493,
+      "selected_by_section": {
+        "narrative": 493
+      },
+      "section_source": {
+        "no_fs_range": 938
+      }
+    },
+    "HAH_2024_BCTN_VI": {
+      "split": "train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        179
+      ],
+      "fs_range": null,
+      "extract_stats": {
+        "pages": 179,
+        "raw_lines": 4607,
+        "page_margin": 67,
+        "invalid_text": 2749,
+        "no_text_pages": 4,
+        "table_or_columns": 735,
+        "rotated_pages_skipped": 96,
+        "repeated_lines": 118,
+        "candidates": 938
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 1,
+        "language_lines": 493,
+        "kept_lines": 445
+      },
+      "page_drops": {
+        "no_text_pages": 4,
+        "rotated_pages": 96,
+        "text_layer_units": 0
+      },
+      "line_drops": {
+        "language": 493,
+        "language_shared_file": 25
+      },
+      "lines_written": 938,
+      "selected": 420,
+      "selected_by_section": {
+        "narrative": 420
+      },
+      "section_source": {
+        "no_fs_range": 938
+      }
+    },
+    "HCM_2024_BCTN_EN": {
+      "split": "train",
+      "lang": "en",
+      "page_range": [
+        1,
+        68
+      ],
+      "fs_range": [
+        28,
+        67
+      ],
+      "extract_stats": {
+        "pages": 68,
+        "raw_lines": 7241,
+        "page_margin": 17,
+        "invalid_text": 5238,
+        "table_or_columns": 371,
+        "no_text_pages": 1,
+        "repeated_lines": 65,
+        "candidates": 1550
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 4,
+        "spread_pages_split": 65,
+        "spread_crossing_lines": 0,
+        "format_chars_lines": 1,
+        "language_lines": 3,
+        "kept_lines": 1546
+      },
+      "page_drops": {
+        "no_text_pages": 1,
+        "text_layer_units": 0
+      },
+      "line_drops": {
+        "format_chars": 1,
+        "language": 3
+      },
+      "lines_written": 1550,
+      "selected": 1546,
+      "selected_by_section": {
+        "narrative": 615,
+        "statements": 931
+      },
+      "section_source": {
+        "outside_fs_range": 616,
+        "fs_range_default": 658,
+        "marker": 276
+      }
+    },
+    "HCM_2024_BCTN_VI": {
+      "split": "train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        68
+      ],
+      "fs_range": [
+        28,
+        67
+      ],
+      "extract_stats": {
+        "pages": 68,
+        "raw_lines": 7185,
+        "page_margin": 20,
+        "invalid_text": 4414,
+        "table_or_columns": 729,
+        "non_horizontal": 126,
+        "no_text_pages": 1,
+        "repeated_lines": 147,
+        "candidates": 1749
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 4,
+        "spread_pages_split": 65,
+        "spread_crossing_lines": 2,
+        "kept_lines": 1749
+      },
+      "page_drops": {
+        "no_text_pages": 1,
+        "text_layer_units": 0
+      },
+      "line_drops": {},
+      "lines_written": 1749,
+      "selected": 1749,
+      "selected_by_section": {
+        "narrative": 662,
+        "statements": 1055,
+        "notes": 32
+      },
+      "section_source": {
+        "outside_fs_range": 662,
+        "fs_range_default": 942,
+        "marker": 113,
+        "inherited": 32
+      }
+    },
+    "HDB_2024_BCTN_EN_FSNOTES": {
+      "split": "train",
+      "lang": "en",
+      "page_range": [
+        1,
+        40
+      ],
+      "fs_range": [
+        1,
+        40
+      ],
+      "extract_stats": {
+        "pages": 40,
+        "raw_lines": 6073,
+        "invalid_text": 4602,
+        "table_or_columns": 501,
+        "non_horizontal": 40,
+        "repeated_lines": 125,
+        "candidates": 805
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 40,
+        "spread_pages_split": 40,
+        "spread_crossing_lines": 0,
+        "language_lines": 1,
+        "kept_lines": 804
+      },
+      "page_drops": {
+        "text_layer_units": 0
+      },
+      "line_drops": {
+        "cap": 52,
+        "language": 1
+      },
+      "lines_written": 805,
+      "selected": 752,
+      "selected_by_section": {
+        "statements": 37,
+        "notes": 715
+      },
+      "section_source": {
+        "fs_range_default": 49,
+        "marker": 756
+      }
+    },
+    "HDB_2024_BCTN_EN_MAIN": {
+      "split": "train",
+      "lang": "en",
+      "page_range": [
+        1,
+        155
+      ],
+      "fs_range": [
+        111,
+        154
+      ],
+      "extract_stats": {
+        "pages": 155,
+        "raw_lines": 17258,
+        "invalid_text": 10391,
+        "no_text_pages": 1,
+        "table_or_columns": 3397,
+        "page_margin": 28,
+        "non_horizontal": 70,
+        "repeated_lines": 246,
+        "candidates": 3126
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 154,
+        "spread_pages_split": 145,
+        "spread_crossing_lines": 0,
+        "format_chars_lines": 1,
+        "language_lines": 2,
+        "kept_lines": 3123
+      },
+      "page_drops": {
+        "no_text_pages": 1,
+        "text_layer_units": 0
+      },
+      "line_drops": {
+        "cap": 571,
+        "duplicate_in_company": 804,
+        "format_chars": 1,
+        "language": 2
+      },
+      "lines_written": 3126,
+      "selected": 1748,
+      "selected_by_section": {
+        "narrative": 1701,
+        "notes": 47
+      },
+      "section_source": {
+        "outside_fs_range": 2271,
+        "marker": 790,
+        "inherited": 65
+      }
+    },
+    "HDB_2024_BCTN_VI_FSNOTES": {
+      "split": "train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        40
+      ],
+      "fs_range": [
+        1,
+        40
+      ],
+      "extract_stats": {
+        "pages": 40,
+        "raw_lines": 5989,
+        "invalid_text": 4132,
+        "table_or_columns": 693,
+        "non_horizontal": 40,
+        "page_margin": 1,
+        "repeated_lines": 215,
+        "candidates": 908
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 40,
+        "spread_pages_split": 40,
+        "spread_crossing_lines": 0,
+        "kept_lines": 908
+      },
+      "page_drops": {
+        "text_layer_units": 0
+      },
+      "line_drops": {
+        "cap": 128
+      },
+      "lines_written": 908,
+      "selected": 780,
+      "selected_by_section": {
+        "statements": 33,
+        "notes": 747
+      },
+      "section_source": {
+        "fs_range_default": 51,
+        "marker": 857
+      }
+    },
+    "HDB_2024_BCTN_VI_MAIN": {
+      "split": "train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        155
+      ],
+      "fs_range": [
+        111,
+        154
+      ],
+      "extract_stats": {
+        "pages": 155,
+        "raw_lines": 16620,
+        "invalid_text": 8142,
+        "no_text_pages": 1,
+        "table_or_columns": 4241,
+        "page_margin": 26,
+        "non_horizontal": 127,
+        "repeated_lines": 408,
+        "candidates": 3676
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 154,
+        "spread_pages_split": 145,
+        "spread_crossing_lines": 0,
+        "language_lines": 2,
+        "kept_lines": 3674
+      },
+      "page_drops": {
+        "no_text_pages": 1,
+        "text_layer_units": 9
+      },
+      "line_drops": {
+        "cap": 1031,
+        "duplicate_in_company": 906,
+        "language": 2,
+        "text_layer": 17
+      },
+      "lines_written": 3676,
+      "selected": 1720,
+      "selected_by_section": {
+        "narrative": 1671,
+        "notes": 49
+      },
+      "section_source": {
+        "outside_fs_range": 2709,
+        "marker": 892,
+        "inherited": 75
+      }
+    },
+    "KDC_2024_BCTN_EN": {
+      "split": "val_train",
+      "lang": "en",
+      "page_range": [
+        1,
+        107
+      ],
+      "fs_range": [
+        73,
+        106
+      ],
+      "extract_stats": {
+        "pages": 107,
+        "raw_lines": 10342,
+        "page_margin": 45,
+        "invalid_text": 6797,
+        "table_or_columns": 1123,
+        "repeated_lines": 118,
+        "candidates": 2259
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 21,
+        "spread_pages_split": 101,
+        "spread_crossing_lines": 0,
+        "kept_lines": 2259
+      },
+      "page_drops": {
+        "text_layer_units": 0,
+        "val_fs_range_pages": 34
+      },
+      "line_drops": {
+        "val_fs_range": 664
+      },
+      "lines_written": 1595,
+      "selected": 1595,
+      "selected_by_section": {
+        "narrative": 1595
+      },
+      "section_source": {
+        "outside_fs_range": 1595
+      }
+    },
+    "KDC_2024_BCTN_VI": {
+      "split": "val_train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        107
+      ],
+      "fs_range": [
+        73,
+        106
+      ],
+      "extract_stats": {
+        "pages": 107,
+        "raw_lines": 9863,
+        "page_margin": 160,
+        "invalid_text": 5361,
+        "table_or_columns": 1695,
+        "repeated_lines": 157,
+        "candidates": 2490
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 22,
+        "spread_pages_split": 106,
+        "spread_crossing_lines": 0,
+        "kept_lines": 2490
+      },
+      "page_drops": {
+        "text_layer_units": 5,
+        "val_fs_range_pages": 34
+      },
+      "line_drops": {
+        "text_layer": 29,
+        "val_fs_range": 769
+      },
+      "lines_written": 1721,
+      "selected": 1692,
+      "selected_by_section": {
+        "narrative": 1692
+      },
+      "section_source": {
+        "outside_fs_range": 1721
+      }
+    },
+    "MBB_2024_BCTN_EN": {
+      "split": "train",
+      "lang": "en",
+      "page_range": [
+        1,
+        184
+      ],
+      "fs_range": [
+        129,
+        181
+      ],
+      "extract_stats": {
+        "pages": 184,
+        "no_text_pages": 9,
+        "raw_lines": 23655,
+        "invalid_text": 15076,
+        "table_or_columns": 4416,
+        "page_margin": 408,
+        "non_horizontal": 2,
+        "repeated_lines": 328,
+        "candidates": 3425
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 30,
+        "spread_pages_split": 173,
+        "spread_crossing_lines": 0,
+        "vector_heavy_pages_skipped": 1,
+        "language_lines": 38,
+        "kept_lines": 3387
+      },
+      "page_drops": {
+        "no_text_pages": 9,
+        "text_layer_units": 1,
+        "vector_heavy_pages": 1
+      },
+      "line_drops": {
+        "cap": 886,
+        "language": 38,
+        "text_layer": 1
+      },
+      "lines_written": 3425,
+      "selected": 2500,
+      "selected_by_section": {
+        "narrative": 1757,
+        "statements": 656,
+        "notes": 87
+      },
+      "section_source": {
+        "outside_fs_range": 2428,
+        "marker": 508,
+        "fs_range_default": 403,
+        "inherited": 86
+      }
+    },
+    "MBB_2024_BCTN_VI": {
+      "split": "train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        184
+      ],
+      "fs_range": [
+        129,
+        181
+      ],
+      "extract_stats": {
+        "pages": 184,
+        "no_text_pages": 9,
+        "raw_lines": 22174,
+        "invalid_text": 10599,
+        "table_or_columns": 6212,
+        "page_margin": 807,
+        "non_horizontal": 6,
+        "repeated_lines": 385,
+        "candidates": 4165
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 30,
+        "spread_pages_split": 173,
+        "spread_crossing_lines": 0,
+        "vector_heavy_pages_skipped": 1,
+        "language_lines": 5,
+        "kept_lines": 4160
+      },
+      "page_drops": {
+        "no_text_pages": 9,
+        "text_layer_units": 7,
+        "vector_heavy_pages": 1
+      },
+      "line_drops": {
+        "cap": 1635,
+        "language": 5,
+        "text_layer": 25
+      },
+      "lines_written": 4165,
+      "selected": 2500,
+      "selected_by_section": {
+        "narrative": 1676,
+        "statements": 166,
+        "notes": 658
+      },
+      "section_source": {
+        "outside_fs_range": 3061,
+        "marker": 60,
+        "fs_range_default": 244,
+        "inherited": 800
+      }
+    },
+    "MSB_2024_BCTN_EN": {
+      "split": "train",
+      "lang": "en",
+      "page_range": [
+        1,
+        279
+      ],
+      "fs_range": null,
+      "extract_stats": {
+        "pages": 279,
+        "rotated_pages_skipped": 76,
+        "raw_lines": 6448,
+        "invalid_text": 2985,
+        "table_or_columns": 398,
+        "repeated_lines": 6,
+        "candidates": 3059
+      },
+      "extract_gates": {
+        "spread_pages_split": 2,
+        "spread_crossing_lines": 1,
+        "language_lines": 4,
+        "kept_lines": 3055
+      },
+      "page_drops": {
+        "rotated_pages": 76,
+        "text_layer_units": 0
+      },
+      "line_drops": {
+        "cap": 555,
+        "language": 4
+      },
+      "lines_written": 3059,
+      "selected": 2500,
+      "selected_by_section": {
+        "narrative": 2500
+      },
+      "section_source": {
+        "no_fs_range": 3059
+      }
+    },
+    "MSB_2024_BCTN_VI": {
+      "split": "train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        267
+      ],
+      "fs_range": null,
+      "extract_stats": {
+        "pages": 267,
+        "rotated_pages_skipped": 76,
+        "raw_lines": 6236,
+        "invalid_text": 2707,
+        "table_or_columns": 542,
+        "repeated_lines": 8,
+        "candidates": 2979
+      },
+      "extract_gates": {
+        "spread_pages_split": 2,
+        "spread_crossing_lines": 1,
+        "language_lines": 2,
+        "kept_lines": 2977
+      },
+      "page_drops": {
+        "rotated_pages": 76,
+        "text_layer_units": 1
+      },
+      "line_drops": {
+        "cap": 476,
+        "language": 2,
+        "text_layer": 1
+      },
+      "lines_written": 2979,
+      "selected": 2500,
+      "selected_by_section": {
+        "narrative": 2500
+      },
+      "section_source": {
+        "no_fs_range": 2979
+      }
+    },
+    "MSN_2024_BCTN_EN": {
+      "split": "train",
+      "lang": "en",
+      "page_range": [
+        1,
+        136
+      ],
+      "fs_range": [
+        74,
+        121
+      ],
+      "extract_stats": {
+        "pages": 136,
+        "raw_lines": 13814,
+        "page_margin": 50,
+        "invalid_text": 7975,
+        "no_text_pages": 2,
+        "table_or_columns": 3688,
+        "repeated_lines": 93,
+        "candidates": 2008
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 8,
+        "spread_pages_split": 131,
+        "spread_crossing_lines": 0,
+        "language_lines": 4,
+        "kept_lines": 2004
+      },
+      "page_drops": {
+        "no_text_pages": 2,
+        "text_layer_units": 2
+      },
+      "line_drops": {
+        "language": 4,
+        "text_layer": 3
+      },
+      "lines_written": 2008,
+      "selected": 2001,
+      "selected_by_section": {
+        "narrative": 1476,
+        "statements": 525
+      },
+      "section_source": {
+        "outside_fs_range": 1482,
+        "fs_range_default": 386,
+        "marker": 140
+      }
+    },
+    "MSN_2024_BCTN_VI": {
+      "split": "train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        136
+      ],
+      "fs_range": [
+        74,
+        121
+      ],
+      "extract_stats": {
+        "pages": 136,
+        "raw_lines": 14141,
+        "page_margin": 201,
+        "invalid_text": 6706,
+        "no_text_pages": 2,
+        "table_or_columns": 4843,
+        "repeated_lines": 126,
+        "candidates": 2265
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 8,
+        "spread_pages_split": 132,
+        "spread_crossing_lines": 0,
+        "language_lines": 3,
+        "kept_lines": 2262
+      },
+      "page_drops": {
+        "no_text_pages": 2,
+        "text_layer_units": 2
+      },
+      "line_drops": {
+        "language": 3,
+        "text_layer": 5
+      },
+      "lines_written": 2265,
+      "selected": 2257,
+      "selected_by_section": {
+        "narrative": 1653,
+        "statements": 228,
+        "notes": 376
+      },
+      "section_source": {
+        "outside_fs_range": 1661,
+        "fs_range_default": 78,
+        "marker": 445,
+        "inherited": 81
+      }
+    },
+    "NLG_2023_BCTN_EN": {
+      "split": "train",
+      "lang": "en",
+      "page_range": [
+        1,
+        75
+      ],
+      "fs_range": [
+        50,
+        74
+      ],
+      "extract_stats": {
+        "pages": 75,
+        "raw_lines": 10024,
+        "invalid_text": 6792,
+        "page_margin": 99,
+        "table_or_columns": 1974,
+        "non_horizontal": 1,
+        "repeated_lines": 58,
+        "candidates": 1100
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 13,
+        "spread_pages_split": 73,
+        "spread_crossing_lines": 0,
+        "kept_lines": 1100
+      },
+      "page_drops": {
+        "text_layer_units": 1
+      },
+      "line_drops": {
+        "text_layer": 1
+      },
+      "lines_written": 1100,
+      "selected": 1099,
+      "selected_by_section": {
+        "narrative": 767,
+        "statements": 267,
+        "notes": 65
+      },
+      "section_source": {
+        "outside_fs_range": 768,
+        "fs_range_default": 104,
+        "marker": 185,
+        "inherited": 43
+      }
+    },
+    "NLG_2023_BCTN_VI": {
+      "split": "train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        75
+      ],
+      "fs_range": [
+        50,
+        74
+      ],
+      "extract_stats": {
+        "pages": 75,
+        "raw_lines": 9923,
+        "invalid_text": 5336,
+        "table_or_columns": 2567,
+        "page_margin": 458,
+        "non_horizontal": 2,
+        "repeated_lines": 136,
+        "candidates": 1424
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 12,
+        "spread_pages_split": 73,
+        "spread_crossing_lines": 0,
+        "kept_lines": 1424
+      },
+      "page_drops": {
+        "text_layer_units": 3
+      },
+      "line_drops": {
+        "text_layer": 5
+      },
+      "lines_written": 1424,
+      "selected": 1419,
+      "selected_by_section": {
+        "narrative": 977,
+        "notes": 193,
+        "statements": 249
+      },
+      "section_source": {
+        "outside_fs_range": 982,
+        "inherited": 131,
+        "marker": 222,
+        "fs_range_default": 89
+      }
+    },
+    "PET_2024_BCTN_EN": {
+      "split": "train",
+      "lang": "en",
+      "page_range": [
+        1,
+        73
+      ],
+      "fs_range": [
+        47,
+        73
+      ],
+      "extract_stats": {
+        "pages": 73,
+        "raw_lines": 2934,
+        "invalid_text": 1257,
+        "table_or_columns": 212,
+        "no_text_pages": 1,
+        "page_margin": 26,
+        "repeated_lines": 32,
+        "candidates": 1407
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 18,
+        "spread_pages_split": 69,
+        "spread_crossing_lines": 0,
+        "language_lines": 1,
+        "foreign_letters_lines": 1,
+        "kept_lines": 1405
+      },
+      "page_drops": {
+        "no_text_pages": 1,
+        "text_layer_units": 0
+      },
+      "line_drops": {
+        "foreign_letters": 1,
+        "language": 1
+      },
+      "lines_written": 1407,
+      "selected": 1405,
+      "selected_by_section": {
+        "narrative": 925,
+        "statements": 299,
+        "notes": 181
+      },
+      "section_source": {
+        "outside_fs_range": 926,
+        "marker": 324,
+        "fs_range_default": 68,
+        "inherited": 89
+      }
+    },
+    "PET_2024_BCTN_VI": {
+      "split": "train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        73
+      ],
+      "fs_range": [
+        47,
+        73
+      ],
+      "extract_stats": {
+        "pages": 73,
+        "raw_lines": 2919,
+        "invalid_text": 991,
+        "table_or_columns": 307,
+        "no_text_pages": 1,
+        "page_margin": 27,
+        "repeated_lines": 36,
+        "candidates": 1558
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 18,
+        "spread_pages_split": 69,
+        "spread_crossing_lines": 0,
+        "kept_lines": 1558
+      },
+      "page_drops": {
+        "no_text_pages": 1,
+        "text_layer_units": 1
+      },
+      "line_drops": {
+        "text_layer": 1
+      },
+      "lines_written": 1558,
+      "selected": 1557,
+      "selected_by_section": {
+        "narrative": 1030,
+        "notes": 177,
+        "statements": 350
+      },
+      "section_source": {
+        "outside_fs_range": 1030,
+        "marker": 475,
+        "fs_range_default": 22,
+        "inherited": 31
+      }
+    },
+    "POW_2024_BCTN_EN": {
+      "split": "train",
+      "lang": "en",
+      "page_range": [
+        1,
+        109
+      ],
+      "fs_range": [
+        76,
+        107
+      ],
+      "extract_stats": {
+        "pages": 109,
+        "raw_lines": 10698,
+        "table_or_columns": 1394,
+        "invalid_text": 6729,
+        "no_text_pages": 1,
+        "page_margin": 251,
+        "repeated_lines": 95,
+        "candidates": 2229
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 6,
+        "spread_pages_split": 102,
+        "spread_crossing_lines": 0,
+        "vector_heavy_pages_skipped": 1,
+        "language_lines": 15,
+        "kept_lines": 2214
+      },
+      "page_drops": {
+        "no_text_pages": 1,
+        "text_layer_units": 1,
+        "vector_heavy_pages": 1
+      },
+      "line_drops": {
+        "language": 15,
+        "text_layer": 4
+      },
+      "lines_written": 2229,
+      "selected": 2210,
+      "selected_by_section": {
+        "narrative": 1563,
+        "notes": 303,
+        "statements": 344
+      },
+      "section_source": {
+        "outside_fs_range": 1582,
+        "marker": 128,
+        "inherited": 296,
+        "fs_range_default": 223
+      }
+    },
+    "POW_2024_BCTN_VI": {
+      "split": "train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        109
+      ],
+      "fs_range": [
+        76,
+        107
+      ],
+      "extract_stats": {
+        "pages": 109,
+        "raw_lines": 9677,
+        "table_or_columns": 1679,
+        "invalid_text": 5270,
+        "no_text_pages": 1,
+        "page_margin": 233,
+        "repeated_lines": 151,
+        "candidates": 2344
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 6,
+        "spread_pages_split": 104,
+        "spread_crossing_lines": 0,
+        "vector_heavy_pages_skipped": 1,
+        "language_lines": 3,
+        "kept_lines": 2341
+      },
+      "page_drops": {
+        "no_text_pages": 1,
+        "text_layer_units": 3,
+        "vector_heavy_pages": 1
+      },
+      "line_drops": {
+        "language": 3,
+        "text_layer": 22
+      },
+      "lines_written": 2344,
+      "selected": 2319,
+      "selected_by_section": {
+        "narrative": 1530,
+        "notes": 343,
+        "statements": 446
+      },
+      "section_source": {
+        "outside_fs_range": 1554,
+        "marker": 299,
+        "fs_range_default": 187,
+        "inherited": 304
+      }
+    },
+    "PVI_2024_BCTN_EN": {
+      "split": "train",
+      "lang": "en",
+      "page_range": [
+        1,
+        75
+      ],
+      "fs_range": [
+        50,
+        72
+      ],
+      "extract_stats": {
+        "pages": 75,
+        "raw_lines": 8649,
+        "invalid_text": 5250,
+        "table_or_columns": 1195,
+        "page_margin": 174,
+        "non_horizontal": 19,
+        "repeated_lines": 110,
+        "candidates": 1901
+      },
+      "extract_gates": {
+        "spread_pages_split": 67,
+        "spread_crossing_lines": 0,
+        "bg_image_pages_kept": 10,
+        "format_chars_lines": 2,
+        "kept_lines": 1899
+      },
+      "page_drops": {
+        "text_layer_units": 0
+      },
+      "line_drops": {
+        "format_chars": 2
+      },
+      "lines_written": 1901,
+      "selected": 1899,
+      "selected_by_section": {
+        "narrative": 1436,
+        "statements": 57,
+        "notes": 406
+      },
+      "section_source": {
+        "outside_fs_range": 1438,
+        "marker": 463
+      }
+    },
+    "PVI_2024_BCTN_VI": {
+      "split": "train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        75
+      ],
+      "fs_range": [
+        50,
+        72
+      ],
+      "extract_stats": {
+        "pages": 75,
+        "raw_lines": 8239,
+        "table_or_columns": 1561,
+        "invalid_text": 4022,
+        "page_margin": 286,
+        "non_horizontal": 33,
+        "repeated_lines": 156,
+        "candidates": 2181
+      },
+      "extract_gates": {
+        "spread_pages_split": 67,
+        "spread_crossing_lines": 0,
+        "bg_image_pages_kept": 10,
+        "format_chars_lines": 1,
+        "kept_lines": 2180
+      },
+      "page_drops": {
+        "text_layer_units": 6
+      },
+      "line_drops": {
+        "format_chars": 1,
+        "text_layer": 37
+      },
+      "lines_written": 2181,
+      "selected": 2143,
+      "selected_by_section": {
+        "narrative": 1629,
+        "notes": 469,
+        "statements": 45
+      },
+      "section_source": {
+        "outside_fs_range": 1659,
+        "marker": 522
+      }
+    },
+    "PVS_2024_BCTN_EN": {
+      "split": "train",
+      "lang": "en",
+      "page_range": [
+        1,
+        200
+      ],
+      "fs_range": null,
+      "extract_stats": {
+        "pages": 200,
+        "raw_lines": 4998,
+        "invalid_text": 2354,
+        "table_or_columns": 330,
+        "rotated_pages_skipped": 93,
+        "repeated_lines": 37,
+        "candidates": 2277
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 1,
+        "language_lines": 1,
+        "kept_lines": 2276
+      },
+      "page_drops": {
+        "rotated_pages": 93,
+        "text_layer_units": 1
+      },
+      "line_drops": {
+        "language": 1,
+        "text_layer": 3
+      },
+      "lines_written": 2277,
+      "selected": 2273,
+      "selected_by_section": {
+        "narrative": 2273
+      },
+      "section_source": {
+        "no_fs_range": 2277
+      }
+    },
+    "PVS_2024_BCTN_VI": {
+      "split": "train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        398
+      ],
+      "fs_range": null,
+      "extract_stats": {
+        "pages": 398,
+        "raw_lines": 9376,
+        "invalid_text": 3996,
+        "page_margin": 31,
+        "table_or_columns": 692,
+        "rotated_pages_skipped": 189,
+        "repeated_lines": 87,
+        "candidates": 4570
+      },
+      "extract_gates": {
+        "foreign_letters_pages": 2,
+        "bg_image_pages_kept": 1,
+        "low_vi_density_pages": 101,
+        "foreign_letters_lines": 5,
+        "language_lines": 4,
+        "low_vi_density_lines": 2248,
+        "kept_lines": 2313
+      },
+      "page_drops": {
+        "foreign_letters_pages": 2,
+        "low_vi_density_pages": 101,
+        "rotated_pages": 189,
+        "text_layer_units": 6
+      },
+      "line_drops": {
+        "foreign_letters": 5,
+        "language": 4,
+        "low_vi_density": 2248,
+        "text_layer": 8
+      },
+      "lines_written": 4570,
+      "selected": 2305,
+      "selected_by_section": {
+        "narrative": 2305
+      },
+      "section_source": {
+        "no_fs_range": 4570
+      }
+    },
+    "SHB_2024_BCTN_EN": {
+      "split": "train",
+      "lang": "en",
+      "page_range": [
+        1,
+        256
+      ],
+      "fs_range": [
+        182,
+        255
+      ],
+      "extract_stats": {
+        "pages": 256,
+        "raw_lines": 16223,
+        "invalid_text": 9605,
+        "no_text_pages": 3,
+        "table_or_columns": 2656,
+        "page_margin": 146,
+        "non_horizontal": 25,
+        "repeated_lines": 36,
+        "candidates": 3755
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 26,
+        "vector_heavy_pages_skipped": 8,
+        "language_lines": 2,
+        "kept_lines": 3753
+      },
+      "page_drops": {
+        "no_text_pages": 3,
+        "text_layer_units": 0,
+        "vector_heavy_pages": 8
+      },
+      "line_drops": {
+        "cap": 1253,
+        "language": 2
+      },
+      "lines_written": 3755,
+      "selected": 2500,
+      "selected_by_section": {
+        "narrative": 1893,
+        "notes": 272,
+        "statements": 335
+      },
+      "section_source": {
+        "outside_fs_range": 2951,
+        "inherited": 203,
+        "marker": 424,
+        "fs_range_default": 177
+      }
+    },
+    "SHB_2024_BCTN_VI": {
+      "split": "train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        256
+      ],
+      "fs_range": [
+        182,
+        255
+      ],
+      "extract_stats": {
+        "pages": 256,
+        "raw_lines": 15413,
+        "invalid_text": 7509,
+        "no_text_pages": 3,
+        "table_or_columns": 3170,
+        "page_margin": 319,
+        "non_horizontal": 58,
+        "repeated_lines": 121,
+        "candidates": 4236
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 26,
+        "vector_heavy_pages_skipped": 8,
+        "kept_lines": 4236
+      },
+      "page_drops": {
+        "no_text_pages": 3,
+        "text_layer_units": 4,
+        "vector_heavy_pages": 8
+      },
+      "line_drops": {
+        "cap": 1698,
+        "text_layer": 38
+      },
+      "lines_written": 4236,
+      "selected": 2500,
+      "selected_by_section": {
+        "narrative": 1815,
+        "statements": 35,
+        "notes": 650
+      },
+      "section_source": {
+        "outside_fs_range": 3339,
+        "marker": 204,
+        "fs_range_default": 8,
+        "inherited": 685
+      }
+    },
+    "STB_2024_BCTN_EN": {
+      "split": "val_train",
+      "lang": "en",
+      "page_range": [
+        1,
+        134
+      ],
+      "fs_range": [
+        78,
+        132
+      ],
+      "extract_stats": {
+        "pages": 134,
+        "raw_lines": 17392,
+        "invalid_text": 12691,
+        "page_margin": 19,
+        "table_or_columns": 1932,
+        "non_horizontal": 132,
+        "no_text_pages": 2,
+        "repeated_lines": 324,
+        "candidates": 2294
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 18,
+        "spread_pages_split": 123,
+        "spread_crossing_lines": 0,
+        "vector_heavy_pages_skipped": 1,
+        "language_lines": 1,
+        "kept_lines": 2293
+      },
+      "page_drops": {
+        "no_text_pages": 2,
+        "text_layer_units": 2,
+        "val_fs_range_pages": 55,
+        "vector_heavy_pages": 1
+      },
+      "line_drops": {
+        "language": 1,
+        "text_layer": 21,
+        "val_fs_range": 1032
+      },
+      "lines_written": 1262,
+      "selected": 1240,
+      "selected_by_section": {
+        "narrative": 1240
+      },
+      "section_source": {
+        "outside_fs_range": 1262
+      }
+    },
+    "STB_2024_BCTN_VI": {
+      "split": "val_train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        134
+      ],
+      "fs_range": [
+        78,
+        132
+      ],
+      "extract_stats": {
+        "pages": 134,
+        "raw_lines": 16790,
+        "invalid_text": 10416,
+        "page_margin": 141,
+        "table_or_columns": 2713,
+        "non_horizontal": 215,
+        "no_text_pages": 2,
+        "repeated_lines": 656,
+        "candidates": 2649
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 18,
+        "spread_pages_split": 123,
+        "spread_crossing_lines": 0,
+        "vector_heavy_pages_skipped": 1,
+        "kept_lines": 2649
+      },
+      "page_drops": {
+        "no_text_pages": 2,
+        "text_layer_units": 11,
+        "val_fs_range_pages": 55,
+        "vector_heavy_pages": 1
+      },
+      "line_drops": {
+        "text_layer": 60,
+        "val_fs_range": 1097
+      },
+      "lines_written": 1552,
+      "selected": 1492,
+      "selected_by_section": {
+        "narrative": 1492
+      },
+      "section_source": {
+        "outside_fs_range": 1552
+      }
+    },
+    "STG_2024_BCTN_EN": {
+      "split": "train",
+      "lang": "en",
+      "page_range": [
+        1,
+        28
+      ],
+      "fs_range": null,
+      "extract_stats": {
+        "pages": 28,
+        "raw_lines": 2415,
+        "invalid_text": 1457,
+        "table_or_columns": 469,
+        "page_margin": 14,
+        "repeated_lines": 12,
+        "candidates": 463
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 1,
+        "spread_pages_split": 26,
+        "spread_crossing_lines": 0,
+        "language_lines": 10,
+        "kept_lines": 453
+      },
+      "page_drops": {
+        "text_layer_units": 1
+      },
+      "line_drops": {
+        "language": 10,
+        "text_layer": 4
+      },
+      "lines_written": 463,
+      "selected": 449,
+      "selected_by_section": {
+        "narrative": 449
+      },
+      "section_source": {
+        "no_fs_range": 463
+      }
+    },
+    "STG_2024_BCTN_VI": {
+      "split": "train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        28
+      ],
+      "fs_range": null,
+      "extract_stats": {
+        "pages": 28,
+        "raw_lines": 2201,
+        "invalid_text": 1127,
+        "page_margin": 35,
+        "table_or_columns": 485,
+        "repeated_lines": 8,
+        "candidates": 546
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 1,
+        "foreign_letters_pages": 1,
+        "spread_pages_split": 26,
+        "spread_crossing_lines": 0,
+        "foreign_letters_lines": 15,
+        "kept_lines": 531
+      },
+      "page_drops": {
+        "foreign_letters_pages": 1,
+        "text_layer_units": 0
+      },
+      "line_drops": {
+        "foreign_letters": 15
+      },
+      "lines_written": 546,
+      "selected": 531,
+      "selected_by_section": {
+        "narrative": 531
+      },
+      "section_source": {
+        "no_fs_range": 546
+      }
+    },
+    "STK_2024_BCTN_EN": {
+      "split": "train",
+      "lang": "en",
+      "page_range": [
+        1,
+        221
+      ],
+      "fs_range": [
+        174,
+        221
+      ],
+      "extract_stats": {
+        "pages": 221,
+        "no_text_pages": 1,
+        "raw_lines": 15831,
+        "invalid_text": 12387,
+        "page_margin": 169,
+        "table_or_columns": 1337,
+        "non_horizontal": 1,
+        "repeated_lines": 97,
+        "candidates": 1840
+      },
+      "extract_gates": {
+        "spread_pages_split": 1,
+        "spread_crossing_lines": 0,
+        "language_lines": 1,
+        "kept_lines": 1839
+      },
+      "page_drops": {
+        "no_text_pages": 1,
+        "text_layer_units": 7
+      },
+      "line_drops": {
+        "language": 1,
+        "text_layer": 94
+      },
+      "lines_written": 1840,
+      "selected": 1745,
+      "selected_by_section": {
+        "narrative": 1382,
+        "notes": 331,
+        "statements": 32
+      },
+      "section_source": {
+        "outside_fs_range": 1477,
+        "inherited": 38,
+        "marker": 319,
+        "fs_range_default": 6
+      }
+    },
+    "STK_2024_BCTN_VI": {
+      "split": "train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        205
+      ],
+      "fs_range": [
+        170,
+        205
+      ],
+      "extract_stats": {
+        "pages": 205,
+        "no_text_pages": 1,
+        "raw_lines": 15493,
+        "invalid_text": 10427,
+        "table_or_columns": 2907,
+        "page_margin": 171,
+        "repeated_lines": 88,
+        "candidates": 1900
+      },
+      "extract_gates": {
+        "low_vi_density_pages": 1,
+        "low_vi_density_lines": 3,
+        "foreign_letters_lines": 2,
+        "language_lines": 1,
+        "kept_lines": 1894
+      },
+      "page_drops": {
+        "low_vi_density_pages": 1,
+        "no_text_pages": 1,
+        "text_layer_units": 5
+      },
+      "line_drops": {
+        "foreign_letters": 2,
+        "language": 1,
+        "low_vi_density": 3,
+        "text_layer": 36
+      },
+      "lines_written": 1900,
+      "selected": 1858,
+      "selected_by_section": {
+        "narrative": 1417,
+        "notes": 413,
+        "statements": 28
+      },
+      "section_source": {
+        "outside_fs_range": 1457,
+        "inherited": 23,
+        "marker": 420
+      }
+    },
+    "TCB_2024_BCTN_EN": {
+      "split": "train",
+      "lang": "en",
+      "page_range": [
+        1,
+        146
+      ],
+      "fs_range": [
+        96,
+        142
+      ],
+      "extract_stats": {
+        "pages": 146,
+        "raw_lines": 18690,
+        "invalid_text": 11033,
+        "no_text_pages": 1,
+        "page_margin": 282,
+        "table_or_columns": 3679,
+        "non_horizontal": 113,
+        "repeated_lines": 320,
+        "candidates": 3263
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 3,
+        "spread_pages_split": 143,
+        "spread_crossing_lines": 0,
+        "language_lines": 4,
+        "kept_lines": 3259
+      },
+      "page_drops": {
+        "no_text_pages": 1,
+        "text_layer_units": 1
+      },
+      "line_drops": {
+        "cap": 758,
+        "language": 4,
+        "text_layer": 1
+      },
+      "lines_written": 3263,
+      "selected": 2500,
+      "selected_by_section": {
+        "narrative": 1610,
+        "statements": 73,
+        "notes": 817
+      },
+      "section_source": {
+        "outside_fs_range": 2257,
+        "fs_range_default": 78,
+        "marker": 928
+      }
+    },
+    "TCB_2024_BCTN_VI": {
+      "split": "train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        146
+      ],
+      "fs_range": [
+        96,
+        142
+      ],
+      "extract_stats": {
+        "pages": 146,
+        "raw_lines": 19650,
+        "invalid_text": 9406,
+        "no_text_pages": 1,
+        "page_margin": 391,
+        "table_or_columns": 5428,
+        "non_horizontal": 205,
+        "repeated_lines": 383,
+        "candidates": 3837
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 5,
+        "spread_pages_split": 144,
+        "spread_crossing_lines": 0,
+        "language_lines": 4,
+        "kept_lines": 3833
+      },
+      "page_drops": {
+        "no_text_pages": 1,
+        "text_layer_units": 2
+      },
+      "line_drops": {
+        "cap": 1331,
+        "language": 4,
+        "text_layer": 2
+      },
+      "lines_written": 3837,
+      "selected": 2500,
+      "selected_by_section": {
+        "narrative": 1530,
+        "statements": 111,
+        "notes": 859
+      },
+      "section_source": {
+        "outside_fs_range": 2633,
+        "fs_range_default": 143,
+        "marker": 1060,
+        "inherited": 1
+      }
+    },
+    "VHM_2024_BCTN_EN": {
+      "split": "train",
+      "lang": "en",
+      "page_range": [
+        1,
+        125
+      ],
+      "fs_range": [
+        82,
+        123
+      ],
+      "extract_stats": {
+        "pages": 125,
+        "no_text_pages": 1,
+        "raw_lines": 18806,
+        "invalid_text": 13137,
+        "table_or_columns": 3712,
+        "page_margin": 57,
+        "repeated_lines": 137,
+        "candidates": 1763
+      },
+      "extract_gates": {
+        "spread_pages_split": 120,
+        "spread_crossing_lines": 0,
+        "bg_image_pages_kept": 18,
+        "language_lines": 1,
+        "kept_lines": 1762
+      },
+      "page_drops": {
+        "no_text_pages": 1,
+        "text_layer_units": 1
+      },
+      "line_drops": {
+        "language": 1,
+        "text_layer": 4
+      },
+      "lines_written": 1763,
+      "selected": 1758,
+      "selected_by_section": {
+        "narrative": 867,
+        "notes": 414,
+        "statements": 477
+      },
+      "section_source": {
+        "outside_fs_range": 871,
+        "inherited": 225,
+        "fs_range_default": 223,
+        "marker": 444
+      }
+    },
+    "VHM_2024_BCTN_VI": {
+      "split": "train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        128
+      ],
+      "fs_range": [
+        83,
+        126
+      ],
+      "extract_stats": {
+        "pages": 128,
+        "rotated_pages_skipped": 2,
+        "no_text_pages": 1,
+        "raw_lines": 17100,
+        "invalid_text": 9145,
+        "table_or_columns": 4995,
+        "page_margin": 295,
+        "repeated_lines": 293,
+        "candidates": 2372
+      },
+      "extract_gates": {
+        "spread_pages_split": 120,
+        "spread_crossing_lines": 0,
+        "bg_image_pages_kept": 18,
+        "kept_lines": 2372
+      },
+      "page_drops": {
+        "no_text_pages": 1,
+        "rotated_pages": 2,
+        "text_layer_units": 1
+      },
+      "line_drops": {
+        "text_layer": 4
+      },
+      "lines_written": 2372,
+      "selected": 2368,
+      "selected_by_section": {
+        "narrative": 1289,
+        "notes": 767,
+        "statements": 312
+      },
+      "section_source": {
+        "outside_fs_range": 1293,
+        "inherited": 44,
+        "marker": 1025,
+        "fs_range_default": 10
+      }
+    },
+    "VJC_2024_BCTN_EN": {
+      "split": "train",
+      "lang": "en",
+      "page_range": [
+        1,
+        109
+      ],
+      "fs_range": [
+        80,
+        105
+      ],
+      "extract_stats": {
+        "pages": 109,
+        "raw_lines": 12282,
+        "invalid_text": 6702,
+        "table_or_columns": 2468,
+        "page_margin": 253,
+        "non_horizontal": 8,
+        "repeated_lines": 86,
+        "candidates": 2765
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 12,
+        "spread_pages_split": 107,
+        "spread_crossing_lines": 0,
+        "language_lines": 31,
+        "kept_lines": 2734
+      },
+      "page_drops": {
+        "text_layer_units": 0
+      },
+      "line_drops": {
+        "cap": 234,
+        "language": 31
+      },
+      "lines_written": 2765,
+      "selected": 2500,
+      "selected_by_section": {
+        "narrative": 1811,
+        "notes": 300,
+        "statements": 389
+      },
+      "section_source": {
+        "outside_fs_range": 2033,
+        "marker": 425,
+        "fs_range_default": 163,
+        "inherited": 144
+      }
+    },
+    "VNM_2024_BCTN_EN": {
+      "split": "train",
+      "lang": "en",
+      "page_range": [
+        1,
+        97
+      ],
+      "fs_range": [
+        91,
+        96
+      ],
+      "extract_stats": {
+        "pages": 97,
+        "raw_lines": 11993,
+        "invalid_text": 6394,
+        "table_or_columns": 3917,
+        "page_margin": 146,
+        "repeated_lines": 27,
+        "candidates": 1509
+      },
+      "extract_gates": {
+        "spread_pages_split": 95,
+        "spread_crossing_lines": 0,
+        "language_lines": 7,
+        "kept_lines": 1502
+      },
+      "page_drops": {
+        "text_layer_units": 0
+      },
+      "line_drops": {
+        "language": 7
+      },
+      "lines_written": 1509,
+      "selected": 1502,
+      "selected_by_section": {
+        "narrative": 1440,
+        "statements": 62
+      },
+      "section_source": {
+        "outside_fs_range": 1447,
+        "marker": 40,
+        "fs_range_default": 22
+      }
+    },
+    "VNM_2024_BCTN_VI": {
+      "split": "train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        95
+      ],
+      "fs_range": [
+        90,
+        95
+      ],
+      "extract_stats": {
+        "pages": 95,
+        "raw_lines": 11389,
+        "invalid_text": 4703,
+        "page_margin": 257,
+        "table_or_columns": 4624,
+        "repeated_lines": 76,
+        "candidates": 1729
+      },
+      "extract_gates": {
+        "spread_pages_split": 94,
+        "spread_crossing_lines": 0,
+        "language_lines": 2,
+        "kept_lines": 1727
+      },
+      "page_drops": {
+        "text_layer_units": 13
+      },
+      "line_drops": {
+        "language": 2,
+        "text_layer": 58
+      },
+      "lines_written": 1729,
+      "selected": 1669,
+      "selected_by_section": {
+        "narrative": 1596,
+        "statements": 73
+      },
+      "section_source": {
+        "outside_fs_range": 1650,
+        "marker": 49,
+        "fs_range_default": 30
+      }
+    },
+    "VPB_2024_BCTN_EN": {
+      "split": "train",
+      "lang": "en",
+      "page_range": [
+        1,
+        272
+      ],
+      "fs_range": [
+        187,
+        270
+      ],
+      "extract_stats": {
+        "pages": 272,
+        "raw_lines": 16374,
+        "invalid_text": 9901,
+        "no_text_pages": 3,
+        "table_or_columns": 2116,
+        "page_margin": 36,
+        "non_horizontal": 84,
+        "repeated_lines": 161,
+        "candidates": 4076
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 50,
+        "format_chars_lines": 1,
+        "kept_lines": 4075
+      },
+      "page_drops": {
+        "no_text_pages": 3,
+        "text_layer_units": 0
+      },
+      "line_drops": {
+        "cap": 1575,
+        "format_chars": 1
+      },
+      "lines_written": 4076,
+      "selected": 2500,
+      "selected_by_section": {
+        "narrative": 1545,
+        "statements": 20,
+        "notes": 935
+      },
+      "section_source": {
+        "outside_fs_range": 2839,
+        "marker": 1237
+      }
+    },
+    "VPB_2024_BCTN_VI": {
+      "split": "train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        272
+      ],
+      "fs_range": [
+        187,
+        270
+      ],
+      "extract_stats": {
+        "pages": 272,
+        "no_text_pages": 5,
+        "raw_lines": 15942,
+        "invalid_text": 7925,
+        "table_or_columns": 2831,
+        "page_margin": 207,
+        "non_horizontal": 137,
+        "repeated_lines": 216,
+        "candidates": 4626
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 50,
+        "language_lines": 1,
+        "kept_lines": 4625
+      },
+      "page_drops": {
+        "no_text_pages": 5,
+        "text_layer_units": 0
+      },
+      "line_drops": {
+        "cap": 2125,
+        "language": 1
+      },
+      "lines_written": 4626,
+      "selected": 2500,
+      "selected_by_section": {
+        "narrative": 1509,
+        "notes": 982,
+        "statements": 9
+      },
+      "section_source": {
+        "outside_fs_range": 3214,
+        "marker": 1412
+      }
+    },
+    "VRE_2024_BCTN_EN": {
+      "split": "train",
+      "lang": "en",
+      "page_range": [
+        1,
+        85
+      ],
+      "fs_range": [
+        62,
+        84
+      ],
+      "extract_stats": {
+        "pages": 85,
+        "raw_lines": 10785,
+        "page_margin": 79,
+        "invalid_text": 6340,
+        "no_text_pages": 1,
+        "table_or_columns": 3069,
+        "repeated_lines": 79,
+        "candidates": 1218
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 9,
+        "spread_pages_split": 82,
+        "spread_crossing_lines": 0,
+        "kept_lines": 1218
+      },
+      "page_drops": {
+        "no_text_pages": 1,
+        "text_layer_units": 1
+      },
+      "line_drops": {
+        "text_layer": 10
+      },
+      "lines_written": 1218,
+      "selected": 1208,
+      "selected_by_section": {
+        "narrative": 882,
+        "statements": 65,
+        "notes": 261
+      },
+      "section_source": {
+        "outside_fs_range": 892,
+        "fs_range_default": 38,
+        "marker": 283,
+        "inherited": 5
+      }
+    },
+    "VRE_2024_BCTN_VI": {
+      "split": "train",
+      "lang": "vi",
+      "page_range": [
+        1,
+        85
+      ],
+      "fs_range": [
+        62,
+        84
+      ],
+      "extract_stats": {
+        "pages": 85,
+        "raw_lines": 10258,
+        "page_margin": 294,
+        "invalid_text": 4843,
+        "table_or_columns": 3499,
+        "repeated_lines": 118,
+        "candidates": 1504
+      },
+      "extract_gates": {
+        "bg_image_pages_kept": 10,
+        "spread_pages_split": 82,
+        "spread_crossing_lines": 0,
+        "kept_lines": 1504
+      },
+      "page_drops": {
+        "text_layer_units": 4
+      },
+      "line_drops": {
+        "text_layer": 14
+      },
+      "lines_written": 1504,
+      "selected": 1490,
+      "selected_by_section": {
+        "narrative": 1037,
+        "statements": 46,
+        "notes": 407
+      },
+      "section_source": {
+        "outside_fs_range": 1049,
+        "marker": 448,
+        "fs_range_default": 7
+      }
+    }
+  },
+  "files": {
+    "BMI_2024_BCTN_EN.lines.jsonl": {
+      "rows": 881,
+      "selected": 868,
+      "sha256": "0fe5fd17f900eec9d5e217534359f024a92cfb797ff9aee2b9fb506475ebef04"
+    },
+    "BMI_2024_BCTN_VI.lines.jsonl": {
+      "rows": 992,
+      "selected": 979,
+      "sha256": "ecc37dbdee7108d35690b311f3443662f651a8d807a024932e29014bafe0b16d"
+    },
+    "BMP_2024_BCTN_EN.lines.jsonl": {
+      "rows": 1167,
+      "selected": 1163,
+      "sha256": "2664741c0b5f80d7024815b074aa2dee125324e577b13e24e06107902284b239"
+    },
+    "BMP_2024_BCTN_VI.lines.jsonl": {
+      "rows": 1489,
+      "selected": 1484,
+      "sha256": "453c4450f12ea58a7ff8789b2813719b363c15d5b1808f1ca17e9d669d5e1c3c"
+    },
+    "BVH_2024_BCTN_EN.lines.jsonl": {
+      "rows": 6285,
+      "selected": 2500,
+      "sha256": "f5d49328001182b1cb1b7898a9e77dcb8ee8f69434a8459d851eb827f8f92f27"
+    },
+    "BVH_2024_BCTN_VI.lines.jsonl": {
+      "rows": 6026,
+      "selected": 2500,
+      "sha256": "120dcedfdf04da77a4f18bc257abc9fd168d41ee282b5e9064b3f28d4e135a17"
+    },
+    "CTG_2024_BCTN_EN.lines.jsonl": {
+      "rows": 6964,
+      "selected": 2500,
+      "sha256": "de636a4d072c4286cd6bf7171def2d258e92e77facaa469537f10ea177a96cb7"
+    },
+    "CTG_2024_BCTN_VI.lines.jsonl": {
+      "rows": 7394,
+      "selected": 2500,
+      "sha256": "813bada726febff46b8f27660bff83086d760658233484ae1621ff75d6219187"
+    },
+    "DBD_2024_BCTN_EN.lines.jsonl": {
+      "rows": 1081,
+      "selected": 1065,
+      "sha256": "4a073714574b0336a03f42f022d6ae92981e8341e0de588895053c523782b9eb"
+    },
+    "DBD_2024_BCTN_VI.lines.jsonl": {
+      "rows": 1347,
+      "selected": 1319,
+      "sha256": "fff9b80b06cd5a65b71ded4378dd77cff736b9a6a31ed18b86d1f8e419140a7b"
+    },
+    "GEX_2024_BCTN_EN.lines.jsonl": {
+      "rows": 1271,
+      "selected": 1267,
+      "sha256": "c1b403ad75b2d3413d5970b722aa417eefd7f6ff1b891f28759a70aea910c3b0"
+    },
+    "GEX_2024_BCTN_VI.lines.jsonl": {
+      "rows": 1355,
+      "selected": 1352,
+      "sha256": "ad6f34e45d3bffd70300035132b03577ec8cd42270882b097805d0a01c5b5237"
+    },
+    "HAH_2024_BCTN_EN.lines.jsonl": {
+      "rows": 938,
+      "selected": 493,
+      "sha256": "772833c4e7b6b3ab3d7f7700cdd2aaf12a5c9a79ba6f27ceeabbaef9be4c1ba5"
+    },
+    "HAH_2024_BCTN_VI.lines.jsonl": {
+      "rows": 938,
+      "selected": 420,
+      "sha256": "cd130f90dfb18a8581ad05cf42de35d6ffa1e3fa583da82db9e203ba389c53be"
+    },
+    "HCM_2024_BCTN_EN.lines.jsonl": {
+      "rows": 1550,
+      "selected": 1546,
+      "sha256": "2cb3187660265944b2aefc741e821e388d2bfbd79911276d18db613122fd87b9"
+    },
+    "HCM_2024_BCTN_VI.lines.jsonl": {
+      "rows": 1749,
+      "selected": 1749,
+      "sha256": "136f07658266e426b49a5c279d6d46ed442a9546181a4ef3dd34e41f5c4c955c"
+    },
+    "HDB_2024_BCTN_EN_FSNOTES.lines.jsonl": {
+      "rows": 805,
+      "selected": 752,
+      "sha256": "07c6fe6ff42510eed4f9f116dcc5841c79452eed55e6380eb4aeacf64ec5d301"
+    },
+    "HDB_2024_BCTN_EN_MAIN.lines.jsonl": {
+      "rows": 3126,
+      "selected": 1748,
+      "sha256": "ab91e9360dd07c2861a237382448f1c16558c9b307b0236e5848768fb767e1a6"
+    },
+    "HDB_2024_BCTN_VI_FSNOTES.lines.jsonl": {
+      "rows": 908,
+      "selected": 780,
+      "sha256": "0def2d232a12004bd176f3f9df90e0f3d1f1dd192351c1724910c3b50922234c"
+    },
+    "HDB_2024_BCTN_VI_MAIN.lines.jsonl": {
+      "rows": 3676,
+      "selected": 1720,
+      "sha256": "fb10bc3b1fbe827516f35c4caa251358a200c04a4cc7c70b56db06af00b361a9"
+    },
+    "KDC_2024_BCTN_EN.lines.jsonl": {
+      "rows": 1595,
+      "selected": 1595,
+      "sha256": "55db8474b8dc337985a834834b56cee8cd7d584b57c9fb1fd6665c117a065c85"
+    },
+    "KDC_2024_BCTN_VI.lines.jsonl": {
+      "rows": 1721,
+      "selected": 1692,
+      "sha256": "70a96f6bbd559718673ba3791c1853a573c522cee4aedc15f9a2dbde8634b001"
+    },
+    "MBB_2024_BCTN_EN.lines.jsonl": {
+      "rows": 3425,
+      "selected": 2500,
+      "sha256": "f09a333b2e73eb715da9d3b1f3adde99d56c026b02c6998e516d0d29e9432db5"
+    },
+    "MBB_2024_BCTN_VI.lines.jsonl": {
+      "rows": 4165,
+      "selected": 2500,
+      "sha256": "0bd0f8b1f796af46b7808fdc8d74f88a74aa28887440f9396013e2c854267a96"
+    },
+    "MSB_2024_BCTN_EN.lines.jsonl": {
+      "rows": 3059,
+      "selected": 2500,
+      "sha256": "88c2e495c54103ed10fa6a6376f3625a0975a20094f368cf81baff8ff55ccfce"
+    },
+    "MSB_2024_BCTN_VI.lines.jsonl": {
+      "rows": 2979,
+      "selected": 2500,
+      "sha256": "dd5230f7e9cf0a7964af3885907148b55bb352ad9ebbc746d3b6cffe92146073"
+    },
+    "MSN_2024_BCTN_EN.lines.jsonl": {
+      "rows": 2008,
+      "selected": 2001,
+      "sha256": "ed2c7c041b3d05919c3ea875a79c9917e58acfc8183ce849524601a8742610dc"
+    },
+    "MSN_2024_BCTN_VI.lines.jsonl": {
+      "rows": 2265,
+      "selected": 2257,
+      "sha256": "8cafa3c4210969f8daba6e8b8f08a555f0088e954e43f27508291c99b19961fc"
+    },
+    "NLG_2023_BCTN_EN.lines.jsonl": {
+      "rows": 1100,
+      "selected": 1099,
+      "sha256": "0c12f70163181ee3342ee3449ce9b38360ba6f959a846cd6dd2d311a89f080e5"
+    },
+    "NLG_2023_BCTN_VI.lines.jsonl": {
+      "rows": 1424,
+      "selected": 1419,
+      "sha256": "d2dda848742712f8d85a1ffcfec353946894580119a4ca98e9940597264e8470"
+    },
+    "PET_2024_BCTN_EN.lines.jsonl": {
+      "rows": 1407,
+      "selected": 1405,
+      "sha256": "c3870f92796a89b43a2f8eb19c9ddcd5cd5a0ba8dd5f7c11f7689549b9e5facb"
+    },
+    "PET_2024_BCTN_VI.lines.jsonl": {
+      "rows": 1558,
+      "selected": 1557,
+      "sha256": "7824e40e325071cf224cad4323723a55ad1997947ce7a35fe6cc1f51998228c8"
+    },
+    "POW_2024_BCTN_EN.lines.jsonl": {
+      "rows": 2229,
+      "selected": 2210,
+      "sha256": "7d0c3ed131a18904ceecffd47a514fe00092d721c3ca162ef60b0db77548e954"
+    },
+    "POW_2024_BCTN_VI.lines.jsonl": {
+      "rows": 2344,
+      "selected": 2319,
+      "sha256": "ce93399e1599349472c425057d616df47374c7e70d22fbff63a99c492ca06fce"
+    },
+    "PVI_2024_BCTN_EN.lines.jsonl": {
+      "rows": 1901,
+      "selected": 1899,
+      "sha256": "35747f661fd9c87c591799acc182e682d4ed5ecece65d6aec4267d19616cfbc9"
+    },
+    "PVI_2024_BCTN_VI.lines.jsonl": {
+      "rows": 2181,
+      "selected": 2143,
+      "sha256": "22f214517eea5c30bff862ecb2722fc3040cf79ac3c1de04609c8e8a9b01f2c5"
+    },
+    "PVS_2024_BCTN_EN.lines.jsonl": {
+      "rows": 2277,
+      "selected": 2273,
+      "sha256": "e2ef596110d03354f713996df7952ba6146c7698ac3508a1780a55937e9edd5a"
+    },
+    "PVS_2024_BCTN_VI.lines.jsonl": {
+      "rows": 4570,
+      "selected": 2305,
+      "sha256": "23373ee464b2886053cb336a967b2dfeda8ca79e2bbe4f752719568bf9ccab14"
+    },
+    "SHB_2024_BCTN_EN.lines.jsonl": {
+      "rows": 3755,
+      "selected": 2500,
+      "sha256": "d32fe5f745ec31326ea662a5a3928d52563576b0b8ae64e28c401878dd041ed1"
+    },
+    "SHB_2024_BCTN_VI.lines.jsonl": {
+      "rows": 4236,
+      "selected": 2500,
+      "sha256": "8d0ca725bd485c8e40dcd8396bd1cc433175374afdb88b0cfc23b32257339061"
+    },
+    "STB_2024_BCTN_EN.lines.jsonl": {
+      "rows": 1262,
+      "selected": 1240,
+      "sha256": "eaa79cf6b0c5f21ed1b94982e7bc5841da3a646003ebbe41c5634a1260b47784"
+    },
+    "STB_2024_BCTN_VI.lines.jsonl": {
+      "rows": 1552,
+      "selected": 1492,
+      "sha256": "8d6571bc88b7bccd3e5a27b73de79441c5ff9da51056345cad2cccded110ee5c"
+    },
+    "STG_2024_BCTN_EN.lines.jsonl": {
+      "rows": 463,
+      "selected": 449,
+      "sha256": "fd7b49b01dd65f73cc7fa7b857f4394dd876f63b6b3d9d6583ae19c401a67288"
+    },
+    "STG_2024_BCTN_VI.lines.jsonl": {
+      "rows": 546,
+      "selected": 531,
+      "sha256": "51b56c94e23f960116b4d1d16379994b1516cf3e994801364c5fc426b7c2ef41"
+    },
+    "STK_2024_BCTN_EN.lines.jsonl": {
+      "rows": 1840,
+      "selected": 1745,
+      "sha256": "9ef2b7eba700299ee5ef1aeab571da46fcb903761da1a7914cb6cc08f79e5ab4"
+    },
+    "STK_2024_BCTN_VI.lines.jsonl": {
+      "rows": 1900,
+      "selected": 1858,
+      "sha256": "840f04463c0e3543eb2ccaa6e2b67efb2c069c3eaf81e21d4883983088adb9b5"
+    },
+    "TCB_2024_BCTN_EN.lines.jsonl": {
+      "rows": 3263,
+      "selected": 2500,
+      "sha256": "ac2574136db30ace8f5bcf0822f382326dc758704cbecdd5a2177465dfadbce8"
+    },
+    "TCB_2024_BCTN_VI.lines.jsonl": {
+      "rows": 3837,
+      "selected": 2500,
+      "sha256": "977f47c762839e5ad80e8c8c80830af21c9a89bd8c66335156abecb7a37b826b"
+    },
+    "VHM_2024_BCTN_EN.lines.jsonl": {
+      "rows": 1763,
+      "selected": 1758,
+      "sha256": "8dafd7fa5a76daa8e2bf582cbbcc7fbf8d49b1052dc4bfdb9a26dcbb75bebb2d"
+    },
+    "VHM_2024_BCTN_VI.lines.jsonl": {
+      "rows": 2372,
+      "selected": 2368,
+      "sha256": "3779e63e808b02c0c141fbb5f11234edfef293c05d4538bb067b8b4229bfbcf5"
+    },
+    "VJC_2024_BCTN_EN.lines.jsonl": {
+      "rows": 2765,
+      "selected": 2500,
+      "sha256": "d9390ab4795c2ffc2b2e44f874ae5dbbac2ec64d782bd5f6ee0c36ed72dd2167"
+    },
+    "VNM_2024_BCTN_EN.lines.jsonl": {
+      "rows": 1509,
+      "selected": 1502,
+      "sha256": "3fef355496f2e298f0e7e6485e9cb167857ed6c0ca9db456ff2d8f018895cdea"
+    },
+    "VNM_2024_BCTN_VI.lines.jsonl": {
+      "rows": 1729,
+      "selected": 1669,
+      "sha256": "6a8b996a4de14a7e64c8eb2f232611de1fd9ecc3daf36d2b9591cb7dcb77d3b1"
+    },
+    "VPB_2024_BCTN_EN.lines.jsonl": {
+      "rows": 4076,
+      "selected": 2500,
+      "sha256": "f4636e874ddec8dcfc3eea8ca5dee59ca88d1a3bc5c5aa481eced78e81adebb2"
+    },
+    "VPB_2024_BCTN_VI.lines.jsonl": {
+      "rows": 4626,
+      "selected": 2500,
+      "sha256": "1899ef7966e9ed870700529448203a5620b26872ea1b6356ec4db21eeb5c4374"
+    },
+    "VRE_2024_BCTN_EN.lines.jsonl": {
+      "rows": 1218,
+      "selected": 1208,
+      "sha256": "f9abf3609424a35ba1a9f322a1fb37a4335c689c506564415c97ba52ae6c9771"
+    },
+    "VRE_2024_BCTN_VI.lines.jsonl": {
+      "rows": 1504,
+      "selected": 1490,
+      "sha256": "0441afd773db87c7fd9ed24bb732c43c6ea96dfc2f6620b40cad48329dc9b04a"
+    }
+  }
+}

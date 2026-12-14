@@ -1,13 +1,8 @@
-/**
- * Proxy /api/* -> máy chủ mô hình Python (demo/api/app.py).
- *
- * Dùng route handler thay cho rewrites để tự đặt thời gian chờ dài (lần đầu nạp model có thể
- * mất vài phút) và trả lỗi dễ hiểu khi máy chủ Python chưa chạy.
- */
+/** Chuyển tiếp /api/* tới máy chủ Python với thời gian chờ cho việc nạp mô hình. */
 const API_URL = (process.env.DEMO_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "")
 const TIMEOUT_MS = Number(process.env.DEMO_API_TIMEOUT_MS ?? 10 * 60 * 1000)
 
-const ALLOWED = new Set(["health", "models", "examples", "correct", "ocr", "document"])
+const ALLOWED = new Set(["health", "models", "examples", "correct", "export", "ocr", "document"])
 
 function jsonError(status: number, detail: string) {
   return Response.json({ detail }, { status })

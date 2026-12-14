@@ -1,0 +1,1674 @@
+{
+  "plan": "ke_hoach_v2 4.4 (decontamination), 4.1 (floor), 5.7 (RQ3b text)",
+  "mode": "apply",
+  "rules": {
+    "version": "decontam-v2.1",
+    "normalization": "NFC, casefold, Unicode punctuation (P*) -> space, digits -> 0, whitespace collapsed; exact rule keeps digits",
+    "line": {
+      "exact": "normalized (digits kept) equal",
+      "digits": "normalized equal",
+      "ratio": "fuzz.ratio >= 85",
+      "token_set": "fuzz.token_set_ratio >= 95 and char length ratio >= 0.8",
+      "partial": "fuzz.partial_ratio >= 95, targets >= 30 chars, units >= 5 words"
+    },
+    "containment": {
+      "window8": "window of target length + 2 words holding >= 0.5 of the target's distinct word 8-grams (targets >= 8 words)",
+      "contained_short": "whole normalized target contiguous (targets 5-7 words)",
+      "line_in_region": "shared words >= half of min(line words, region words)",
+      "text": "PyMuPDF line order per page or spread half, lines joined"
+    },
+    "scan_proxy": {
+      "proxy_ratio": "fuzz.ratio >= 80",
+      "proxy_partial": "fuzz.partial_ratio >= 90, targets >= 30 chars",
+      "proxy_window5": ">= 0.3 of distinct word 5-grams (proxies >= 5 words)"
+    },
+    "rule_order": [
+      "exact",
+      "digits",
+      "ratio",
+      "token_set",
+      "window8",
+      "contained_short",
+      "partial",
+      "proxy_ratio",
+      "proxy_partial",
+      "proxy_window5"
+    ],
+    "language": "units compared only with targets of the same language",
+    "cluster": {
+      "ratio": 90.0,
+      "keep": 3,
+      "method": "leader clustering in priority order (cap key, then base_id) per (split, lang); RQ3b uses its sampling rank"
+    },
+    "context": "prev/next neighbour text matched by any rule is dropped from the line; the line stays",
+    "recap": "train_base.select_capped on survivors (same weighted keys, notes weight 2)"
+  },
+  "targets": {
+    "test_v1": {
+      "vi": {
+        "items": 2000,
+        "unique_texts": 998,
+        "kind": "standard"
+      },
+      "en": {
+        "items": 1000,
+        "unique_texts": 499,
+        "kind": "standard"
+      }
+    },
+    "dev_v1": {
+      "vi": {
+        "items": 100,
+        "unique_texts": 50,
+        "kind": "standard"
+      },
+      "en": {
+        "items": 100,
+        "unique_texts": 50,
+        "kind": "standard"
+      }
+    },
+    "val": {
+      "vi": {
+        "items": 800,
+        "unique_texts": 400,
+        "kind": "standard"
+      },
+      "en": {
+        "items": 400,
+        "unique_texts": 200,
+        "kind": "standard"
+      }
+    },
+    "testB": {
+      "vi": {
+        "items": 1600,
+        "unique_texts": 800,
+        "kind": "standard"
+      },
+      "en": {
+        "items": 500,
+        "unique_texts": 250,
+        "kind": "standard"
+      }
+    },
+    "fingram_test": {
+      "vi": {
+        "items": 500,
+        "unique_texts": 500,
+        "kind": "standard"
+      },
+      "en": {
+        "items": 500,
+        "unique_texts": 500,
+        "kind": "standard"
+      }
+    },
+    "fingram_dev": {
+      "vi": {
+        "items": 150,
+        "unique_texts": 150,
+        "kind": "standard"
+      },
+      "en": {
+        "items": 150,
+        "unique_texts": 150,
+        "kind": "standard"
+      }
+    },
+    "scan_proxy": {
+      "vi": {
+        "items": 373,
+        "unique_texts": 344,
+        "kind": "proxy"
+      },
+      "en": {
+        "items": 203,
+        "unique_texts": 170,
+        "kind": "proxy"
+      }
+    },
+    "scan_gold": {
+      "vi": {
+        "items": 180,
+        "unique_texts": 170,
+        "kind": "standard"
+      },
+      "en": {
+        "items": 120,
+        "unique_texts": 109,
+        "kind": "standard"
+      }
+    },
+    "scan_app_proxy": {
+      "vi": {
+        "items": 179,
+        "unique_texts": 172,
+        "kind": "proxy"
+      }
+    },
+    "scan_app_gold": {
+      "vi": {
+        "items": 80,
+        "unique_texts": 70,
+        "kind": "standard"
+      }
+    }
+  },
+  "target_files_sha256": {
+    "data/vi_test.jsonl": "80865f411370c48a0d742ec05e9f5c8b4e0741cfb9ace4fd9cf0c8c6148a8c42",
+    "data/en_test.jsonl": "2265032a1b301c808c6a7d83ca42ee112a93b3a934c616c11fb7702c8f600909",
+    "data/vi_dev.jsonl": "8474e4db1c58ce1d25affef2f9fcfcde3130c9ff19dac6bd89060fea6568345f",
+    "data/en_dev.jsonl": "b86d5e042317cd25351e9c33100c878e2d84dc5146faacb289e034523dde9e1c",
+    "data/v2/val_vi.jsonl": "08e2a9be1781381e4b01a8103a80c5c5ac3cb298ed0847f6f4cf2cc293b5f2cf",
+    "data/v2/val_en.jsonl": "643de7aa87a61768b69122855cefc9f3c51eff8e1b701562a59a79c78e0cde55",
+    "data/v2/testB_vi.jsonl": "e1fb09ec673833c8db7bcdf8cb3945b0dbe363436fcb1e4fe3aa881cb293e630",
+    "data/v2/testB_en.jsonl": "740beb3515338e78213c673aba176d2414127de00b42c20926c7a539ce9556a9",
+    "data/v2/fingram_pool_test_vi.jsonl": "caf611174f04f0b677ff3909d56c6acfdef4b6d0aaf6c91409374827f3581170",
+    "data/v2/fingram_pool_test_en.jsonl": "5af3a88c2714271a19c12a0b780b6e0389ebd0e070f0e855506923d915badefa",
+    "data/v2/fingram_pool_dev_vi.jsonl": "3fb13ffaf2aee889982e92cf4f434a1a0cc78b9bfc02aa7ff1c654580ae6e9b4",
+    "data/v2/fingram_pool_dev_en.jsonl": "1c7d7131687e1ff63f0e12011cadee450130cdbe8cf8d01581e9b739748cb03c",
+    "data/v2/scan_crops.jsonl": "b775177ccefffcfc975d99976c879eab8943dc463a6c4405cfe75ce605b90a0d"
+  },
+  "inputs": {
+    "base_summary_sha256": "6a3d685b8b64c293f239790a825c0e8b6aa64eb14ecb614ddc0bfb0a1d9ebddb",
+    "text_layer_threshold": 0.068908,
+    "cap": 2500,
+    "seed": 42,
+    "documents": 57,
+    "pages": 12704,
+    "companies_filter": null
+  },
+  "unmapped_positions": {},
+  "removals": {
+    "train/en": {
+      "eligible": {
+        "lines": 3158,
+        "by_first_rule": {
+          "contained_short": 685,
+          "digits": 17,
+          "exact": 99,
+          "partial": 343,
+          "proxy_partial": 336,
+          "proxy_ratio": 60,
+          "proxy_window5": 198,
+          "ratio": 662,
+          "token_set": 143,
+          "window8": 615
+        },
+        "by_any_rule": {
+          "contained_short": 810,
+          "digits": 116,
+          "exact": 99,
+          "partial": 1364,
+          "proxy_partial": 791,
+          "proxy_ratio": 235,
+          "proxy_window5": 326,
+          "ratio": 778,
+          "token_set": 639,
+          "window8": 1010
+        },
+        "by_company": {
+          "BMI": 23,
+          "CTG": 186,
+          "DBD": 177,
+          "GEX": 39,
+          "HAH": 6,
+          "HCM": 202,
+          "HDB": 253,
+          "MBB": 230,
+          "MSB": 23,
+          "MSN": 135,
+          "NLG": 99,
+          "PET": 155,
+          "POW": 138,
+          "PVI": 103,
+          "PVS": 23,
+          "SHB": 174,
+          "STG": 15,
+          "STK": 166,
+          "TCB": 220,
+          "VHM": 245,
+          "VJC": 177,
+          "VNM": 66,
+          "VPB": 221,
+          "VRE": 82
+        },
+        "by_section": {
+          "narrative": 500,
+          "notes": 1261,
+          "statements": 1397
+        },
+        "by_section_rule": {
+          "narrative": {
+            "contained_short": 98,
+            "exact": 6,
+            "partial": 140,
+            "proxy_partial": 60,
+            "proxy_ratio": 8,
+            "proxy_window5": 14,
+            "ratio": 98,
+            "token_set": 49,
+            "window8": 27
+          },
+          "notes": {
+            "contained_short": 337,
+            "digits": 11,
+            "exact": 39,
+            "partial": 109,
+            "proxy_partial": 161,
+            "proxy_ratio": 26,
+            "proxy_window5": 122,
+            "ratio": 238,
+            "token_set": 46,
+            "window8": 172
+          },
+          "statements": {
+            "contained_short": 250,
+            "digits": 6,
+            "exact": 54,
+            "partial": 94,
+            "proxy_partial": 115,
+            "proxy_ratio": 26,
+            "proxy_window5": 62,
+            "ratio": 326,
+            "token_set": 48,
+            "window8": 416
+          }
+        }
+      },
+      "selected_before": {
+        "lines": 2808,
+        "by_first_rule": {
+          "contained_short": 604,
+          "digits": 15,
+          "exact": 89,
+          "partial": 296,
+          "proxy_partial": 292,
+          "proxy_ratio": 53,
+          "proxy_window5": 168,
+          "ratio": 593,
+          "token_set": 126,
+          "window8": 572
+        },
+        "by_any_rule": {
+          "contained_short": 717,
+          "digits": 104,
+          "exact": 89,
+          "partial": 1230,
+          "proxy_partial": 685,
+          "proxy_ratio": 205,
+          "proxy_window5": 277,
+          "ratio": 697,
+          "token_set": 571,
+          "window8": 934
+        },
+        "by_company": {
+          "BMI": 23,
+          "CTG": 80,
+          "DBD": 177,
+          "GEX": 39,
+          "HAH": 6,
+          "HCM": 202,
+          "HDB": 222,
+          "MBB": 179,
+          "MSB": 17,
+          "MSN": 135,
+          "NLG": 99,
+          "PET": 155,
+          "POW": 138,
+          "PVI": 103,
+          "PVS": 23,
+          "SHB": 131,
+          "STG": 15,
+          "STK": 166,
+          "TCB": 179,
+          "VHM": 245,
+          "VJC": 171,
+          "VNM": 66,
+          "VPB": 155,
+          "VRE": 82
+        },
+        "by_section": {
+          "narrative": 424,
+          "notes": 1128,
+          "statements": 1256
+        },
+        "by_section_rule": {
+          "narrative": {
+            "contained_short": 79,
+            "exact": 5,
+            "partial": 116,
+            "proxy_partial": 53,
+            "proxy_ratio": 6,
+            "proxy_window5": 13,
+            "ratio": 87,
+            "token_set": 40,
+            "window8": 25
+          },
+          "notes": {
+            "contained_short": 303,
+            "digits": 11,
+            "exact": 34,
+            "partial": 95,
+            "proxy_partial": 139,
+            "proxy_ratio": 22,
+            "proxy_window5": 100,
+            "ratio": 219,
+            "token_set": 44,
+            "window8": 161
+          },
+          "statements": {
+            "contained_short": 222,
+            "digits": 4,
+            "exact": 50,
+            "partial": 85,
+            "proxy_partial": 100,
+            "proxy_ratio": 25,
+            "proxy_window5": 55,
+            "ratio": 287,
+            "token_set": 42,
+            "window8": 386
+          }
+        }
+      },
+      "cluster_cap": 236
+    },
+    "train/vi": {
+      "eligible": {
+        "lines": 7513,
+        "by_first_rule": {
+          "contained_short": 1768,
+          "digits": 103,
+          "exact": 421,
+          "partial": 665,
+          "proxy_partial": 127,
+          "proxy_ratio": 75,
+          "proxy_window5": 685,
+          "ratio": 1596,
+          "token_set": 289,
+          "window8": 1784
+        },
+        "by_any_rule": {
+          "contained_short": 2274,
+          "digits": 524,
+          "exact": 421,
+          "partial": 3354,
+          "proxy_partial": 1155,
+          "proxy_ratio": 717,
+          "proxy_window5": 949,
+          "ratio": 2120,
+          "token_set": 1961,
+          "window8": 3108
+        },
+        "by_company": {
+          "BMI": 68,
+          "CTG": 351,
+          "DBD": 413,
+          "GEX": 114,
+          "HAH": 37,
+          "HCM": 396,
+          "HDB": 606,
+          "MBB": 591,
+          "MSB": 107,
+          "MSN": 259,
+          "NLG": 300,
+          "PET": 336,
+          "POW": 487,
+          "PVI": 318,
+          "PVS": 64,
+          "SHB": 516,
+          "STG": 35,
+          "STK": 372,
+          "TCB": 516,
+          "VHM": 711,
+          "VNM": 119,
+          "VPB": 487,
+          "VRE": 310
+        },
+        "by_section": {
+          "narrative": 1572,
+          "notes": 3928,
+          "statements": 2013
+        },
+        "by_section_rule": {
+          "narrative": {
+            "contained_short": 423,
+            "digits": 11,
+            "exact": 62,
+            "partial": 332,
+            "proxy_partial": 32,
+            "proxy_ratio": 12,
+            "proxy_window5": 145,
+            "ratio": 271,
+            "token_set": 92,
+            "window8": 192
+          },
+          "notes": {
+            "contained_short": 968,
+            "digits": 60,
+            "exact": 217,
+            "partial": 229,
+            "proxy_partial": 73,
+            "proxy_ratio": 45,
+            "proxy_window5": 370,
+            "ratio": 816,
+            "token_set": 121,
+            "window8": 1029
+          },
+          "statements": {
+            "contained_short": 377,
+            "digits": 32,
+            "exact": 142,
+            "partial": 104,
+            "proxy_partial": 22,
+            "proxy_ratio": 18,
+            "proxy_window5": 170,
+            "ratio": 509,
+            "token_set": 76,
+            "window8": 563
+          }
+        }
+      },
+      "selected_before": {
+        "lines": 6589,
+        "by_first_rule": {
+          "contained_short": 1583,
+          "digits": 92,
+          "exact": 373,
+          "partial": 555,
+          "proxy_partial": 109,
+          "proxy_ratio": 64,
+          "proxy_window5": 577,
+          "ratio": 1425,
+          "token_set": 240,
+          "window8": 1571
+        },
+        "by_any_rule": {
+          "contained_short": 2028,
+          "digits": 465,
+          "exact": 373,
+          "partial": 2955,
+          "proxy_partial": 1002,
+          "proxy_ratio": 621,
+          "proxy_window5": 806,
+          "ratio": 1890,
+          "token_set": 1737,
+          "window8": 2761
+        },
+        "by_company": {
+          "BMI": 68,
+          "CTG": 187,
+          "DBD": 413,
+          "GEX": 114,
+          "HAH": 37,
+          "HCM": 396,
+          "HDB": 478,
+          "MBB": 401,
+          "MSB": 99,
+          "MSN": 259,
+          "NLG": 300,
+          "PET": 336,
+          "POW": 487,
+          "PVI": 318,
+          "PVS": 64,
+          "SHB": 370,
+          "STG": 35,
+          "STK": 372,
+          "TCB": 393,
+          "VHM": 711,
+          "VNM": 119,
+          "VPB": 322,
+          "VRE": 310
+        },
+        "by_section": {
+          "narrative": 1266,
+          "notes": 3433,
+          "statements": 1890
+        },
+        "by_section_rule": {
+          "narrative": {
+            "contained_short": 360,
+            "digits": 11,
+            "exact": 52,
+            "partial": 257,
+            "proxy_partial": 27,
+            "proxy_ratio": 10,
+            "proxy_window5": 117,
+            "ratio": 223,
+            "token_set": 62,
+            "window8": 147
+          },
+          "notes": {
+            "contained_short": 865,
+            "digits": 53,
+            "exact": 194,
+            "partial": 198,
+            "proxy_partial": 61,
+            "proxy_ratio": 39,
+            "proxy_window5": 299,
+            "ratio": 726,
+            "token_set": 102,
+            "window8": 896
+          },
+          "statements": {
+            "contained_short": 358,
+            "digits": 28,
+            "exact": 127,
+            "partial": 100,
+            "proxy_partial": 21,
+            "proxy_ratio": 15,
+            "proxy_window5": 161,
+            "ratio": 476,
+            "token_set": 76,
+            "window8": 528
+          }
+        }
+      },
+      "cluster_cap": 336
+    },
+    "val_train/en": {
+      "eligible": {
+        "lines": 281,
+        "by_first_rule": {
+          "contained_short": 27,
+          "digits": 1,
+          "exact": 18,
+          "partial": 28,
+          "proxy_partial": 18,
+          "proxy_ratio": 3,
+          "proxy_window5": 11,
+          "ratio": 36,
+          "token_set": 6,
+          "window8": 133
+        },
+        "by_any_rule": {
+          "contained_short": 37,
+          "digits": 19,
+          "exact": 18,
+          "partial": 201,
+          "proxy_partial": 32,
+          "proxy_ratio": 8,
+          "proxy_window5": 16,
+          "ratio": 55,
+          "token_set": 48,
+          "window8": 164
+        },
+        "by_company": {
+          "BMP": 49,
+          "BVH": 138,
+          "KDC": 44,
+          "STB": 50
+        },
+        "by_section": {
+          "narrative": 281
+        },
+        "by_section_rule": {
+          "narrative": {
+            "contained_short": 27,
+            "digits": 1,
+            "exact": 18,
+            "partial": 28,
+            "proxy_partial": 18,
+            "proxy_ratio": 3,
+            "proxy_window5": 11,
+            "ratio": 36,
+            "token_set": 6,
+            "window8": 133
+          }
+        }
+      },
+      "selected_before": {
+        "lines": 205,
+        "by_first_rule": {
+          "contained_short": 17,
+          "exact": 13,
+          "partial": 24,
+          "proxy_partial": 8,
+          "proxy_ratio": 2,
+          "proxy_window5": 4,
+          "ratio": 19,
+          "token_set": 5,
+          "window8": 113
+        },
+        "by_any_rule": {
+          "contained_short": 24,
+          "digits": 13,
+          "exact": 13,
+          "partial": 156,
+          "proxy_partial": 17,
+          "proxy_ratio": 4,
+          "proxy_window5": 8,
+          "ratio": 32,
+          "token_set": 30,
+          "window8": 130
+        },
+        "by_company": {
+          "BMP": 49,
+          "BVH": 62,
+          "KDC": 44,
+          "STB": 50
+        },
+        "by_section": {
+          "narrative": 205
+        },
+        "by_section_rule": {
+          "narrative": {
+            "contained_short": 17,
+            "exact": 13,
+            "partial": 24,
+            "proxy_partial": 8,
+            "proxy_ratio": 2,
+            "proxy_window5": 4,
+            "ratio": 19,
+            "token_set": 5,
+            "window8": 113
+          }
+        }
+      },
+      "cluster_cap": 11
+    },
+    "val_train/vi": {
+      "eligible": {
+        "lines": 717,
+        "by_first_rule": {
+          "contained_short": 146,
+          "digits": 1,
+          "exact": 40,
+          "partial": 140,
+          "proxy_partial": 9,
+          "proxy_ratio": 9,
+          "proxy_window5": 65,
+          "ratio": 87,
+          "token_set": 19,
+          "window8": 201
+        },
+        "by_any_rule": {
+          "contained_short": 176,
+          "digits": 41,
+          "exact": 40,
+          "partial": 385,
+          "proxy_partial": 68,
+          "proxy_ratio": 23,
+          "proxy_window5": 81,
+          "ratio": 128,
+          "token_set": 113,
+          "window8": 268
+        },
+        "by_company": {
+          "BMP": 94,
+          "BVH": 445,
+          "KDC": 80,
+          "STB": 98
+        },
+        "by_section": {
+          "narrative": 717
+        },
+        "by_section_rule": {
+          "narrative": {
+            "contained_short": 146,
+            "digits": 1,
+            "exact": 40,
+            "partial": 140,
+            "proxy_partial": 9,
+            "proxy_ratio": 9,
+            "proxy_window5": 65,
+            "ratio": 87,
+            "token_set": 19,
+            "window8": 201
+          }
+        }
+      },
+      "selected_before": {
+        "lines": 448,
+        "by_first_rule": {
+          "contained_short": 83,
+          "exact": 36,
+          "partial": 95,
+          "proxy_partial": 7,
+          "proxy_ratio": 7,
+          "proxy_window5": 31,
+          "ratio": 49,
+          "token_set": 9,
+          "window8": 131
+        },
+        "by_any_rule": {
+          "contained_short": 109,
+          "digits": 36,
+          "exact": 36,
+          "partial": 262,
+          "proxy_partial": 38,
+          "proxy_ratio": 11,
+          "proxy_window5": 41,
+          "ratio": 85,
+          "token_set": 75,
+          "window8": 171
+        },
+        "by_company": {
+          "BMP": 94,
+          "BVH": 176,
+          "KDC": 80,
+          "STB": 98
+        },
+        "by_section": {
+          "narrative": 448
+        },
+        "by_section_rule": {
+          "narrative": {
+            "contained_short": 83,
+            "exact": 36,
+            "partial": 95,
+            "proxy_partial": 7,
+            "proxy_ratio": 7,
+            "proxy_window5": 31,
+            "ratio": 49,
+            "token_set": 9,
+            "window8": 131
+          }
+        }
+      },
+      "cluster_cap": 1
+    }
+  },
+  "context_dropped": {
+    "train/en/next": 1391,
+    "train/en/prev": 1640,
+    "train/vi/next": 2752,
+    "train/vi/prev": 3004,
+    "val_train/en/next": 141,
+    "val_train/en/prev": 136,
+    "val_train/vi/next": 348,
+    "val_train/vi/prev": 431
+  },
+  "selection": {
+    "train/en": {
+      "selected_before": 42788,
+      "eligible_before": 53087,
+      "eligible_after": 49693,
+      "selected_after": 41015,
+      "unique_after": 40883,
+      "selected_before_kept": 39826,
+      "by_section_after": {
+        "narrative": 32498,
+        "notes": 4722,
+        "statements": 3795
+      },
+      "numeric_share_after": 0.2363,
+      "companies_below_cap_after": 16,
+      "per_company": {
+        "BMI": {
+          "selected_before": 868,
+          "selected_after": 841,
+          "eligible_after": 841
+        },
+        "CTG": {
+          "selected_before": 2500,
+          "selected_after": 2500,
+          "eligible_after": 6705
+        },
+        "DBD": {
+          "selected_before": 1065,
+          "selected_after": 880,
+          "eligible_after": 880
+        },
+        "GEX": {
+          "selected_before": 1267,
+          "selected_after": 1227,
+          "eligible_after": 1227
+        },
+        "HAH": {
+          "selected_before": 493,
+          "selected_after": 487,
+          "eligible_after": 487
+        },
+        "HCM": {
+          "selected_before": 1546,
+          "selected_after": 1338,
+          "eligible_after": 1338
+        },
+        "HDB": {
+          "selected_before": 2500,
+          "selected_after": 2500,
+          "eligible_after": 2841
+        },
+        "MBB": {
+          "selected_before": 2500,
+          "selected_after": 2500,
+          "eligible_after": 3154
+        },
+        "MSB": {
+          "selected_before": 2500,
+          "selected_after": 2500,
+          "eligible_after": 3026
+        },
+        "MSN": {
+          "selected_before": 2001,
+          "selected_after": 1863,
+          "eligible_after": 1863
+        },
+        "NLG": {
+          "selected_before": 1099,
+          "selected_after": 998,
+          "eligible_after": 998
+        },
+        "PET": {
+          "selected_before": 1405,
+          "selected_after": 1250,
+          "eligible_after": 1250
+        },
+        "POW": {
+          "selected_before": 2210,
+          "selected_after": 2052,
+          "eligible_after": 2052
+        },
+        "PVI": {
+          "selected_before": 1899,
+          "selected_after": 1782,
+          "eligible_after": 1782
+        },
+        "PVS": {
+          "selected_before": 2273,
+          "selected_after": 2228,
+          "eligible_after": 2228
+        },
+        "SHB": {
+          "selected_before": 2500,
+          "selected_after": 2500,
+          "eligible_after": 3559
+        },
+        "STG": {
+          "selected_before": 449,
+          "selected_after": 430,
+          "eligible_after": 430
+        },
+        "STK": {
+          "selected_before": 1745,
+          "selected_after": 1576,
+          "eligible_after": 1576
+        },
+        "TCB": {
+          "selected_before": 2500,
+          "selected_after": 2500,
+          "eligible_after": 3005
+        },
+        "VHM": {
+          "selected_before": 1758,
+          "selected_after": 1511,
+          "eligible_after": 1511
+        },
+        "VJC": {
+          "selected_before": 2500,
+          "selected_after": 2500,
+          "eligible_after": 2540
+        },
+        "VNM": {
+          "selected_before": 1502,
+          "selected_after": 1431,
+          "eligible_after": 1431
+        },
+        "VPB": {
+          "selected_before": 2500,
+          "selected_after": 2500,
+          "eligible_after": 3848
+        },
+        "VRE": {
+          "selected_before": 1208,
+          "selected_after": 1121,
+          "eligible_after": 1121
+        }
+      }
+    },
+    "train/vi": {
+      "selected_before": 43235,
+      "eligible_before": 54849,
+      "eligible_after": 47000,
+      "selected_after": 38705,
+      "unique_after": 38560,
+      "selected_before_kept": 36407,
+      "by_section_after": {
+        "narrative": 32346,
+        "notes": 4635,
+        "statements": 1724
+      },
+      "numeric_share_after": 0.223,
+      "companies_below_cap_after": 16,
+      "per_company": {
+        "BMI": {
+          "selected_before": 979,
+          "selected_after": 898,
+          "eligible_after": 898
+        },
+        "CTG": {
+          "selected_before": 2500,
+          "selected_after": 2500,
+          "eligible_after": 5321
+        },
+        "DBD": {
+          "selected_before": 1319,
+          "selected_after": 901,
+          "eligible_after": 901
+        },
+        "GEX": {
+          "selected_before": 1352,
+          "selected_after": 1231,
+          "eligible_after": 1231
+        },
+        "HAH": {
+          "selected_before": 420,
+          "selected_after": 383,
+          "eligible_after": 383
+        },
+        "HCM": {
+          "selected_before": 1749,
+          "selected_after": 1347,
+          "eligible_after": 1347
+        },
+        "HDB": {
+          "selected_before": 2500,
+          "selected_after": 2500,
+          "eligible_after": 3018
+        },
+        "MBB": {
+          "selected_before": 2500,
+          "selected_after": 2500,
+          "eligible_after": 3497
+        },
+        "MSB": {
+          "selected_before": 2500,
+          "selected_after": 2500,
+          "eligible_after": 2861
+        },
+        "MSN": {
+          "selected_before": 2257,
+          "selected_after": 1997,
+          "eligible_after": 1997
+        },
+        "NLG": {
+          "selected_before": 1419,
+          "selected_after": 1119,
+          "eligible_after": 1119
+        },
+        "PET": {
+          "selected_before": 1557,
+          "selected_after": 1220,
+          "eligible_after": 1220
+        },
+        "POW": {
+          "selected_before": 2319,
+          "selected_after": 1806,
+          "eligible_after": 1806
+        },
+        "PVI": {
+          "selected_before": 2143,
+          "selected_after": 1814,
+          "eligible_after": 1814
+        },
+        "PVS": {
+          "selected_before": 2305,
+          "selected_after": 2150,
+          "eligible_after": 2150
+        },
+        "SHB": {
+          "selected_before": 2500,
+          "selected_after": 2500,
+          "eligible_after": 3673
+        },
+        "STG": {
+          "selected_before": 531,
+          "selected_after": 488,
+          "eligible_after": 488
+        },
+        "STK": {
+          "selected_before": 1858,
+          "selected_after": 1479,
+          "eligible_after": 1479
+        },
+        "TCB": {
+          "selected_before": 2500,
+          "selected_after": 2500,
+          "eligible_after": 3297
+        },
+        "VHM": {
+          "selected_before": 2368,
+          "selected_after": 1653,
+          "eligible_after": 1653
+        },
+        "VNM": {
+          "selected_before": 1669,
+          "selected_after": 1545,
+          "eligible_after": 1545
+        },
+        "VPB": {
+          "selected_before": 2500,
+          "selected_after": 2500,
+          "eligible_after": 4128
+        },
+        "VRE": {
+          "selected_before": 1490,
+          "selected_after": 1174,
+          "eligible_after": 1174
+        }
+      }
+    },
+    "val_train/en": {
+      "selected_before": 6498,
+      "eligible_before": 10255,
+      "eligible_after": 9963,
+      "selected_after": 6355,
+      "unique_after": 6354,
+      "selected_before_kept": 6291,
+      "by_section_after": {
+        "narrative": 6355
+      },
+      "numeric_share_after": 0.2044,
+      "companies_below_cap_after": 3,
+      "per_company": {
+        "BMP": {
+          "selected_before": 1163,
+          "selected_after": 1114,
+          "eligible_after": 1114
+        },
+        "BVH": {
+          "selected_before": 2500,
+          "selected_after": 2500,
+          "eligible_after": 6108
+        },
+        "KDC": {
+          "selected_before": 1595,
+          "selected_after": 1551,
+          "eligible_after": 1551
+        },
+        "STB": {
+          "selected_before": 1240,
+          "selected_after": 1190,
+          "eligible_after": 1190
+        }
+      }
+    },
+    "val_train/vi": {
+      "selected_before": 7168,
+      "eligible_before": 10686,
+      "eligible_after": 9968,
+      "selected_after": 6896,
+      "unique_after": 6891,
+      "selected_before_kept": 6720,
+      "by_section_after": {
+        "narrative": 6896
+      },
+      "numeric_share_after": 0.1698,
+      "companies_below_cap_after": 3,
+      "per_company": {
+        "BMP": {
+          "selected_before": 1484,
+          "selected_after": 1390,
+          "eligible_after": 1390
+        },
+        "BVH": {
+          "selected_before": 2500,
+          "selected_after": 2500,
+          "eligible_after": 5572
+        },
+        "KDC": {
+          "selected_before": 1692,
+          "selected_after": 1612,
+          "eligible_after": 1612
+        },
+        "STB": {
+          "selected_before": 1492,
+          "selected_after": 1394,
+          "eligible_after": 1394
+        }
+      }
+    }
+  },
+  "floor": {
+    "floor": 25000,
+    "unique_after": {
+      "vi": 38560,
+      "en": 40883
+    },
+    "passed": true,
+    "fallback": "not needed"
+  },
+  "post_filter": {
+    "vi": {
+      "lines": 45601,
+      "max_ratio_standard": {
+        "[0,50)": 10979,
+        "[50,60)": 27457,
+        "[60,70)": 5691,
+        "[70,80)": 1255,
+        "[80,85)": 219,
+        ">=85": 0
+      },
+      "max_ratio_standard_value": 84.93150329589844,
+      "max_ratio_proxy": {
+        "[0,50)": 31038,
+        "[50,60)": 12907,
+        "[60,70)": 1490,
+        "[70,80)": 166,
+        ">=80": 0
+      },
+      "max_ratio_proxy_value": 78.9916000366211,
+      "containment_hits": 0
+    },
+    "en": {
+      "lines": 47370,
+      "max_ratio_standard": {
+        "[0,50)": 8283,
+        "[50,60)": 33290,
+        "[60,70)": 4639,
+        "[70,80)": 984,
+        "[80,85)": 174,
+        ">=85": 0
+      },
+      "max_ratio_standard_value": 84.91619873046875,
+      "max_ratio_proxy": {
+        "[0,50)": 35797,
+        "[50,60)": 10737,
+        "[60,70)": 730,
+        "[70,80)": 106,
+        ">=80": 0
+      },
+      "max_ratio_proxy_value": 79.80769348144531,
+      "containment_hits": 0
+    }
+  },
+  "overlap": {
+    "dev_v1/en": {
+      "items": 100,
+      "buckets": {
+        "0": 46,
+        "(0,0.5)": 6,
+        ">=0.5": 48
+      },
+      "mean_score": 0.4344
+    },
+    "dev_v1/vi": {
+      "items": 100,
+      "buckets": {
+        "0": 26,
+        "(0,0.5)": 20,
+        ">=0.5": 54
+      },
+      "mean_score": 0.525
+    },
+    "fingram_dev/en": {
+      "items": 150,
+      "buckets": {
+        "0": 128,
+        "(0,0.5)": 11,
+        ">=0.5": 11
+      },
+      "mean_score": 0.0768
+    },
+    "fingram_dev/vi": {
+      "items": 150,
+      "buckets": {
+        "0": 87,
+        "(0,0.5)": 32,
+        ">=0.5": 31
+      },
+      "mean_score": 0.2152
+    },
+    "fingram_test/en": {
+      "items": 500,
+      "buckets": {
+        "0": 371,
+        "(0,0.5)": 42,
+        ">=0.5": 87
+      },
+      "mean_score": 0.1732
+    },
+    "fingram_test/vi": {
+      "items": 500,
+      "buckets": {
+        "0": 270,
+        "(0,0.5)": 86,
+        ">=0.5": 144
+      },
+      "mean_score": 0.2975
+    },
+    "scan_app_gold/vi": {
+      "items": 80,
+      "buckets": {
+        "0": 27,
+        "(0,0.5)": 17,
+        ">=0.5": 36
+      },
+      "mean_score": 0.4625
+    },
+    "scan_app_proxy/vi": {
+      "items": 179,
+      "buckets": {
+        "0": 101,
+        "(0,0.5)": 35,
+        ">=0.5": 43
+      },
+      "mean_score": 0.257
+    },
+    "scan_gold/en": {
+      "items": 120,
+      "buckets": {
+        "0": 46,
+        "(0,0.5)": 13,
+        ">=0.5": 61
+      },
+      "mean_score": 0.5033
+    },
+    "scan_gold/vi": {
+      "items": 180,
+      "buckets": {
+        "0": 42,
+        "(0,0.5)": 28,
+        ">=0.5": 110
+      },
+      "mean_score": 0.6121
+    },
+    "scan_proxy/en": {
+      "items": 203,
+      "buckets": {
+        "0": 90,
+        "(0,0.5)": 21,
+        ">=0.5": 92
+      },
+      "mean_score": 0.4473
+    },
+    "scan_proxy/vi": {
+      "items": 373,
+      "buckets": {
+        "0": 207,
+        "(0,0.5)": 48,
+        ">=0.5": 118
+      },
+      "mean_score": 0.316
+    },
+    "testB/en": {
+      "items": 500,
+      "buckets": {
+        "0": 218,
+        "(0,0.5)": 54,
+        ">=0.5": 228
+      },
+      "mean_score": 0.4619
+    },
+    "testB/vi": {
+      "items": 1600,
+      "buckets": {
+        "0": 422,
+        "(0,0.5)": 294,
+        ">=0.5": 884
+      },
+      "mean_score": 0.5553
+    },
+    "test_v1/en": {
+      "items": 1000,
+      "buckets": {
+        "0": 530,
+        "(0,0.5)": 106,
+        ">=0.5": 364
+      },
+      "mean_score": 0.3581
+    },
+    "test_v1/vi": {
+      "items": 2000,
+      "buckets": {
+        "0": 690,
+        "(0,0.5)": 288,
+        ">=0.5": 1022
+      },
+      "mean_score": 0.504
+    },
+    "val/en": {
+      "items": 400,
+      "buckets": {
+        "0": 208,
+        "(0,0.5)": 32,
+        ">=0.5": 160
+      },
+      "mean_score": 0.3902
+    },
+    "val/vi": {
+      "items": 800,
+      "buckets": {
+        "0": 248,
+        "(0,0.5)": 168,
+        ">=0.5": 384
+      },
+      "mean_score": 0.4977
+    }
+  },
+  "rq3b": {
+    "candidates": 103701,
+    "removed": {
+      "cluster_cap": 746,
+      "contained_short": 2445,
+      "digits": 147,
+      "exact": 387,
+      "partial": 1236,
+      "proxy_partial": 257,
+      "proxy_ratio": 129,
+      "proxy_window5": 1318,
+      "ratio": 2512,
+      "token_set": 442,
+      "window8": 2434
+    },
+    "kept_lines": 91648,
+    "kept_syllables": 1069216,
+    "prefix_lines": {
+      "250000": 21404,
+      "500000": 42888,
+      "1000000": 85691,
+      "2000000": null
+    },
+    "companies": 23
+  },
+  "timings": {
+    "line_rules_vi_s": 1035.5,
+    "line_rules_en_s": 0.3,
+    "containment_s": 37.0,
+    "cluster_s": 153.7,
+    "total_s": 1460.1
+  },
+  "files": {
+    "base_decontam": {
+      "BMI_2024_BCTN_EN.lines.jsonl": {
+        "rows": 881,
+        "selected": 841,
+        "sha256": "d558ee65f775411255f1fa9941118d794c732651fd1dc443fa7f1d18560c816e"
+      },
+      "BMI_2024_BCTN_VI.lines.jsonl": {
+        "rows": 992,
+        "selected": 898,
+        "sha256": "fb1abb76aca7d0b590f52d69ad110184c939b9685a099a6c81af418a54af9197"
+      },
+      "BMP_2024_BCTN_EN.lines.jsonl": {
+        "rows": 1167,
+        "selected": 1114,
+        "sha256": "2a5cf75fdc9bedc88474f2e17532f75ffce02220074dcd0c46e190b2fd88eda8"
+      },
+      "BMP_2024_BCTN_VI.lines.jsonl": {
+        "rows": 1489,
+        "selected": 1390,
+        "sha256": "6cecda713413646f93d520c1a8fbc03350149b4cb9352adc75c3323c7586c6ce"
+      },
+      "BVH_2024_BCTN_EN.lines.jsonl": {
+        "rows": 6285,
+        "selected": 2500,
+        "sha256": "951d077fa94683c7bd4d0c198c4eeaff563d053b5a2eb4723b338b515e4aa5fe"
+      },
+      "BVH_2024_BCTN_VI.lines.jsonl": {
+        "rows": 6026,
+        "selected": 2500,
+        "sha256": "cee31e05a5caedeb128501dcca73737f896946ca8b8d1ce2b54f88ac3ea3fcc1"
+      },
+      "CTG_2024_BCTN_EN.lines.jsonl": {
+        "rows": 6964,
+        "selected": 2500,
+        "sha256": "38ad63a07d9aab4b02b3e612b1e5f6996e51996fe01f550ccfb1e826b034543c"
+      },
+      "CTG_2024_BCTN_VI.lines.jsonl": {
+        "rows": 7394,
+        "selected": 2500,
+        "sha256": "fed799d95b28077c1eed2693ec5ab7cc75382e702f958dc4bea72d74361de13d"
+      },
+      "DBD_2024_BCTN_EN.lines.jsonl": {
+        "rows": 1081,
+        "selected": 880,
+        "sha256": "6a9ad960a50b6c8e80af76689c702758841b1d1466b60526902cacc64aaef370"
+      },
+      "DBD_2024_BCTN_VI.lines.jsonl": {
+        "rows": 1347,
+        "selected": 901,
+        "sha256": "711b5255f91ef4605443c4b27fe0d6d41b03c56587ffbeea99e4d76c84dce0ff"
+      },
+      "GEX_2024_BCTN_EN.lines.jsonl": {
+        "rows": 1271,
+        "selected": 1227,
+        "sha256": "5b3a2beb4b12f71ef563b38e89d61bd1ea396718f4b5df98a7b8a715fae525a7"
+      },
+      "GEX_2024_BCTN_VI.lines.jsonl": {
+        "rows": 1355,
+        "selected": 1231,
+        "sha256": "30bf0a49e5f2479fec9b4a4c7a99368d0fb38e400cdb9820794217c362e6062e"
+      },
+      "HAH_2024_BCTN_EN.lines.jsonl": {
+        "rows": 938,
+        "selected": 487,
+        "sha256": "8af3717d2de9e33c4c05c9fc50bfcf782816344fb10f78d2f3f9b2192e884e63"
+      },
+      "HAH_2024_BCTN_VI.lines.jsonl": {
+        "rows": 938,
+        "selected": 383,
+        "sha256": "e4e89b913dea2b4840248d075e361674ff678e18f3da2932ff10fa610a98cf12"
+      },
+      "HCM_2024_BCTN_EN.lines.jsonl": {
+        "rows": 1550,
+        "selected": 1338,
+        "sha256": "9f7cf9b60ab74e07fff0f54873cb39538f7520fbaa3654741cc80ef7b42da29e"
+      },
+      "HCM_2024_BCTN_VI.lines.jsonl": {
+        "rows": 1749,
+        "selected": 1347,
+        "sha256": "95964768ef5499d79052dc5bac9f530de22b29c561fa4bb19ca38631a0ca8922"
+      },
+      "HDB_2024_BCTN_EN_FSNOTES.lines.jsonl": {
+        "rows": 805,
+        "selected": 624,
+        "sha256": "9bcbdf1a83451da6ecb3c88c5e5881ede59d1633ef0820d8fc8e2d3e2c1f6e30"
+      },
+      "HDB_2024_BCTN_EN_MAIN.lines.jsonl": {
+        "rows": 3126,
+        "selected": 1876,
+        "sha256": "8d3d284fa5b5fa56977d6c719a00f44a80f29820ff6fd3637b64202451152310"
+      },
+      "HDB_2024_BCTN_VI_FSNOTES.lines.jsonl": {
+        "rows": 908,
+        "selected": 507,
+        "sha256": "dec0ab904b6505739b1ca4becc725558d8576f756d317747baa6c90529c825df"
+      },
+      "HDB_2024_BCTN_VI_MAIN.lines.jsonl": {
+        "rows": 3676,
+        "selected": 1993,
+        "sha256": "17099c883d39aa5c1244609df03e7a1821733e60868195c629a9d726c7e97ba6"
+      },
+      "KDC_2024_BCTN_EN.lines.jsonl": {
+        "rows": 1595,
+        "selected": 1551,
+        "sha256": "ae6c2fb4913a98cd2083a42d403294ff6c1b56b476327dc6738d6183b73a2a94"
+      },
+      "KDC_2024_BCTN_VI.lines.jsonl": {
+        "rows": 1721,
+        "selected": 1612,
+        "sha256": "276f3c61b06d73fe561a14259d9eeb4d2dd8194e3f811ca1a67428254644325c"
+      },
+      "MBB_2024_BCTN_EN.lines.jsonl": {
+        "rows": 3425,
+        "selected": 2500,
+        "sha256": "9b9e6eac6c70f6a577685d7e151c11831aa4400c7053fb357e4e5d3167763071"
+      },
+      "MBB_2024_BCTN_VI.lines.jsonl": {
+        "rows": 4165,
+        "selected": 2500,
+        "sha256": "28a7d17a84401cd18c3a07bc2819ebcc58db51bf926300a648184efef354ea12"
+      },
+      "MSB_2024_BCTN_EN.lines.jsonl": {
+        "rows": 3059,
+        "selected": 2500,
+        "sha256": "8b9608288d0a997254d6b945384020c79506747d4c40457fb3fdb5ff6ced8110"
+      },
+      "MSB_2024_BCTN_VI.lines.jsonl": {
+        "rows": 2979,
+        "selected": 2500,
+        "sha256": "f80439688b0b0a8aaea32643a81d5cdbd63c0a63719023089e9127590ea9611b"
+      },
+      "MSN_2024_BCTN_EN.lines.jsonl": {
+        "rows": 2008,
+        "selected": 1863,
+        "sha256": "9baf488b0be489cb31d408af5fd5f394f4da6e8ca646a09886fdf9ba822378a0"
+      },
+      "MSN_2024_BCTN_VI.lines.jsonl": {
+        "rows": 2265,
+        "selected": 1997,
+        "sha256": "07c08f60056dcb7e2603a7b414bc751025e356744b7fa1a1172c408aaefa7739"
+      },
+      "NLG_2023_BCTN_EN.lines.jsonl": {
+        "rows": 1100,
+        "selected": 998,
+        "sha256": "ab1c2086d55d8d0f1818e27c3ca4013f32db662aa00992dd27554dde0b421eea"
+      },
+      "NLG_2023_BCTN_VI.lines.jsonl": {
+        "rows": 1424,
+        "selected": 1119,
+        "sha256": "d1adc9a762983e3b7b450243a55b48e9c8b6ccb05060d27a0b31438b51002c2c"
+      },
+      "PET_2024_BCTN_EN.lines.jsonl": {
+        "rows": 1407,
+        "selected": 1250,
+        "sha256": "d4236349ad38f6134e19b8221d7ddd2adb900c85c5e7582b701855d5532f4c95"
+      },
+      "PET_2024_BCTN_VI.lines.jsonl": {
+        "rows": 1558,
+        "selected": 1220,
+        "sha256": "14e69c4010e1ed7e14fbe954fa8ffde17acd8074524c5d6f34fc6924484b1ab0"
+      },
+      "POW_2024_BCTN_EN.lines.jsonl": {
+        "rows": 2229,
+        "selected": 2052,
+        "sha256": "cdf822e5919fdee7a3acec619ef9a2768b4c48aa22b0c7173df9501dfbe8a1cf"
+      },
+      "POW_2024_BCTN_VI.lines.jsonl": {
+        "rows": 2344,
+        "selected": 1806,
+        "sha256": "40b9a6d48c55e52fa54eabe1e2f0e2285edaf1d058c0d7171d5ee90708f94c5a"
+      },
+      "PVI_2024_BCTN_EN.lines.jsonl": {
+        "rows": 1901,
+        "selected": 1782,
+        "sha256": "b7e5cde25739c7ae5c422585e1c1216a287685e61716de6b77ef9a4623d8e3c3"
+      },
+      "PVI_2024_BCTN_VI.lines.jsonl": {
+        "rows": 2181,
+        "selected": 1814,
+        "sha256": "5e6edef5083a1361791a1796cd9720e07bcbdaa7987ac6cf52e9cd125f716897"
+      },
+      "PVS_2024_BCTN_EN.lines.jsonl": {
+        "rows": 2277,
+        "selected": 2228,
+        "sha256": "647d477f7dfb894c5516bb96dfc1d215fe076d17fb6e7cf48a64371534e77718"
+      },
+      "PVS_2024_BCTN_VI.lines.jsonl": {
+        "rows": 4570,
+        "selected": 2150,
+        "sha256": "70e07217c5e70cb4aaa2ed9fffefd043c4215e0eaf69c3288b11dd981854292b"
+      },
+      "SHB_2024_BCTN_EN.lines.jsonl": {
+        "rows": 3755,
+        "selected": 2500,
+        "sha256": "7f5c2bd7403ca6617e29f4630552653dee11d42832d487ff839e225ac8403b3d"
+      },
+      "SHB_2024_BCTN_VI.lines.jsonl": {
+        "rows": 4236,
+        "selected": 2500,
+        "sha256": "fda3caefa10376f0ddce4939e28d5aa67f1d3190d21c1f175b3833523caae727"
+      },
+      "STB_2024_BCTN_EN.lines.jsonl": {
+        "rows": 1262,
+        "selected": 1190,
+        "sha256": "7e16691f9b7145094ec4d97b62eb0a1763847e940f74775b38c2a40d94ece64c"
+      },
+      "STB_2024_BCTN_VI.lines.jsonl": {
+        "rows": 1552,
+        "selected": 1394,
+        "sha256": "207086147e64ed3cd918f867625e8dcf0827e4fca2393ed584943edb1e2357e9"
+      },
+      "STG_2024_BCTN_EN.lines.jsonl": {
+        "rows": 463,
+        "selected": 430,
+        "sha256": "c4f17a56e79f34a51183a6180d967ecd362276d8b06d26ab30df43be95a057d1"
+      },
+      "STG_2024_BCTN_VI.lines.jsonl": {
+        "rows": 546,
+        "selected": 488,
+        "sha256": "bebe0be7369d3cfdcafb9203750a38455cc9a041dba490826bce0bde9f29f924"
+      },
+      "STK_2024_BCTN_EN.lines.jsonl": {
+        "rows": 1840,
+        "selected": 1576,
+        "sha256": "2b5e9cad8f8b4b0555f62b415d4f50c8201ee9db73d7a536fa29d570f432b56c"
+      },
+      "STK_2024_BCTN_VI.lines.jsonl": {
+        "rows": 1900,
+        "selected": 1479,
+        "sha256": "3216290ae5b66e4542774202a7788c17ccaccd90b9b331baf72c8779a23ce1e8"
+      },
+      "TCB_2024_BCTN_EN.lines.jsonl": {
+        "rows": 3263,
+        "selected": 2500,
+        "sha256": "5f53b96e039e308925e889edeaeece423f5feaf2d79231b6d6cd1edd0270c9a0"
+      },
+      "TCB_2024_BCTN_VI.lines.jsonl": {
+        "rows": 3837,
+        "selected": 2500,
+        "sha256": "046b3d8e2e0d5b49c01775fa3b353a872aaa6f0f0157859625e7d3456bbffd9d"
+      },
+      "VHM_2024_BCTN_EN.lines.jsonl": {
+        "rows": 1763,
+        "selected": 1511,
+        "sha256": "01be6fa3419c8a908008027ffd70819915f197672c3a27250c4acc77ad1a1be2"
+      },
+      "VHM_2024_BCTN_VI.lines.jsonl": {
+        "rows": 2372,
+        "selected": 1653,
+        "sha256": "6f455a7f435dde7fa77850295f0f0a0db35cefec7caf0e24e1c075d1fcca97f9"
+      },
+      "VJC_2024_BCTN_EN.lines.jsonl": {
+        "rows": 2765,
+        "selected": 2500,
+        "sha256": "aa889a1f95caafedc617b68f0061e4604506713accc6cf7f6d98926d643808d7"
+      },
+      "VNM_2024_BCTN_EN.lines.jsonl": {
+        "rows": 1509,
+        "selected": 1431,
+        "sha256": "00bec3529adb6a48f2270f97c4d00e84371a8a69e7501cdd8159fac595f0a428"
+      },
+      "VNM_2024_BCTN_VI.lines.jsonl": {
+        "rows": 1729,
+        "selected": 1545,
+        "sha256": "c666904b7500761cf6d41d28eaf8c6bba9f8c03b120015279a04d9b2b6349f8e"
+      },
+      "VPB_2024_BCTN_EN.lines.jsonl": {
+        "rows": 4076,
+        "selected": 2500,
+        "sha256": "b544e6ed717481d10ecf7441b3ded645437cb1e3e19be4d013ee1b04a467cace"
+      },
+      "VPB_2024_BCTN_VI.lines.jsonl": {
+        "rows": 4626,
+        "selected": 2500,
+        "sha256": "7100d7e16698756cd0b8910670c55d9325650458a49f29528e310adac82a77da"
+      },
+      "VRE_2024_BCTN_EN.lines.jsonl": {
+        "rows": 1218,
+        "selected": 1121,
+        "sha256": "01420494ea969dafe9714bc5635b97a80f7d0fc03da218a50617ee8105b7fec7"
+      },
+      "VRE_2024_BCTN_VI.lines.jsonl": {
+        "rows": 1504,
+        "selected": 1174,
+        "sha256": "e42e6d9d58e05bb63ed7e288322e20a51fb86cb11309cee5dc1ecb22e8350a51"
+      }
+    },
+    "data/v2/decontam_removed.jsonl": {
+      "rows": 12253,
+      "sha256": "b8987ef619d899d687119ed19ae3890079a6b519f268cddea48d6637c7313566"
+    },
+    "data/v2/overlap_scores.jsonl": {
+      "rows": 8935,
+      "sha256": "dadbb7893f596d7d8e2ea26cca0982b96a91f89958288d4cbde581e7ebe7f88f"
+    },
+    "rq3b_corpus_vi.jsonl": {
+      "rows": 91648,
+      "sha256": "f749013ab8e0f9620fe139707283d7009a212bc200054a2841e91ed33b6d9708"
+    }
+  }
+}

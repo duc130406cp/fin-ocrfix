@@ -1,0 +1,252 @@
+{
+  "plan": "ke_hoach_v2 5.6",
+  "split": "test",
+  "seed": 20261214,
+  "quotas": {
+    "llm": 40,
+    "natural": 30,
+    "rule": 30,
+    "correct": 100
+  },
+  "min_strange": 30,
+  "oversample": {
+    "error": 1.4,
+    "correct": 1.2
+  },
+  "inputs": {
+    "candidates": "01c781c9cc197018199f721dcb801b5350026614cdde3d377cd0ed585697bec4",
+    "validated": "23597307451bee4e5e9d296139213322c1677482584973d2458ac9ea93e45fd5",
+    "validation": "3b540064a7da8ff1bbfd6c3ac5619735feb546280b61929d8f1aa053211b0307"
+  },
+  "counts": {
+    "vi": {
+      "strata": {
+        "llm": 40,
+        "natural": 30,
+        "rule": 30,
+        "correct": 100
+      },
+      "origins": {
+        "correct": 100,
+        "llm": 40,
+        "llm_fill": 22,
+        "natural": 8,
+        "rule": 30
+      },
+      "types": {
+        "conjunction_pair": 6,
+        "function_word": 11,
+        "phrase_structure": 15,
+        "preposition": 15,
+        "punctuation": 14,
+        "sentence_structure": 10,
+        "spelling": 17,
+        "word_order": 12
+      },
+      "strange": 67,
+      "documents": 8,
+      "total": 200
+    },
+    "en": {
+      "strata": {
+        "llm": 40,
+        "natural": 30,
+        "rule": 30,
+        "correct": 90
+      },
+      "origins": {
+        "correct": 90,
+        "llm": 40,
+        "llm_fill": 10,
+        "natural": 20,
+        "rule": 30
+      },
+      "types": {
+        "agreement": 9,
+        "article": 21,
+        "function_word": 10,
+        "noun_number": 12,
+        "phrase_structure": 1,
+        "preposition": 10,
+        "punctuation": 10,
+        "sentence_structure": 9,
+        "spelling": 1,
+        "verb_tense": 9,
+        "word_order": 8
+      },
+      "strange": 42,
+      "documents": 5,
+      "total": 190
+    }
+  },
+  "shortfall": {
+    "vi": {},
+    "en": {
+      "correct": 10
+    }
+  },
+  "files": {
+    "fingram_test_vi.jsonl": "c01ff3e09c4b406c8f946c8bf01796fcd091ad337d1a26854e6e2acc7afe84cb",
+    "fingram_test_vi.m2": "140bf9d91f2f985d3cb7952f016cb2422d872a1e2c2caf54296c20e482d58351",
+    "fingram_test_en.jsonl": "9e389a5614658c782882d02eccce2be23a195f21cd35a2eccb42e0033c982d6e",
+    "fingram_test_en.m2": "5e98b27bd509d9cda0f9c6e1a6854e2cb1181031330220e7a6cd921895b11143",
+    "spotcheck/fingram_test.csv": "e6468f48ea8583cef3ec656bbd0b741c982e1f55a469538d7f5e028e5c3fc95b"
+  },
+  "validation": {
+    "split": "test",
+    "validators": {
+      "a": {
+        "model": "Claude sonnet (Claude Code subagent, 2026-12-14); instruction text not stored, same type list and output fields as validator B",
+        "prompt": null
+      },
+      "b": {
+        "model": "gpt-6.1-sol, codex-cli 0.171.0, reasoning effort high, read-only sandbox",
+        "prompt": {
+          "sha256": "0f8d7c4d1e0732af6884fd4f58b647c18063bdbbbcc0d52dca93cb251429c8c2",
+          "text": "You validate FinGram test candidates (plan section 5.6). For each candidate (fields id, lang, source, target; you do NOT see stratum or origin, and you must not look them up), decide independently: does the source contain exactly one grammar, usage or spelling error (or none, for items where source equals target)? Is the target fluent and a minimal correction of the source? Are all numbers, units, names and financial terms unchanged? Assign your own error type from: structure, phrase, function_word, punctuation, agreement, article, number_form, tense_aspect, preposition, word_order, missing_constituent, run_on, spelling, none. Verdict accept or reject, with a short reason when rejecting.\nAnswer ONLY with JSON {\"verdicts\":[{\"id\",\"verdict\",\"type\",\"reason\"}]}.",
+          "files": 9
+        }
+      }
+    },
+    "arbiter": {
+      "model": "claude-opus-5-5"
+    },
+    "candidates": 520,
+    "kappa_before_arbitration": {
+      "all": {
+        "accept": 0.5065,
+        "type": 0.6171,
+        "n": 520
+      },
+      "vi": {
+        "accept": 0.4816,
+        "type": 0.6722,
+        "n": 260
+      },
+      "en": {
+        "accept": 0.5175,
+        "type": 0.5566,
+        "n": 260
+      }
+    },
+    "routes": {
+      "accepted_arbiter": 117,
+      "accepted_validators": 325,
+      "rejected_arbiter": 42,
+      "rejected_validators": 36
+    },
+    "arbitrated": 159,
+    "rejects": {
+      "both_rejected": 36,
+      "not_an_error": 6,
+      "other_error": 9,
+      "fragment": 9,
+      "artifact": 2,
+      "type_mismatch": 2,
+      "correct_has_error": 5,
+      "uncertain": 9
+    },
+    "rejects_by_stratum": {
+      "en/correct": {
+        "both_rejected": 18,
+        "correct_has_error": 5,
+        "fragment": 5,
+        "uncertain": 2
+      },
+      "en/llm": {
+        "both_rejected": 4,
+        "fragment": 1,
+        "other_error": 3,
+        "type_mismatch": 1
+      },
+      "en/natural": {
+        "not_an_error": 2,
+        "other_error": 1,
+        "uncertain": 3
+      },
+      "en/rule": {
+        "artifact": 1,
+        "both_rejected": 1,
+        "other_error": 2
+      },
+      "vi/correct": {
+        "both_rejected": 8,
+        "uncertain": 2
+      },
+      "vi/llm": {
+        "both_rejected": 2,
+        "fragment": 1,
+        "not_an_error": 2,
+        "other_error": 2,
+        "type_mismatch": 1
+      },
+      "vi/natural": {
+        "artifact": 1,
+        "fragment": 1,
+        "not_an_error": 2,
+        "uncertain": 2
+      },
+      "vi/rule": {
+        "both_rejected": 3,
+        "fragment": 1,
+        "other_error": 1
+      }
+    },
+    "type_match": {
+      "sentence_structure": [
+        "structure",
+        "missing_constituent",
+        "run_on"
+      ],
+      "word_order": [
+        "word_order"
+      ],
+      "phrase_structure": [
+        "phrase"
+      ],
+      "function_word": [
+        "function_word"
+      ],
+      "conjunction_pair": [
+        "function_word",
+        "structure"
+      ],
+      "punctuation": [
+        "punctuation",
+        "run_on"
+      ],
+      "agreement": [
+        "agreement"
+      ],
+      "article": [
+        "article"
+      ],
+      "noun_number": [
+        "number_form"
+      ],
+      "verb_tense": [
+        "tense_aspect"
+      ],
+      "preposition": [
+        "preposition"
+      ],
+      "spelling": [
+        "spelling"
+      ]
+    },
+    "acceptance_rule": "both accept and both self-assigned types match the intended types (none for correct items); both reject is final; otherwise the arbiter decides, unarbitrated items are rejected",
+    "inputs": {
+      "candidates": "01c781c9cc197018199f721dcb801b5350026614cdde3d377cd0ed585697bec4",
+      "val_a": "eb906310697c8c6550e0db7759ea0446fc2cad02a8751b3384607c491d143759",
+      "val_b": "5acaf19c6b8509a9bc3931a2fa290c291fc87fd26b86eb5b5e7c31ac88fa0ab0",
+      "arbitration": "472b97a64ddfb6b06f641703ab8e713277f3ea62a45a27ee5d6c52c18a68894f",
+      "validated": "23597307451bee4e5e9d296139213322c1677482584973d2458ac9ea93e45fd5"
+    }
+  },
+  "spotcheck": {
+    "share": 0.1,
+    "rows": 39,
+    "seed": 20261214,
+    "order": "sha256(<seed>:<split>:<lang>:spotcheck:<id>)"
+  }
+}

@@ -1,0 +1,321 @@
+{
+  "plan": "ke_hoach_v2 5.6 va 4.4",
+  "versions": {
+    "wtpsplit": "2.2.3",
+    "onnxruntime": "1.22.1",
+    "transformers": "4.49.0",
+    "huggingface-hub": "0.36.2",
+    "pymupdf": "1.28.0",
+    "python": "3.11.9",
+    "sat_model": "segment-any-text/sat-3l-sm",
+    "sat_revision": "137da054051ad9f1eac42025f758db4ac9f22535"
+  },
+  "filters": {
+    "min_words": 5,
+    "max_words": 60,
+    "min_alpha_words": 3,
+    "max_digit_word_share": 0.5,
+    "margin_fraction": 0.06,
+    "paragraph_gap": 1.5,
+    "repeated_line_count": 3
+  },
+  "seeds": {
+    "test": 20261214,
+    "dev": 20261215
+  },
+  "pool_sizes": {
+    "test": 500,
+    "dev": 150
+  },
+  "rejected": {
+    "test": {
+      "bad_chars": 132,
+      "duplicate": 1488,
+      "few_words": 239,
+      "foreign_letters": 1,
+      "fragment": 1080,
+      "language": 650,
+      "length": 23546,
+      "no_terminal": 2066,
+      "numeric": 17,
+      "toc_leader": 26
+    },
+    "dev": {
+      "bad_chars": 850,
+      "duplicate": 1461,
+      "few_words": 29,
+      "foreign_letters": 1,
+      "fragment": 940,
+      "language": 573,
+      "length": 25452,
+      "no_terminal": 1994,
+      "numeric": 3,
+      "toc_leader": 2,
+      "in_test_vi": 646,
+      "in_test_en": 142
+    }
+  },
+  "inputs": {
+    "test": {
+      "sources_sha256": "a426041a747e192c06297326c50d738362599bd1b614dff73e9ec39bf33ec50a",
+      "paragraphs_sha256": "bf108beb81e3089a68e54824ef144dcf7f804720e2d0b1e8fad4a4783c096835"
+    },
+    "dev": {
+      "sources_sha256": "f08cf7c3409c09965b615f87090bdb1e7d50670a9e065889ded9ab1482f13883",
+      "paragraphs_sha256": "1a2844039f0d4aa4c3b8e9e26a1537263804c25a09ab5a3c68e89e421b20d751"
+    }
+  },
+  "pools": {
+    "dev_en": {
+      "file": "fingram_pool_dev_en.jsonl",
+      "sha256": "1c7d7131687e1ff63f0e12011cadee450130cdbe8cf8d01581e9b739748cb03c",
+      "candidates_by_doc": {
+        "BMP_2024_BCTN_EN": 923,
+        "BVH_2024_BCTN_EN": 4357,
+        "KDC_2024_BCTN_EN": 1371,
+        "STB_2024_BCTN_EN": 1762
+      },
+      "quota": {
+        "BMP_2024_BCTN_EN": 38,
+        "BVH_2024_BCTN_EN": 38,
+        "KDC_2024_BCTN_EN": 37,
+        "STB_2024_BCTN_EN": 37
+      },
+      "candidate_summary": {
+        "sentences": 8413,
+        "by_doc": {
+          "BMP_2024_BCTN_EN": 923,
+          "BVH_2024_BCTN_EN": 4357,
+          "KDC_2024_BCTN_EN": 1371,
+          "STB_2024_BCTN_EN": 1762
+        },
+        "by_section": {
+          "narrative": 6131,
+          "notes": 2027,
+          "statements": 255
+        },
+        "tags": {
+          "heading": 2054,
+          "legal": 132,
+          "list": 523,
+          "numeric": 142
+        },
+        "untagged": 5810,
+        "mean_words": 19.28
+      },
+      "sentences": 150,
+      "by_doc": {
+        "BMP_2024_BCTN_EN": 38,
+        "BVH_2024_BCTN_EN": 38,
+        "KDC_2024_BCTN_EN": 37,
+        "STB_2024_BCTN_EN": 37
+      },
+      "by_section": {
+        "narrative": 118,
+        "notes": 31,
+        "statements": 1
+      },
+      "tags": {
+        "heading": 36,
+        "legal": 5,
+        "list": 6,
+        "numeric": 2
+      },
+      "untagged": 103,
+      "mean_words": 18.95
+    },
+    "dev_vi": {
+      "file": "fingram_pool_dev_vi.jsonl",
+      "sha256": "3fb13ffaf2aee889982e92cf4f434a1a0cc78b9bfc02aa7ff1c654580ae6e9b4",
+      "candidates_by_doc": {
+        "BMP_2024_BCTN_VI": 982,
+        "BVH_2024_BCTN_VI": 5107,
+        "KDC_2024_BCTN_VI": 1383,
+        "STB_2024_BCTN_VI": 1748
+      },
+      "quota": {
+        "BMP_2024_BCTN_VI": 38,
+        "BVH_2024_BCTN_VI": 38,
+        "KDC_2024_BCTN_VI": 37,
+        "STB_2024_BCTN_VI": 37
+      },
+      "candidate_summary": {
+        "sentences": 9220,
+        "by_doc": {
+          "BMP_2024_BCTN_VI": 982,
+          "BVH_2024_BCTN_VI": 5107,
+          "KDC_2024_BCTN_VI": 1383,
+          "STB_2024_BCTN_VI": 1748
+        },
+        "by_section": {
+          "narrative": 6296,
+          "notes": 2642,
+          "statements": 282
+        },
+        "tags": {
+          "heading": 3150,
+          "legal": 114,
+          "list": 1189,
+          "numeric": 135
+        },
+        "untagged": 5009,
+        "mean_words": 23.19
+      },
+      "sentences": 150,
+      "by_doc": {
+        "BMP_2024_BCTN_VI": 38,
+        "BVH_2024_BCTN_VI": 38,
+        "KDC_2024_BCTN_VI": 37,
+        "STB_2024_BCTN_VI": 37
+      },
+      "by_section": {
+        "narrative": 97,
+        "notes": 51,
+        "statements": 2
+      },
+      "tags": {
+        "heading": 50,
+        "legal": 2,
+        "list": 13
+      },
+      "untagged": 89,
+      "mean_words": 22.39
+    },
+    "test_en": {
+      "file": "fingram_pool_test_en.jsonl",
+      "sha256": "5af3a88c2714271a19c12a0b780b6e0389ebd0e070f0e855506923d915badefa",
+      "candidates_by_doc": {
+        "DSE_2024_BCTN_EN": 1217,
+        "SSB_2024_BCTN_EN": 1972,
+        "VBB_2024_BCTN_EN": 1186,
+        "VCI_2024_BCTN_EN": 1490,
+        "VCS_2024_BCTN_EN": 1980
+      },
+      "quota": {
+        "DSE_2024_BCTN_EN": 100,
+        "SSB_2024_BCTN_EN": 100,
+        "VBB_2024_BCTN_EN": 100,
+        "VCI_2024_BCTN_EN": 100,
+        "VCS_2024_BCTN_EN": 100
+      },
+      "candidate_summary": {
+        "sentences": 7845,
+        "by_doc": {
+          "DSE_2024_BCTN_EN": 1217,
+          "SSB_2024_BCTN_EN": 1972,
+          "VBB_2024_BCTN_EN": 1186,
+          "VCI_2024_BCTN_EN": 1490,
+          "VCS_2024_BCTN_EN": 1980
+        },
+        "by_section": {
+          "narrative": 5007,
+          "notes": 1695,
+          "statements": 1143
+        },
+        "tags": {
+          "heading": 2128,
+          "legal": 166,
+          "list": 790,
+          "numeric": 186
+        },
+        "untagged": 5017,
+        "mean_words": 18.62
+      },
+      "sentences": 500,
+      "by_doc": {
+        "DSE_2024_BCTN_EN": 100,
+        "SSB_2024_BCTN_EN": 100,
+        "VBB_2024_BCTN_EN": 100,
+        "VCI_2024_BCTN_EN": 100,
+        "VCS_2024_BCTN_EN": 100
+      },
+      "by_section": {
+        "narrative": 325,
+        "notes": 99,
+        "statements": 76
+      },
+      "tags": {
+        "heading": 125,
+        "legal": 11,
+        "list": 52,
+        "numeric": 10
+      },
+      "untagged": 330,
+      "mean_words": 18.48
+    },
+    "test_vi": {
+      "file": "fingram_pool_test_vi.jsonl",
+      "sha256": "caf611174f04f0b677ff3909d56c6acfdef4b6d0aaf6c91409374827f3581170",
+      "candidates_by_doc": {
+        "BAF_2024_BCTN_VI": 1285,
+        "CTF_2024_BCTN_VI": 1241,
+        "DXG_2024_BCTN_VI": 902,
+        "HPT_2024_BCTN_VI": 2290,
+        "LPB_2024_BCTN_VI": 1587,
+        "NBB_2024_BCTN_VI": 921,
+        "PC1_2024_BCTN_VI": 1541,
+        "TRA_2024_BCTN_VI": 1811
+      },
+      "quota": {
+        "BAF_2024_BCTN_VI": 63,
+        "CTF_2024_BCTN_VI": 63,
+        "DXG_2024_BCTN_VI": 63,
+        "HPT_2024_BCTN_VI": 63,
+        "LPB_2024_BCTN_VI": 62,
+        "NBB_2024_BCTN_VI": 62,
+        "PC1_2024_BCTN_VI": 62,
+        "TRA_2024_BCTN_VI": 62
+      },
+      "candidate_summary": {
+        "sentences": 11578,
+        "by_doc": {
+          "BAF_2024_BCTN_VI": 1285,
+          "CTF_2024_BCTN_VI": 1241,
+          "DXG_2024_BCTN_VI": 902,
+          "HPT_2024_BCTN_VI": 2290,
+          "LPB_2024_BCTN_VI": 1587,
+          "NBB_2024_BCTN_VI": 921,
+          "PC1_2024_BCTN_VI": 1541,
+          "TRA_2024_BCTN_VI": 1811
+        },
+        "by_section": {
+          "narrative": 6397,
+          "notes": 4229,
+          "statements": 952
+        },
+        "tags": {
+          "heading": 4282,
+          "legal": 124,
+          "list": 1775,
+          "numeric": 185
+        },
+        "untagged": 6143,
+        "mean_words": 21.23
+      },
+      "sentences": 500,
+      "by_doc": {
+        "BAF_2024_BCTN_VI": 63,
+        "CTF_2024_BCTN_VI": 63,
+        "DXG_2024_BCTN_VI": 63,
+        "HPT_2024_BCTN_VI": 63,
+        "LPB_2024_BCTN_VI": 62,
+        "NBB_2024_BCTN_VI": 62,
+        "PC1_2024_BCTN_VI": 62,
+        "TRA_2024_BCTN_VI": 62
+      },
+      "by_section": {
+        "narrative": 263,
+        "notes": 195,
+        "statements": 42
+      },
+      "tags": {
+        "heading": 191,
+        "legal": 8,
+        "list": 63,
+        "numeric": 9
+      },
+      "untagged": 262,
+      "mean_words": 19.94
+    }
+  }
+}

@@ -1,0 +1,586 @@
+{
+  "plan": "ke_hoach_v2 4.4-4.5; eval_protocol_v2 muc 2 (nhan scan)",
+  "seed": 20261214,
+  "thresholds": {
+    "match": "fuzz.ratio tren NFC+casefold+gop khoang trang, giu dau, chu so, dau cau",
+    "match_min": 90.0,
+    "match_margin": 5.0,
+    "window_words": "[n_alnum - d, n + d], d = max(2, ceil(0.15 n))",
+    "streams": [
+      "block",
+      "row"
+    ],
+    "row_tolerance": 0.5,
+    "different_location": "khong chung tu nao cua trang so",
+    "anchor_score": 0.5,
+    "anchor_margin": 0.1
+  },
+  "sampling": {
+    "quotas_proposed": {
+      "scan_vi": 180,
+      "scan_en": 120,
+      "scan_app_vi": 80
+    },
+    "pair_quotas": {
+      "ACB_vi": 45,
+      "EIB_vi": 45,
+      "NVL_vi": 45,
+      "PDR_vi": 45,
+      "EIB_en": 60,
+      "NVL_en": 60,
+      "KHG_vi": 40,
+      "RAL_vi": 40
+    },
+    "prose_share": 0.7,
+    "strata": [
+      "report",
+      "statements",
+      "notes"
+    ],
+    "head_lines": 15,
+    "large_gap_factor": 1.8
+  },
+  "rendering": {
+    "rule": "document_ocr.render_document (200 dpi, tran 4000 px, 12 MP)",
+    "segmentation": "document_ocr.recognize_lines (--psm 6)",
+    "pad_fraction": 0.15,
+    "pad_min_px": 3,
+    "min_crop_height": 10,
+    "tall_factor": 2.5,
+    "ocr_proxy": "Tesseract --psm 7 tren anh cat, khong tien xu ly"
+  },
+  "versions": {
+    "tesseract": "5.3.4",
+    "leptonica": "1.82.0",
+    "traineddata_sha256": {
+      "eng": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+      "vie": "79df64caf7bcfb2a27df5042ecb6121e196eada34da774956995747636d5bfa1"
+    },
+    "ocr_config": "--psm 7",
+    "pytesseract": "0.3.13",
+    "pymupdf": "1.28.0",
+    "pillow": "12.2.0",
+    "python": "3.12.3",
+    "docker_image_id": "sha256:fa8185f75fec3bc3672367aed96e5da5e0df293782f706de37274d84fae4cb7d"
+  },
+  "environment": {
+    "docker_image": null,
+    "docker_image_id": "sha256:fa8185f75fec3bc3672367aed96e5da5e0df293782f706de37274d84fae4cb7d",
+    "os": "Ubuntu 24.04.5 LTS",
+    "omp_thread_limit": "1",
+    "cpu_count": 12
+  },
+  "inputs": {
+    "sources_scan_sha256": "618333c292e6668852fcc3374f53222b27a1c4814c1f9cce0ae36dfeb55b5059",
+    "g1a_maps_sha256": {
+      "ACB_vi.json": "20a209dcd0de575df3542dc30f174e66e7302558dc7568469059d77e11644e76",
+      "EIB_en.json": "8e6b31860eed9287a48680e484886169fff6c71ddb9cdd496bb95bf9cbaa94d7",
+      "EIB_vi.json": "44c62363509ac8979afd7c498010b25002943a3126df6d5ecbe6706ee86a705b",
+      "KHG_vi_part.json": "5482a1ab0c949fce43b5ec73133cf8f53c038cfb34a9785faf3028b9b8b94523",
+      "NVL_en.json": "25efd6e5b8a739209117cc6793bb64122b2a95031134d27ac03142cd6390d7b0",
+      "NVL_vi.json": "09616d28432dbfa3875cfd24fd2bbd03269b0d85c90f23ede792eacc6356110b",
+      "PDR_vi.json": "afa5d297e9058de07f1ff2d271158f2755f3c5c2650de6331b716dd50f8a5e05",
+      "RAL_vi_part.json": "1083055dceafcdf3373613280fe12252fab0aefe78a6f07a42c394fdae1df16a"
+    }
+  },
+  "outputs": {
+    "scan_crops_sha256": "b775177ccefffcfc975d99976c879eab8943dc463a6c4405cfe75ce605b90a0d",
+    "scan_pages_sha256": "3a41899087a19ffcf50d312506124d87a61ac9e24be262cb30bc7236f9e071a8",
+    "scan_ocr_features_sha256": "b14b36bf833e409b093ee1782814aa12eda7274db9b11211319ad119669bbc99",
+    "crops_manifest_sha256": "62dd8074a10ce89f3b2ba22d0327d32f80984a2a4afb309fd15be7d7975d86ef",
+    "crops_dir": "FIN_OCRFIX_DATA/v2/scan/crops",
+    "survey_sha256": {
+      "ACB_vi": "e730971eb5ed78a7a233bbd3c6763175ba2ced261b522ab43c67c121b694370c",
+      "EIB_en": "51a611eb5a4ec386972cee45fbef7cdab9f5c415dada07c7fc7cf211ca0f496e",
+      "EIB_vi": "38f277cdb70a2d79d727f1e1417137be967a7972308c508609ac06015c33965f",
+      "KHG_vi": "e6dbc59f44d4e1a3e5d019f67ab084b6d40ecca537f0653d931d1e1bb0c66848",
+      "NVL_en": "007ad9c59fa8583d8c417522c2b07eece9982fb684e4ae48a6e378307725e6db",
+      "NVL_vi": "eabd5f4d4e6dc3ebcaff3958499e3134c910ceff9232642b1c589d36ba79ada9",
+      "PDR_vi": "706005f8f0ef03858d215384e9ba2d006333290dc26fca92b1fa8429695fab21",
+      "RAL_vi": "4dfe9dbb4a97d71167ff3db2cec50405779feb2496e2db6fb2fec2fa07e62506"
+    }
+  },
+  "pairs": {
+    "ACB_vi": {
+      "set": "scan",
+      "lang": "vi",
+      "quota": 45,
+      "pages_mapped": 100,
+      "map_kinds": {
+        "none": 2,
+        "bracket": 44,
+        "anchor": 56
+      },
+      "frame_pages": {
+        "notes": 89,
+        "report": 5,
+        "statements": 6
+      },
+      "frame_lines": {
+        "numeric/ambiguous": 44,
+        "numeric/low_score": 433,
+        "numeric/proposed": 701,
+        "other/ambiguous": 192,
+        "other/low_score": 354,
+        "other/no_text": 86,
+        "other/proposed": 239,
+        "prose/ambiguous": 192,
+        "prose/low_score": 524,
+        "prose/proposed": 929
+      },
+      "selection": {
+        "quotas": {
+          "notes/numeric": 12,
+          "notes/prose": 28,
+          "report/numeric": 1,
+          "report/prose": 1,
+          "statements/numeric": 1,
+          "statements/prose": 2
+        },
+        "shortfall_first_pass": {},
+        "fallback": [],
+        "accepted": {
+          "notes/numeric": 12,
+          "notes/prose": 28,
+          "report/numeric": 1,
+          "report/prose": 1,
+          "statements/numeric": 1,
+          "statements/prose": 2
+        }
+      },
+      "examined": 99,
+      "examined_status": {
+        "low_score": 46,
+        "proposed": 45,
+        "ambiguous": 8
+      }
+    },
+    "EIB_en": {
+      "set": "scan",
+      "lang": "en",
+      "quota": 60,
+      "pages_mapped": 76,
+      "map_kinds": {
+        "none": 3,
+        "anchor": 72,
+        "bracket": 4
+      },
+      "frame_pages": {
+        "notes": 65,
+        "report": 5,
+        "statements": 6
+      },
+      "frame_lines": {
+        "numeric/ambiguous": 53,
+        "numeric/low_score": 314,
+        "numeric/proposed": 703,
+        "other/ambiguous": 202,
+        "other/low_score": 239,
+        "other/no_text": 62,
+        "other/proposed": 223,
+        "prose/ambiguous": 104,
+        "prose/low_score": 238,
+        "prose/proposed": 831
+      },
+      "selection": {
+        "quotas": {
+          "notes/numeric": 15,
+          "notes/prose": 36,
+          "report/numeric": 1,
+          "report/prose": 3,
+          "statements/numeric": 2,
+          "statements/prose": 3
+        },
+        "shortfall_first_pass": {},
+        "fallback": [],
+        "accepted": {
+          "notes/numeric": 15,
+          "notes/prose": 36,
+          "report/numeric": 1,
+          "report/prose": 3,
+          "statements/numeric": 2,
+          "statements/prose": 3
+        }
+      },
+      "examined": 89,
+      "examined_status": {
+        "low_score": 26,
+        "proposed": 60,
+        "ambiguous": 3
+      }
+    },
+    "EIB_vi": {
+      "set": "scan",
+      "lang": "vi",
+      "quota": 45,
+      "pages_mapped": 77,
+      "map_kinds": {
+        "bracket": 23,
+        "none": 2,
+        "anchor": 54
+      },
+      "frame_pages": {
+        "notes": 65,
+        "report": 6,
+        "statements": 6
+      },
+      "frame_lines": {
+        "numeric/ambiguous": 21,
+        "numeric/low_score": 411,
+        "numeric/proposed": 547,
+        "other/ambiguous": 174,
+        "other/low_score": 219,
+        "other/no_text": 63,
+        "other/proposed": 171,
+        "prose/ambiguous": 129,
+        "prose/low_score": 327,
+        "prose/proposed": 947
+      },
+      "selection": {
+        "quotas": {
+          "notes/numeric": 11,
+          "notes/prose": 27,
+          "report/numeric": 1,
+          "report/prose": 3,
+          "statements/numeric": 1,
+          "statements/prose": 2
+        },
+        "shortfall_first_pass": {},
+        "fallback": [],
+        "accepted": {
+          "notes/numeric": 11,
+          "notes/prose": 27,
+          "report/numeric": 1,
+          "report/prose": 3,
+          "statements/numeric": 1,
+          "statements/prose": 2
+        }
+      },
+      "examined": 87,
+      "examined_status": {
+        "low_score": 34,
+        "proposed": 45,
+        "ambiguous": 8
+      }
+    },
+    "KHG_vi": {
+      "set": "scan_app",
+      "lang": "vi",
+      "quota": 40,
+      "pages_mapped": 28,
+      "map_kinds": {
+        "none": 7,
+        "anchor": 17,
+        "bracket": 11
+      },
+      "frame_pages": {
+        "notes": 19,
+        "report": 3,
+        "statements": 6
+      },
+      "frame_lines": {
+        "numeric/ambiguous": 15,
+        "numeric/low_score": 309,
+        "numeric/proposed": 112,
+        "other/ambiguous": 44,
+        "other/low_score": 125,
+        "other/no_text": 50,
+        "other/proposed": 70,
+        "prose/ambiguous": 23,
+        "prose/low_score": 204,
+        "prose/proposed": 300
+      },
+      "selection": {
+        "quotas": {
+          "notes/numeric": 8,
+          "notes/prose": 19,
+          "report/numeric": 1,
+          "report/prose": 3,
+          "statements/numeric": 3,
+          "statements/prose": 6
+        },
+        "shortfall_first_pass": {},
+        "fallback": [],
+        "accepted": {
+          "notes/numeric": 8,
+          "notes/prose": 19,
+          "report/numeric": 1,
+          "report/prose": 3,
+          "statements/numeric": 3,
+          "statements/prose": 6
+        }
+      },
+      "examined": 112,
+      "examined_status": {
+        "low_score": 66,
+        "proposed": 40,
+        "ambiguous": 6
+      }
+    },
+    "NVL_en": {
+      "set": "scan",
+      "lang": "en",
+      "quota": 60,
+      "pages_mapped": 76,
+      "map_kinds": {
+        "none": 3,
+        "outside_fs": 2,
+        "anchor": 57,
+        "bracket": 19
+      },
+      "frame_pages": {
+        "notes": 67,
+        "report": 3,
+        "statements": 6
+      },
+      "frame_lines": {
+        "numeric/ambiguous": 46,
+        "numeric/low_score": 687,
+        "numeric/proposed": 452,
+        "other/ambiguous": 60,
+        "other/low_score": 361,
+        "other/no_text": 159,
+        "other/proposed": 102,
+        "prose/ambiguous": 124,
+        "prose/bad_target": 3,
+        "prose/low_score": 497,
+        "prose/proposed": 930
+      },
+      "selection": {
+        "quotas": {
+          "notes/numeric": 16,
+          "notes/prose": 37,
+          "report/numeric": 1,
+          "report/prose": 2,
+          "statements/numeric": 1,
+          "statements/prose": 3
+        },
+        "shortfall_first_pass": {},
+        "fallback": [],
+        "accepted": {
+          "notes/numeric": 16,
+          "notes/prose": 37,
+          "report/numeric": 1,
+          "report/prose": 2,
+          "statements/numeric": 1,
+          "statements/prose": 3
+        }
+      },
+      "examined": 114,
+      "examined_status": {
+        "low_score": 51,
+        "proposed": 60,
+        "ambiguous": 3
+      }
+    },
+    "NVL_vi": {
+      "set": "scan",
+      "lang": "vi",
+      "quota": 45,
+      "pages_mapped": 77,
+      "map_kinds": {
+        "none": 9,
+        "anchor": 30,
+        "bracket": 47
+      },
+      "frame_pages": {
+        "notes": 67,
+        "report": 3,
+        "statements": 7
+      },
+      "frame_lines": {
+        "numeric/ambiguous": 34,
+        "numeric/low_score": 812,
+        "numeric/proposed": 504,
+        "other/ambiguous": 43,
+        "other/low_score": 286,
+        "other/no_text": 253,
+        "other/proposed": 136,
+        "prose/ambiguous": 99,
+        "prose/low_score": 527,
+        "prose/proposed": 766
+      },
+      "selection": {
+        "quotas": {
+          "notes/numeric": 12,
+          "notes/prose": 27,
+          "report/numeric": 1,
+          "report/prose": 1,
+          "statements/numeric": 1,
+          "statements/prose": 3
+        },
+        "shortfall_first_pass": {},
+        "fallback": [],
+        "accepted": {
+          "notes/numeric": 12,
+          "notes/prose": 27,
+          "report/numeric": 1,
+          "report/prose": 1,
+          "statements/numeric": 1,
+          "statements/prose": 3
+        }
+      },
+      "examined": 110,
+      "examined_status": {
+        "proposed": 45,
+        "low_score": 64,
+        "ambiguous": 1
+      }
+    },
+    "PDR_vi": {
+      "set": "scan",
+      "lang": "vi",
+      "quota": 45,
+      "pages_mapped": 53,
+      "map_kinds": {
+        "none": 6,
+        "outside_fs": 2,
+        "anchor": 39,
+        "bracket": 14
+      },
+      "frame_pages": {
+        "notes": 45,
+        "report": 2,
+        "statements": 6
+      },
+      "frame_lines": {
+        "numeric/ambiguous": 24,
+        "numeric/low_score": 319,
+        "numeric/proposed": 415,
+        "other/ambiguous": 118,
+        "other/low_score": 126,
+        "other/no_text": 20,
+        "other/proposed": 163,
+        "prose/ambiguous": 100,
+        "prose/low_score": 233,
+        "prose/proposed": 685
+      },
+      "selection": {
+        "quotas": {
+          "notes/numeric": 11,
+          "notes/prose": 27,
+          "report/numeric": 0,
+          "report/prose": 1,
+          "statements/numeric": 2,
+          "statements/prose": 4
+        },
+        "shortfall_first_pass": {},
+        "fallback": [],
+        "accepted": {
+          "notes/numeric": 11,
+          "notes/prose": 27,
+          "report/prose": 1,
+          "statements/numeric": 2,
+          "statements/prose": 4
+        }
+      },
+      "examined": 77,
+      "examined_status": {
+        "proposed": 45,
+        "low_score": 28,
+        "ambiguous": 4
+      }
+    },
+    "RAL_vi": {
+      "set": "scan_app",
+      "lang": "vi",
+      "quota": 40,
+      "pages_mapped": 39,
+      "map_kinds": {
+        "none": 6,
+        "bracket": 7,
+        "anchor": 32
+      },
+      "frame_pages": {
+        "notes": 33,
+        "report": 1,
+        "statements": 5
+      },
+      "frame_lines": {
+        "numeric/ambiguous": 17,
+        "numeric/low_score": 471,
+        "numeric/no_text": 37,
+        "numeric/proposed": 201,
+        "other/ambiguous": 45,
+        "other/low_score": 157,
+        "other/no_text": 65,
+        "other/proposed": 177,
+        "prose/ambiguous": 15,
+        "prose/low_score": 52,
+        "prose/no_text": 27,
+        "prose/proposed": 381
+      },
+      "selection": {
+        "quotas": {
+          "notes/numeric": 10,
+          "notes/prose": 24,
+          "report/numeric": 0,
+          "report/prose": 1,
+          "statements/numeric": 1,
+          "statements/prose": 4
+        },
+        "shortfall_first_pass": {},
+        "fallback": [],
+        "accepted": {
+          "notes/numeric": 10,
+          "notes/prose": 24,
+          "report/prose": 1,
+          "statements/numeric": 1,
+          "statements/prose": 4
+        }
+      },
+      "examined": 67,
+      "examined_status": {
+        "no_text": 5,
+        "proposed": 40,
+        "low_score": 19,
+        "ambiguous": 3
+      }
+    }
+  },
+  "totals": {
+    "scan_app_vi": {
+      "examined": 179,
+      "proposed": 80,
+      "prose": 57,
+      "with_digit": 43,
+      "prose_share": 0.7125,
+      "digit_share": 0.5375,
+      "target_prose": 72,
+      "status": {
+        "ambiguous": 9,
+        "low_score": 85,
+        "proposed": 80,
+        "no_text": 5
+      }
+    },
+    "scan_en": {
+      "examined": 203,
+      "proposed": 120,
+      "prose": 84,
+      "with_digit": 72,
+      "prose_share": 0.7,
+      "digit_share": 0.6,
+      "target_prose": 111,
+      "status": {
+        "low_score": 77,
+        "ambiguous": 6,
+        "proposed": 120
+      }
+    },
+    "scan_vi": {
+      "examined": 373,
+      "proposed": 180,
+      "prose": 126,
+      "with_digit": 102,
+      "prose_share": 0.7,
+      "digit_share": 0.5667,
+      "target_prose": 178,
+      "status": {
+        "proposed": 180,
+        "low_score": 172,
+        "ambiguous": 21
+      }
+    }
+  }
+}

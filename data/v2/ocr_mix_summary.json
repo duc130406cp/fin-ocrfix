@@ -1,0 +1,435 @@
+{
+  "plan": "ke_hoach_v2 4.3",
+  "shares": {
+    "real": 0.77,
+    "synthetic": 0.15,
+    "control": 0.08
+  },
+  "seed": 42,
+  "confusion_sha256": "c58d977d49f8bfe08ad7392e99bfd0ace7c3ad6f433dd103ecd1536399343325",
+  "ligatures": {
+    "map": {
+      "ﬀ": "ff",
+      "ﬁ": "fi",
+      "ﬂ": "fl",
+      "ﬃ": "ffi",
+      "ﬄ": "ffl",
+      "ﬅ": "st",
+      "ﬆ": "st"
+    },
+    "fields": "every target; control source"
+  },
+  "cells": {
+    "train/vi": {
+      "examples": 100533,
+      "components": {
+        "real_v1": {
+          "examples": 38705,
+          "share": 0.385
+        },
+        "real_rand": {
+          "examples": 38705,
+          "share": 0.385
+        },
+        "synthetic": {
+          "examples": 15080,
+          "share": 0.15
+        },
+        "control": {
+          "examples": 8043,
+          "share": 0.08
+        }
+      },
+      "real_share": 0.77,
+      "diacritic_strip_share": 0.0,
+      "cells": {
+        "control/clean": {
+          "examples": 4014,
+          "share": 0.0399,
+          "identity_share": 1.0,
+          "cer": 0.0
+        },
+        "control/noisy": {
+          "examples": 4029,
+          "share": 0.0401,
+          "identity_share": 0.0,
+          "cer": 0.02218
+        },
+        "real_rand": {
+          "examples": 38705,
+          "share": 0.385,
+          "identity_share": 0.3229,
+          "cer": 0.040374
+        },
+        "real_v1/heavy": {
+          "examples": 19329,
+          "share": 0.1923,
+          "identity_share": 0.0325,
+          "cer": 0.103982
+        },
+        "real_v1/light": {
+          "examples": 19376,
+          "share": 0.1927,
+          "identity_share": 0.6236,
+          "cer": 0.012221
+        },
+        "synthetic": {
+          "examples": 15080,
+          "share": 0.15,
+          "identity_share": 0.0005,
+          "cer": 0.071585
+        }
+      },
+      "identity_share": 0.2908,
+      "synthetic_edit_kinds": {
+        "diacritic": 21055,
+        "digit_letter": 145,
+        "merge": 2037,
+        "punct": 6728,
+        "split": 49
+      },
+      "synthetic_edits_per_line": 1.576,
+      "control_types": {
+        "conjunction_pair": 2,
+        "function_word": 204,
+        "phrase_structure": 3297,
+        "preposition": 924,
+        "punctuation": 168,
+        "sentence_structure": 5,
+        "spelling": 3263,
+        "word_order": 180
+      },
+      "control_rules": 11,
+      "base_lines": 38705,
+      "companies": 23,
+      "control_checks": {
+        "fingram": {
+          "id_overlap": 0,
+          "text_overlap": 0
+        },
+        "testB": {
+          "id_overlap": 0,
+          "text_overlap": 0
+        }
+      },
+      "ligature_folded": {
+        "pairs": 22,
+        "base_lines": 11
+      }
+    },
+    "train/en": {
+      "examples": 106533,
+      "components": {
+        "real_v1": {
+          "examples": 41015,
+          "share": 0.385
+        },
+        "real_rand": {
+          "examples": 41015,
+          "share": 0.385
+        },
+        "synthetic": {
+          "examples": 15980,
+          "share": 0.15
+        },
+        "control": {
+          "examples": 8523,
+          "share": 0.08
+        }
+      },
+      "real_share": 0.77,
+      "diacritic_strip_share": 0.0,
+      "cells": {
+        "control/clean": {
+          "examples": 4216,
+          "share": 0.0396,
+          "identity_share": 1.0,
+          "cer": 0.0
+        },
+        "control/noisy": {
+          "examples": 4307,
+          "share": 0.0404,
+          "identity_share": 0.0,
+          "cer": 0.013967
+        },
+        "real_rand": {
+          "examples": 41015,
+          "share": 0.385,
+          "identity_share": 0.494,
+          "cer": 0.027432
+        },
+        "real_v1/heavy": {
+          "examples": 20465,
+          "share": 0.1921,
+          "identity_share": 0.0595,
+          "cer": 0.087207
+        },
+        "real_v1/light": {
+          "examples": 20550,
+          "share": 0.1929,
+          "identity_share": 0.8656,
+          "cer": 0.002518
+        },
+        "synthetic": {
+          "examples": 15980,
+          "share": 0.15,
+          "identity_share": 0.0001,
+          "cer": 0.050775
+        }
+      },
+      "identity_share": 0.4082,
+      "synthetic_edit_kinds": {
+        "diacritic": 3042,
+        "digit_letter": 198,
+        "merge": 4899,
+        "punct": 14055,
+        "split": 72
+      },
+      "synthetic_edits_per_line": 1.103,
+      "control_types": {
+        "agreement": 810,
+        "article": 3939,
+        "function_word": 501,
+        "noun_number": 495,
+        "preposition": 1970,
+        "punctuation": 251,
+        "sentence_structure": 33,
+        "verb_tense": 515,
+        "word_order": 9
+      },
+      "control_rules": 10,
+      "base_lines": 41015,
+      "companies": 24,
+      "control_checks": {
+        "fingram": {
+          "id_overlap": 0,
+          "text_overlap": 0
+        },
+        "testB": {
+          "id_overlap": 0,
+          "text_overlap": 0
+        }
+      },
+      "ligature_folded": {
+        "pairs": 1130,
+        "base_lines": 565
+      }
+    },
+    "val_train/vi": {
+      "examples": 17912,
+      "components": {
+        "real_v1": {
+          "examples": 6896,
+          "share": 0.385
+        },
+        "real_rand": {
+          "examples": 6896,
+          "share": 0.385
+        },
+        "synthetic": {
+          "examples": 2687,
+          "share": 0.15
+        },
+        "control": {
+          "examples": 1433,
+          "share": 0.08
+        }
+      },
+      "real_share": 0.77,
+      "diacritic_strip_share": 0.0,
+      "cells": {
+        "control/clean": {
+          "examples": 717,
+          "share": 0.04,
+          "identity_share": 1.0,
+          "cer": 0.0
+        },
+        "control/noisy": {
+          "examples": 716,
+          "share": 0.04,
+          "identity_share": 0.0,
+          "cer": 0.02237
+        },
+        "real_rand": {
+          "examples": 6896,
+          "share": 0.385,
+          "identity_share": 0.2459,
+          "cer": 0.066016
+        },
+        "real_v1/heavy": {
+          "examples": 3430,
+          "share": 0.1915,
+          "identity_share": 0.0245,
+          "cer": 0.148717
+        },
+        "real_v1/light": {
+          "examples": 3466,
+          "share": 0.1935,
+          "identity_share": 0.5026,
+          "cer": 0.020859
+        },
+        "synthetic": {
+          "examples": 2687,
+          "share": 0.15,
+          "identity_share": 0.0022,
+          "cer": 0.09592
+        }
+      },
+      "identity_share": 0.237,
+      "synthetic_edit_kinds": {
+        "diacritic": 3837,
+        "digit_letter": 26,
+        "merge": 382,
+        "punct": 1162,
+        "split": 3
+      },
+      "synthetic_edits_per_line": 1.6,
+      "control_types": {
+        "function_word": 41,
+        "phrase_structure": 571,
+        "preposition": 185,
+        "punctuation": 32,
+        "sentence_structure": 1,
+        "spelling": 570,
+        "word_order": 33
+      },
+      "control_rules": 9,
+      "base_lines": 6896,
+      "companies": 4,
+      "control_checks": {
+        "fingram": {
+          "id_overlap": 0,
+          "text_overlap": 0
+        },
+        "testB": {
+          "id_overlap": 0,
+          "text_overlap": 0
+        }
+      },
+      "ligature_folded": {
+        "pairs": 2,
+        "base_lines": 1
+      }
+    },
+    "val_train/en": {
+      "examples": 16507,
+      "components": {
+        "real_v1": {
+          "examples": 6355,
+          "share": 0.385
+        },
+        "real_rand": {
+          "examples": 6355,
+          "share": 0.385
+        },
+        "synthetic": {
+          "examples": 2476,
+          "share": 0.15
+        },
+        "control": {
+          "examples": 1321,
+          "share": 0.08
+        }
+      },
+      "real_share": 0.77,
+      "diacritic_strip_share": 0.0,
+      "cells": {
+        "control/clean": {
+          "examples": 650,
+          "share": 0.0394,
+          "identity_share": 1.0,
+          "cer": 0.0
+        },
+        "control/noisy": {
+          "examples": 671,
+          "share": 0.0406,
+          "identity_share": 0.0,
+          "cer": 0.014015
+        },
+        "real_rand": {
+          "examples": 6355,
+          "share": 0.385,
+          "identity_share": 0.4787,
+          "cer": 0.030047
+        },
+        "real_v1/heavy": {
+          "examples": 3177,
+          "share": 0.1925,
+          "identity_share": 0.0611,
+          "cer": 0.07236
+        },
+        "real_v1/light": {
+          "examples": 3178,
+          "share": 0.1925,
+          "identity_share": 0.8615,
+          "cer": 0.003264
+        },
+        "synthetic": {
+          "examples": 2476,
+          "share": 0.15,
+          "identity_share": 0.0,
+          "cer": 0.049444
+        }
+      },
+      "identity_share": 0.4013,
+      "synthetic_edit_kinds": {
+        "diacritic": 452,
+        "digit_letter": 30,
+        "merge": 784,
+        "punct": 2180,
+        "split": 11
+      },
+      "synthetic_edits_per_line": 1.104,
+      "control_types": {
+        "agreement": 101,
+        "article": 631,
+        "function_word": 79,
+        "noun_number": 66,
+        "preposition": 304,
+        "punctuation": 44,
+        "sentence_structure": 7,
+        "verb_tense": 86,
+        "word_order": 3
+      },
+      "control_rules": 10,
+      "base_lines": 6355,
+      "companies": 4,
+      "control_checks": {
+        "fingram": {
+          "id_overlap": 0,
+          "text_overlap": 0
+        },
+        "testB": {
+          "id_overlap": 0,
+          "text_overlap": 0
+        }
+      },
+      "ligature_folded": {
+        "pairs": 0,
+        "base_lines": 0
+      }
+    }
+  },
+  "files": {
+    "train_ocr_mix_vi.jsonl": {
+      "rows": 100533,
+      "sha256": "e0d9fd55eb325527e9efa887c6d86463f79bc7cc7bb8424fc578f313f4f16fbb",
+      "bytes": 43237839
+    },
+    "train_ocr_mix_en.jsonl": {
+      "rows": 106533,
+      "sha256": "cea630cc9270ceb050d28854afcdbe8be74922ce47abeb534f2dbfbdd057b3f6",
+      "bytes": 42640655
+    },
+    "valtrain_ocr_mix_vi.jsonl": {
+      "rows": 17912,
+      "sha256": "131668a0bcc34097d19d3f7deeb6bcbfee2336a5a63c3c68547f15d7abc7b26d",
+      "bytes": 7782226
+    },
+    "valtrain_ocr_mix_en.jsonl": {
+      "rows": 16507,
+      "sha256": "b3604e4e534e662bdbc306437d9df8bd0fe3d27a2804ea3908942ad1e28558d4",
+      "bytes": 6754323
+    }
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "plan": "ke_hoach_v2 4.5; eval_protocol_v2 muc 2 (nhan scan)",
+  "seed": 20261214,
+  "readers": {
+    "reader_a": {
+      "model": "claude-sonnet-5-5",
+      "files": [
+        "scan_reader_a_0.json",
+        "scan_reader_a_1.json",
+        "scan_reader_a_2.json",
+        "scan_reader_a_3.json"
+      ]
+    },
+    "reader_b": {
+      "model": "gpt-6.1-sol",
+      "tool": "codex-cli",
+      "reasoning_effort": "high",
+      "files": [
+        "scan_reader_b.json"
+      ]
+    },
+    "arbiter": {
+      "model": "claude-opus-5-5",
+      "files": [
+        "scan_arbitration.json"
+      ]
+    },
+    "input": "anh cat va dich de xuat; khong thay ket luan cua luot kia hay dau ra he thong"
+  },
+  "rules": {
+    "both_agree": "giu dich de xuat",
+    "concordant_correction": "ca hai khong dong y voi cung chuoi sua: lay chuoi sua",
+    "readers_unreadable": "ca hai khong doc duoc: loai",
+    "dispute": "phan xu: giu dich de xuat, lay chuoi sua hoac loai",
+    "binary_decision": "agree / khong agree (disagree, unsure, unreadable)"
+  },
+  "initial_crops": 755,
+  "initial_by_group": {
+    "scan_app_vi": 179,
+    "scan_en": 203,
+    "scan_vi": 373
+  },
+  "proposed": 380,
+  "kept": {
+    "scan_app_vi": 80,
+    "scan_en": 119,
+    "scan_vi": 180,
+    "total": 379
+  },
+  "removed": {
+    "low_score": 334,
+    "ambiguous": 36,
+    "no_text": 5,
+    "readers_unreadable": 0,
+    "arbitration_exclude": 1
+  },
+  "removed_by_group": {
+    "scan_app_vi": {
+      "ambiguous": 9,
+      "low_score": 85,
+      "no_text": 5
+    },
+    "scan_en": {
+      "ambiguous": 6,
+      "arbitration_exclude": 1,
+      "low_score": 77
+    },
+    "scan_vi": {
+      "ambiguous": 21,
+      "low_score": 172
+    }
+  },
+  "removed_ids": {
+    "readers_unreadable": [],
+    "arbitration_exclude": [
+      "scan_NVL_en_p057_l033"
+    ]
+  },
+  "target_source": {
+    "arbitration_accept_corrected": 11,
+    "arbitration_accept_proposed": 5,
+    "both_agree": 299,
+    "concordant_correction": 64
+  },
+  "pre_arbitration": {
+    "n": 380,
+    "table": {
+      "both_agree": 299,
+      "a_agree_b_not": 10,
+      "a_not_b_agree": 3,
+      "both_not": 68
+    },
+    "agreement_rate": 0.9658,
+    "expected_agreement": 0.6846,
+    "cohen_kappa": 0.8915,
+    "reader_a_agree_rate": 0.8132,
+    "reader_b_agree_rate": 0.7947,
+    "verdict_pairs": {
+      "agree/agree": 299,
+      "agree/disagree": 10,
+      "disagree/agree": 2,
+      "disagree/disagree": 65,
+      "unsure/agree": 1,
+      "unsure/disagree": 2,
+      "unsure/unsure": 1
+    },
+    "by_group": {
+      "scan_app_vi": {
+        "n": 80,
+        "table": {
+          "both_agree": 54,
+          "a_agree_b_not": 0,
+          "a_not_b_agree": 2,
+          "both_not": 24
+        },
+        "agreement_rate": 0.975,
+        "expected_agreement": 0.57,
+        "cohen_kappa": 0.9419,
+        "reader_a_agree_rate": 0.675,
+        "reader_b_agree_rate": 0.7,
+        "verdict_pairs": {
+          "agree/agree": 54,
+          "disagree/agree": 2,
+          "disagree/disagree": 23,
+          "unsure/disagree": 1
+        }
+      },
+      "scan_en": {
+        "n": 120,
+        "table": {
+          "both_agree": 97,
+          "a_agree_b_not": 6,
+          "a_not_b_agree": 0,
+          "both_not": 17
+        },
+        "agreement_rate": 0.95,
+        "expected_agreement": 0.721,
+        "cohen_kappa": 0.8208,
+        "reader_a_agree_rate": 0.8583,
+        "reader_b_agree_rate": 0.8083,
+        "verdict_pairs": {
+          "agree/agree": 97,
+          "agree/disagree": 6,
+          "disagree/disagree": 15,
+          "unsure/disagree": 1,
+          "unsure/unsure": 1
+        }
+      },
+      "scan_vi": {
+        "n": 180,
+        "table": {
+          "both_agree": 148,
+          "a_agree_b_not": 4,
+          "a_not_b_agree": 1,
+          "both_not": 27
+        },
+        "agreement_rate": 0.9722,
+        "expected_agreement": 0.7258,
+        "cohen_kappa": 0.8987,
+        "reader_a_agree_rate": 0.8444,
+        "reader_b_agree_rate": 0.8278,
+        "verdict_pairs": {
+          "agree/agree": 148,
+          "agree/disagree": 4,
+          "disagree/disagree": 27,
+          "unsure/agree": 1
+        }
+      }
+    }
+  },
+  "spotcheck": {
+    "fraction": 0.1,
+    "seed": 20261214,
+    "key": "sha256(<seed>:spotcheck:<set>:<id>)",
+    "sets": {
+      "scan": {
+        "population": 299,
+        "checked": 30,
+        "file": "data/v2/spotcheck/scan_eval.csv"
+      },
+      "scan_app": {
+        "population": 80,
+        "checked": 8,
+        "file": "data/v2/spotcheck/scan_app.csv"
+      }
+    }
+  },
+  "inputs": {
+    "scan_crops_sha256": "b775177ccefffcfc975d99976c879eab8943dc463a6c4405cfe75ce605b90a0d",
+    "reader_a_sha256": {
+      "scan_reader_a_0.json": "4f4b1699c9b83a06f602389a99f05d7238b91ff8372032421690ada1baf81436",
+      "scan_reader_a_1.json": "0ff3dd2bfa3a982fdd1e2b64ebfdb1f116f0f80ca53120c62a22c1b53fd04d17",
+      "scan_reader_a_2.json": "9408613532312921ed52021f39833b004ac4ef4bdd9d6abdffe0f06bfde75f6d",
+      "scan_reader_a_3.json": "1a9878f3a9d4c7d307d36729663e57ae031eaf38b3f367c20aeb69fe395ce318"
+    },
+    "reader_b_sha256": "0a01fbfd62c6711d28892b232c1483c1e50bcd96b76b3a01286ab52a53a56acb",
+    "arbitration_sha256": "048fbc028c54bada73b4af0c7daace372bcd431f1cc0d92b26aa35bf6269339b"
+  },
+  "outputs": {
+    "scan_eval_vi.jsonl": "30e33004a7d60337b2d6e41c64ab27f5faabf8edabac894d5a312a88aaba822b",
+    "scan_eval_en.jsonl": "0b8403bf7ca0af4e15adf9af0fd89c517dbdd50ecce575d9a78b38a02a142b98",
+    "scan_app_vi.jsonl": "829a7b1e892eadb36a39162027d89bfb5761816d6a38a5a7a4b9ca97ade6967c",
+    "spotcheck/scan_eval.csv": "e2a0bd99c3248de0a5c07330debaedaa43417ea7b5549c90850e2cd3f46cce7c",
+    "spotcheck/scan_app.csv": "a1517c3e5b9ed74d2e983787964d126d760a8bf935423293a853be3aab0c911c"
+  }
+}

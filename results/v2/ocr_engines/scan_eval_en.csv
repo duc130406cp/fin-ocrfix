@@ -1,0 +1,5 @@
+mode,engine,n_lines,cer,wer,der_fixed,syl_er,num_n,num_errors,num_tokens_missed,num_tokens_extra,seconds_per_page
+page,tesseract,119,0.1037,0.1658,0.0000,0.0578,124,7,7,18,6.61
+page,rapidocr,119,0.0044,0.0195,0.0000,0.0087,124,2,2,4,3.13
+crop,tesseract,119,0.0212,0.0671,0.0008,0.0301,124,9,9,16,
+crop,rapidocr,119,0.0587,0.0764,0.0000,0.0016,124,0,0,4,

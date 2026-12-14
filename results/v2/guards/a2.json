@@ -1,0 +1,34 @@
+{
+  "en": {
+    "accept_exempt_without_evidence": true,
+    "confidence_threshold": 60.0,
+    "edit_gate": true,
+    "k_abs": 1,
+    "k_rel": 0.3,
+    "lexicon_gate": false,
+    "line_gate": true,
+    "lm_margin": 0.0,
+    "number_rule": true,
+    "revert_final_punct": true,
+    "revert_first_case": true,
+    "revert_quote_style": true,
+    "theta_len": 0.25,
+    "theta_sim": 0.7
+  },
+  "vi": {
+    "accept_exempt_without_evidence": true,
+    "confidence_threshold": 60.0,
+    "edit_gate": true,
+    "k_abs": 3,
+    "k_rel": 0.3,
+    "lexicon_gate": false,
+    "line_gate": true,
+    "lm_margin": 0.0,
+    "number_rule": true,
+    "revert_final_punct": true,
+    "revert_first_case": true,
+    "revert_quote_style": true,
+    "theta_len": 0.25,
+    "theta_sim": 0.7
+  }
+}

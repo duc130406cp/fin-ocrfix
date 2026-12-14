@@ -1,16 +1,6 @@
 import { diffChars } from "diff"
 
-/**
- * Loại của một đoạn ký tự trong bản sửa của mô hình, so với dòng OCR (và với đáp án nếu có).
- *
- *  same     giữ nguyên so với OCR (và đúng đáp án nếu có)
- *  fix      mô hình đổi, kết quả khớp đáp án
- *  bad      mô hình đổi, kết quả sai đáp án
- *  num      con số bị đổi sai (hoặc bị đổi khi không có đáp án)
- *  edit     mô hình đổi, không có đáp án để biết đúng/sai
- *  miss     mô hình giữ nguyên nhưng vẫn sai đáp án (lỗi còn sót)
- *  del-ok / del-bad / del   ký tự OCR bị mô hình xoá: đúng / sai / không rõ
- */
+/** Phân loại đoạn giữ nguyên, sửa, xóa và số sai khi đối chiếu OCR với bản sửa và đáp án. */
 export type SegmentKind = "same" | "fix" | "bad" | "num" | "edit" | "miss" | "del-ok" | "del-bad" | "del"
 
 export interface Segment {
@@ -37,13 +27,7 @@ interface Part {
   removed?: boolean
 }
 
-/**
- * Gom vùng thay đổi để dễ đọc. Khi mô hình viết lại cả cụm, diff từng ký tự cho ra các mảnh
- * xoá/thêm đan xen với những ký tự trùng ngẫu nhiên ("12 ~~00000 đố~~G ü n g"). Đoạn giống nhau
- * rất ngắn (1–2 ký tự không phải chữ số, hoặc chỉ khoảng trắng) kẹp giữa hai chỗ thay đổi được
- * coi là một phần của thay đổi; mỗi vùng hiện thành "phần bị xoá" rồi "phần thêm vào".
- * Đoạn toàn chữ số không bị gộp, để 2O24 -> 224 vẫn hiện là chỉ xoá chữ O.
- */
+/** Gộp vùng thay đổi qua các đoạn chung ngắn, giữ riêng đoạn toàn chữ số. */
 export function coalesceChanges(parts: Part[]): Part[] {
   const isChange = (p?: Part) => Boolean(p && (p.added || p.removed))
   const expanded: Part[] = []
@@ -91,15 +75,7 @@ function commonMask(a: string, b: string): boolean[] {
   return mask
 }
 
-/**
- * Chia bản sửa thành các đoạn có loại, để tô màu.
- *
- * Chữ số được xét theo CẢ CON SỐ chứ không theo từng ký tự: căn ký tự có thể ghép nhầm
- * (1.250 -> 1.205 sẽ khớp chữ "0" mới với "0" của đáp án và bị tô xanh).
- * Một con số trong bản sửa là "num" (sai do mô hình) khi nó không có trong đáp án và cũng không
- * có sẵn trong dòng OCR, tức là mô hình tự tạo ra. Cách này bắt cả trường hợp mô hình chỉ XOÁ
- * ký tự (2O24 -> 224). Con số sai nhưng giữ nguyên từ OCR là lỗi còn sót, không phải lỗi mô hình.
- */
+/** Chia bản sửa thành các đoạn để tô màu, xét đúng sai theo cả token số. */
 export function diffSegments(source: string, prediction: string, target?: string | null): Segment[] {
   const src = normalizeText(source)
   const pred = normalizeText(prediction)
@@ -170,11 +146,7 @@ export function diffSegments(source: string, prediction: string, target?: string
   return merged
 }
 
-/**
- * Chữ cái hay bị OCR nhầm với chữ số (O/0, l/1, Z/2, S/5, B/8, G/6, q/9).
- * Font trên Google Fonts không có số 0 gạch chéo, nên chữ cái nằm sát chữ số được tô riêng
- * để người xem thấy ngay "2O24" khác "2024".
- */
+/** Tìm chữ cái dễ bị OCR nhầm với chữ số khi nằm trong token số. */
 const CONFUSABLE = new Set("OoQDlIi|ZzSsBGbgq")
 const isDigit = (c: string | undefined) => c !== undefined && c >= "0" && c <= "9"
 
@@ -190,11 +162,7 @@ export function splitConfusables(text: string): { text: string; confusable: bool
   return out
 }
 
-/**
- * Ký tự vô hình hay lẫn vào khi copy từ PDF/Word: khoảng trắng rộng 0, gạch nối mềm, BOM,
- * ký tự điều khiển hướng chữ. Trên màn hình chúng không hiện gì, nên khi mô hình xoá chúng thì
- * vệt gạch ngang trông như lỗi. Hiện chúng thành mã Unicode để người xem hiểu.
- */
+/** Nhận diện ký tự vô hình để hiển thị bằng mã Unicode. */
 const INVISIBLE_RE = /[\u00AD\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/
 
 /** Đếm và xoá ký tự vô hình trong văn bản nhập (dùng cho ô nhập liệu). */

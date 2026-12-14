@@ -11,10 +11,10 @@ __pycache__/
 venv/
 env/
 
-# Jupyter / Colab
+# Jupyter
 .ipynb_checkpoints/
 
-# Dự án fin-ocrfix (C2, C8): không commit PDF gốc và ảnh dòng dung lượng lớn
+# Không commit PDF gốc và ảnh dòng dung lượng lớn (C2, C8)
 data/pdf/
 data/lines/
 
@@ -24,8 +24,44 @@ Thumbs.db
 *.swp
 *.swo
 
-# Tài liệu tham khảo 
+# Tài liệu tham khảo
 references/
+
+# Kết quả kiểm tra lại và log demo sinh ra khi chạy
 results/recheck/
 demo/.logs/
 
+# v2: trọng số chỉ nằm trên kho Hugging Face riêng tư (kế hoạch v2 mục 4.7)
+checkpoints/
+checkpoint-*/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+
+# v2: file đặc trưng OCR (từ, độ tin cậy, hộp) lấy từ kho dataset riêng tư
+data/v2/*_ocr_features.jsonl
+data/v2/features/
+
+# v2: gói niêm phong và điểm token; repo chỉ giữ dự đoán, meta, chỉ số và hash
+results/v2/sealed/
+results/v2/**/*.scores.jsonl
+results/v2/kaggle/*/sealed/*.tar.gz
+results/v2/colab/**/sealed/*.tar.gz
+results/v2/kaggle/*/weights/*/
+
+.vscode/
+results/v2/colab/
+results/v2/kaggle/
+results/v2/l4/
+results/v2/local/
+results/v2/evaluation/artifacts/
+results/v2/grammar_baselines/opened/
+results/v2/grammar_baselines/sealed_work/
+data/v2/train_ocr_mix_vi.jsonl
+data/v2/train_ocr_mix_en.jsonl
+data/v2/valtrain_ocr_mix_vi.jsonl
+data/v2/valtrain_ocr_mix_en.jsonl
+data/v2/decontam_removed.jsonl
+data/v2/overlap_scores.jsonl

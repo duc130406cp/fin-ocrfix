@@ -6,13 +6,17 @@ import base64
 import io
 import json
 import math
+import os
+import re
 from dataclasses import dataclass
 from hashlib import sha256
+from pathlib import Path
 from typing import Any
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageFilter, ImageOps
 
 from metrics import normalize_text
+import ocr_engines
 
 MAX_DOCUMENT_BYTES = 20 * 1024 * 1024
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
@@ -135,11 +139,121 @@ def parse_region(value: str | None) -> dict[str, float] | None:
     return {key: float(region[key]) for key in ("x", "y", "width", "height")}
 
 
-def recognize_lines(
-    page: DocumentPage, lang: str, region: dict[str, float] | None = None
-) -> dict[str, Any]:
-    import pytesseract
+def bypass_reasons(text: str) -> list[str]:
+    reasons = ["short_line"] if len(text.split()) < 5 else []
+    if any(ch.isdigit() for ch in text) and re.fullmatch(r"[\dOoIl|SB\s.,:;'()%+−–\-/$€£¥₫]+", text):
+        reasons.append("number_only")
+    return reasons
 
+
+def _preprocess(image: Image.Image, deskew: bool, denoise: bool,
+                binarise: bool) -> tuple[Image.Image, float]:
+    if not (deskew or denoise or binarise):
+        return image, 0.0
+    image = ImageOps.grayscale(image)
+    if denoise:
+        image = image.filter(ImageFilter.MedianFilter(3))
+    angle = 0.0
+    if deskew:
+        import numpy as np
+
+        sample = image.copy()
+        sample.thumbnail((1000, 1000))
+
+        def score(candidate: float) -> float:
+            pixels = np.asarray(sample.rotate(candidate, fillcolor=255)) < 180
+            return float(np.var(pixels.sum(axis=1)))
+
+        candidates = [0.0, *(value / 2 for value in range(-10, 11) if value)]
+        angle = max(candidates, key=score)
+        image = image.rotate(angle, resample=Image.Resampling.BICUBIC, fillcolor=255)
+    if binarise:
+        image = ImageOps.autocontrast(image).point(lambda pixel: 255 if pixel >= 180 else 0)
+    return image, angle
+
+
+def _words(data: dict[str, Any], x0: int, y0: int) -> list[dict[str, Any]]:
+    words = []
+    for index, raw in enumerate(data["text"]):
+        text = normalize_text(str(raw))
+        if not text:
+            continue
+        try:
+            confidence = float(data.get("conf", [None] * len(data["text"]))[index])
+        except (TypeError, ValueError):
+            confidence = None
+        if confidence is not None and (not math.isfinite(confidence) or not 0 <= confidence <= 100):
+            confidence = None
+        words.append({
+            "text": text, "conf": confidence,
+            "x": int(data["left"][index]) + x0, "y": int(data["top"][index]) + y0,
+            "width": int(data["width"][index]), "height": int(data["height"][index]),
+            "line_key": tuple(data[field][index] for field in ("block_num", "par_num", "line_num")),
+        })
+    return words
+
+
+def _box(words: list[dict[str, Any]]) -> dict[str, int]:
+    left, top = min(w["x"] for w in words), min(w["y"] for w in words)
+    right = max(w["x"] + w["width"] for w in words)
+    bottom = max(w["y"] + w["height"] for w in words)
+    return {"x": left, "y": top, "width": right - left, "height": bottom - top}
+
+
+def _tesseract_lines(
+    cropped: Image.Image, tess_lang: str, tess_config: str, two_pass: bool, padding: int
+) -> list[tuple[str, dict[str, int], list[dict[str, Any]]]]:
+    import pytesseract
+    from demo import configure_tesseract
+
+    with ocr_engines.TESSERACT_LOCK:
+        configure_tesseract()
+
+    def recognize(crop: Image.Image, psm: int) -> dict[str, Any]:
+        return pytesseract.image_to_data(crop, lang=tess_lang, config=f"--psm {psm}" + tess_config,
+                                        timeout=30, output_type=pytesseract.Output.DICT)
+
+    groups: dict[tuple, list[dict[str, Any]]] = {}
+    for word in _words(recognize(cropped, 6), 0, 0):
+        groups.setdefault(word["line_key"], []).append(word)
+    lines = []
+    for (block, paragraph, line), words in groups.items():
+        box = _box(words)
+        if two_pass:
+            left, top = max(0, box["x"] - padding), max(0, box["y"] - padding)
+            right = min(cropped.width, box["x"] + box["width"] + padding)
+            bottom = min(cropped.height, box["y"] + box["height"] + padding)
+            words = _words(recognize(cropped.crop((left, top, right, bottom)), 7), left, top)
+        for word in words:
+            word.pop("line_key")
+        lines.append((f"b{block}-r{paragraph}-l{line}", box, words))
+    return lines
+
+
+def _engine_lines(
+    cropped: Image.Image, lang: str, engine: str
+) -> list[tuple[str, dict[str, int], list[dict[str, Any]]]]:
+    lines = []
+    for index, row in enumerate(ocr_engines.merge_rows(ocr_engines.recognize(cropped, lang, engine))):
+        words = []
+        for raw in row:
+            for word in ocr_engines.line_words(raw):
+                text = normalize_text(word["text"])
+                if text:
+                    words.append({**word, "text": text})
+        boxes = [dict(zip(("x", "y", "width", "height"), raw.box)) for raw in row]
+        lines.append((f"l{index}", _box(boxes), words))
+    return lines
+
+
+def recognize_lines(
+    page: DocumentPage, lang: str, region: dict[str, float] | None = None, *,
+    engine: str = "tesseract", two_pass: bool = True, padding: int = 3, deskew: bool = False,
+    denoise: bool = False, binarise: bool = False, tessdata_best: bool = False,
+    tessdata_best_path: str | None = None, low_confidence: float = 60.0,
+    allow_fallback: bool = True,
+) -> dict[str, Any]:
+    """Dòng OCR của trang (hoặc vùng chọn) với hộp theo toạ độ trang."""
     image = page.image
     x0, y0, x1, y1 = 0, 0, image.width, image.height
     if region is not None:
@@ -148,40 +262,76 @@ def recognize_lines(
         y1 = min(image.height, math.ceil((region["y"] + region["height"]) * image.height))
         if x1 - x0 < 3 or y1 - y0 < 3:
             raise DocumentError("Vùng chọn quá nhỏ để đọc chữ.")
-    data = pytesseract.image_to_data(
-        image.crop((x0, y0, x1, y1)),
-        lang="vie" if lang == "vi" else "eng",
-        config="--psm 6",
-        timeout=30,
-        output_type=pytesseract.Output.DICT,
-    )
-    groups: dict[tuple, list[dict[str, Any]]] = {}
-    for index, raw in enumerate(data["text"]):
-        text = normalize_text(str(raw))
-        if not text:
-            continue
-        key = tuple(data[field][index] for field in ("block_num", "par_num", "line_num"))
-        groups.setdefault(key, []).append(
-            {
-                "text": text,
-                "x": int(data["left"][index]) + x0,
-                "y": int(data["top"][index]) + y0,
-                "width": int(data["width"][index]),
-                "height": int(data["height"][index]),
-            }
-        )
+    if (lang not in ("vi", "en") or engine not in ocr_engines.ENGINES or padding < 0
+            or not 0 <= low_confidence <= 100):
+        raise DocumentError("Tuỳ chọn OCR không hợp lệ.")
+    tess_lang = "vie" if lang == "vi" else "eng"
+    cropped, angle = _preprocess(image.crop((x0, y0, x1, y1)), deskew, denoise, binarise)
+
+    def page_box(box: dict[str, int]) -> dict[str, int]:
+        radians = math.radians(angle)
+        cx, cy = cropped.width / 2, cropped.height / 2
+        corners = []
+        for x in (box["x"], box["x"] + box["width"]):
+            for y in (box["y"], box["y"] + box["height"]):
+                corners.append((cx + math.cos(radians) * (x - cx) - math.sin(radians) * (y - cy),
+                                cy + math.sin(radians) * (x - cx) + math.cos(radians) * (y - cy)))
+        left = max(x0, x0 + math.floor(min(x for x, _ in corners)))
+        top = max(y0, y0 + math.floor(min(y for _, y in corners)))
+        right = min(x1, x0 + math.ceil(max(x for x, _ in corners)))
+        bottom = min(y1, y0 + math.ceil(max(y for _, y in corners)))
+        return {"x": left, "y": top, "width": max(0, right - left), "height": max(0, bottom - top)}
+
+    used, fallback, raw_lines = engine, None, None
+    if engine != "tesseract":
+        try:
+            raw_lines = _engine_lines(cropped, lang, engine)
+        except ocr_engines.EngineUnavailable as exc:
+            if not allow_fallback:
+                raise
+            used, fallback = "tesseract", str(exc)
+    if raw_lines is None:
+        tess_config = ""
+        if tessdata_best:
+            directory = tessdata_best_path or os.environ.get("TESSDATA_BEST")
+            if not directory or not (Path(directory) / f"{tess_lang}.traineddata").is_file():
+                raise DocumentError("Chưa cấu hình tessdata_best cho ngôn ngữ được chọn.")
+            if '"' in directory or "\n" in directory or "\r" in directory:
+                raise DocumentError("Đường dẫn tessdata_best không hợp lệ.")
+            tess_config = f' --tessdata-dir "{directory}" --oem 1'
+        raw_lines = _tesseract_lines(cropped, tess_lang, tess_config, two_pass, padding)
     lines = []
-    for (block, paragraph, line), words in groups.items():
-        left, top = min(w["x"] for w in words), min(w["y"] for w in words)
-        right = max(w["x"] + w["width"] for w in words)
-        bottom = max(w["y"] + w["height"] for w in words)
+    for key, box, words in raw_lines:
+        text = " ".join(w["text"] for w in words)
+        confidences = [w["conf"] for w in words if w["conf"] is not None]
+        confidence = {"min": min(confidences) if confidences else None,
+                      "mean": sum(confidences) / len(confidences) if confidences else None}
+        reasons = bypass_reasons(text)
+        offset = 0
+        for word in words:
+            word.update(page_box(word))
+            word["span"] = {"start": offset, "end": offset + len(word["text"])}
+            offset += len(word["text"]) + 1
         lines.append(
             {
-                "id": f"p{page.page}-b{block}-r{paragraph}-l{line}",
-                "text": " ".join(w["text"] for w in words),
-                "bbox": {"x": left, "y": top, "width": right - left, "height": bottom - top},
+                "id": f"p{page.page}-{key}",
+                "text": text,
+                "bbox": page_box(box), "words": words, "confidence": confidence,
+                "bypass": bool(reasons), "bypass_reasons": reasons,
+                "needs_review": (bool(reasons) or used != "tesseract") and (
+                    len(confidences) != len(words) or not confidences or min(confidences) < low_confidence),
             }
         )
+    version = None
+    if used == "tesseract":
+        import pytesseract
+
+        try:
+            version = str(pytesseract.get_tesseract_version())
+        except (OSError, RuntimeError):
+            version = None
+    else:
+        version = ocr_engines.engine_version(used, lang)
     return {
         "text": "\n".join(line["text"] for line in lines),
         "lines": len(lines),
@@ -193,4 +343,12 @@ def recognize_lines(
         "width": image.width,
         "height": image.height,
         "region": region,
+        "tesseract_version": version if used == "tesseract" else None,
+        "engine": used,
+        "engine_version": version,
+        "engine_fallback": fallback,
+        "two_pass": two_pass,
+        "preprocessing": {"deskew": deskew, "denoise": denoise, "binarise": binarise,
+                          "deskew_angle": angle},
+        "tessdata_best": tessdata_best and used == "tesseract",
     }

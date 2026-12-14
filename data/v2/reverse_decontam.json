@@ -1,0 +1,102 @@
+{
+  "version": "decontam-v2.1",
+  "rules": {
+    "line": [
+      "exact",
+      "digits",
+      "ratio",
+      "token_set",
+      "partial"
+    ],
+    "containment": [
+      "window8",
+      "contained_short"
+    ],
+    "decontam": {
+      "version": "decontam-v2.1",
+      "normalization": "NFC, casefold, Unicode punctuation (P*) -> space, digits -> 0, whitespace collapsed; exact rule keeps digits",
+      "line": {
+        "exact": "normalized (digits kept) equal",
+        "digits": "normalized equal",
+        "ratio": "fuzz.ratio >= 85",
+        "token_set": "fuzz.token_set_ratio >= 95 and char length ratio >= 0.8",
+        "partial": "fuzz.partial_ratio >= 95, targets >= 30 chars, units >= 5 words"
+      },
+      "containment": {
+        "window8": "window of target length + 2 words holding >= 0.5 of the target's distinct word 8-grams (targets >= 8 words)",
+        "contained_short": "whole normalized target contiguous (targets 5-7 words)",
+        "line_in_region": "shared words >= half of min(line words, region words)",
+        "text": "PyMuPDF line order per page or spread half, lines joined"
+      },
+      "scan_proxy": {
+        "proxy_ratio": "fuzz.ratio >= 80",
+        "proxy_partial": "fuzz.partial_ratio >= 90, targets >= 30 chars",
+        "proxy_window5": ">= 0.3 of distinct word 5-grams (proxies >= 5 words)"
+      },
+      "rule_order": [
+        "exact",
+        "digits",
+        "ratio",
+        "token_set",
+        "window8",
+        "contained_short",
+        "partial",
+        "proxy_ratio",
+        "proxy_partial",
+        "proxy_window5"
+      ],
+      "language": "units compared only with targets of the same language",
+      "cluster": {
+        "ratio": 90.0,
+        "keep": 3,
+        "method": "leader clustering in priority order (cap key, then base_id) per (split, lang); RQ3b uses its sampling rank"
+      },
+      "context": "prev/next neighbour text matched by any rule is dropped from the line; the line stays",
+      "recap": "train_base.select_capped on survivors (same weighted keys, notes weight 2)"
+    }
+  },
+  "inputs": {
+    "fingram": {
+      "fingram_candidates_test.jsonl": "01c781c9cc197018199f721dcb801b5350026614cdde3d377cd0ed585697bec4",
+      "fingram_validated_test.jsonl": "23597307451bee4e5e9d296139213322c1677482584973d2458ac9ea93e45fd5",
+      "fingram_candidates_dev.jsonl": "907c40c083b37b44dfc02bbcf2cd501b39c35bf5186ab03d236498cac52793e1",
+      "fingram_validated_dev.jsonl": "3812923b4b155cd6d51a2ead45ea5fe2a1a39f5db23965ee783585816d8b8884"
+    },
+    "scan": {
+      "scan_eval_vi.jsonl": "30e33004a7d60337b2d6e41c64ab27f5faabf8edabac894d5a312a88aaba822b",
+      "scan_eval_en.jsonl": "0b8403bf7ca0af4e15adf9af0fd89c517dbdd50ecce575d9a78b38a02a142b98",
+      "scan_app_vi.jsonl": "829a7b1e892eadb36a39162027d89bfb5761816d6a38a5a7a4b9ca97ade6967c"
+    },
+    "units": {
+      "base_context": 163423,
+      "base_page": 8664,
+      "grammar_train": 139972,
+      "grammar_train_llm": 120000,
+      "train_ocr_mix": 207066,
+      "valtrain_ocr_mix": 34419
+    }
+  },
+  "checked": {
+    "fingram_dev": {
+      "items": 174,
+      "fields": 348,
+      "matched_items": 0
+    },
+    "fingram_test": {
+      "items": 442,
+      "fields": 889,
+      "matched_items": 0
+    },
+    "scan_app": {
+      "items": 80,
+      "fields": 80,
+      "matched_items": 0
+    },
+    "scan_eval": {
+      "items": 299,
+      "fields": 299,
+      "matched_items": 0
+    }
+  },
+  "matches": []
+}

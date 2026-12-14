@@ -1,0 +1,8 @@
+{
+  "Qwen/Qwen3.5-0.8B": "2fc06364715b967f1860aea9cf38778875588b17",
+  "Qwen/Qwen3.5-2B": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+  "Qwen/Qwen3.5-4B": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "google/byt5-small": "68377bdc18a2ffec8a0533fef03b1c513a4dd49d",
+  "google/byt5-base": "92d8c008d55cf7c254915bac165171dfe6c20c44",
+  "google/byt5-large": "ecfdcb58a4246be99fda0597bf398afabb7319c5"
+}

@@ -2,12 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/*
- * Thiết kế: "bản soát" của kiểm toán viên.
- * Giấy xám ánh xanh, mực xanh đen, bút chì đỏ khoanh số sai, dấu tích xanh kiểm toán.
- * Điểm nhấn duy nhất: vòng bút chì đỏ quanh con số bị đổi sai (components/pencil-ring.tsx).
- * Giao diện chiếu lên máy chiếu nên chỉ có chế độ sáng.
- */
+/* Giao diện chiếu lên máy chiếu nên chỉ có chế độ sáng. */
 
 @theme inline {
   --color-background: var(--background);

@@ -1,0 +1,84 @@
+{
+  "eval_set": "testB",
+  "coverage": {
+    "all": {
+      "records": 2100,
+      "ocr_match": 2100,
+      "context_matched": 2100,
+      "png_match": 2100
+    },
+    "testB_en_heavy": {
+      "records": 250,
+      "ocr_match": 250,
+      "context_matched": 250,
+      "png_match": 250
+    },
+    "testB_en_light": {
+      "records": 250,
+      "ocr_match": 250,
+      "context_matched": 250,
+      "png_match": 250
+    },
+    "testB_vi_heavy": {
+      "records": 800,
+      "ocr_match": 800,
+      "context_matched": 800,
+      "png_match": 800
+    },
+    "testB_vi_light": {
+      "records": 800,
+      "ocr_match": 800,
+      "context_matched": 800,
+      "png_match": 800
+    }
+  },
+  "context": {
+    "prev_present": 1960,
+    "next_present": 1892
+  },
+  "records": 2100,
+  "context_rule": {
+    "x_overlap": true,
+    "max_gap_line_heights": 1.5,
+    "overlap_tolerance": 0.3,
+    "seed": "stable_seed(42, base_id, noise, side)",
+    "same_noise_as_line": true
+  },
+  "analysis_only": [
+    "testB_context_targets.jsonl"
+  ],
+  "words_box": "[x0, y0, x1, y1] in OCR image pixels",
+  "files_sha256": {
+    "testB_ocr_features.jsonl": "2d8b15388d7bab029a6daabe9d41fc98946351c9bd52ea953a02b772adb7cf3c",
+    "testB_context.jsonl": "9508ffb3258f71302a3d2ebfcd4356a39398cd3a580d174c37acc99a3f14b78f",
+    "testB_context_targets.jsonl": "2e36326432641ad15d2d7ffa379fcf38691f996ee80c5c46086f4bfcaa7a83ae"
+  },
+  "ocr_timeout": 600.0,
+  "versions": {
+    "tesseract": "5.3.4",
+    "leptonica": "1.82.0",
+    "traineddata_sha256": {
+      "eng": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+      "vie": "79df64caf7bcfb2a27df5042ecb6121e196eada34da774956995747636d5bfa1"
+    },
+    "ocr_config": "--psm 7",
+    "pytesseract": "0.3.13",
+    "pymupdf": "1.28.0",
+    "pillow": "12.2.0",
+    "python": "3.12.3"
+  },
+  "environment": {
+    "docker_image": "fin-ocrfix-datagen:1",
+    "docker_image_id": "sha256:fa8185f75fec3bc3672367aed96e5da5e0df293782f706de37274d84fae4cb7d",
+    "os": "Ubuntu 24.04.5 LTS",
+    "omp_thread_limit": "1",
+    "cpu_count": 12
+  },
+  "workers": 12,
+  "durations": {
+    "load_and_pdf_sha256_s": 14.69,
+    "render_noise_ocr_s": 1149.66,
+    "total_s": 1170.8
+  },
+  "seed": 42
+}

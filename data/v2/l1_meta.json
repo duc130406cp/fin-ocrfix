@@ -1,0 +1,45 @@
+{
+  "split": "l1",
+  "source_split": "fingram_test",
+  "origins": [
+    "llm",
+    "llm_fill",
+    "natural"
+  ],
+  "noise": "gram",
+  "target": "source",
+  "line_split": "splitlines, bỏ dòng trắng",
+  "order": "id, line_no",
+  "inputs": {
+    "fingram_test_vi.jsonl": "c01ff3e09c4b406c8f946c8bf01796fcd091ad337d1a26854e6e2acc7afe84cb",
+    "fingram_test_en.jsonl": "9e389a5614658c782882d02eccce2be23a195f21cd35a2eccb42e0033c982d6e"
+  },
+  "counts": {
+    "vi": {
+      "sentences": 59,
+      "origins": {
+        "llm": 35,
+        "llm_fill": 19,
+        "natural": 5
+      },
+      "total": 59,
+      "documents": 8,
+      "companies": 8
+    },
+    "en": {
+      "sentences": 69,
+      "origins": {
+        "llm": 40,
+        "llm_fill": 10,
+        "natural": 19
+      },
+      "total": 69,
+      "documents": 5,
+      "companies": 5
+    }
+  },
+  "files": {
+    "l1_vi.jsonl": "0b28e8351da65a708b088b1eac8eda077748ab2422288714f607b8d08a7f44f2",
+    "l1_en.jsonl": "4c5f32dc2ba2e4b4a626f8e0e35e0fb3c4c9fe14a52cafc1e1a5102b3d64f206"
+  }
+}

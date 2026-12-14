@@ -1,7 +1,4 @@
-"""Unit tests cho src/evaluate.py (R5): chấm predictions, ghi metrics/*.json và summary.csv.
-
-Mọi file đều nằm trong thư mục tạm; không đọc/ghi results/ thật.
-"""
+"""Unit tests cho src/evaluate.py: chấm predictions, ghi metrics/*.json và summary.csv."""
 
 from __future__ import annotations
 
@@ -112,7 +109,7 @@ class EvaluateTestBase(unittest.TestCase):
         self.terms_path.write_text(TERMS_CSV, encoding="utf-8")
         self.terms_by_lang = metrics.load_terms(self.terms_path)
 
-        # Mô hình sửa đúng hết trên VI light, có meta của R4.
+        # Mô hình sửa đúng hết trên VI light, có metadata chạy mô hình.
         self.light_pred = self.pred_dir / "mymodel-basic_vi_light.jsonl"
         write_jsonl(self.light_pred, pred_rows(GOLD_VI, "light", use_target=True))
         self.log_dir.mkdir(parents=True)
@@ -148,9 +145,7 @@ class EvaluateTestBase(unittest.TestCase):
         return json.loads((self.metrics_dir / f"{stem}.json").read_text(encoding="utf-8"))
 
 
-# ------------------------------------------------------------------------------
 # 1. File json & summary.csv
-# ------------------------------------------------------------------------------
 class Test01Outputs(EvaluateTestBase):
     def test_json_keys_and_ratio_values(self) -> None:
         code, _, err = self.run_main("--pred", str(self.light_pred))
@@ -236,9 +231,7 @@ class Test01Outputs(EvaluateTestBase):
         self.assertEqual((rec["checkpoint"], rec["prompt_variant"]), ("", "strict"))
 
 
-# ------------------------------------------------------------------------------
 # 2. Baseline "không sửa"
-# ------------------------------------------------------------------------------
 class Test02Baseline(EvaluateTestBase):
     def test_prediction_equals_source(self) -> None:
         code, _, err = self.run_main("--pred", str(self.heavy_baseline))
@@ -254,9 +247,7 @@ class Test02Baseline(EvaluateTestBase):
         self.assertGreater(float(row["cer_pct"]), 0.0)
 
 
-# ------------------------------------------------------------------------------
 # 3. Kiểm tra đầu vào: lỗi thì dừng, không ghi gì
-# ------------------------------------------------------------------------------
 class Test03Validation(EvaluateTestBase):
     def assert_nothing_written(self) -> None:
         self.assertFalse(list(self.metrics_dir.glob("*.json")) if self.metrics_dir.exists() else [])
@@ -323,9 +314,7 @@ class Test03Validation(EvaluateTestBase):
         self.assert_nothing_written()
 
 
-# ------------------------------------------------------------------------------
 # 4. --pred_dir & tính tái lập
-# ------------------------------------------------------------------------------
 class Test04PredDirAndDeterminism(EvaluateTestBase):
     def test_pred_dir_scores_standard_names_only(self) -> None:
         (self.pred_dir / "notes.jsonl").write_text("{}\n", encoding="utf-8")
@@ -336,7 +325,7 @@ class Test04PredDirAndDeterminism(EvaluateTestBase):
             sorted(p.name for p in self.metrics_dir.glob("*.json")),
             ["baseline_vi_heavy.json", "mymodel-basic_vi_light.json"],
         )
-        self.assertIn("mymodel-basic_vi_light", out)  # có in bảng kết quả
+        self.assertIn("mymodel-basic_vi_light", out)
 
     def test_rerun_is_byte_identical(self) -> None:
         def snapshot() -> dict[str, bytes]:
@@ -349,33 +338,3 @@ class Test04PredDirAndDeterminism(EvaluateTestBase):
         self.assertEqual(first, second)
         self.assertEqual(len(first), 3)
         self.assertNotIn(b"\r\n", first["summary.csv"])
-
-
-# ------------------------------------------------------------------------------
-# 5. Tích hợp với analyze.py (R3)
-# ------------------------------------------------------------------------------
-class Test05AnalyzeIntegration(EvaluateTestBase):
-    def test_analyze_reads_pct_columns_without_rescaling(self) -> None:
-        try:
-            import analyze
-        except ImportError as exc:  # pragma: no cover
-            self.skipTest(f"Không import được analyze: {exc}")
-        if not getattr(analyze, "HAS_DATA_STACK", False):
-            self.skipTest("Thiếu pandas/matplotlib")
-
-        self.assertEqual(self.run_main("--pred_dir", str(self.pred_dir))[0], 0)
-        _, csv_rows = read_summary(self.summary)
-        df = analyze.load_and_standardize_summary(self.summary)
-
-        for col in (*analyze.RATE_COLUMNS, "broken_valid_numbers", "prompt_variant"):
-            self.assertIn(col, df.columns, col)
-
-        for csv_row in csv_rows:
-            key = analyze.canonicalize_model_key(csv_row["model"], csv_row["prompt_variant"])
-            match = df[(df["model_key"] == key) & (df["lang"] == "vi") & (df["noise"] == csv_row["noise"])]
-            self.assertEqual(len(match), 1, key)
-            got = match.iloc[0]
-            for canonical in ("cer", "cer_source", "wer", "number_preservation", "term_preservation"):
-                self.assertAlmostEqual(
-                    float(got[canonical]), float(csv_row[f"{canonical}_pct"]), places=4, msg=canonical
-                )

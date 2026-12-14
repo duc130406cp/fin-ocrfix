@@ -1,0 +1,35 @@
+{
+  "plan": "ke_hoach_v2 5.7: all VI text of train companies after decontamination",
+  "file": "FIN_OCRFIX_DATA/v2/rq3b/rq3b_corpus_vi.jsonl",
+  "rows": 91648,
+  "sha256": "f749013ab8e0f9620fe139707283d7009a212bc200054a2841e91ed33b6d9708",
+  "syllables": 1069216,
+  "order": "sha256('42:rq3b:<id>') ascending; size s = shortest prefix with >= s syllables (nested)",
+  "syllable_rule": "whitespace tokens containing at least one letter",
+  "line_rule": "v1 valid_target (5-40 words), line_language == vi, no format or foreign letters, pages not skipped or gated (page gates, text-layer threshold); exact duplicates dropped; decontaminated; near-duplicate clusters capped at 3",
+  "ligatures": "U+FB00-FB06 folded to plain letters (ff, fi, fl, ffi, ffl, st, st) before the line rules; ids use the text-layer string",
+  "ligature_lines": 17,
+  "sizes": {
+    "250000": {
+      "lines": 21404,
+      "syllables": 250010,
+      "available": true
+    },
+    "500000": {
+      "lines": 42888,
+      "syllables": 500010,
+      "available": true
+    },
+    "1000000": {
+      "lines": 85691,
+      "syllables": 1000006,
+      "available": true
+    },
+    "2000000": {
+      "lines": null,
+      "syllables": null,
+      "available": false
+    }
+  },
+  "decontam_version": "decontam-v2.1"
+}

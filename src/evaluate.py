@@ -1,22 +1,5 @@
 #!/usr/bin/env python3
-"""R5 · Chấm file predictions theo Plan4project C5, xuất results/metrics/*.json và results/summary.csv.
-
-Đầu vào (C3): results/predictions/{model}_{lang}_{noise}.jsonl, mỗi dòng có id, source, prediction.
-Gold: data/{lang}_test.jsonl (hoặc --gold), chỉ lấy các dòng đúng mức nhiễu của file predictions.
-Meta (tuỳ chọn): results/logs/{stem}.meta.json của R3/R4 -> checkpoint (model_id), prompt_variant.
-
-Đầu ra:
-  - results/metrics/{stem}.json: mọi metric ở thang TỶ LỆ [0, 1] (NaN ghi null), kèm khối counts.
-    Không ghi thời gian chạy: chạy lại trên cùng đầu vào cho ra file giống hệt từng byte.
-  - results/summary.csv: dựng lại từ TẤT CẢ results/metrics/*.json, đơn vị PHẦN TRĂM (cột _pct),
-    làm tròn 4 chữ số, NaN để ô trống. Tên cột khớp COLUMN_ALIASES (+ hậu tố _pct) của analyze.py.
-
-Mọi công thức metric nằm ở src/metrics.py; file này chỉ đọc dữ liệu, kiểm tra, gọi hàm và ghi kết quả.
-
-Lệnh chạy (C6):
-    python src/evaluate.py --pred results/predictions/<file>.jsonl --gold data/vi_test.jsonl
-    python src/evaluate.py --pred_dir results/predictions/
-"""
+"""Chấm file predictions và ghi chỉ số vào results/metrics cùng results/summary.csv."""
 
 from __future__ import annotations
 
@@ -107,9 +90,7 @@ class PredFileName:
     noise: str
 
 
-# ==============================================================================
 # Đọc đầu vào
-# ==============================================================================
 
 
 def parse_pred_filename(path: str | Path) -> PredFileName:
@@ -201,9 +182,7 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-# ==============================================================================
 # Kiểm tra & chấm
-# ==============================================================================
 
 
 def validate_and_align(
@@ -211,12 +190,7 @@ def validate_and_align(
     pred_rows: Sequence[Mapping[str, Any]],
     pred_path: Path,
 ) -> list[str]:
-    """Kiểm tra predictions trước khi chấm; trả về list prediction theo thứ tự gold.
-
-    - mỗi dòng có id, prediction là chuỗi (chuỗi rỗng hợp lệ), source là chuỗi;
-    - id khớp gold (metrics.align_predictions: thiếu / trùng / id lạ -> lỗi);
-    - source trùng source gold sau normalize_text (phát hiện predictions chạy trên dữ liệu cũ).
-    """
+    """Kiểm tra id và nội dung predictions, trả về dự đoán theo thứ tự gold."""
     for idx, row in enumerate(pred_rows, start=1):
         if "id" not in row:
             raise EvaluationError(f"{pred_path}: dòng dữ liệu thứ {idx} thiếu trường 'id'.")
@@ -331,9 +305,7 @@ def evaluate_file(
     }
 
 
-# ==============================================================================
 # Ghi kết quả
-# ==============================================================================
 
 
 def write_metrics_json(record: Mapping[str, Any], metrics_dir: str | Path) -> Path:
@@ -413,9 +385,7 @@ def print_table(records: Sequence[Mapping[str, Any]]) -> None:
         print(f"{stem:<{width}} {r['n_lines']:>5} {cells}")
 
 
-# ==============================================================================
 # CLI
-# ==============================================================================
 
 
 def build_parser() -> argparse.ArgumentParser:

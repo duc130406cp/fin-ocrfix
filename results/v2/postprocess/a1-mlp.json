@@ -1,0 +1,38 @@
+{
+  "en": {
+    "leak_markers": [
+      "Dòng OCR",
+      "OCR line",
+      "Dòng đã sửa",
+      "Corrected line"
+    ],
+    "length_slack": 5,
+    "max_length_ratio": 2.0,
+    "min_length_ratio": 0.5,
+    "repeat_min_count": 3,
+    "repeat_ngram": 3,
+    "trim": true,
+    "trim_k": 0,
+    "trim_max_unaligned": 3,
+    "trim_min_coverage": 0.5,
+    "trim_min_tail": 4
+  },
+  "vi": {
+    "leak_markers": [
+      "Dòng OCR",
+      "OCR line",
+      "Dòng đã sửa",
+      "Corrected line"
+    ],
+    "length_slack": 5,
+    "max_length_ratio": 2.0,
+    "min_length_ratio": 0.5,
+    "repeat_min_count": 3,
+    "repeat_ngram": 3,
+    "trim": true,
+    "trim_k": 0,
+    "trim_max_unaligned": 3,
+    "trim_min_coverage": 0.5,
+    "trim_min_tail": 4
+  }
+}

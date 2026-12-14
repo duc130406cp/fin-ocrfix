@@ -28,10 +28,7 @@ export const DEL_CLASS: Partial<Record<SegmentKind, string>> = {
   del: "mark-del mark-del-none",
 }
 
-/**
- * Văn bản thường, tô riêng chữ cái nằm lẫn trong con số (O trong 2O24, l trong l5%)
- * và hiện ký tự vô hình (khoảng trắng rộng 0, gạch nối mềm…) thành mã Unicode.
- */
+/** Tô chữ cái nằm lẫn trong số và hiện ký tự vô hình thành mã Unicode. */
 export function Confusables({ text }: { text: string }) {
   return (
     <>

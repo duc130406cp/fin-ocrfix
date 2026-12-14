@@ -15,7 +15,14 @@
 *.mjs text eol=lf
 *.yml text eol=lf
 *.toml text eol=lf
+*.ipynb text eol=lf
+*.css text eol=lf
+*.Dockerfile text eol=lf
+*.dockerignore text eol=lf
+Dockerfile text eol=lf
 *.ps1 text eol=crlf
 *.pdf binary
 *.png binary
 *.webm binary
+*.m2 text eol=lf
+*.sha256 text eol=lf

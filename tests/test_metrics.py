@@ -1,4 +1,4 @@
-"""Unit tests cho src/metrics.py (R5): các metric C5, giá trị kỳ vọng tính tay."""
+"""Unit tests cho src/metrics.py: các metric C5, giá trị kỳ vọng tính tay."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from metrics import Term  # noqa: E402
 
 TERMS_PATH = ROOT / "data" / "terms.csv"
 
-# Danh sách thuật ngữ tạm cho nhóm 8 (không phụ thuộc data/terms.csv).
+# Danh sách thuật ngữ tạm, không phụ thuộc data/terms.csv.
 T_LOI_NHUAN = Term("lợi nhuận", "vi", "chỉ tiêu")
 T_LNST_FULL = Term("lợi nhuận sau thuế", "vi", "chỉ tiêu")
 T_LNST = Term("LNST", "vi", "viết tắt")
@@ -25,9 +25,7 @@ VI_TERMS = [T_LOI_NHUAN, T_LNST_FULL, T_LNST, T_VND]
 ALL_TERMS = VI_TERMS + [T_OWNERS_EQUITY]
 
 
-# ------------------------------------------------------------------------------
 # 1. Chuẩn hoá
-# ------------------------------------------------------------------------------
 class Test01Normalize(unittest.TestCase):
     def test_nfc_and_whitespace(self) -> None:
         self.assertEqual(metrics.normalize_text("Giá  bán \n"), "Giá bán")
@@ -36,9 +34,7 @@ class Test01Normalize(unittest.TestCase):
         self.assertAlmostEqual(metrics.line_cer("Giá bán", "Giá bán"), 0.0, places=6)
 
 
-# ------------------------------------------------------------------------------
 # 2. CER / WER
-# ------------------------------------------------------------------------------
 class Test02CerWer(unittest.TestCase):
     def test_cer_single_substitution(self) -> None:
         self.assertAlmostEqual(metrics.corpus_cer(["abcf"], ["abcd"]), 0.25, places=6)
@@ -61,9 +57,7 @@ class Test02CerWer(unittest.TestCase):
         self.assertAlmostEqual(metrics.corpus_wer(targets, targets), 0.0, places=6)
 
 
-# ------------------------------------------------------------------------------
 # 3. Mức cải thiện
-# ------------------------------------------------------------------------------
 class Test03CerImprovement(unittest.TestCase):
     def test_positive_improvement(self) -> None:
         self.assertAlmostEqual(metrics.cer_improvement(0.2, 0.05), 0.75, places=6)
@@ -75,9 +69,7 @@ class Test03CerImprovement(unittest.TestCase):
         self.assertTrue(math.isnan(metrics.cer_improvement(0.0, 0.0)))
 
 
-# ------------------------------------------------------------------------------
 # 4. Tỷ lệ dòng bị làm tệ hơn
-# ------------------------------------------------------------------------------
 class Test04WorseRate(unittest.TestCase):
     def test_one_of_two_lines_worse(self) -> None:
         rate = metrics.worse_rate(
@@ -89,9 +81,7 @@ class Test04WorseRate(unittest.TestCase):
         self.assertAlmostEqual(metrics.worse_rate(["abcy"], ["abcx"], ["abcd"]), 0.0, places=6)
 
 
-# ------------------------------------------------------------------------------
 # 5. Tỷ lệ làm hỏng dòng đúng
-# ------------------------------------------------------------------------------
 class Test05CleanCorruptedRate(unittest.TestCase):
     SOURCES = ["a  b", "x y", "p"]
     TARGETS = ["a b", "x z", "r"]
@@ -110,9 +100,7 @@ class Test05CleanCorruptedRate(unittest.TestCase):
         self.assertTrue(math.isnan(rate))
 
 
-# ------------------------------------------------------------------------------
 # 6. Trích số
-# ------------------------------------------------------------------------------
 class Test06ExtractNumbers(unittest.TestCase):
     def test_thousand_separators_percent_and_year(self) -> None:
         self.assertEqual(
@@ -124,9 +112,7 @@ class Test06ExtractNumbers(unittest.TestCase):
         self.assertEqual(metrics.extract_numbers("1.25O.000"), ["1.25", "000"])
 
 
-# ------------------------------------------------------------------------------
 # 7. Bảo toàn số liệu
-# ------------------------------------------------------------------------------
 class Test07NumberPreservation(unittest.TestCase):
     TARGET = "lãi 1.250 tỷ năm 2024"
     SOURCE = "lãi 1.25O tỷ năm 2024"
@@ -167,9 +153,7 @@ class Test07NumberPreservation(unittest.TestCase):
         self.assertAlmostEqual(res["rate"], 1.0, places=6)
 
 
-# ------------------------------------------------------------------------------
 # 8. Thuật ngữ
-# ------------------------------------------------------------------------------
 class Test08Terms(unittest.TestCase):
     def test_longest_match_wins(self) -> None:
         self.assertEqual(
@@ -217,9 +201,7 @@ class Test08Terms(unittest.TestCase):
             self.assertTrue(all(isinstance(t, Term) and t.lang == lang for t in loaded[lang]))
 
 
-# ------------------------------------------------------------------------------
 # 9. Lỗi dấu
-# ------------------------------------------------------------------------------
 class Test09DiacriticErrorRate(unittest.TestCase):
     def test_one_wrong_of_five(self) -> None:
         res = metrics.diacritic_error_rate(["doanh thu thuan năm nay"], ["doanh thu thuần năm nay"])
@@ -244,9 +226,7 @@ class Test09DiacriticErrorRate(unittest.TestCase):
         self.assertAlmostEqual(res["rate"], 0.0, places=6)
 
 
-# ------------------------------------------------------------------------------
 # 10. Theo loại lỗi
-# ------------------------------------------------------------------------------
 class Test10ErrorTypeFixRates(unittest.TestCase):
     def test_error_labels_constant(self) -> None:
         self.assertEqual(metrics.ERROR_LABELS, ("DAU", "KT", "SO", "TACH", "MAT"))
@@ -274,9 +254,7 @@ class Test10ErrorTypeFixRates(unittest.TestCase):
         self.assertAlmostEqual(from_str["DAU"]["rate"], 1.0, places=6)
 
 
-# ------------------------------------------------------------------------------
 # 11. Ghép prediction với gold
-# ------------------------------------------------------------------------------
 class Test11AlignPredictions(unittest.TestCase):
     GOLD = [
         {"id": "vi_0001", "source": "s1", "target": "t1"},

@@ -1,0 +1,271 @@
+{
+  "set": "val",
+  "sources": "sources_val.csv",
+  "sources_sha256": "f08cf7c3409c09965b615f87090bdb1e7d50670a9e065889ded9ab1482f13883",
+  "recipe": {
+    "seed": 42,
+    "lines_per_doc": {
+      "vi": 100,
+      "en": 50
+    },
+    "vi_numeric_per_doc": 20,
+    "noise": [
+      "light",
+      "heavy"
+    ],
+    "dev_lines": 0,
+    "stratified": true
+  },
+  "build_dir": "build_val",
+  "build": {
+    "set": "val",
+    "script": "src/build_dataset.py",
+    "build_script_sha256": "84e74fe080665579c051798a56947216c74dbaa764c4ff2abb762b520ce92f38",
+    "argv": [
+      "--pdf_dir",
+      "/data",
+      "--sources",
+      "/repo/data/v2/sources_val.csv",
+      "--out",
+      "/data/v2/build_val",
+      "--seed",
+      "42",
+      "--vi_lines",
+      "400",
+      "--en_lines",
+      "200",
+      "--dev_lines",
+      "0",
+      "--stratified",
+      "--workers",
+      "12"
+    ],
+    "duration_s": 181.97,
+    "versions": {
+      "tesseract": "5.3.4",
+      "leptonica": "1.82.0",
+      "traineddata_sha256": {
+        "eng": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+        "vie": "79df64caf7bcfb2a27df5042ecb6121e196eada34da774956995747636d5bfa1"
+      },
+      "ocr_config": "--psm 7",
+      "pytesseract": "0.3.13",
+      "pymupdf": "1.28.0",
+      "pillow": "12.2.0",
+      "python": "3.12.3"
+    },
+    "environment": {
+      "docker_image": "fin-ocrfix-datagen:1",
+      "docker_image_id": "sha256:fa8185f75fec3bc3672367aed96e5da5e0df293782f706de37274d84fae4cb7d",
+      "os": "Ubuntu 24.04.5 LTS",
+      "omp_thread_limit": "1",
+      "cpu_count": 12
+    }
+  },
+  "build_script_sha256_lf": "b09d0cb82d304e39c3dadfadc8302a81ce601c93d8bcc038758eb9bb1ef6031c",
+  "build_versions": {
+    "python": "3.12.3",
+    "pymupdf": "1.28.0",
+    "pillow": "12.2.0",
+    "pytesseract": "0.3.13",
+    "tesseract": "5.3.4"
+  },
+  "files_sha256": {
+    "val_vi.jsonl": "08e2a9be1781381e4b01a8103a80c5c5ac3cb298ed0847f6f4cf2cc293b5f2cf",
+    "val_en.jsonl": "643de7aa87a61768b69122855cefc9f3c51eff8e1b701562a59a79c78e0cde55",
+    "val_line_manifest.jsonl": "58a44dd70af260ecaede031956383af323327a9d2751034586f925e616faaee2",
+    "val_build_meta.json": "a6a7c5cca78e44a864f4a40c605c310ec7f767dafb71b23afc97dadb61c18808"
+  },
+  "lines_images": "FIN_OCRFIX_DATA/v2/build_val/lines/r1 (PNG sha256 in line manifest ocr_image_sha256)",
+  "stats": {
+    "cells": {
+      "en_heavy": {
+        "records": 200,
+        "docs": 4,
+        "has_number": 41,
+        "empty_source": 0,
+        "unchanged_source": 13,
+        "source_cer": 0.062959,
+        "source_wer": 0.307447
+      },
+      "en_light": {
+        "records": 200,
+        "docs": 4,
+        "has_number": 41,
+        "empty_source": 0,
+        "unchanged_source": 177,
+        "source_cer": 0.001418,
+        "source_wer": 0.011151
+      },
+      "vi_heavy": {
+        "records": 400,
+        "docs": 4,
+        "has_number": 80,
+        "empty_source": 2,
+        "unchanged_source": 7,
+        "source_cer": 0.172784,
+        "source_wer": 0.497002
+      },
+      "vi_light": {
+        "records": 400,
+        "docs": 4,
+        "has_number": 80,
+        "empty_source": 0,
+        "unchanged_source": 142,
+        "source_cer": 0.032303,
+        "source_wer": 0.138614
+      }
+    },
+    "documents": {
+      "BMP_2024_BCTN_EN_heavy": {
+        "records": 50,
+        "docs": 1,
+        "has_number": 14,
+        "empty_source": 0,
+        "unchanged_source": 3,
+        "source_cer": 0.080952,
+        "source_wer": 0.386598
+      },
+      "BMP_2024_BCTN_EN_light": {
+        "records": 50,
+        "docs": 1,
+        "has_number": 14,
+        "empty_source": 0,
+        "unchanged_source": 43,
+        "source_cer": 0.001852,
+        "source_wer": 0.013746
+      },
+      "BMP_2024_BCTN_VI_heavy": {
+        "records": 100,
+        "docs": 1,
+        "has_number": 20,
+        "empty_source": 0,
+        "unchanged_source": 3,
+        "source_cer": 0.127812,
+        "source_wer": 0.42507
+      },
+      "BMP_2024_BCTN_VI_light": {
+        "records": 100,
+        "docs": 1,
+        "has_number": 20,
+        "empty_source": 0,
+        "unchanged_source": 47,
+        "source_cer": 0.011813,
+        "source_wer": 0.045682
+      },
+      "BVH_2024_BCTN_EN_heavy": {
+        "records": 50,
+        "docs": 1,
+        "has_number": 9,
+        "empty_source": 0,
+        "unchanged_source": 6,
+        "source_cer": 0.037704,
+        "source_wer": 0.217252
+      },
+      "BVH_2024_BCTN_EN_light": {
+        "records": 50,
+        "docs": 1,
+        "has_number": 9,
+        "empty_source": 0,
+        "unchanged_source": 46,
+        "source_cer": 0.000961,
+        "source_wer": 0.007987
+      },
+      "BVH_2024_BCTN_VI_heavy": {
+        "records": 100,
+        "docs": 1,
+        "has_number": 20,
+        "empty_source": 1,
+        "unchanged_source": 0,
+        "source_cer": 0.337741,
+        "source_wer": 0.780307
+      },
+      "BVH_2024_BCTN_VI_light": {
+        "records": 100,
+        "docs": 1,
+        "has_number": 20,
+        "empty_source": 0,
+        "unchanged_source": 3,
+        "source_cer": 0.076024,
+        "source_wer": 0.327687
+      },
+      "KDC_2024_BCTN_EN_heavy": {
+        "records": 50,
+        "docs": 1,
+        "has_number": 8,
+        "empty_source": 0,
+        "unchanged_source": 1,
+        "source_cer": 0.091932,
+        "source_wer": 0.40099
+      },
+      "KDC_2024_BCTN_EN_light": {
+        "records": 50,
+        "docs": 1,
+        "has_number": 8,
+        "empty_source": 0,
+        "unchanged_source": 44,
+        "source_cer": 0.001608,
+        "source_wer": 0.013201
+      },
+      "KDC_2024_BCTN_VI_heavy": {
+        "records": 100,
+        "docs": 1,
+        "has_number": 20,
+        "empty_source": 1,
+        "unchanged_source": 1,
+        "source_cer": 0.146412,
+        "source_wer": 0.498388
+      },
+      "KDC_2024_BCTN_VI_light": {
+        "records": 100,
+        "docs": 1,
+        "has_number": 20,
+        "empty_source": 0,
+        "unchanged_source": 11,
+        "source_cer": 0.04022,
+        "source_wer": 0.17666
+      },
+      "STB_2024_BCTN_EN_heavy": {
+        "records": 50,
+        "docs": 1,
+        "has_number": 10,
+        "empty_source": 0,
+        "unchanged_source": 3,
+        "source_cer": 0.047336,
+        "source_wer": 0.241033
+      },
+      "STB_2024_BCTN_EN_light": {
+        "records": 50,
+        "docs": 1,
+        "has_number": 10,
+        "empty_source": 0,
+        "unchanged_source": 44,
+        "source_cer": 0.001321,
+        "source_wer": 0.010043
+      },
+      "STB_2024_BCTN_VI_heavy": {
+        "records": 100,
+        "docs": 1,
+        "has_number": 20,
+        "empty_source": 0,
+        "unchanged_source": 3,
+        "source_cer": 0.074253,
+        "source_wer": 0.286157
+      },
+      "STB_2024_BCTN_VI_light": {
+        "records": 100,
+        "docs": 1,
+        "has_number": 20,
+        "empty_source": 0,
+        "unchanged_source": 81,
+        "source_cer": 0.002184,
+        "source_wer": 0.009814
+      }
+    }
+  },
+  "cer_definition": "metrics.corpus_cer(source, target) on normalize_text, corpus level",
+  "collect_environment": {
+    "python": "3.11.9",
+    "os": "Windows-10-10.0.26300-SP0"
+  }
+}

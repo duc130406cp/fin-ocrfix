@@ -1,0 +1,399 @@
+{
+  "plan": "ke_hoach_v2 5.6 (dữ liệu ngữ pháp), 4.4 (lọc rò rỉ)",
+  "seed": 20261214,
+  "format": "train_common.load_examples, mode gec; prefix and number placeholders are added by train_common.format_seq2seq / format_llm",
+  "rules": "fingram_build.rule_edits (one edit per error sentence)",
+  "unchanged_share": 0.35,
+  "synthetic_share_cap": 0.6,
+  "edits_per_sentence": {
+    "train": 2,
+    "val": 1
+  },
+  "max_model_bytes": 319,
+  "words": [
+    5,
+    60
+  ],
+  "sources": {
+    "synthetic_train": {
+      "companies": [
+        "BMI",
+        "CTG",
+        "DBD",
+        "GEX",
+        "HAH",
+        "HCM",
+        "HDB",
+        "MBB",
+        "MSB",
+        "MSN",
+        "NLG",
+        "PET",
+        "POW",
+        "PVI",
+        "PVS",
+        "SHB",
+        "STG",
+        "STK",
+        "TCB",
+        "VHM",
+        "VJC",
+        "VNM",
+        "VPB",
+        "VRE"
+      ],
+      "sentences": {
+        "en": 9936,
+        "vi": 7119
+      },
+      "pairs": 17167,
+      "licence": "derived from public annual reports of train or val companies"
+    },
+    "synthetic_val": {
+      "companies": [
+        "BMP",
+        "BVH",
+        "KDC",
+        "STB"
+      ],
+      "sentences": {
+        "en": 3129,
+        "vi": 1926
+      },
+      "licence": "derived from public annual reports of train or val companies"
+    },
+    "bmd1905": {
+      "repo": "bmd1905/vi-error-correction-2.0",
+      "revision": "1d88b8bfd575051c75297b7f633cd0feffc43370",
+      "file": "vi.train.csv",
+      "licence": "MIT (dataset card)",
+      "path": "F:/hf_cache/huggingface/hub/datasets--bmd1905--vi-error-correction-2.0/snapshots/1d88b8bfd575051c75297b7f633cd0feffc43370/vi.train.csv",
+      "sha256": "45ca8909c0d02e6bb9775baf90899eb14c1739057489e622d5908ef0c7c1574d",
+      "eligible_targets": 404017,
+      "scanned": 39000,
+      "sampled": 30000
+    },
+    "wi_locness": {
+      "url": "https://www.cl.cam.ac.uk/research/nl/bea2019st/data/wi+locness_v2.1.bea19.tar.gz",
+      "archive_sha256": "d5cbf68cda3da0c3af69dd672614d07287bfe996b87da0c75051d5349d76c666",
+      "m2": "wi+locness/m2/ABC.train.gold.bea19.m2",
+      "m2_sha256": "c725fa845fd89978b2a72d2ed55f488f1c8400162194d19209e7cc68bf10fc29",
+      "licence": "Cambridge English Write & Improve licence: non-commercial research and education, non-transferable, excerpts under 100 words may be published",
+      "note": "train part holds W&I levels A, B, C only; LOCNESS (N) is dev-only and unused",
+      "eligible": 31055
+    },
+    "fce": {
+      "url": "https://www.cl.cam.ac.uk/research/nl/bea2019st/data/fce_v2.1.bea19.tar.gz",
+      "archive_sha256": "c574c1cdba6d3ab5a87280f180133cdcf0609848f5dc87cfa2c3f4b0c07ec67e",
+      "m2": "fce/m2/fce.train.gold.bea19.m2",
+      "m2_sha256": "fa2d2c563976b02521c1f58d2f3e78a1ac905fae312d7c0a32bbc3e69b604d5d",
+      "licence": "CLC FCE licence: non-commercial research and education, non-transferable",
+      "note": null,
+      "eligible": 23977
+    }
+  },
+  "wi_dev_used": false,
+  "decontamination": {
+    "rules": {
+      "plan_4_4": {
+        "version": "decontam-v2.1",
+        "normalization": "NFC, casefold, Unicode punctuation (P*) -> space, digits -> 0, whitespace collapsed; exact rule keeps digits",
+        "line": {
+          "exact": "normalized (digits kept) equal",
+          "digits": "normalized equal",
+          "ratio": "fuzz.ratio >= 85",
+          "token_set": "fuzz.token_set_ratio >= 95 and char length ratio >= 0.8",
+          "partial": "fuzz.partial_ratio >= 95, targets >= 30 chars, units >= 5 words"
+        },
+        "containment": {
+          "window8": "window of target length + 2 words holding >= 0.5 of the target's distinct word 8-grams (targets >= 8 words)",
+          "contained_short": "whole normalized target contiguous (targets 5-7 words)",
+          "line_in_region": "shared words >= half of min(line words, region words)",
+          "text": "PyMuPDF line order per page or spread half, lines joined"
+        },
+        "scan_proxy": {
+          "proxy_ratio": "fuzz.ratio >= 80",
+          "proxy_partial": "fuzz.partial_ratio >= 90, targets >= 30 chars",
+          "proxy_window5": ">= 0.3 of distinct word 5-grams (proxies >= 5 words)"
+        },
+        "rule_order": [
+          "exact",
+          "digits",
+          "ratio",
+          "token_set",
+          "window8",
+          "contained_short",
+          "partial",
+          "proxy_ratio",
+          "proxy_partial",
+          "proxy_window5"
+        ],
+        "language": "units compared only with targets of the same language"
+      },
+      "scope": "source and target of every pair (report sentences and public corpora); report sentences also by containment on their joined paragraph, a sentence flagged like a page line",
+      "stricter": {
+        "ngram": 8,
+        "near_duplicate_ratio": 90.0,
+        "normalisation": "NFC, casefold, whitespace collapse; n-grams also drop punctuation and map digits to 0"
+      },
+      "order": "plan rules (decontam rule order), then ngram8, then near_duplicate; a row is counted under its first rule",
+      "top_up": "bmd1905: first rows of the seeded pool order that pass; BEA: all rows filtered, then taken in seeded order"
+    },
+    "files": {
+      "data/en_dev.jsonl": "b86d5e042317cd25351e9c33100c878e2d84dc5146faacb289e034523dde9e1c",
+      "data/en_test.jsonl": "2265032a1b301c808c6a7d83ca42ee112a93b3a934c616c11fb7702c8f600909",
+      "data/v2/dev_context_targets.jsonl": "504ddbb35d6171f7b76dd567fb893def2e0bb6db7f8ef32e3cf2b8b2f4c7e777",
+      "data/v2/fingram_dev_en.jsonl": "7e39382c6b05a97715eb0d861c774ce6855f6a82d638c97d1ca8261de61153ec",
+      "data/v2/fingram_dev_vi.jsonl": "e42b2ae938fe6032a8b221e77aabffd08ea4d200302c7bc188db2dee86403b4c",
+      "data/v2/fingram_pool_dev_en.jsonl": "1c7d7131687e1ff63f0e12011cadee450130cdbe8cf8d01581e9b739748cb03c",
+      "data/v2/fingram_pool_dev_vi.jsonl": "3fb13ffaf2aee889982e92cf4f434a1a0cc78b9bfc02aa7ff1c654580ae6e9b4",
+      "data/v2/fingram_pool_test_en.jsonl": "5af3a88c2714271a19c12a0b780b6e0389ebd0e070f0e855506923d915badefa",
+      "data/v2/fingram_pool_test_vi.jsonl": "caf611174f04f0b677ff3909d56c6acfdef4b6d0aaf6c91409374827f3581170",
+      "data/v2/fingram_test_en.jsonl": "9e389a5614658c782882d02eccce2be23a195f21cd35a2eccb42e0033c982d6e",
+      "data/v2/fingram_test_vi.jsonl": "c01ff3e09c4b406c8f946c8bf01796fcd091ad337d1a26854e6e2acc7afe84cb",
+      "data/v2/scan_app_vi.jsonl": "829a7b1e892eadb36a39162027d89bfb5761816d6a38a5a7a4b9ca97ade6967c",
+      "data/v2/scan_crops.jsonl": "b775177ccefffcfc975d99976c879eab8943dc463a6c4405cfe75ce605b90a0d",
+      "data/v2/scan_eval_en.jsonl": "0b8403bf7ca0af4e15adf9af0fd89c517dbdd50ecce575d9a78b38a02a142b98",
+      "data/v2/scan_eval_vi.jsonl": "30e33004a7d60337b2d6e41c64ab27f5faabf8edabac894d5a312a88aaba822b",
+      "data/v2/test_context_targets.jsonl": "4a56b0f420da4b3746d0bf815fffa72fc5978f283732f47d00b19da2c6d5a6cb",
+      "data/v2/testB_context.jsonl": "9508ffb3258f71302a3d2ebfcd4356a39398cd3a580d174c37acc99a3f14b78f",
+      "data/v2/testB_context_targets.jsonl": "2e36326432641ad15d2d7ffa379fcf38691f996ee80c5c46086f4bfcaa7a83ae",
+      "data/v2/testB_en.jsonl": "740beb3515338e78213c673aba176d2414127de00b42c20926c7a539ce9556a9",
+      "data/v2/testB_vi.jsonl": "e1fb09ec673833c8db7bcdf8cb3945b0dbe363436fcb1e4fe3aa881cb293e630",
+      "data/v2/val_context.jsonl": "ce25b13c5c6efb8c9e1923de807f470ec6abd1c90d1420f2f9e384f522858490",
+      "data/v2/val_context_targets.jsonl": "97adbef0aef1e335c7842117dcf37251fd3118d648eca2975badf1965aa5e2b6",
+      "data/v2/val_en.jsonl": "643de7aa87a61768b69122855cefc9f3c51eff8e1b701562a59a79c78e0cde55",
+      "data/v2/val_vi.jsonl": "08e2a9be1781381e4b01a8103a80c5c5ac3cb298ed0847f6f4cf2cc293b5f2cf",
+      "data/vi_dev.jsonl": "8474e4db1c58ce1d25affef2f9fcfcde3130c9ff19dac6bd89060fea6568345f",
+      "data/vi_test.jsonl": "80865f411370c48a0d742ec05e9f5c8b4e0741cfb9ace4fd9cf0c8c6148a8c42"
+    },
+    "strings": 9939,
+    "ngrams": 102606,
+    "target_groups": {
+      "vi": {
+        "proxy": 513,
+        "standard": 6338
+      },
+      "en": {
+        "proxy": 170,
+        "standard": 3506
+      }
+    },
+    "dropped": {
+      "bmd1905:contained_short": 17,
+      "bmd1905:ngram8": 11,
+      "bmd1905:proxy_window5": 8,
+      "bmd1905:ratio": 1,
+      "bmd1905:token_set": 71,
+      "bmd1905:window8": 6,
+      "synthetic_train:contained_short": 965,
+      "synthetic_train:digits": 2,
+      "synthetic_train:exact": 42,
+      "synthetic_train:ngram8": 628,
+      "synthetic_train:partial": 267,
+      "synthetic_train:proxy_partial": 38,
+      "synthetic_train:proxy_ratio": 3,
+      "synthetic_train:proxy_window5": 109,
+      "synthetic_train:ratio": 296,
+      "synthetic_train:token_set": 66,
+      "synthetic_train:window8": 1099,
+      "synthetic_train_pairs:ngram8": 1,
+      "synthetic_train_pairs:partial": 1,
+      "synthetic_val:contained_short": 257,
+      "synthetic_val:exact": 122,
+      "synthetic_val:ngram8": 235,
+      "synthetic_val:partial": 67,
+      "synthetic_val:proxy_partial": 11,
+      "synthetic_val:proxy_window5": 25,
+      "synthetic_val:ratio": 183,
+      "synthetic_val:token_set": 24,
+      "synthetic_val:window8": 652,
+      "synthetic_val_pairs:ngram8": 1,
+      "synthetic_val_pairs:partial": 1,
+      "wi_locness:contained_short": 1
+    }
+  },
+  "ligatures": {
+    "map": {
+      "ﬀ": "ff",
+      "ﬁ": "fi",
+      "ﬂ": "fl",
+      "ﬃ": "ffi",
+      "ﬄ": "ffl",
+      "ﬅ": "st",
+      "ﬆ": "st"
+    },
+    "rule": "folded in report lines before sentence splitting"
+  },
+  "filtered": {
+    "bmd1905:length": 199019,
+    "bmd1905:numbers_changed": 4373,
+    "bmd1905:punct_case_only": 79603,
+    "bmd1905:too_long": 93198,
+    "en:duplicate": 627,
+    "en:few_words": 18,
+    "en:foreign_letters": 3,
+    "en:fragment": 3086,
+    "en:language": 891,
+    "en:length": 1871,
+    "en:no_terminal": 4371,
+    "en:not_prose": 5660,
+    "en:numeric": 1,
+    "en:toc_leader": 3,
+    "fce:duplicate": 607,
+    "fce:length": 4342,
+    "fce:numbers_changed": 20,
+    "fce:too_long": 11,
+    "train:cluster_cap": 6,
+    "train:duplicate": 14,
+    "val:in_train": 32,
+    "vi:duplicate": 630,
+    "vi:few_words": 10,
+    "vi:fragment": 3191,
+    "vi:language": 93,
+    "vi:length": 4092,
+    "vi:no_terminal": 4650,
+    "vi:not_prose": 6473,
+    "vi:toc_leader": 4,
+    "wi_locness:duplicate": 204,
+    "wi_locness:length": 3166,
+    "wi_locness:numbers_changed": 24,
+    "wi_locness:too_long": 62
+  },
+  "counts": {
+    "train": {
+      "total": 69986,
+      "by_lang": {
+        "en": 34986,
+        "vi": 35000
+      },
+      "by_origin": {
+        "en:fce": 11211,
+        "en:synthetic_copy": 3133,
+        "en:synthetic_rule": 5817,
+        "en:wi_locness": 14825,
+        "vi:bmd1905": 26783,
+        "vi:synthetic_copy": 2876,
+        "vi:synthetic_rule": 5341
+      },
+      "unchanged_share": {
+        "en": 0.2998,
+        "vi": 0.3472
+      },
+      "synthetic_error_types": {
+        "en:agreement": 619,
+        "en:article": 2479,
+        "en:function_word": 346,
+        "en:noun_number": 308,
+        "en:preposition": 1017,
+        "en:punctuation": 642,
+        "en:sentence_structure": 21,
+        "en:verb_tense": 375,
+        "en:word_order": 10,
+        "vi:conjunction_pair": 5,
+        "vi:function_word": 87,
+        "vi:phrase_structure": 2276,
+        "vi:preposition": 391,
+        "vi:punctuation": 419,
+        "vi:sentence_structure": 9,
+        "vi:spelling": 2054,
+        "vi:word_order": 100
+      }
+    },
+    "train_llm": {
+      "total": 60000,
+      "by_lang": {
+        "en": 29994,
+        "vi": 30006
+      },
+      "by_origin": {
+        "en:fce": 9611,
+        "en:synthetic_copy": 2686,
+        "en:synthetic_rule": 4987,
+        "en:wi_locness": 12710,
+        "vi:bmd1905": 22961,
+        "vi:synthetic_copy": 2466,
+        "vi:synthetic_rule": 4579
+      },
+      "unchanged_share": {
+        "en": 0.2986,
+        "vi": 0.347
+      },
+      "synthetic_error_types": {
+        "en:agreement": 522,
+        "en:article": 2134,
+        "en:function_word": 313,
+        "en:noun_number": 259,
+        "en:preposition": 871,
+        "en:punctuation": 549,
+        "en:sentence_structure": 17,
+        "en:verb_tense": 313,
+        "en:word_order": 9,
+        "vi:conjunction_pair": 3,
+        "vi:function_word": 74,
+        "vi:phrase_structure": 1951,
+        "vi:preposition": 344,
+        "vi:punctuation": 363,
+        "vi:sentence_structure": 5,
+        "vi:spelling": 1755,
+        "vi:word_order": 84
+      }
+    },
+    "val": {
+      "total": 1998,
+      "by_lang": {
+        "en": 998,
+        "vi": 1000
+      },
+      "by_origin": {
+        "en:synthetic_copy": 350,
+        "en:synthetic_rule": 648,
+        "vi:synthetic_copy": 350,
+        "vi:synthetic_rule": 650
+      },
+      "unchanged_share": {
+        "en": 0.3507,
+        "vi": 0.35
+      },
+      "synthetic_error_types": {
+        "en:agreement": 68,
+        "en:article": 266,
+        "en:function_word": 37,
+        "en:noun_number": 49,
+        "en:preposition": 113,
+        "en:punctuation": 70,
+        "en:sentence_structure": 3,
+        "en:verb_tense": 40,
+        "en:word_order": 2,
+        "vi:function_word": 18,
+        "vi:phrase_structure": 207,
+        "vi:preposition": 45,
+        "vi:punctuation": 53,
+        "vi:sentence_structure": 2,
+        "vi:spelling": 308,
+        "vi:word_order": 17
+      }
+    }
+  },
+  "files": {
+    "train": {
+      "path": "F:/fin-ocrfix-data/v2/grammar/grammar_train.jsonl",
+      "sha256": "5ab39ee993b085000872f22bbee430c78bd67738c94fc986af3c6562da10a68a",
+      "bytes": 31640074,
+      "records": 69986
+    },
+    "train_llm": {
+      "path": "F:/fin-ocrfix-data/v2/grammar/grammar_train_llm.jsonl",
+      "sha256": "f8b520a22f651ce287be7dc79616a59fc2a3913dec64b7ac3334c7fabecb3755",
+      "bytes": 27128841,
+      "records": 60000
+    },
+    "val": {
+      "path": "F:/fin-ocrfix/data/v2/grammar_val.jsonl",
+      "sha256": "c572fa63f00c5436a69775459cf97eced045a8ef726ab9485352283202d45c13",
+      "bytes": 1199393,
+      "records": 1998
+    }
+  },
+  "redistribution": "grammar_train*.jsonl contain W&I and FCE text: keep outside the repository"
+}
