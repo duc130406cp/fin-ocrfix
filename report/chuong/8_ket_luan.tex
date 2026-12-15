@@ -1,0 +1,23 @@
+% Chương 8. Kết luận. Số liệu nhắc lại từ Chương 5 (README.md, results/v2/analysis/*.csv).
+\chuong{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
+
+\subsection{Kết luận}
+Đề tài đã xây dựng và đánh giá một hệ thống hậu xử lý lỗi OCR cho báo cáo tài chính tiếng Việt và tiếng Anh dựa trên Transformer, cùng một ứng dụng web hỗ trợ người duyệt. Trả lời các câu hỏi nghiên cứu đặt ra ở Chương~1:
+\begin{enumerate}
+\item Sau fine-tune, ByT5-base giảm CER khoảng một nửa ở mức nhiễu nặng (VI 11,92\% xuống 5,88\%; EN 8,97\% xuống 4,53\%) và tốt hơn Qwen3.5-0.8B một cách có ý nghĩa thống kê ở cả hai ngôn ngữ. LLM cỡ nhỏ không phải lựa chọn tốt hơn mô hình seq2seq mức byte cho bài toán này.
+\item ByT5-base giảm tỷ lệ lỗi dấu tiếng Việt từ 11,60\% xuống 2,57\% ở mức nhiễu nặng với tỷ lệ làm hỏng dấu dưới 0,4\%. Riêng tác vụ thêm dấu, ByT5-small đạt 76,39\% dòng đúng hoàn toàn với 1 triệu âm tiết và đường học chưa bão hòa.
+\item Với lớp bảo vệ, không có giá trị số nào bị thay đổi và không thuật ngữ đúng nào bị làm sai trên toàn bộ tập kiểm tra, trong khi độ phủ thuật ngữ tăng khoảng 31 điểm \%. Cái giá là phần sửa số liệu phải chuyển cho người duyệt.
+\item DSC không cải thiện ByT5-small ($p = 0{,}35$).
+\item Các mô hình có sẵn chưa fine-tune gần như không sửa được lỗi OCR. Về ngữ pháp, ByT5-base sửa ngữ pháp tốt nhất với tiếng Anh (F0.5 0,59) còn Qwen3.5-2B chưa fine-tune tốt nhất với tiếng Việt (0,50), nhưng các so sánh này chưa được kiểm định.
+\end{enumerate}
+Hệ thống chưa đạt đủ tiêu chí để tự áp dụng mọi chỉnh sửa, chủ yếu do mô hình vẫn thay đổi một phần các dòng chỉ có lỗi ngữ pháp. Vì vậy cách dùng phù hợp hiện nay là để mô hình đề xuất và người dùng duyệt, như ứng dụng đã thiết kế.
+
+\subsection{Hướng phát triển}
+\begin{itemize}
+\item Mở rộng tập scan thật, đặc biệt cho tiếng Anh, và gắn nhãn có kiểm tra của người cho toàn bộ tập này.
+\item Fine-tune các LLM lớn hơn (Qwen3.5-2B, Qwen3.5-4B) để kiểm tra xem khoảng cách với ByT5-base có thu hẹp khi tăng cỡ mô hình hay không.
+\item Bổ sung độ tin cậy token OCR, mô hình ngôn ngữ và từ điển để bật đầy đủ lớp bảo vệ, rồi đo đường rủi ro theo độ phủ cho chế độ tự áp dụng.
+\item Huấn luyện với dữ liệu đối chứng gồm các dòng chỉ có lỗi ngữ pháp và đích giữ nguyên, để giảm xu hướng sửa ngoài phạm vi lỗi OCR.
+\item Tận dụng văn bản tài chính có dấu sẵn có để mở rộng dữ liệu thêm dấu, vì đường học chưa bão hòa.
+\item Thêm ngữ cảnh nhiều dòng và thông tin bố cục bảng để xử lý các lỗi cần ngữ cảnh rộng.
+\end{itemize}
