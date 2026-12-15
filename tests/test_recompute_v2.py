@@ -1,9 +1,8 @@
-"""Unit tests cho src/recompute_v2.py: tính lại chỉ số v2 từ dự đoán đã commit."""
+"""Unit tests cho src/recompute_v2.py: chấm lại lệnh test chính thức và so với chỉ số đã lưu."""
 
 from __future__ import annotations
 
 import contextlib
-import importlib.util
 import io
 import json
 import sys
@@ -15,22 +14,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 import recompute_v2  # noqa: E402
-
-HAS_RAPIDFUZZ = importlib.util.find_spec("rapidfuzz") is not None
-
-GOLD = [
-    {"id": "vi_1_light", "source": "Tổng tài sản ngăn hạn", "target": "Tổng tài sản ngắn hạn"},
-    {"id": "vi_2_light", "source": "Doanh thu 1.234.567", "target": "Doanh thu 1.234.567"},
-]
-PREDS = [
-    {"id": "vi_1_light", "prediction": "Tổng tài sản ngắn hạn"},
-    {"id": "vi_2_light", "prediction": "Doanh thu 1.234.567"},
-]
-
-
-def write_jsonl(path: Path, rows: list[dict]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), "utf-8")
 
 
 def run(argv: list[str]) -> tuple[int, str, str]:
@@ -51,102 +34,59 @@ class TestSameValue(unittest.TestCase):
         self.assertFalse(recompute_v2.same_value([1], [1, 2]))
 
 
-class TestRecompute(unittest.TestCase):
+class TestRewrite(unittest.TestCase):
+    def test_paths_become_repo_relative_and_outputs_move(self) -> None:
+        command = ["-X", "utf8", "src/evaluate_v2.py", "--split", "scan",
+                   "--pred", r"F:\old\results\v2\evaluation\test\scan\a.jsonl",
+                   "--metrics_dir", r"F:\old\results\v2\metrics\selected", "--summary", "/x/summary.csv"]
+        out = Path("tmp-out")
+        args = recompute_v2.rewrite(command, out)
+        self.assertEqual(args[:5], ["-X", "utf8", "src/evaluate_v2.py", "--split", "scan"])
+        self.assertEqual(Path(args[6]), ROOT / "results/v2/evaluation/test/scan/a.jsonl")
+        self.assertEqual(args[args.index("--metrics_dir") + 1], str(out / "metrics"))
+        self.assertEqual(args[args.index("--summary") + 1], str(out / "summary.csv"))
+        self.assertEqual(args[args.index("--access_log") + 1], str(out / "access.log"))
+
+    def test_plain_arguments_are_kept(self) -> None:
+        self.assertEqual(recompute_v2.portable("guard"), "guard")
+        self.assertEqual(recompute_v2.portable("results/v2/guards/s2s-b.json"), "results/v2/guards/s2s-b.json")
+
+
+class TestCompare(unittest.TestCase):
+    def test_reports_changed_values_per_variant(self) -> None:
+        saved = {"metrics": {"cer": 0.1}, "variants": {"guard": {"metrics": {"cer": 0.2}}}}
+        self.assertEqual(recompute_v2.compare(saved, saved, "run"), [])
+        fresh = {"metrics": {"cer": 0.1}, "variants": {"guard": {"metrics": {"cer": 0.25}}}}
+        errors = recompute_v2.compare(saved, fresh, "run")
+        self.assertEqual(len(errors), 1)
+        self.assertIn("[guard] cer", errors[0])
+
+
+class TestMain(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
         self.tmp = Path(self._tmp.name)
-        self.pred_dir = self.tmp / "predictions"
-        self.metrics_dir = self.tmp / "metrics"
-        self.argv = ["--pred_dir", str(self.pred_dir), "--metrics_dir", str(self.metrics_dir)]
 
     def tearDown(self) -> None:
         self._tmp.cleanup()
 
-    def test_nothing_to_do(self) -> None:
-        code, out, _ = run(self.argv)
-        self.assertEqual(code, 0)
-        self.assertIn("không có gì", out)
-        self.pred_dir.mkdir()
-        self.assertEqual(run(self.argv)[0], 0)
+    def write_selections(self, commands: list[list[str]]) -> Path:
+        path = self.tmp / "selections.json"
+        path.write_text(json.dumps({"official_test_commands": commands}), encoding="utf-8")
+        return path
 
-    @unittest.skipUnless(HAS_RAPIDFUZZ, "cần rapidfuzz")
-    def test_match_and_mismatch(self) -> None:
-        import metrics_v2
-
-        gold = self.tmp / "vi_test.jsonl"
-        write_jsonl(gold, GOLD)
-        write_jsonl(self.pred_dir / "s2s-b_vi_light.jsonl", PREDS)
-        fresh = metrics_v2.compute_v2(
-            [p["prediction"] for p in PREDS],
-            [g["source"] for g in GOLD],
-            [g["target"] for g in GOLD],
-            "vi",
-        )
-        stored = {k: v for k, v in fresh.items() if isinstance(v, (int, float))}
-        record = {"gold_file": str(gold), "lang": "vi", "metrics": stored}
-        metrics_path = self.metrics_dir / "s2s-b_vi_light.json"
-        metrics_path.parent.mkdir(parents=True)
-        metrics_path.write_text(json.dumps(record), encoding="utf-8")
-
-        code, out, err = run(self.argv)
-        self.assertEqual(code, 0, err)
-        self.assertIn("Verified 1 v2 runs", out)
-
-        record["metrics"]["n_lines"] = 3
-        metrics_path.write_text(json.dumps(record), encoding="utf-8")
-        code, _, err = run(self.argv)
+    def test_no_matching_command_fails(self) -> None:
+        path = self.write_selections([["src/evaluate_v2.py", "--pred", "a.jsonl"]])
+        code, _, err = run(["--selections", str(path), "--match", "khong-co"])
         self.assertEqual(code, 1)
-        self.assertIn("n_lines", err)
+        self.assertIn("Không có lệnh", err)
 
-    @unittest.skipUnless(HAS_RAPIDFUZZ, "cần rapidfuzz")
-    def test_terms_file_and_list_metrics(self) -> None:
-        import metrics
-        import metrics_v2
-
-        gold = self.tmp / "vi_test.jsonl"
-        write_jsonl(gold, GOLD)
-        write_jsonl(self.pred_dir / "llm-0.8_vi_light.jsonl", PREDS)
-        fresh = metrics_v2.compute_v2(
-            [p["prediction"] for p in PREDS],
-            [g["source"] for g in GOLD],
-            [g["target"] for g in GOLD],
-            "vi",
-            metrics.load_terms(ROOT / "data" / "terms.csv"),
-        )
-        record = {
-            "gold_file": str(gold),
-            "lang": "vi",
-            "terms_file": "data/terms.csv",
-            "metrics": json.loads(json.dumps(fresh)),
-        }
-        metrics_path = self.metrics_dir / "llm-0.8_vi_light.json"
-        metrics_path.parent.mkdir(parents=True)
-        metrics_path.write_text(json.dumps(record), encoding="utf-8")
-        code, _, err = run(self.argv)
-        self.assertEqual(code, 0, err)
-
-        del record["terms_file"]
-        metrics_path.write_text(json.dumps(record), encoding="utf-8")
-        code, _, err = run(self.argv)
+    def test_missing_predictions_fail_instead_of_passing(self) -> None:
+        missing = str(self.tmp / "results/v2/evaluation/test/x.jsonl")
+        path = self.write_selections([["src/evaluate_v2.py", "--pred", missing]])
+        code, _, err = run(["--selections", str(path)])
         self.assertEqual(code, 1)
-        self.assertIn("term_", err)
-
-    def test_unknown_id(self) -> None:
-        gold = self.tmp / "vi_test.jsonl"
-        write_jsonl(gold, GOLD)
-        write_jsonl(self.pred_dir / "s2s-b_vi_light.jsonl", [{"id": "vi_9_light", "prediction": ""}])
-        record = {"gold_file": str(gold), "lang": "vi", "metrics": {}}
-        self.metrics_dir.mkdir()
-        (self.metrics_dir / "s2s-b_vi_light.json").write_text(json.dumps(record), "utf-8")
-        code, _, err = run(self.argv)
-        self.assertEqual(code, 1)
-        self.assertIn("1 id không có", err)
-
-    def test_missing_metrics_file(self) -> None:
-        write_jsonl(self.pred_dir / "s2s-b_vi_light.jsonl", PREDS)
-        code, _, err = run(self.argv)
-        self.assertEqual(code, 1)
-        self.assertIn("thiếu file chỉ số", err)
+        self.assertIn("download_data.py --predictions", err)
 
 
 if __name__ == "__main__":

@@ -58,7 +58,7 @@ from typing import Any
 from v2paths import DATA_V2, assert_v2_path
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_ROOT = Path(os.environ.get("FIN_OCRFIX_DATA", "F:/fin-ocrfix-data"))
+DATA_ROOT = Path(os.environ.get("FIN_OCRFIX_DATA", Path(__file__).resolve().parents[1] / "data/external"))
 OUT_ROOT = DATA_ROOT / "v2" / "fingram"
 SPLITS = {"test": DATA_V2 / "sources_testB.csv", "dev": DATA_V2 / "sources_val.csv"}
 SEEDS = {"test": 20261214, "dev": 20261215}

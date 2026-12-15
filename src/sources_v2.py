@@ -47,7 +47,7 @@ from typing import Any
 from v2paths import DATA_V2, assert_v2_path
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_ROOT = Path(os.environ.get("FIN_OCRFIX_DATA", "F:/fin-ocrfix-data"))
+DATA_ROOT = Path(os.environ.get("FIN_OCRFIX_DATA", Path(__file__).resolve().parents[1] / "data/external"))
 G1A = DATA_ROOT / "g1a"
 SEED = 20261214
 

@@ -9,8 +9,8 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import {
-  api, ApiError, type BoundingBox, type CorrectResponse, type DocumentPage, type ExamplesResponse,
-  type HealthResponse, type Lang, type ModelsResponse, type OcrResponse, type ReplayCase,
+  api, ApiError, OCR_ENGINE_LABELS, type BoundingBox, type CorrectResponse, type DocumentPage, type ExamplesResponse,
+  type HealthResponse, type Lang, type ModelsResponse, type OcrEngine, type OcrResponse, type ReplayCase,
 } from "@/lib/api"
 import { countInvisible, stripInvisible } from "@/lib/diff"
 import { combineBatches, createBatches, type CorrectionBatch } from "@/lib/batches"
@@ -34,6 +34,7 @@ export function DemoApp({ initialLang }: { initialLang: Lang }) {
   const [activeLineId, setActiveLineId] = useState<string | null>(null)
   const [selectedModels, setSelectedModels] = useState<Record<Lang, string[]>>({ vi: [], en: [] })
   const [conservative, setConservative] = useState(false)
+  const [ocrEngines, setOcrEngines] = useState<Partial<Record<Lang, OcrEngine>>>({})
   const [health, setHealth] = useState<HealthResponse | null>(null)
   const [healthError, setHealthError] = useState<string | null>(null)
   const [models, setModels] = useState<ModelsResponse | null>(null)
@@ -54,6 +55,7 @@ export function DemoApp({ initialLang }: { initialLang: Lang }) {
   const targetId = useId()
   const modelsId = useId()
   const langId = useId()
+  const engineId = useId()
   const busy = task !== null
   const maxLines = health?.limits.max_lines ?? 2000
   const chosenLines = ocr?.line_boxes.filter((line) => selectedLines.includes(line.id) && line.text.trim()) ?? []
@@ -135,7 +137,7 @@ export function DemoApp({ initialLang }: { initialLang: Lang }) {
     setTask("ocr")
     setError(null)
     try {
-      const data = await api.ocr(file, lang, document.page, region)
+      const data = await api.ocr(file, lang, document.page, region, ocrEngine)
       setOcr(data)
       setSelectedLines(data.line_boxes.slice(0, maxLines).map((line) => line.id))
       setActiveLineId(data.line_boxes[0]?.id ?? null)
@@ -230,7 +232,11 @@ export function DemoApp({ initialLang }: { initialLang: Lang }) {
   }
 
   const elapsed = startedAt === null ? 0 : Math.max(0, Math.floor((now - startedAt) / 1000))
-  const canOcr = Boolean(health?.tesseract && health.tesseract_languages.includes(lang === "vi" ? "vie" : "eng"))
+  const engineOptions = health?.ocr_engines?.options[lang] ?? []
+  const ocrEngine = ocrEngines[lang] ?? health?.ocr_engines?.default[lang]
+  const needsTesseract = !ocrEngine || ocrEngine === "tesseract"
+  const canOcr = Boolean(health && (!needsTesseract
+    || (health.tesseract && health.tesseract_languages.includes(lang === "vi" ? "vie" : "eng"))))
 
   return (
     <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
@@ -253,6 +259,15 @@ export function DemoApp({ initialLang }: { initialLang: Lang }) {
                 <ToggleGroupItem value="en" className="px-3 data-[pressed]:bg-ink data-[pressed]:text-sheet">Tiếng Anh</ToggleGroupItem>
               </ToggleGroup>
             </div>
+            {engineOptions.length > 0 && <div>
+              <label htmlFor={engineId} className="mb-2 block text-xs font-medium text-ink-soft">Bộ OCR</label>
+              <select id={engineId} value={ocrEngine} onChange={(event) => setOcrEngines((previous) => ({ ...previous, [lang]: event.target.value as OcrEngine }))}
+                className="h-9 rounded-md border border-rule bg-sheet px-2 text-sm">
+                {engineOptions.map((option) => <option key={option} value={option}>
+                  {OCR_ENGINE_LABELS[option]}{option === health?.ocr_engines?.default[lang] ? " (mặc định)" : ""}
+                </option>)}
+              </select>
+            </div>}
             <details className="min-w-0 max-w-xl pt-1">
               <summary className="cursor-pointer text-sm font-medium">Chọn mô hình ({selectedModels[lang].length})</summary>
               <fieldset className="mt-3 flex flex-wrap gap-x-5 gap-y-3">
@@ -292,7 +307,7 @@ export function DemoApp({ initialLang }: { initialLang: Lang }) {
           {batch.response?.results.filter((model) => model.error).map((model) => <p key={model.model} role="alert" className="text-pencil">{model.name}: {model.error}</p>)}
         </li>)}</ul>
       </section>}
-      {document && !canOcr && <p className="text-sm text-ink-soft">OCR cần Tesseract và gói {lang === "vi" ? "vie" : "eng"} trên máy chủ. Bạn vẫn có thể xem tài liệu hoặc dùng ví dụ đã lưu.</p>}
+      {document && !canOcr && health && <p className="text-sm text-ink-soft">OCR bằng Tesseract cần Tesseract và gói {lang === "vi" ? "vie" : "eng"} trên máy chủ. Bạn vẫn có thể xem tài liệu hoặc dùng ví dụ đã lưu.</p>}
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <DocumentViewer key={`${document?.sha256 ?? "empty"}-${document?.page ?? 0}`} document={document}

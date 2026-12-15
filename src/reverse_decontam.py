@@ -40,7 +40,7 @@ import decontam as dc  # noqa: E402
 from v2paths import DATA_V2  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_ROOT = Path(os.environ.get("FIN_OCRFIX_DATA", "F:/fin-ocrfix-data"))
+DATA_ROOT = Path(os.environ.get("FIN_OCRFIX_DATA", Path(__file__).resolve().parents[1] / "data/external"))
 LABELS = DATA_ROOT / "v2" / "labels"
 REPORT = DATA_V2 / "reverse_decontam.json"
 LANGS = ("vi", "en")

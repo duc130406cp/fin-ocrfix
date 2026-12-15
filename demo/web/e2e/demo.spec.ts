@@ -227,6 +227,26 @@ for (const lang of ["en", "vi"]) {
   })
 }
 
+test("OCR engine can be chosen per language", async ({ page }) => {
+  test.skip(process.env.DEMO_LIVE_OCR !== "1", "Requires actual OCR.")
+  await page.goto("/")
+  const select = page.getByLabel("Bộ OCR")
+  await expect(select).toHaveValue("rapidocr+vietocr")
+  await expect(select.locator("option")).toHaveText(["RapidOCR + VietOCR (mặc định)", "RapidOCR", "Tesseract"])
+  await page.getByLabel("Tải ảnh hoặc PDF").setInputFiles(path.resolve("../fixtures/report-vi.png"))
+  await expect(page.getByRole("img", { name: /Tài liệu gốc/ })).toBeVisible()
+  for (const engine of ["tesseract", "rapidocr+vietocr"]) {
+    await select.selectOption(engine)
+    const response = page.waitForResponse((value) => value.url().endsWith("/api/ocr"))
+    await page.getByRole("button", { name: "Chạy OCR", exact: true }).click()
+    expect((await (await response).json()).engine).toBe(engine)
+    await expect(page.getByLabel("Văn bản OCR", { exact: true })).toContainText(/Doanh thu/)
+  }
+  await page.goto("/?lang=en")
+  await expect(select).toHaveValue("rapidocr")
+  await expect(select.locator("option")).toHaveCount(2)
+})
+
 test("PDF page navigation clears the previous region", async ({ page }) => {
   test.skip(mockOnly, "Requires the Python API.")
   await page.goto("/")

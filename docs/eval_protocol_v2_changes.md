@@ -1,12 +1,26 @@
-# Nhật ký sửa đổi giao thức đánh giá v2
+# Nhật ký sửa đổi giao thức đánh giá
 
 Mỗi mục ghi ngày, lý do và các mục của `docs/eval_protocol_v2.md` bị ảnh hưởng (giao thức mục 14).
+
+## Cấu hình cuối
+
+Giao thức đã khóa hash nên giữ nguyên văn bản gốc; phần này ghi các giá trị cuối thay cho các ô còn trống. Kế hoạch nội bộ `docs/ke_hoach_v2.md` mà giao thức nhắc tới là tài liệu làm việc của nhóm, không phát hành cùng repo.
+
+| Ô trong giao thức | Giá trị cuối (SHA-256, 16 ký tự đầu; đầy đủ trong `data/v2/dataset_v2.lock.json`) |
+|---|---|
+| Đích tập scan (mục 2) | `scan_eval_vi.jsonl` 30e33004a7d60337, `scan_eval_en.jsonl` 0b8403bf7ca0af4e |
+| Đích scan mặc định ứng dụng (mục 2) | `scan_app_vi.jsonl` 829a7b1e892eadb3 |
+| FinGram test, câu và nhãn (mục 2) | `fingram_test_vi.jsonl` c01ff3e09c4b406c, `fingram_test_en.jsonl` 9e389a5614658c78; M2 `fingram_test_vi.m2` 140bf9d91f2f985d, `fingram_test_en.m2` 5e98b27bd509d9cd |
+| FinGram dev, câu và nhãn (mục 2) | `fingram_dev_vi.jsonl` e42b2ae938fe6032, `fingram_dev_en.jsonl` 7e39382c6b05a977; M2 `fingram_dev_vi.m2` 303a07d8b0c0e3b9, `fingram_dev_en.m2` 496fa0101cc2234f |
+| Phần mở rộng danh sách thuật ngữ (mục 5) | Không mở rộng; chấm thuật ngữ chỉ dùng `data/terms.csv` 7fc71bd72349b74b |
+
+Thứ tự đọc khi cần cấu hình cuối của một hệ thống: giao thức, rồi các mục dưới đây theo ngày, rồi `results/v2/selections_v2.json` (cấu hình chọn trên val và lệnh chấm test chính thức).
 
 ## 2026-12-14: đổi máy, cách áp quy tắc tăng ngân sách, ngày khóa
 
 Trạng thái lúc sửa: giao thức chưa được niêm phong (chưa có `docs/eval_protocol_v2.sha256`); chưa có lần huấn luyện v2 nào và chưa có kết quả val của hệ thống nào. Các lần đo tốc độ trên Colab L4 ngày 2026-12-13–14 dùng dữ liệu tổng hợp chỉ mang phân phối độ dài của dòng val, không có nội dung val.
 
-Lý do: số đo ngày 2026-12-13–14 cho thấy L4 tính 2,73 unit/giờ và tài khoản Colab chỉ được cấp một L4 mỗi lúc, nên mọi giờ L4 là giờ thực; nhánh A trên RTX 2060 cần 66–80 giờ. Nhóm có thêm RTX PRO 6000 96 GB trên Kaggle (3 tài khoản). Để xong sớm mà không đổi thiết kế, các thay đổi dưới đây chỉ đổi máy, dtype, cách xếp lịch và ngày.
+Lý do: số đo ngày 2026-12-13–14 cho thấy L4 tính 2,73 unit/giờ và tài khoản Colab chỉ được cấp một L4 mỗi lúc, nên mọi giờ L4 là giờ thực; nhánh A trên RTX 2060 cần 66–80 giờ. Nhóm có thêm RTX PRO 6000 96 GB trên Kaggle. Để xong sớm mà không đổi thiết kế, các thay đổi dưới đây chỉ đổi máy, dtype, cách xếp lịch và ngày.
 
 Thay đổi:
 1. Nhánh A (A0, A1, A1-pm, A2, A1-mlp, lần chạy 10% dữ liệu, quét learning rate, suy luận niêm phong): từ RTX 2060 fp32 sang một notebook K4 trên Kaggle RTX PRO 6000, bf16 autocast với trọng số chủ và trạng thái Adafactor fp32, micro-lô 64 không tích lũy gradient cho mọi nhánh (lô hiệu dụng 64 như cũ). Seed, ghép cặp thứ tự dữ liệu và khởi tạo, 120 nghìn ví dụ, lưới learning rate, Adafactor, quy tắc số cặp seed và quy tắc chuyển sang ByT5-base + DSC giữ nguyên. Mọi nhánh A vẫn ở cùng một loại máy và dtype, nên D1 không đổi. Mục bị ảnh hưởng: 4.
@@ -105,7 +119,7 @@ Trạng thái lúc sửa: chưa có kết quả val hay test v2 nào; gói vòng
 
 Trạng thái lúc sửa: chưa có kết quả val hay test v2 nào của S2S-B, LLM-0.8, nhánh A, nhánh B hay GR; gói vòng 1 chưa được cấp máy trên Kaggle và đã hủy.
 
-1. Mọi lần huấn luyện còn lại chạy trên một Colab L4 (bf16), nối tiếp. Lý do: hàng đợi máy Kaggle không được cấp sau nhiều giờ và rủi ro tài khoản; hạn chót 2026-12-15.
+1. Mọi lần huấn luyện còn lại chạy trên một Colab L4 (bf16), nối tiếp. Lý do: hàng đợi máy Kaggle không được cấp sau nhiều giờ; hạn chót 2026-12-15.
 2. Bản rút gọn: không quét learning rate; dùng lr giữa lưới của kế hoạch (ByT5-base 2e-4, Qwen3.5-0.8B toàn phần 2e-5, nhánh A theo mặc định của A0); 60 nghìn ví dụ mỗi lần chạy thay cho 160 nghìn; bỏ quy tắc tăng ngân sách. Giữ S2S-B và LLM-0.8 × 3 seed, A0, A1, A1-pm, A2 × 3 seed, GR-S2S seed 1. Mục: 4, 6, 9.
 3. Bỏ nhánh B (DSC trên Qwen3.5-0.8B), GR-LLM, ByT5-large, các lần chạy 10% dữ liệu, kiểm thử tăng U/S và A1-mlp; RQ4, RQ4b, các giả thuyết của nhánh B và GR-LLM ghi là không thực hiện; GRAM là GR-S2S. Mục: 4, 9.
 4. Mốc so sánh không fine-tune trên test v1 dùng lại dự đoán v1 đã khóa (CoEdIT, vietnamese-correction-v2, vn-spell-correction-small, Qwen3.5-2B zero-shot), không chạy lại. Mục: 4.

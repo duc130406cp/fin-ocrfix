@@ -1,4 +1,4 @@
-"""Danh mục và bộ nạp mô hình cho ứng dụng; checkpoint v2 cấu hình qua biến môi trường."""
+"""Danh mục và bộ nạp mô hình cho ứng dụng; checkpoint của nhóm cấu hình qua biến môi trường."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 HUB_BYT5_BASE = "duc130406cp/fin-ocrfix-byt5-base"
+HUB_QWEN = "duc130406cp/fin-ocrfix-qwen3.5-0.8b"
 
 
 def checkpoint_path(env: str, local: str, hub: str | None = None) -> str:
@@ -59,7 +60,7 @@ def load_qwen(entry: dict[str, Any], dtype: str):
     from run_llm import load_model_and_tokenizer
 
     if (Path(entry["path"]) / "adapter_config.json").is_file():
-        raise ValueError("Danh mục ứng dụng yêu cầu checkpoint Qwen đã gộp LoRA.")
+        raise ValueError("Danh mục ứng dụng cần checkpoint Qwen đầy đủ, không nhận adapter LoRA.")
     return load_model_and_tokenizer(entry["path"], dtype_arg=dtype)
 
 
@@ -108,37 +109,36 @@ def _entry(id, family, path, dtype_rule, loader, runner, name, langs=("vi", "en"
             "loader": loader, "runner": runner, "name": name, "langs": langs, "modes": ("ocr",), **options}
 
 
+PROMPT_LABELS = {"basic": "cơ bản", "strict": "chặt"}
+
 MODEL_CATALOG = {
     "baseline": _entry("baseline", "baseline", None, "none", None, None, "Không sửa"),
     "byt5-base": _entry(
         "byt5-base", "byt5", checkpoint_path("DEMO_BYT5_BASE_PATH", "byt5-base", HUB_BYT5_BASE),
         "t5", load_byt5, run_vi, "ByT5-base", prefix="ocr {lang}: ", max_input_length=320,
-        note=f"Tải từ {HUB_BYT5_BASE} khi chạy lần đầu; đổi bằng DEMO_BYT5_BASE_PATH.",
+        note="Do nhóm fine-tune; tải về khi chạy lần đầu.",
     ),
-    "byt5-dsc": _entry(
-        "byt5-dsc", "byt5", os.environ.get("DEMO_BYT5_DSC_PATH", str(ROOT / "checkpoints/byt5-dsc")),
-        "t5", load_byt5, run_vi, "ByT5 + DSC", prefix="ocr {lang}: ", max_input_length=320,
-    ),
-    "qwen-0.8b-lora": _entry(
-        "qwen-0.8b-lora", "qwen", os.environ.get("DEMO_QWEN_MERGED_PATH", str(ROOT / "checkpoints/qwen-merged")),
-        "auto", load_qwen, run_qwen, "Qwen3.5-0.8B · LoRA đã gộp",
-        trained_mode="ocr",
+    "qwen-0.8b": _entry(
+        "qwen-0.8b", "qwen", checkpoint_path("DEMO_QWEN_PATH", "qwen-0.8b", HUB_QWEN),
+        "auto", load_qwen, run_qwen, "Qwen3.5-0.8B", trained_mode="ocr",
+        note="Do nhóm fine-tune; tải về khi chạy lần đầu.",
     ),
     "bmd1905/vietnamese-correction-v2": _entry(
         "bmd1905/vietnamese-correction-v2", "bart", "bmd1905/vietnamese-correction-v2", "auto",
-        load_vi, run_vi, "BARTpho · bmd1905", langs=("vi",), modes=("ocr", "grammar"), review_mode="grammar",
+        load_vi, run_vi, "BARTpho sửa chính tả", langs=("vi",), modes=("ocr", "grammar"), review_mode="grammar",
+        note="Mô hình có sẵn, chưa fine-tune.",
     ),
     "nrl-ai/vn-spell-correction-small": _entry(
         "nrl-ai/vn-spell-correction-small", "bart", "nrl-ai/vn-spell-correction-small", "auto",
-        load_vi, run_vi, "BARTpho · nrl-ai small", langs=("vi",),
+        load_vi, run_vi, "BARTpho sửa chính tả (bản nhỏ)", langs=("vi",), note="Mô hình có sẵn, chưa fine-tune.",
     ),
     "grammarly/coedit-large": _entry(
         "grammarly/coedit-large", "t5", "grammarly/coedit-large", "t5", load_en, run_en,
-        "CoEdIT large", langs=("en",), prefix="Fix grammatical errors in this sentence: ",
+        "CoEdIT-large", langs=("en",), prefix="Fix grammatical errors in this sentence: ", note="Mô hình có sẵn, chưa fine-tune.",
         modes=("ocr", "grammar"), review_mode="grammar",
     ),
     **{f"Qwen/Qwen3.5-2B ({variant})": _entry(
         f"Qwen/Qwen3.5-2B ({variant})", "qwen", "Qwen/Qwen3.5-2B", "auto", load_qwen, run_qwen,
-        f"Qwen3.5-2B · prompt {variant}", prompt=variant,
+        f"Qwen3.5-2B (prompt {PROMPT_LABELS[variant]})", prompt=variant, note="Mô hình có sẵn, chưa fine-tune.",
     ) for variant in ("basic", "strict")},
 }

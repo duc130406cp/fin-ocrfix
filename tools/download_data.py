@@ -3,6 +3,7 @@
 Mặc định: tập đánh giá và dữ liệu phụ trợ trong data/ (hash ở data/files.sha256).
 --train: dữ liệu huấn luyện (hash ở data/v2/dataset_v2.lock.json).
 --predictions: dự đoán của lượt đánh giá chính thức (hash ở results/v2/evaluation.sha256).
+--scan: ảnh dòng của tập scan thật vào FIN_OCRFIX_DATA (mặc định data/external; hash ở data/v2/scan_crops.jsonl).
 """
 
 from __future__ import annotations
@@ -10,12 +11,14 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "duc130406cp/fin-ocrfix-data"
+DATA_ROOT = Path(os.environ.get("FIN_OCRFIX_DATA", ROOT / "data/external"))
 FILES = ("train_ocr_mix_vi", "train_ocr_mix_en", "valtrain_ocr_mix_vi", "valtrain_ocr_mix_en",
          "decontam_removed", "overlap_scores")
 
@@ -50,6 +53,11 @@ def prediction_files() -> list[tuple[str, Path, str]]:
     return manifest(ROOT / "results/v2/evaluation.sha256", "evaluation/", ROOT / "results/v2/evaluation")
 
 
+def scan_files() -> list[tuple[str, Path, str]]:
+    rows = [json.loads(line) for line in (ROOT / "data/v2/scan_crops.jsonl").read_text(encoding="utf-8").splitlines()]
+    return [("external/" + row["crop_path"], DATA_ROOT / row["crop_path"], row["crop_png_sha256"]) for row in rows]
+
+
 def fetch(remote: str, target: Path, expected: str) -> bool:
     from huggingface_hub import hf_hub_download
 
@@ -64,17 +72,20 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--train", action="store_true", help="tải thêm dữ liệu huấn luyện")
     parser.add_argument("--predictions", action="store_true", help="tải thêm dự đoán đã lưu")
+    parser.add_argument("--scan", action="store_true", help="tải thêm ảnh dòng của tập scan thật")
     args = parser.parse_args()
     files = data_files()
     if args.train:
         files += training_files()
     if args.predictions:
         files += prediction_files()
+    if args.scan:
+        files += scan_files()
     failed = []
     for remote, target, expected in files:
         if not fetch(remote, target, expected):
             failed.append(remote)
-            print(f"SAI {target.relative_to(ROOT).as_posix()}")
+            print(f"SAI {target.as_posix()}")
     print(f"{len(files) - len(failed)}/{len(files)} tệp khớp SHA-256")
     return 1 if failed else 0
 

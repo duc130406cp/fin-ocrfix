@@ -60,7 +60,7 @@ from decontam import LIGATURES, fold_ligatures
 from v2paths import DATA_V2, assert_v2_path
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_ROOT = Path(os.environ.get("FIN_OCRFIX_DATA", "F:/fin-ocrfix-data"))
+DATA_ROOT = Path(os.environ.get("FIN_OCRFIX_DATA", Path(__file__).resolve().parents[1] / "data/external"))
 PAIRS = DATA_ROOT / "v2" / "pairs"
 BASE = DATA_ROOT / "v2" / "base_decontam"
 LANGS = ("vi", "en")

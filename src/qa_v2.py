@@ -32,7 +32,7 @@ from typing import Any, Iterable, Iterator
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 DATA_V2 = DATA / "v2"
-DATA_ROOT = Path(os.environ.get("FIN_OCRFIX_DATA", "F:/fin-ocrfix-data"))
+DATA_ROOT = Path(os.environ.get("FIN_OCRFIX_DATA", Path(__file__).resolve().parents[1] / "data/external"))
 QA_DIR = DATA_ROOT / "v2" / "qa"
 BASE_DIR = DATA_ROOT / "v2" / "base_decontam"
 PAIRS_DIR = DATA_ROOT / "v2" / "pairs"

@@ -174,15 +174,15 @@ class TestDemo(unittest.TestCase):
                                 cuda=SimpleNamespace(is_available=lambda: False))
         train_common = SimpleNamespace(attach_saved_dsc=lambda model, path: calls.append(("dsc", path)))
         with patch.dict(sys.modules, {"torch": torch, "transformers": transformers, "train_common": train_common}):
-            loaded = model_catalog.load_byt5({"path": "saved/byt5-dsc"}, "fp32")
+            loaded = model_catalog.load_byt5({"path": "saved/custom-dsc"}, "fp32")
         self.assertIs(loaded[0], model)
         self.assertEqual(tokenizer.padding_side, "right")
-        self.assertEqual(calls, [("dsc", "saved/byt5-dsc"), "eval"])
+        self.assertEqual(calls, [("dsc", "saved/custom-dsc"), "eval"])
 
-    def test_qwen_catalog_loads_merged_checkpoint(self) -> None:
+    def test_qwen_catalog_loads_fine_tuned_checkpoint(self) -> None:
         import run_llm
 
-        entry = demo.MODEL_CATALOG["qwen-0.8b-lora"]
+        entry = demo.MODEL_CATALOG["qwen-0.8b"]
         with patch.object(run_llm, "load_model_and_tokenizer", return_value="merged") as load:
             self.assertEqual(model_catalog.load_qwen(entry, "bf16"), "merged")
             load.assert_called_once_with(entry["path"], dtype_arg="bf16")
@@ -193,7 +193,7 @@ class TestDemo(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             (Path(directory) / "adapter_config.json").write_text("{}", encoding="utf-8")
             with patch.object(run_llm, "load_model_and_tokenizer") as load:
-                with self.assertRaisesRegex(ValueError, "gộp LoRA"):
+                with self.assertRaisesRegex(ValueError, "adapter LoRA"):
                     model_catalog.load_qwen({"path": directory}, "fp32")
                 load.assert_not_called()
 

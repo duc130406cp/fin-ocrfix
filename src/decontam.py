@@ -71,7 +71,7 @@ from rapidfuzz import fuzz, process
 from v2paths import DATA_V2, assert_v2_path
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_ROOT = Path(os.environ.get("FIN_OCRFIX_DATA", "F:/fin-ocrfix-data"))
+DATA_ROOT = Path(os.environ.get("FIN_OCRFIX_DATA", Path(__file__).resolve().parents[1] / "data/external"))
 WORK = DATA_ROOT / "v2" / "decontam"
 SOURCES = (DATA_V2 / "sources_train.csv", DATA_V2 / "sources_valtrain.csv")
 LANGS = ("vi", "en")

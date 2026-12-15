@@ -167,12 +167,21 @@ export interface ReplayCase {
   response: CorrectResponse
 }
 
+export type OcrEngine = "tesseract" | "rapidocr" | "rapidocr+vietocr"
+
+export const OCR_ENGINE_LABELS: Record<OcrEngine, string> = {
+  "rapidocr+vietocr": "RapidOCR + VietOCR",
+  rapidocr: "RapidOCR",
+  tesseract: "Tesseract",
+}
+
 export interface HealthResponse {
   status: string
   device: string
   gpu: string | null
   tesseract: string | null
   tesseract_languages: string[]
+  ocr_engines?: { default: Record<Lang, OcrEngine>; options: Record<Lang, OcrEngine[]> }
   busy: boolean
   loaded: string[]
   limits: { max_lines: number; batch_lines?: number; max_chars_per_line: number; max_document_bytes?: number; max_image_bytes?: number }
@@ -233,10 +242,11 @@ export const api = {
     form.set("page", String(page))
     return request<DocumentPage>("/api/document", { method: "POST", body: form })
   },
-  ocr: (file: File, lang: Lang, page = 1, region?: BoundingBox | null) => {
+  ocr: (file: File, lang: Lang, page = 1, region?: BoundingBox | null, engine?: OcrEngine) => {
     const form = new FormData()
     form.set("file", file)
     form.set("lang", lang)
+    if (engine) form.set("engine", engine)
     form.set("page", String(page))
     if (region) form.set("region", JSON.stringify(region))
     return request<OcrResponse>("/api/ocr", { method: "POST", body: form })

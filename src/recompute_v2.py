@@ -1,10 +1,8 @@
-"""v2 · Tính lại chỉ số từ dự đoán v2 đã commit và so với file chỉ số đã lưu (job CI).
+"""v2 · Chấm lại các lệnh test chính thức từ dự đoán đã lưu và so với chỉ số trong results/v2/metrics/selected.
 
-Mỗi results/v2/predictions/<run>.jsonl (mỗi dòng có id, prediction) đi với
-results/v2/metrics/<run>.json gồm gold_file, lang, metrics (khóa của metrics_v2.compute_v2) và
-terms_file nếu có. Chưa có dự đoán v2 thì thoát 0 mà không làm gì.
+Cần tải dự đoán trước: python tools/download_data.py --predictions
 
-    python -X utf8 src/recompute_v2.py
+    python -X utf8 src/recompute_v2.py --match s2s-b-
 """
 
 from __future__ import annotations
@@ -12,7 +10,9 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -21,10 +21,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from v2paths import RESULTS_V2  # noqa: E402
 
-
-def read_jsonl(path: Path) -> list[dict[str, Any]]:
-    with path.open(encoding="utf-8") as f:
-        return [json.loads(line) for line in f if line.strip()]
+OUTPUT_FLAGS = {"--metrics_dir", "--summary", "--access_log"}
 
 
 def same_value(stored: Any, fresh: Any) -> bool:
@@ -37,52 +34,87 @@ def same_value(stored: Any, fresh: Any) -> bool:
     return stored == fresh
 
 
-def recompute_run(pred_path: Path, metrics_path: Path) -> list[str]:
-    """Danh sách lỗi (rỗng nếu chỉ số tính lại khớp file đã lưu)."""
-    if not metrics_path.is_file():
-        return [f"{pred_path.name}: thiếu file chỉ số {metrics_path}"]
-    import metrics
-    import metrics_v2
+def portable(arg: str) -> str:
+    """Đổi đường dẫn tuyệt đối đã ghi lúc chạy sang đường dẫn trong repo hiện tại."""
+    text = arg.replace("\\", "/")
+    for anchor in ("/results/", "/data/", "/src/"):
+        if anchor in text and (text[1:3] == ":/" or text.startswith("/")):
+            return str(ROOT / text[text.index(anchor) + 1:])
+    return arg
 
-    saved = json.loads(metrics_path.read_text(encoding="utf-8"))
-    gold = {row["id"]: row for row in read_jsonl(ROOT / saved["gold_file"])}
-    preds = read_jsonl(pred_path)
-    missing = [row["id"] for row in preds if row["id"] not in gold]
-    if missing:
-        return [f"{pred_path.name}: {len(missing)} id không có trong {saved['gold_file']}"]
-    terms = metrics.load_terms(ROOT / saved["terms_file"]) if saved.get("terms_file") else None
-    fresh = metrics_v2.compute_v2(
-        [row["prediction"] for row in preds],
-        [gold[row["id"]]["source"] for row in preds],
-        [gold[row["id"]]["target"] for row in preds],
-        saved["lang"],
-        terms,
-    )
-    return [
-        f"{pred_path.name}: {key} đã lưu {value!r}, tính lại {fresh.get(key)!r}"
-        for key, value in saved["metrics"].items()
-        if key not in fresh or not same_value(value, fresh[key])
-    ]
+
+def rewrite(command: list[str], out: Path) -> list[str]:
+    args, skip = [], False
+    for index, arg in enumerate(command):
+        if skip:
+            skip = False
+            continue
+        if arg in OUTPUT_FLAGS:
+            name = {"--metrics_dir": "metrics", "--summary": "summary.csv", "--access_log": "access.log"}[arg]
+            args += [arg, str(out / name)]
+            skip = index + 1 < len(command)
+            continue
+        args.append(portable(arg))
+    if "--access_log" not in command:
+        args += ["--access_log", str(out / "access.log")]
+    return args
+
+
+def compare(saved: dict, fresh: dict, name: str) -> list[str]:
+    errors = []
+    pairs = [("metrics", saved.get("metrics", {}), fresh.get("metrics", {}))]
+    for variant, block in saved.get("variants", {}).items():
+        pairs.append((variant, block.get("metrics", {}), fresh.get("variants", {}).get(variant, {}).get("metrics", {})))
+    for label, old, new in pairs:
+        for key, value in old.items():
+            if key not in new or not same_value(value, new[key]):
+                errors.append(f"{name} [{label}] {key}: đã lưu {value!r}, tính lại {new.get(key)!r}")
+    return errors
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--pred_dir", type=Path, default=RESULTS_V2 / "predictions")
-    parser.add_argument("--metrics_dir", type=Path, default=RESULTS_V2 / "metrics")
+    parser.add_argument("--selections", type=Path, default=RESULTS_V2 / "selections_v2.json")
+    parser.add_argument("--metrics_dir", type=Path, default=RESULTS_V2 / "metrics/selected")
+    parser.add_argument("--match", nargs="*", default=[], help="chỉ chạy lệnh có dự đoán chứa một trong các chuỗi này")
     args = parser.parse_args(argv)
 
-    pred_files = sorted(args.pred_dir.glob("*.jsonl")) if args.pred_dir.is_dir() else []
-    if not pred_files:
-        print(f"Chưa có dự đoán v2 trong {args.pred_dir}; không có gì để tính lại.")
-        return 0
+    commands = json.loads(args.selections.read_text(encoding="utf-8"))["official_test_commands"]
+    if args.match:
+        commands = [c for c in commands if any(m in arg for arg in c for m in args.match)]
+    if not commands:
+        print("Không có lệnh nào khớp.", file=sys.stderr)
+        return 1
     errors: list[str] = []
-    for path in pred_files:
-        errors += recompute_run(path, args.metrics_dir / f"{path.stem}.json")
+    checked = 0
+    with tempfile.TemporaryDirectory() as directory:
+        for index, command in enumerate(commands):
+            out = Path(directory) / str(index)
+            run = rewrite(command, out)
+            missing = [arg for arg in run if arg.endswith(".jsonl") and "evaluation" in arg and not Path(arg).is_file()]
+            if missing:
+                print(f"Thiếu {len(missing)} file dự đoán; chạy python tools/download_data.py --predictions",
+                      file=sys.stderr)
+                return 1
+            result = subprocess.run([sys.executable, *run], cwd=ROOT, capture_output=True, text=True,
+                                    encoding="utf-8")
+            if result.returncode:
+                errors.append(f"lệnh {index} lỗi: {result.stderr.strip()[-400:]}")
+                continue
+            for fresh_path in sorted((out / "metrics").glob("*.json")):
+                saved_path = args.metrics_dir / fresh_path.name
+                if not saved_path.is_file():
+                    errors.append(f"{fresh_path.name}: không có trong {args.metrics_dir}")
+                    continue
+                saved = json.loads(saved_path.read_text(encoding="utf-8"))
+                fresh = json.loads(fresh_path.read_text(encoding="utf-8"))
+                errors += compare(saved, fresh, fresh_path.name)
+                checked += 1
     for line in errors:
         print(line, file=sys.stderr)
     if errors:
         return 1
-    print(f"Verified {len(pred_files)} v2 runs")
+    print(f"Khớp {checked} file chỉ số từ {len(commands)} lệnh")
     return 0
 
 

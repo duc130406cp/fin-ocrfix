@@ -14,13 +14,13 @@ FinOCRFix là dự án hậu xử lý lỗi OCR cho báo cáo tài chính tiến
 
 **Nhóm 09**
 
-| MSSV | Họ và tên | Nhiệm vụ |
-|---|---|---|
-| 24022295 | Nguyễn Việt Đức | |
-| 24022289 | Đồng Minh Đức | |
-| 24022259 | Trần Quốc Anh | |
-| 24022373 | Nguyễn Công Kiên | |
-| 24022493 | Nguyễn Văn Vũ | |
+| MSSV | Họ và tên |
+|---|---|
+| 24022295 | Nguyễn Việt Đức |
+| 24022289 | Đồng Minh Đức |
+| 24022259 | Trần Quốc Anh |
+| 24022373 | Nguyễn Công Kiên |
+| 24022493 | Nguyễn Văn Vũ |
 
 ## Tính năng chính
 
@@ -32,40 +32,42 @@ FinOCRFix là dự án hậu xử lý lỗi OCR cho báo cáo tài chính tiến
 
 ## Kết quả chính
 
-Số liệu dưới đây là lượt chấm test **một lần** theo [giao thức đăng ký trước](docs/eval_protocol_v2.md), sau khi mọi cấu hình đã khóa trên val. ByT5-base và Qwen3.5-0.8B huấn luyện 3 seed với cùng ngân sách 240 nghìn ví dụ; các nhánh ByT5-small dùng 120 nghìn ví dụ, A0 3 seed, A1 và A2 6 seed; khoảng tin cậy và kiểm định theo cụm tài liệu nằm trong [results/v2/analysis/](results/v2/analysis/).
+Thước đo là **CER**: tỷ lệ ký tự sai so với văn bản đúng (%), càng thấp càng tốt. Tập kiểm tra gồm báo cáo tài chính của các công ty không có trong dữ liệu huấn luyện; "nặng" và "nhẹ" là mức nhiễu của ảnh trước khi OCR, "scan" là trang scan thật. Lỗi OCR gốc do Tesseract 5.3.4 sinh ra. Mọi cấu hình được chọn trên tập validation, rồi tập kiểm tra chỉ được chấm đúng một lần theo [giao thức đánh giá](docs/eval_protocol_v2.md). Khoảng tin cậy và kiểm định thống kê nằm trong [results/v2/analysis/](results/v2/analysis/).
 
-**CER (%) trên test, càng thấp càng tốt.** Mọi mô hình trong bảng đều đã fine-tune trên cùng dữ liệu train của dự án; đầu ra có lớp bảo vệ số liệu; "nặng" và "nhẹ" là mức nhiễu OCR, "scan" là ảnh chụp thật:
+**Mô hình do nhóm fine-tune.** Đầu ra đi qua lớp bảo vệ số liệu: nếu mô hình định đổi một con số, hệ thống giữ lại bản OCR của dòng đó.
 
 | Hệ thống | VI nặng | VI nhẹ | EN nặng | EN nhẹ | Scan VI | Scan EN |
 |---|---|---|---|---|---|---|
-| OCR gốc (Tesseract 5.3.4) | 11,92 | 1,71 | 8,97 | 0,22 | 2,59 | 2,12 |
-| **ByT5-base fine-tune (seq2seq)** | **5,88** | **0,32** | **4,53** | **0,15** | **1,39** | 1,70 |
-| Qwen3.5-0.8B fine-tune (LLM nhỏ) | 10,94 | 1,31 | 8,44 | 0,21 | 1,67 | 1,93 |
-| ByT5-small fine-tune, không tích chập (A0) | 6,84 | 0,45 | 5,55 | 0,15 | 1,62 | 1,75 |
-| ByT5-small fine-tune, tích chập tĩnh (A1) | 6,93 | 0,47 | 5,61 | 0,16 | 1,59 | **1,64** |
-| ByT5-small fine-tune + DSC (A2) | 6,84 | 0,46 | 5,55 | 0,16 | 1,56 | 1,74 |
+| OCR gốc | 11,92 | 1,71 | 8,97 | 0,22 | 2,59 | 2,12 |
+| **ByT5-base** | **5,88** | **0,32** | **4,53** | **0,15** | **1,39** | 1,70 |
+| Qwen3.5-0.8B | 10,94 | 1,31 | 8,44 | 0,21 | 1,67 | 1,93 |
+| ByT5-small | 6,84 | 0,45 | 5,55 | 0,15 | 1,62 | 1,75 |
+| ByT5-small + tích chập tĩnh | 6,93 | 0,47 | 5,61 | 0,16 | 1,59 | **1,64** |
+| ByT5-small + DSC | 6,84 | 0,46 | 5,55 | 0,16 | 1,56 | 1,74 |
 
-**Mô hình chưa fine-tune** (zero-shot, test v1, không có lớp bảo vệ; CER %):
+ByT5-base và Qwen3.5-0.8B huấn luyện 3 seed với cùng 240 nghìn ví dụ. Ba biến thể ByT5-small dùng 120 nghìn ví dụ để so riêng tác dụng của DSC: bản gốc 3 seed, hai bản có tích chập 6 seed.
+
+**Mô hình có sẵn, dùng nguyên không fine-tune**, để so sánh. Nhóm này chỉ được chấm trên một phần của tập kiểm tra, nên dòng OCR gốc hơi khác bảng trên:
 
 | Mô hình | VI nặng | VI nhẹ | EN nặng | EN nhẹ |
 |---|---|---|---|---|
-| OCR gốc (test v1) | 11,51 | 1,31 | 9,19 | 0,26 |
-| Qwen3.5-2B, prompt sửa lỗi OCR (strict) | 14,97 | 3,01 | 8,59 | 2,48 |
-| BARTpho sửa chính tả (bmd1905/vietnamese-correction-v2) | 11,57 | 2,54 | – | – |
+| OCR gốc | 11,51 | 1,31 | 9,19 | 0,26 |
+| Qwen3.5-2B | 14,97 | 3,01 | 8,59 | 2,48 |
+| BARTpho sửa chính tả | 11,57 | 2,54 | – | – |
 | CoEdIT-large | – | – | 10,71 | 3,84 |
 
-Các mô hình công khai chưa fine-tune gần như không sửa được lỗi OCR, nhiều trường hợp còn làm văn bản tệ hơn. ByT5 gốc chỉ được tiền huấn luyện để điền đoạn bị che, không biết sửa lỗi nếu chưa fine-tune, nên không đưa vào bảng.
+Các mô hình này gần như không sửa được lỗi OCR, nhiều chỗ còn làm văn bản tệ hơn, nên cần fine-tune. ByT5 gốc chỉ được tiền huấn luyện để điền đoạn bị che, chưa fine-tune thì không biết sửa lỗi, nên không có trong bảng.
 
 **Kết luận chính:**
 
-- **Seq2seq tốt hơn LLM cỡ nhỏ.** ByT5-base giảm CER tiếng Việt nhiễu nặng từ 11,92% xuống 5,88% (giảm 6,0 điểm) và tiếng Anh từ 8,97% xuống 4,53%. Qwen3.5-0.8B chỉ giảm 1,0 điểm (tiếng Việt) và 0,5 điểm (tiếng Anh). Hiệu số giữa hai mô hình có ý nghĩa thống kê ở cả hai ngôn ngữ (H5, H6, p < 0,001 sau hiệu chỉnh Holm).
-- **Lỗi dấu:** ByT5-base giảm tỷ lệ lỗi dấu tiếng Việt 9,2 điểm (H7). Mô hình phục hồi dấu ByT5-small cải thiện đều theo lượng dữ liệu: CER 1,16% → 0,77% → 0,59% với 0,25, 0,5 và 1 triệu âm tiết ([đường học](results/v2/analysis/rq3b_learning_curve.png)).
-- **Bảo toàn số liệu và thuật ngữ:** lớp bảo vệ không đổi bất kỳ giá trị số nào (0 lần), không làm hỏng thuật ngữ; độ phủ thuật ngữ tài chính tăng 31 điểm, độ chính xác số tăng 0,8 điểm (H8, H9).
-- **DSC:** trên test, ByT5-small có DSC (A2) cho CER ngang bản không tích chập (A0) và bản tích chập tĩnh (A1); kiểm định đăng ký trước A2 so với A1 không có ý nghĩa thống kê (D1, p = 0,35). Kết luận: với ByT5-small và ngân sách này, DSC không cải thiện rõ rệt.
-- **Ngữ pháp và cấu trúc câu (FinGram):** mô hình ByT5-base huấn luyện cho ngữ pháp đạt ERRANT F0.5 0,59 trên tiếng Anh, cao hơn CoEdIT-large (0,42) và Qwen3.5-2B zero-shot (0,46). Với tiếng Việt, Qwen3.5-2B zero-shot tốt hơn (M2 F0.5 0,50 so với 0,23), BARTpho sửa chính tả chỉ đạt 0,04.
-- **Giới hạn:** trên bộ L1 (câu có lỗi ngữ pháp nhưng không có nhiễu OCR), mô hình sửa OCR ByT5-base vẫn đổi 15,4% dòng, vượt ngưỡng 5% của tiêu chí C6: mô hình sửa OCR đôi khi sửa cả ngữ pháp dù không được yêu cầu. Mô hình ngữ pháp riêng báo nhầm 3,3% câu đúng tiếng Anh và 0% câu đúng tiếng Việt. Vì vậy trong ứng dụng, chỉnh sửa ngữ pháp luôn cần người duyệt.
+- **Seq2seq tốt hơn LLM cỡ nhỏ.** ByT5-base giảm CER tiếng Việt nhiễu nặng từ 11,92% xuống 5,88% và tiếng Anh từ 8,97% xuống 4,53%; Qwen3.5-0.8B chỉ giảm 1,0 và 0,5 điểm. Chênh lệch giữa hai mô hình có ý nghĩa thống kê ở cả hai ngôn ngữ (p < 0,001 sau hiệu chỉnh Holm).
+- **Lỗi dấu:** ByT5-base giảm tỷ lệ lỗi dấu tiếng Việt 9,2 điểm. Mô hình phục hồi dấu ByT5-small tốt dần theo lượng dữ liệu: CER 1,16% → 0,77% → 0,59% với 0,25, 0,5 và 1 triệu âm tiết.
+- **Bảo toàn số liệu và thuật ngữ:** với ByT5-base, lớp bảo vệ không làm đổi giá trị số nào và không làm hỏng thuật ngữ; độ phủ thuật ngữ tài chính tăng 31 điểm, độ chính xác số tăng 0,8 điểm.
+- **DSC:** ByT5-small + DSC cho CER ngang bản gốc và bản tích chập tĩnh; khác biệt giữa DSC và tích chập tĩnh không có ý nghĩa thống kê (p = 0,35). Với ByT5-small và ngân sách này, DSC không cải thiện rõ rệt.
+- **Ngữ pháp và cấu trúc câu (FinGram):** ByT5-base huấn luyện cho ngữ pháp đạt ERRANT F0.5 0,59 trên tiếng Anh, cao hơn CoEdIT-large (0,42) và Qwen3.5-2B chưa fine-tune (0,46). Với tiếng Việt, Qwen3.5-2B chưa fine-tune tốt hơn (M2 F0.5 0,50 so với 0,23), BARTpho sửa chính tả chỉ đạt 0,04.
+- **Giới hạn:** với câu có lỗi ngữ pháp nhưng không có nhiễu OCR, mô hình sửa OCR ByT5-base vẫn đổi 15,4% số dòng, vượt ngưỡng 5% đặt trước: mô hình sửa OCR đôi khi sửa cả ngữ pháp dù không được yêu cầu. Mô hình ngữ pháp riêng báo nhầm 3,3% câu đúng tiếng Anh và 0% câu đúng tiếng Việt. Vì vậy trong ứng dụng, chỉnh sửa ngữ pháp luôn cần người duyệt.
 
-**Chọn engine OCR cho ứng dụng.** Thí nghiệm dùng Tesseract 5.3.4 làm nguồn lỗi cố định, để mọi hệ thống được so trên cùng một kiểu lỗi. Ứng dụng thực tế chọn engine theo số đo trên trang scan thật: tiếng Việt dùng RapidOCR tách dòng kết hợp VietOCR, tiếng Anh dùng RapidOCR (CER 0,44% so với 10,37% của Tesseract khi đọc cả trang). Tesseract chỉ còn là phương án dự phòng. Số đo ở [results/v2/ocr_engines/](results/v2/ocr_engines/).
+**Chọn engine OCR cho ứng dụng.** Thí nghiệm dùng Tesseract 5.3.4 làm nguồn lỗi cố định, để mọi hệ thống được so trên cùng một kiểu lỗi. Ứng dụng thực tế chọn engine theo số đo trên trang scan thật: tiếng Việt dùng RapidOCR tách dòng kết hợp VietOCR, tiếng Anh dùng RapidOCR (CER 0,44% so với 10,37% của Tesseract khi đọc cả trang). Tesseract là phương án dự phòng; người dùng đổi được bộ OCR ngay trên giao diện. Số đo ở [results/v2/ocr_engines/](results/v2/ocr_engines/).
 
 ## Cấu trúc dự án
 
@@ -85,7 +87,7 @@ fin-ocrfix/
 │   └── start.sh              # Chạy backend và frontend trên Linux
 ├── data/                     # Khóa dữ liệu, thuật ngữ, nguồn báo cáo (dữ liệu tải từ Hugging Face)
 ├── results/v2/               # Chỉ số, phân tích, cấu hình đã chọn; biểu đồ báo cáo ở figures/
-├── docs/                     # Giao thức đánh giá đăng ký trước và nhật ký sửa đổi
+├── docs/                     # Giao thức đánh giá và nhật ký sửa đổi
 ├── notebooks/demo.ipynb      # Notebook trình diễn
 ├── tests/                    # Kiểm thử
 ├── tools/download_data.py    # Tải dữ liệu từ Hugging Face
@@ -94,8 +96,11 @@ fin-ocrfix/
 ```
 
 Mô hình và dữ liệu lưu trên Hugging Face:
-- Mô hình: [duc130406cp/fin-ocrfix-byt5-base](https://huggingface.co/duc130406cp/fin-ocrfix-byt5-base)
-- Dữ liệu: [duc130406cp/fin-ocrfix-data](https://huggingface.co/datasets/duc130406cp/fin-ocrfix-data)
+- ByT5-base fine-tune (mô hình mặc định của ứng dụng): [duc130406cp/fin-ocrfix-byt5-base](https://huggingface.co/duc130406cp/fin-ocrfix-byt5-base)
+- Qwen3.5-0.8B fine-tune: [duc130406cp/fin-ocrfix-qwen3.5-0.8b](https://huggingface.co/duc130406cp/fin-ocrfix-qwen3.5-0.8b)
+- Dữ liệu và dự đoán: [duc130406cp/fin-ocrfix-data](https://huggingface.co/datasets/duc130406cp/fin-ocrfix-data)
+
+Ba biến thể ByT5-small và mô hình ByT5-base sửa ngữ pháp chỉ lưu dự đoán và hash trọng số: mỗi lần huấn luyện sinh dự đoán trên tập validation và tập kiểm tra ngay rồi xóa trọng số vì giới hạn dung lượng, nên kết quả của chúng chấm lại được nhưng không có trong ứng dụng.
 
 ## Hướng dẫn cài đặt
 
@@ -122,7 +127,9 @@ Trên Linux, kích hoạt môi trường bằng `source .venv/bin/activate`. N�
 python tools/download_data.py
 python -X utf8 src/ocr_engines.py --download
 ```
-*Lệnh đầu tải tập đánh giá về `data/` và kiểm tra SHA-256; thêm `--train` để tải dữ liệu huấn luyện, `--predictions` để tải dự đoán đã lưu. Lệnh sau tải trọng số VietOCR. Mô hình sửa lỗi ByT5-base tự tải từ Hugging Face ở lần chạy đầu.*
+*Lệnh đầu tải tập đánh giá về `data/` và kiểm tra SHA-256; thêm `--train` để tải dữ liệu huấn luyện, `--predictions` để tải dự đoán đã lưu, `--scan` để tải ảnh dòng của tập scan thật. Lệnh sau tải trọng số VietOCR. Mô hình sửa lỗi tự tải từ Hugging Face ở lần chạy đầu.*
+
+Dữ liệu trung gian (PDF nguồn, ảnh render, cặp OCR trước khi trộn) không phát hành; các script trong `src/` dựng lại từ danh sách nguồn trong `data/v2/sources_*.csv`. Dữ liệu huấn luyện ngữ pháp lấy từ W&I+LOCNESS và FCE, cần xin từ nhóm phát hành gốc vì giấy phép không cho phân phối lại. Các tập đánh giá trong `data/` là bản chuẩn; bản trên Hugging Face chỉ để xem.
 
 ## Chạy ứng dụng
 
@@ -152,8 +159,8 @@ Truy cập ứng dụng tại: **[http://localhost:3000](http://localhost:3000)*
 
 ## Sử dụng
 
-1. **Tài liệu gốc**: tải ảnh hoặc PDF, chọn ngôn ngữ, bấm **Khoanh vùng** nếu chỉ cần đọc một phần, rồi bấm **Chạy OCR**.
-2. **Sửa lỗi**: chọn các dòng OCR cần xử lý, chọn mô hình (mặc định **ByT5-base**) và chạy.
+1. **Tài liệu gốc**: tải ảnh hoặc PDF, chọn ngôn ngữ và **Bộ OCR** (mặc định RapidOCR + VietOCR cho tiếng Việt, RapidOCR cho tiếng Anh; có thể chọn Tesseract), bấm **Khoanh vùng** nếu chỉ cần đọc một phần, rồi bấm **Chạy OCR**. Ảnh mờ hoặc chữ nhỏ dễ bị đọc sai dấu; nên dùng ảnh nét, độ phân giải cao.
+2. **Sửa lỗi**: chọn các dòng OCR cần xử lý, chọn mô hình (mặc định **ByT5-base**; có thể chọn **Qwen3.5-0.8B** fine-tune hoặc các mô hình công khai để so sánh) và chạy.
 3. **Duyệt chỉnh sửa**: xem nội dung trước và sau, lọc theo loại, rồi **Chấp nhận** hoặc **Từ chối** từng chỉnh sửa. Chỉnh sửa số, đơn vị, viết tắt và ngữ pháp luôn cần duyệt tay.
 4. **Xuất văn bản**: xem trước rồi bấm **Xuất văn bản cuối** để tải tệp `.txt`.
 
@@ -164,17 +171,19 @@ Có thể dùng thử nhanh bằng [notebooks/demo.ipynb](notebooks/demo.ipynb) 
 ```powershell
 python -X utf8 -m pytest -q
 python tools/download_data.py --predictions
+python -X utf8 src/recompute_v2.py --match s2s-b- llm-0.8-
 python -X utf8 src/evaluate_v2.py --split test_v1 --official_test --pred_dir results/v2/evaluation/test/test_v1 --glob "s2s-b-*-test_*.jsonl" --variants raw guard --guard_config results/v2/guards/s2s-b.json --postprocess_config results/v2/postprocess/s2s-b.json --metrics_dir results/v2/recheck/metrics --summary results/v2/recheck/summary.csv --access_log results/v2/recheck/test_access.log
 python -X utf8 src/analyze_v2.py --metrics_dir results/v2/metrics/selected --out results/v2/recheck/analysis
-python -X utf8 src/report_figures.py --out results/v2/recheck/figures
+python -X utf8 src/report_figures.py --analysis results/v2/recheck/analysis --out results/v2/recheck/figures
 ```
-*Các lệnh lần lượt: chạy kiểm thử, tải dự đoán đã lưu, chấm lại ByT5-base trên test v1 với cấu hình đã khóa, dựng lại bảng và kiểm định, rồi vẽ các biểu đồ dùng trong báo cáo. Quy trình đánh giá đầy đủ nằm trong [giao thức](docs/eval_protocol_v2.md) và [nhật ký sửa đổi](docs/eval_protocol_v2_changes.md).*
+*Các lệnh lần lượt: chạy kiểm thử, tải dự đoán đã lưu, chạy lại các lệnh chấm test chính thức của ByT5-base và Qwen3.5-0.8B rồi so với chỉ số đã lưu, chấm riêng ByT5-base trên một phần tập kiểm tra, dựng lại bảng và kiểm định, rồi vẽ các biểu đồ dùng trong báo cáo. Quy trình đánh giá đầy đủ nằm trong [giao thức](docs/eval_protocol_v2.md) và [nhật ký sửa đổi](docs/eval_protocol_v2_changes.md).*
 
-Huấn luyện lại ByT5-base (cần `python tools/download_data.py --train`):
+Huấn luyện lại ByT5-base đúng cấu hình đã công bố (cần `python tools/download_data.py --train`; bản công bố chạy trên một GPU 96 GB hỗ trợ bf16):
 
 ```powershell
-python -X utf8 src/train_seq2seq.py --model google/byt5-base --train data/v2/train_ocr_mix_vi.jsonl data/v2/train_ocr_mix_en.jsonl --val data/v2/val_vi.jsonl data/v2/val_en.jsonl --output_dir results/v2/local/byt5-base --seed 42 --lr 4e-4 --batch_size 1 --grad_accum 16 --gradient_checkpointing --device cuda
+python -X utf8 src/train_seq2seq.py --model google/byt5-base --revision 92d8c008d55cf7c254915bac165171dfe6c20c44 --train data/v2/train_ocr_mix_vi.jsonl data/v2/train_ocr_mix_en.jsonl --val data/v2/val_vi.jsonl data/v2/val_en.jsonl --output_dir results/v2/local/s2s-b-s3 --system S2S-B --seed 3 --lr 4e-4 --budget_examples 240000 --batch_size 32 --grad_accum 2 --precision bf16
 ```
+*Cấu hình này khớp `training_manifest.json` của mô hình trên Hugging Face (lô hiệu dụng 64, 240 nghìn ví dụ). Với GPU nhỏ, giữ lô hiệu dụng 64 bằng `--batch_size 4 --grad_accum 16 --gradient_checkpointing`; GPU không hỗ trợ bf16 thì dùng `--precision fp32`, khi đó kết quả có thể lệch nhẹ so với bản công bố.*
 
 ## Khắc phục lỗi
 

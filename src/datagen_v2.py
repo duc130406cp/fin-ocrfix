@@ -55,7 +55,7 @@ import build_dataset as bd
 from v2paths import DATA_V2, assert_v2_path
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_ROOT = Path(os.environ.get("FIN_OCRFIX_DATA", "F:/fin-ocrfix-data"))
+DATA_ROOT = Path(os.environ.get("FIN_OCRFIX_DATA", Path(__file__).resolve().parents[1] / "data/external"))
 PDF_V1 = DATA_ROOT / "pdf_v1"
 SEED = 42
 SPLITS = ("test", "dev")

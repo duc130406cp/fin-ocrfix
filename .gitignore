@@ -49,3 +49,6 @@ results/v2/l4/
 results/v2/local/
 results/v2/grammar_baselines/opened/
 results/v2/grammar_baselines/sealed_work/
+
+# Dữ liệu ngoài repo (mặc định của FIN_OCRFIX_DATA)
+data/external/

@@ -49,6 +49,7 @@ class Settings:
 
 
 settings = Settings()
+OCR_ENGINE_OPTIONS = {"vi": ["rapidocr+vietocr", "rapidocr", "tesseract"], "en": ["rapidocr", "tesseract"]}
 
 # Chỉ một yêu cầu được dùng GPU tại một thời điểm; yêu cầu khác xếp hàng.
 _inference_lock = threading.Lock()
@@ -195,6 +196,7 @@ def health() -> dict[str, Any]:
         "dtype": settings.dtype,
         "tesseract": _tesseract_version(),
         "tesseract_languages": [lang for lang in _tesseract_languages() if lang in ("vie", "eng")],
+        "ocr_engines": {"default": settings.ocr_engine, "options": OCR_ENGINE_OPTIONS},
         "loaded": core.loaded_model_keys(),
         "max_loaded_models": core.MAX_LOADED_MODELS,
         "busy": _inference_lock.locked(),

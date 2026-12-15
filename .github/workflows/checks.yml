@@ -38,7 +38,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      # Chỉ dùng thư viện chuẩn nên không thể bị bỏ qua vì thiếu gói.
       - run: python -X utf8 -m unittest -v tests/test_frozen_inputs.py
 
   v2-metrics:
@@ -48,8 +47,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: python -m pip install rapidfuzz==3.14.3
-      - run: python -X utf8 src/recompute_v2.py
+      - run: python -m pip install numpy==2.3.5 rapidfuzz==3.14.3 jiwer==4.0.0 huggingface-hub==2.6.0
+      - run: python tools/download_data.py --predictions
+      - run: python -X utf8 src/recompute_v2.py --match s2s-b- llm-0.8-
 
   web:
     runs-on: ubuntu-latest

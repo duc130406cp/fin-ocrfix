@@ -13,6 +13,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.ticker import FuncFormatter  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 ANALYSIS = ROOT / "results/v2/analysis"
@@ -44,6 +45,7 @@ def style(ax, ylabel: str) -> None:
     ax.yaxis.grid(True, color="#e5e5e5", linewidth=0.8)
     ax.set_axisbelow(True)
     ax.set_ylabel(ylabel, color=MUTED, fontsize=9)
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}".replace(".", ",")))
 
 
 def grouped(ax, groups: list[str], series: list[tuple[str, str, list[float]]], fmt: str) -> None:
@@ -100,7 +102,7 @@ def diacritics(out: Path) -> None:
 
 def dsc(out: Path) -> None:
     rows = load("dsc_arms")
-    arms = [("A0: không tích chập", GRAY, "A0"), ("A1: tích chập tĩnh", AQUA, "A1"), ("A2: DSC", BLUE, "A2")]
+    arms = [("ByT5-small", GRAY, "A0"), ("+ tích chập tĩnh", AQUA, "A1"), ("+ DSC", BLUE, "A2")]
     cells = [("VI nặng", "vi", "heavy"), ("EN nặng", "en", "heavy")]
     fig, ax = plt.subplots(figsize=(6, 3.6))
     series = [(label, color, [100 * pick(rows, system=s, variant="guard", split="pooled", lang=lang, noise=noise,
@@ -116,16 +118,16 @@ def dsc(out: Path) -> None:
 def grammar(out: Path) -> None:
     rows = load("grammar_fingram")
     fig, axes = plt.subplots(1, 2, figsize=(9, 3.6))
-    panels = [("Tiếng Anh (ERRANT F0.5)", "en", "errant:f0.5", "ZS-COEDIT-LARGE", "CoEdIT-large zero-shot"),
-              ("Tiếng Việt (M2 F0.5)", "vi", "m2:f0.5", "ZS-BMD1905", "BARTpho bmd1905 zero-shot")]
+    panels = [("Tiếng Anh (ERRANT F0.5)", "en", "errant:f0.5", "ZS-COEDIT-LARGE", "CoEdIT-large chưa fine-tune"),
+              ("Tiếng Việt (M2 F0.5)", "vi", "m2:f0.5", "ZS-BMD1905", "BARTpho chưa fine-tune")]
     for ax, (title, lang, metric, other, other_label) in zip(axes, panels):
         systems = [("ByT5-base fine-tune", BLUE, "GR-S2S"), (other_label, AQUA, other),
-                   ("Qwen3.5-2B zero-shot", ORANGE, "ZS-QWEN3.5-2B-GRAMMAR")]
+                   ("Qwen3.5-2B chưa fine-tune", ORANGE, "ZS-QWEN3.5-2B-GRAMMAR")]
         values = [pick(rows, system=s, split="fingram_test", lang=lang, noise="overall", metric=metric)
                   for _, _, s in systems]
         bars = ax.bar(range(3), values, 0.6, color=[c for _, c, _ in systems], edgecolor="white", linewidth=1)
         ax.bar_label(bars, labels=[f"{v:.2f}".replace(".", ",") for v in values], padding=2, fontsize=8, color=TEXT)
-        ax.set_xticks(range(3), [label.replace(" zero-shot", "\nzero-shot").replace(" fine-tune", "\nfine-tune")
+        ax.set_xticks(range(3), [label.replace(" chưa fine-tune", "\nchưa\u00a0fine-tune").replace(" fine-tune", "\nfine-tune")
                                  for label, _, _ in systems])
         ax.set_ylim(0, 0.75)
         style(ax, "F0.5")
@@ -156,8 +158,11 @@ def learning_curve(out: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--analysis", type=Path, default=ROOT / "results/v2/analysis")
     parser.add_argument("--out", type=Path, default=ROOT / "results/v2/figures")
     args = parser.parse_args()
+    global ANALYSIS
+    ANALYSIS = args.analysis
     args.out.mkdir(parents=True, exist_ok=True)
     main_cer(args.out)
     diacritics(args.out)

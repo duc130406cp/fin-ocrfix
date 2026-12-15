@@ -37,6 +37,10 @@ class TestDemoApi(unittest.TestCase):
         body = r.json()
         self.assertEqual(body["status"], "ok")
         self.assertIn("limits", body)
+        engines = body["ocr_engines"]
+        self.assertIn(engines["default"]["vi"], engines["options"]["vi"])
+        self.assertIn(engines["default"]["en"], engines["options"]["en"])
+        self.assertNotIn("rapidocr+vietocr", engines["options"]["en"])
 
     def test_models_and_examples(self) -> None:
         models = self.client.get("/api/models").json()
