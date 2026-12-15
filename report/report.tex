@@ -1,0 +1,286 @@
+% Báo cáo bài tập lớn môn Xử lý ngôn ngữ tự nhiên, Nhóm 09
+% Đề tài: Hậu xử lý lỗi OCR cho báo cáo tài chính tiếng Việt và tiếng Anh bằng Transformer
+% Biên dịch: xelatex report && bibtex report && xelatex report && xelatex report
+% (hoặc: latexmk -xelatex report.tex)
+% Mọi số liệu lấy từ repo https://github.com/duc130406cp/fin-ocrfix; tệp nguồn ghi trong chú thích cạnh từng bảng.
+\documentclass[a4paper,12pt]{extarticle}
+
+% ---------- Thông tin chung ----------
+\newcommand{\MonHoc}{Xử lý ngôn ngữ tự nhiên}
+\newcommand{\GVHD}{TS. Trần Hồng Việt}
+\newcommand{\TroGiang}{HVCH. Nguyễn Tiến Khôi}
+\newcommand{\Nhom}{Nhóm 09}
+\newcommand{\NgayNop}{tháng 12 năm 2026}
+
+\usepackage[top=2.5cm,bottom=2.5cm,left=3cm,right=2cm]{geometry}
+
+% Cỡ chữ thân bài 13pt (extarticle không có tùy chọn 13pt nên đặt lại \normalsize)
+\makeatletter
+\renewcommand\normalsize{%
+  \@setfontsize\normalsize{13}{16}%
+  \abovedisplayskip 10\p@ \@plus3\p@ \@minus5\p@
+  \abovedisplayshortskip \z@ \@plus3\p@
+  \belowdisplayshortskip 6\p@ \@plus3\p@ \@minus3\p@
+  \belowdisplayskip \abovedisplayskip
+  \let\@listi\@listI}
+\makeatother
+\normalsize
+
+\usepackage{amsmath}
+\usepackage{mathptmx}
+\usepackage[no-math]{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{vietnamese}
+\setotherlanguage{english}
+\setmainfont{texgyretermes}[
+  Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[
+  Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setmonofont{lmmono10}[Extension=.otf, UprightFont=*-regular, Scale=0.95]
+
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc,shapes.geometric,backgrounds}
+\usepackage{booktabs,tabularx,multirow,makecell,array}
+\usepackage{float}
+\usepackage{indentfirst}
+\usepackage{needspace}
+\usepackage{setspace}
+\usepackage[section]{placeins}
+\usepackage{chngcntr}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{14pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\renewcommand{\topfraction}{0.85}\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.12}\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\tabularxcolumn}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+\usepackage[labelsep=colon,font=normalsize,skip=6pt]{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{fancyhdr}
+\usepackage{xurl}
+\usepackage[hidelinks,unicode]{hyperref}
+
+\setstretch{1.25}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\emergencystretch=3em
+\setlist{nosep,leftmargin=1.6em,itemsep=2pt}
+
+% Đánh số hình, bảng theo chương: "Hình 3.1", "Bảng 5.2"
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
+\captionsetup[figure]{name=Hình}
+\captionsetup[table]{name=Bảng,position=top}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+
+% Tiêu đề chương, mục: "1. GIỚI THIỆU", "1.1. Đặt vấn đề"
+\titleformat{\section}{\fontsize{18}{22}\selectfont\bfseries}{\thesection.}{0.4em}{}
+\titleformat{\subsection}{\fontsize{15}{18}\selectfont\bfseries}{\thesubsection.}{0.4em}{}
+\titleformat{\subsubsection}{\fontsize{13.5}{16}\selectfont\bfseries}{\thesubsubsection.}{0.4em}{}
+\titlespacing*{\section}{0pt}{6pt}{12pt}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{2pt}
+\newcommand{\unsection}[1]{\section*{#1}\addcontentsline{toc}{section}{#1}}
+\newcommand{\chuong}[1]{\clearpage\section{#1}}
+
+% Mục lục
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsecaftersnum}{.}
+\renewcommand{\cftsubsecaftersnum}{.}
+\renewcommand{\cftfigpresnum}{Hình }
+\renewcommand{\cftfigaftersnum}{:}
+\setlength{\cftfignumwidth}{5em}
+\renewcommand{\cfttabpresnum}{Bảng }
+\renewcommand{\cfttabaftersnum}{:}
+\setlength{\cfttabnumwidth}{5em}
+\renewcommand{\cfttoctitlefont}{\hfill\fontsize{18}{22}\selectfont\bfseries}
+\renewcommand{\cftaftertoctitle}{\hfill}
+\renewcommand{\cftloftitlefont}{\hfill\fontsize{18}{22}\selectfont\bfseries}
+\renewcommand{\cftafterloftitle}{\hfill}
+\renewcommand{\cftlottitlefont}{\hfill\fontsize{18}{22}\selectfont\bfseries}
+\renewcommand{\cftafterlottitle}{\hfill}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% Tiện ích
+\DeclareRobustCommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\eng}[1]{\textit{#1}}             % thuật ngữ tiếng Anh
+\newcommand{\ok}{đạt}
+\newcommand{\ko}{\textbf{không đạt}}
+\definecolor{seriesA}{HTML}{257DE0}
+\definecolor{seriesB}{HTML}{F47230}
+\definecolor{khung}{HTML}{1F4E8C}
+\definecolor{nenxam}{HTML}{F2F4F7}
+
+% Ảnh chụp màn hình ứng dụng: nếu chưa có tệp thì hiện khung giữ chỗ
+\newcommand{\anhungdung}[2]{%
+  \IfFileExists{figures/#1}{\includegraphics[width=\linewidth]{figures/#1}}{%
+    \fbox{\parbox[c][5.5cm][c]{0.94\linewidth}{\centering\small
+      Chèn ảnh chụp màn hình vào \code{figures/#1}\\[4pt]#2}}}}
+
+\begin{document}
+\renewcommand{\contentsname}{MỤC LỤC}
+\renewcommand{\listfigurename}{DANH SÁCH HÌNH ẢNH}
+\renewcommand{\listtablename}{DANH SÁCH BẢNG}
+\renewcommand{\refname}{TÀI LIỆU THAM KHẢO}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+
+% =====================================================================
+% BÌA
+% =====================================================================
+\begin{titlepage}
+\noindent\begin{tikzpicture}[remember picture,overlay]
+  \draw[line width=3pt]
+    ($(current page.north west)+(1.6cm,-1.6cm)$) rectangle ($(current page.south east)+(-1.6cm,1.6cm)$);
+  \draw[line width=0.8pt]
+    ($(current page.north west)+(1.8cm,-1.8cm)$) rectangle ($(current page.south east)+(-1.8cm,1.8cm)$);
+\end{tikzpicture}%
+\par\centering
+{\large\bfseries ĐẠI HỌC QUỐC GIA HÀ NỘI\par}
+{\large\bfseries TRƯỜNG ĐẠI HỌC CÔNG NGHỆ\par}
+\vspace{0.6cm}
+\includegraphics[width=3.2cm]{figures/logo_uet.png}\par
+\vspace{0.6cm}
+{\fontsize{24}{30}\selectfont\bfseries BÁO CÁO BÀI TẬP LỚN\par}
+\vspace{0.25cm}
+{\fontsize{20}{26}\selectfont\bfseries MÔN XỬ LÝ NGÔN NGỮ TỰ NHIÊN\par}
+\vspace{0.6cm}
+{\Large Đề tài\par}
+\vspace{0.3cm}
+{\large\bfseries HẬU XỬ LÝ LỖI OCR CHO BÁO CÁO TÀI CHÍNH\\ TIẾNG VIỆT VÀ TIẾNG ANH BẰNG TRANSFORMER\par}
+\vspace{0.25cm}
+{\normalsize\itshape So sánh seq2seq và LLM cỡ nhỏ, tập trung vào lỗi dấu\\ và việc bảo toàn số liệu, thuật ngữ tài chính\par}
+\vfill
+\begin{flushleft}
+\leftskip=1.0cm
+\begin{tabular}{@{}l@{\hspace{0.8em}}l@{}}
+Giảng viên hướng dẫn: & \GVHD\\
+Trợ giảng: & \TroGiang\\
+Nhóm thực hiện: & \Nhom\\[4pt]
+\end{tabular}\\
+\begin{tabular}{@{}l@{\hspace{2.2em}}l@{}}
+\toprule
+\textbf{Họ và tên} & \textbf{Mã sinh viên}\\
+\midrule
+Nguyễn Việt Đức (nhóm trưởng) & 24022295\\
+Đồng Minh Đức & 24022289\\
+Trần Quốc Anh & 24022259\\
+Nguyễn Công Kiên & 24022373\\
+Nguyễn Văn Vũ & 24022493\\
+\bottomrule
+\end{tabular}
+\end{flushleft}
+\vspace{0.4cm}
+{\large Hà Nội, \NgayNop\par}
+\end{titlepage}
+
+% =====================================================================
+% PHẦN ĐẦU
+% =====================================================================
+\pagenumbering{roman}
+\setcounter{page}{2}
+
+\unsection{LỜI CẢM ƠN}
+Lời đầu tiên, nhóm chúng em xin gửi lời cảm ơn chân thành đến thầy \textbf{TS. Trần Hồng Việt}, giảng viên học phần \MonHoc{}, người đã trực tiếp giảng dạy và định hướng cho nhóm trong suốt học kỳ. Những bài giảng của thầy về biểu diễn ngôn ngữ, mô hình chuỗi sang chuỗi và kiến trúc Transformer là nền tảng để nhóm lựa chọn đề tài, xây dựng phương pháp và đánh giá kết quả một cách có hệ thống.
+
+Nhóm cũng xin gửi lời cảm ơn đến anh \textbf{HVCH. Nguyễn Tiến Khôi}, trợ giảng của học phần, đã theo dõi tiến độ, góp ý về cách tổ chức thực nghiệm và giải đáp các thắc mắc của nhóm trong quá trình thực hiện bài tập lớn.
+
+Trong quá trình làm việc, nhóm đã cố gắng trình bày trung thực mọi kết quả, kể cả những kết quả không như kỳ vọng. Tuy vậy, do thời gian và tài nguyên tính toán có hạn, báo cáo khó tránh khỏi thiếu sót. Nhóm rất mong nhận được ý kiến đóng góp của thầy và anh để hoàn thiện hơn.
+
+Nhóm chúng em xin chân thành cảm ơn!
+
+\vspace{0.6cm}
+\begin{flushright}
+\begin{minipage}{0.5\linewidth}\centering
+Hà Nội, \NgayNop\\
+\textit{Nhóm sinh viên thực hiện}\\[4pt]
+Nguyễn Việt Đức\\
+Đồng Minh Đức\\
+Trần Quốc Anh\\
+Nguyễn Công Kiên\\
+Nguyễn Văn Vũ
+\end{minipage}
+\end{flushright}
+
+\clearpage
+\unsection{BẢNG PHÂN CÔNG CÔNG VIỆC}
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.6}
+\begin{tabularx}{\linewidth}{@{}c L{4.6cm} c X@{}}
+\toprule
+\textbf{STT} & \textbf{Họ và tên} & \textbf{Mã sinh viên} & \textbf{Nhiệm vụ}\\
+\midrule
+1 & Nguyễn Việt Đức & 24022295 & \\
+2 & Đồng Minh Đức & 24022289 & \\
+3 & Trần Quốc Anh & 24022259 & \\
+4 & Nguyễn Công Kiên & 24022373 & \\
+5 & Nguyễn Văn Vũ & 24022493 & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\unsection{TÓM TẮT}
+\input{chuong/0_tom_tat}
+
+\clearpage
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+\unsection{DANH MỤC TỪ VIẾT TẮT VÀ THUẬT NGỮ}
+\input{chuong/0_viet_tat}
+
+% =====================================================================
+% NỘI DUNG CHÍNH
+% =====================================================================
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{chuong/1_gioi_thieu}
+\input{chuong/2_tong_quan}
+\input{chuong/3_du_lieu}
+\input{chuong/4_phuong_phap}
+\input{chuong/5_ket_qua}
+\input{chuong/6_ung_dung}
+\input{chuong/7_thao_luan}
+\input{chuong/8_ket_luan}
+
+% =====================================================================
+% TÀI LIỆU THAM KHẢO
+% =====================================================================
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{TÀI LIỆU THAM KHẢO}
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+% =====================================================================
+% PHỤ LỤC
+% =====================================================================
+\clearpage
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\titleformat{\section}{\fontsize{18}{22}\selectfont\bfseries}{PHỤ LỤC \thesection.}{0.4em}{}
+\input{chuong/9_phu_luc}
+
+\end{document}
