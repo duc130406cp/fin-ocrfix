@@ -1,286 +1,524 @@
-% Báo cáo bài tập lớn môn Xử lý ngôn ngữ tự nhiên, Nhóm 09
-% Đề tài: Hậu xử lý lỗi OCR cho báo cáo tài chính tiếng Việt và tiếng Anh bằng Transformer
-% Biên dịch: xelatex report && bibtex report && xelatex report && xelatex report
-% (hoặc: latexmk -xelatex report.tex)
-% Mọi số liệu lấy từ repo https://github.com/duc130406cp/fin-ocrfix; tệp nguồn ghi trong chú thích cạnh từng bảng.
-\documentclass[a4paper,12pt]{extarticle}
+% Báo cáo bài tập lớn Nhóm 09 - Xử lý ngôn ngữ tự nhiên.
+% Định dạng ACL LaTeX (tối đa 10 trang). Biên dịch bằng XeLaTeX:
+%   xelatex report && bibtex report && xelatex report && xelatex report
+\documentclass[11pt]{article}
+\usepackage[final]{acl}
 
-% ---------- Thông tin chung ----------
-\newcommand{\MonHoc}{Xử lý ngôn ngữ tự nhiên}
-\newcommand{\GVHD}{TS. Trần Hồng Việt}
-\newcommand{\TroGiang}{HVCH. Nguyễn Tiến Khôi}
-\newcommand{\Nhom}{Nhóm 09}
-\newcommand{\NgayNop}{tháng 12 năm 2026}
+\usepackage{latexsym}
+\usepackage{microtype}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T5,T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage[vietnamese,english]{babel}
+  \usepackage{times}
+\else
+  \usepackage{fontspec}
+  \IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{\setmainfont{Times New Roman}}
+  \usepackage[vietnamese,english]{babel}
+\fi
 
-\usepackage[top=2.5cm,bottom=2.5cm,left=3cm,right=2cm]{geometry}
-
-% Cỡ chữ thân bài 13pt (extarticle không có tùy chọn 13pt nên đặt lại \normalsize)
-\makeatletter
-\renewcommand\normalsize{%
-  \@setfontsize\normalsize{13}{16}%
-  \abovedisplayskip 10\p@ \@plus3\p@ \@minus5\p@
-  \abovedisplayshortskip \z@ \@plus3\p@
-  \belowdisplayshortskip 6\p@ \@plus3\p@ \@minus3\p@
-  \belowdisplayskip \abovedisplayskip
-  \let\@listi\@listI}
-\makeatother
-\normalsize
-
-\usepackage{amsmath}
-\usepackage{mathptmx}
-\usepackage[no-math]{fontspec}
-\usepackage{polyglossia}
-\setmainlanguage{vietnamese}
-\setotherlanguage{english}
-\setmainfont{texgyretermes}[
-  Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
-  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
-\setsansfont{texgyreheros}[
-  Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
-  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
-\setmonofont{lmmono10}[Extension=.otf, UprightFont=*-regular, Scale=0.95]
-
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
 \usepackage{graphicx}
-\usepackage{xcolor}
-\usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,fit,calc,shapes.geometric,backgrounds}
-\usepackage{booktabs,tabularx,multirow,makecell,array}
-\usepackage{float}
-\usepackage{indentfirst}
-\usepackage{needspace}
-\usepackage{setspace}
-\usepackage[section]{placeins}
-\usepackage{chngcntr}
-\makeatletter
-\setlength{\@fptop}{0pt}
-\setlength{\@fpsep}{14pt}
-\setlength{\@fpbot}{0pt plus 1fil}
-\makeatother
-\renewcommand{\topfraction}{0.85}\renewcommand{\bottomfraction}{0.6}
-\renewcommand{\textfraction}{0.12}\renewcommand{\floatpagefraction}{0.75}
-\renewcommand{\tabularxcolumn}[1]{>{\raggedright\arraybackslash}p{#1}}
-\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
-\usepackage[labelsep=colon,font=normalsize,skip=6pt]{caption}
-\usepackage{enumitem}
-\usepackage{titlesec}
-\usepackage{tocloft}
-\usepackage{fancyhdr}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{url}
 \usepackage{xurl}
-\usepackage[hidelinks,unicode]{hyperref}
+\setlength{\bibsep}{0pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\setlength\titlebox{5.5cm}
 
-\setstretch{1.25}
-\setlength{\parindent}{1.2em}
-\setlength{\parskip}{3pt}
-\emergencystretch=3em
-\setlist{nosep,leftmargin=1.6em,itemsep=2pt}
+\makeatletter
+\def\thebibliography#1{\vskip\parskip%
+\vskip\baselineskip%
+\def\baselinestretch{1}%
+\ifx\@currsize\normalsize\@normalsize\else\@currsize\fi%
+\vskip-\parskip%
+\vskip-\baselineskip%
+\section*{Tài liệu tham khảo\@mkboth{Tài liệu tham khảo}{Tài liệu tham khảo}}\list
+ {}{\setlength{\labelwidth}{0pt}\setlength{\leftmargin}{\parindent}
+ \setlength{\itemindent}{-\parindent}}
+ \def\newblock{\hskip .11em plus .33em minus -.07em}
+ \sloppy\clubpenalty4000\widowpenalty4000
+ \sfcode`\.=1000\relax}
+\makeatother
 
-% Đánh số hình, bảng theo chương: "Hình 3.1", "Bảng 5.2"
-\counterwithin{figure}{section}
-\counterwithin{table}{section}
-\captionsetup[figure]{name=Hình}
-\captionsetup[table]{name=Bảng,position=top}
-\renewcommand{\figurename}{Hình}
-\renewcommand{\tablename}{Bảng}
-
-% Tiêu đề chương, mục: "1. GIỚI THIỆU", "1.1. Đặt vấn đề"
-\titleformat{\section}{\fontsize{18}{22}\selectfont\bfseries}{\thesection.}{0.4em}{}
-\titleformat{\subsection}{\fontsize{15}{18}\selectfont\bfseries}{\thesubsection.}{0.4em}{}
-\titleformat{\subsubsection}{\fontsize{13.5}{16}\selectfont\bfseries}{\thesubsubsection.}{0.4em}{}
-\titlespacing*{\section}{0pt}{6pt}{12pt}
-\titlespacing*{\subsection}{0pt}{12pt}{4pt}
-\titlespacing*{\subsubsection}{0pt}{8pt}{2pt}
-\newcommand{\unsection}[1]{\section*{#1}\addcontentsline{toc}{section}{#1}}
-\newcommand{\chuong}[1]{\clearpage\section{#1}}
-
-% Mục lục
-\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
-\renewcommand{\cftsecaftersnum}{.}
-\renewcommand{\cftsubsecaftersnum}{.}
-\renewcommand{\cftfigpresnum}{Hình }
-\renewcommand{\cftfigaftersnum}{:}
-\setlength{\cftfignumwidth}{5em}
-\renewcommand{\cfttabpresnum}{Bảng }
-\renewcommand{\cfttabaftersnum}{:}
-\setlength{\cfttabnumwidth}{5em}
-\renewcommand{\cfttoctitlefont}{\hfill\fontsize{18}{22}\selectfont\bfseries}
-\renewcommand{\cftaftertoctitle}{\hfill}
-\renewcommand{\cftloftitlefont}{\hfill\fontsize{18}{22}\selectfont\bfseries}
-\renewcommand{\cftafterloftitle}{\hfill}
-\renewcommand{\cftlottitlefont}{\hfill\fontsize{18}{22}\selectfont\bfseries}
-\renewcommand{\cftafterlottitle}{\hfill}
-
-\pagestyle{fancy}
-\fancyhf{}
-\fancyfoot[C]{\thepage}
-\renewcommand{\headrulewidth}{0pt}
-\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
-
-% Tiện ích
-\DeclareRobustCommand{\code}[1]{\texttt{\detokenize{#1}}}
-\newcommand{\eng}[1]{\textit{#1}}             % thuật ngữ tiếng Anh
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
 \newcommand{\ok}{đạt}
-\newcommand{\ko}{\textbf{không đạt}}
-\definecolor{seriesA}{HTML}{257DE0}
-\definecolor{seriesB}{HTML}{F47230}
-\definecolor{khung}{HTML}{1F4E8C}
-\definecolor{nenxam}{HTML}{F2F4F7}
+\newcommand{\ko}{không đạt}
 
-% Ảnh chụp màn hình ứng dụng: nếu chưa có tệp thì hiện khung giữ chỗ
-\newcommand{\anhungdung}[2]{%
-  \IfFileExists{figures/#1}{\includegraphics[width=\linewidth]{figures/#1}}{%
-    \fbox{\parbox[c][5.5cm][c]{0.94\linewidth}{\centering\small
-      Chèn ảnh chụp màn hình vào \code{figures/#1}\\[4pt]#2}}}}
+\title{Hậu xử lý lỗi OCR cho báo cáo tài chính tiếng Việt và tiếng Anh\\bằng Transformer: so sánh seq2seq và LLM cỡ nhỏ,\\tập trung vào lỗi dấu và việc bảo toàn số liệu, thuật ngữ tài chính}
+
+\author{
+  \textbf{Nguyễn Việt Đức} (24022295) \quad
+  \textbf{Đồng Minh Đức} (24022289) \quad
+  \textbf{Trần Quốc Anh} (24022259) \\
+  \textbf{Nguyễn Công Kiên} (24022373) \quad
+  \textbf{Nguyễn Văn Vũ} (24022493) \\
+  Nhóm 09 · Học phần Xử lý ngôn ngữ tự nhiên · Trường ĐH Công nghệ, ĐHQGHN \\
+  GVHD: TS. Trần Hồng Việt · Trợ giảng: HVCH. Nguyễn Tiến Khôi \\
+  Mã nguồn: \url{https://github.com/duc130406cp/fin-ocrfix}
+}
 
 \begin{document}
-\renewcommand{\contentsname}{MỤC LỤC}
-\renewcommand{\listfigurename}{DANH SÁCH HÌNH ẢNH}
-\renewcommand{\listtablename}{DANH SÁCH BẢNG}
-\renewcommand{\refname}{TÀI LIỆU THAM KHẢO}
-\renewcommand{\figurename}{Hình}
-\renewcommand{\tablename}{Bảng}
+\selectlanguage{vietnamese}
+\maketitle
 
-% =====================================================================
-% BÌA
-% =====================================================================
-\begin{titlepage}
-\noindent\begin{tikzpicture}[remember picture,overlay]
-  \draw[line width=3pt]
-    ($(current page.north west)+(1.6cm,-1.6cm)$) rectangle ($(current page.south east)+(-1.6cm,1.6cm)$);
-  \draw[line width=0.8pt]
-    ($(current page.north west)+(1.8cm,-1.8cm)$) rectangle ($(current page.south east)+(-1.8cm,1.8cm)$);
-\end{tikzpicture}%
-\par\centering
-{\large\bfseries ĐẠI HỌC QUỐC GIA HÀ NỘI\par}
-{\large\bfseries TRƯỜNG ĐẠI HỌC CÔNG NGHỆ\par}
-\vspace{0.6cm}
-\includegraphics[width=3.2cm]{figures/logo_uet.png}\par
-\vspace{0.6cm}
-{\fontsize{24}{30}\selectfont\bfseries BÁO CÁO BÀI TẬP LỚN\par}
-\vspace{0.25cm}
-{\fontsize{20}{26}\selectfont\bfseries MÔN XỬ LÝ NGÔN NGỮ TỰ NHIÊN\par}
-\vspace{0.6cm}
-{\Large Đề tài\par}
-\vspace{0.3cm}
-{\large\bfseries HẬU XỬ LÝ LỖI OCR CHO BÁO CÁO TÀI CHÍNH\\ TIẾNG VIỆT VÀ TIẾNG ANH BẰNG TRANSFORMER\par}
-\vspace{0.25cm}
-{\normalsize\itshape So sánh seq2seq và LLM cỡ nhỏ, tập trung vào lỗi dấu\\ và việc bảo toàn số liệu, thuật ngữ tài chính\par}
-\vfill
-\begin{flushleft}
-\leftskip=1.0cm
-\begin{tabular}{@{}l@{\hspace{0.8em}}l@{}}
-Giảng viên hướng dẫn: & \GVHD\\
-Trợ giảng: & \TroGiang\\
-Nhóm thực hiện: & \Nhom\\[4pt]
-\end{tabular}\\
-\begin{tabular}{@{}l@{\hspace{2.2em}}l@{}}
-\toprule
-\textbf{Họ và tên} & \textbf{Mã sinh viên}\\
-\midrule
-Nguyễn Việt Đức (nhóm trưởng) & 24022295\\
-Đồng Minh Đức & 24022289\\
-Trần Quốc Anh & 24022259\\
-Nguyễn Công Kiên & 24022373\\
-Nguyễn Văn Vũ & 24022493\\
-\bottomrule
-\end{tabular}
-\end{flushleft}
-\vspace{0.4cm}
-{\large Hà Nội, \NgayNop\par}
-\end{titlepage}
+\begin{abstract}
+Báo cáo tài chính của doanh nghiệp Việt Nam thường lưu hành ở dạng bản scan hoặc tệp PDF hỏng phông chữ, đòi hỏi nhận dạng ký tự quang học OCR vốn dễ làm mất dấu tiếng Việt, nhầm ký tự và sai số liệu. Đề tài nghiên cứu hậu xử lý lỗi OCR ở mức dòng cho báo cáo tài chính song ngữ Việt-Anh, so sánh có kiểm soát hai họ Transformer được fine-tune toàn phần trên cùng dữ liệu 240 nghìn ví dụ: seq2seq mức byte ByT5-base và mô hình ngôn ngữ lớn cỡ nhỏ Qwen3.5-0.8B. Nhóm xây dựng bộ dữ liệu từ báo cáo của các công ty niêm yết, tách theo mã chứng khoán và quan hệ sở hữu với 23 công ty kiểm tra ngoài tập huấn luyện, kèm tập scan thật, tập câu ngữ pháp và lớp bảo vệ số liệu đặt sau mô hình. Mọi lựa chọn chốt trên tập xác thực và tập kiểm tra chỉ chấm một lần. Kết quả cho thấy ByT5-base có bảo vệ giảm tỷ lệ lỗi ký tự mức nhiễu nặng từ 11,92\% xuống 5,88\% ở tiếng Việt và từ 8,97\% xuống 4,53\% ở tiếng Anh, giảm lỗi dấu từ 11,60\% xuống 2,57\%, nâng độ phủ thuật ngữ thêm 31 điểm phần trăm, bảo toàn 100\% giá trị số và vượt Qwen3.5-0.8B có ý nghĩa thống kê ($p \le 3{,}91\cdot10^{-3}$). Các mô hình chưa fine-tune và tích chập ngắn động DSC ($p = 0{,}35$) không cải thiện rõ rệt; do chưa đạt ngưỡng tự áp dụng trên dòng lỗi ngữ pháp, nhóm phát triển ứng dụng web theo nguyên tắc mô hình đề xuất, người dùng duyệt từng chỉnh sửa.
+\end{abstract}
 
-% =====================================================================
-% PHẦN ĐẦU
-% =====================================================================
-\pagenumbering{roman}
-\setcounter{page}{2}
+\section{Giới thiệu}
+\label{sec:intro}
+Báo cáo tài chính, gọi tắt là BCTC, là nguồn dữ liệu cốt lõi cho nhà đầu tư, kiểm toán viên và các hệ thống phân tích tự động. Tại Việt Nam, nhiều BCTC kiểm toán chỉ lưu hành dưới dạng bản scan có chữ ký hoặc PDF hỏng bảng mã phông chữ, buộc phải đi qua bước nhận dạng ký tự quang học OCR. Văn bản thu được thường mắc ba nhóm lỗi hệ thống: mất hoặc sai dấu thanh và dấu phụ tiếng Việt như ``tài sản'' thành ``tai san'' hoặc ``tải sân''; nhầm ký tự gần hình dạng như chữ O với số 0, chữ l với số 1; và tách hoặc gộp từ sai. Khác với sửa chính tả thông thường, trong BCTC, sai một chữ số nguy hiểm hơn nhiều so với sai một dấu thanh; hệ thống hậu xử lý vì vậy vừa phải giảm lỗi trung bình, vừa phải không làm hỏng số liệu và thuật ngữ vốn đã đúng.
 
-\unsection{LỜI CẢM ƠN}
-Lời đầu tiên, nhóm chúng em xin gửi lời cảm ơn chân thành đến thầy \textbf{TS. Trần Hồng Việt}, giảng viên học phần \MonHoc{}, người đã trực tiếp giảng dạy và định hướng cho nhóm trong suốt học kỳ. Những bài giảng của thầy về biểu diễn ngôn ngữ, mô hình chuỗi sang chuỗi và kiến trúc Transformer là nền tảng để nhóm lựa chọn đề tài, xây dựng phương pháp và đánh giá kết quả một cách có hệ thống.
+Hai hướng tiếp cận Transformer phổ biến hiện nay là mô hình chuỗi sang chuỗi seq2seq có bộ mã hóa-giải mã và mô hình ngôn ngữ lớn LLM chỉ có bộ giải mã nhận lệnh sửa lỗi. Tuy nhiên, các nghiên cứu gần đây cho thấy hiệu quả của LLM trên văn bản OCR phụ thuộc mạnh vào ngôn ngữ \citep{kanerva2025ocr}. Đề tài trả lời năm câu hỏi nghiên cứu ở mức dòng văn bản cho BCTC Việt-Anh:
+\begin{enumerate}
+\item Sau fine-tune trên cùng dữ liệu và ngân sách, ByT5-base hay Qwen3.5-0.8B giảm lỗi OCR tốt hơn?
+\item Mô hình khôi phục dấu tiếng Việt đạt mức nào và đường học thêm dấu cần bao nhiêu dữ liệu?
+\item Có thể sửa lỗi OCR mà bảo toàn tuyệt đối giá trị số và thuật ngữ tài chính không?
+\item Kỹ thuật tích chập ngắn động DSC \citep{sieberling2026dsc} có cải thiện ByT5-small không?
+\item Các mô hình chưa fine-tune và mô hình sửa ngữ pháp có dùng trực tiếp được cho BCTC không?
+\end{enumerate}
 
-Nhóm cũng xin gửi lời cảm ơn đến anh \textbf{HVCH. Nguyễn Tiến Khôi}, trợ giảng của học phần, đã theo dõi tiến độ, góp ý về cách tổ chức thực nghiệm và giải đáp các thắc mắc của nhóm trong quá trình thực hiện bài tập lớn.
+Đóng góp chính của nhóm gồm: xây dựng bộ dữ liệu BCTC song ngữ tách theo mã chứng khoán, chống rò rỉ kèm tập scan thật và gắn nhãn chéo bởi 5 thành viên; đối chứng có kiểm soát ByT5-base và Qwen3.5-0.8B theo giao thức ghi trước với kiểm định hoán vị theo cụm tài liệu và hiệu chỉnh Holm; thiết kế lớp bảo vệ số liệu đảm bảo không đổi giá trị số nào trên toàn tập kiểm tra; thử nghiệm DSC và đánh giá sửa lỗi ngữ pháp; cùng ứng dụng web hỗ trợ OCR, so sánh mô hình và duyệt từng chỉnh sửa.
 
-Trong quá trình làm việc, nhóm đã cố gắng trình bày trung thực mọi kết quả, kể cả những kết quả không như kỳ vọng. Tuy vậy, do thời gian và tài nguyên tính toán có hạn, báo cáo khó tránh khỏi thiếu sót. Nhóm rất mong nhận được ý kiến đóng góp của thầy và anh để hoàn thiện hơn.
+\section{Các nghiên cứu liên quan}
+\label{sec:related}
+\textbf{Khôi phục dấu tiếng Việt.} \citet{pham2013accent} mô hình hóa bài toán thêm dấu tiếng Việt như dịch máy thống kê theo cụm từ với Moses và mô hình ngôn ngữ 3/4-gram trên 206 nghìn cặp câu, đạt BLEU 0,9850 và 92\% câu đúng. Ý tưởng học thêm dấu từ dữ liệu song song tạo tự động được nhóm kế thừa cho thí nghiệm đường học thêm dấu bằng ByT5-small.
 
-Nhóm chúng em xin chân thành cảm ơn!
+\textbf{Hậu xử lý OCR có tham chiếu.} \citet{do2025reference} gióng đầu ra OCR sách tiếng Việt cổ với văn bản sách điện tử tham chiếu rồi dùng LLM sửa để tạo nhãn mức trang, đạt 8,72/10 so với 7,03/10 của mô hình sửa chính tả Transformer. Nhóm áp dụng tư tưởng này khi lấy đích cho tập scan thật từ bản PDF số của chính báo cáo đó.
 
-\vspace{0.6cm}
-\begin{flushright}
-\begin{minipage}{0.5\linewidth}\centering
-Hà Nội, \NgayNop\\
-\textit{Nhóm sinh viên thực hiện}\\[4pt]
-Nguyễn Việt Đức\\
-Đồng Minh Đức\\
-Trần Quốc Anh\\
-Nguyễn Công Kiên\\
-Nguyễn Văn Vũ
-\end{minipage}
-\end{flushright}
+\textbf{LLM sửa lỗi OCR.} \citet{kanerva2025ocr} đánh giá các LLM mã nguồn mở trên tài liệu lịch sử tiếng Anh và tiếng Phần Lan, chỉ ra rằng LLM giảm được lỗi ở tiếng Anh nhưng chưa hữu ích ở tiếng Phần Lan. Kết quả này thúc đẩy nhóm đối chứng trực tiếp LLM cỡ nhỏ với seq2seq mức byte trên tiếng Việt.
 
-\clearpage
-\unsection{BẢNG PHÂN CÔNG CÔNG VIỆC}
-\begin{table}[H]
+\textbf{Tích chập ngắn động.} \citet{sieberling2026dsc} bổ sung tích chập ngắn có trọng số sinh động từ đầu vào lên các biểu diễn truy vấn, khóa và giá trị của Transformer để tăng cường thông tin cục bộ. Nhóm thử nghiệm DSC cửa sổ 5 trên bộ mã hóa ByT5-small trong bài toán sửa lỗi mức ký tự.
+
+\section{Dữ liệu và kiểm tra chất lượng}
+\label{sec:data}
+
+\subsection{Nguồn dữ liệu và quy trình tạo cặp lỗi}
+Dữ liệu thu thập từ BCTC kiểm toán và báo cáo thường niên năm tài chính 2024, cùng một số báo cáo kết thúc đầu 2025, của các công ty niêm yết Việt Nam ở cả hai bản tiếng Việt và tiếng Anh. Với các PDF số có lớp chữ chuẩn, nội dung từng dòng được lấy làm văn bản đích; ảnh dòng cắt ở 300\,dpi được thêm nhiễu ở hai mức rồi chạy Tesseract để tạo đầu vào OCR có lỗi:
+\begin{itemize}
+\item \textbf{Nhiễu nhẹ:} hạ xuống 150\,dpi, làm mờ Gauss bán kính 0,3, nén JPEG chất lượng 60.
+\item \textbf{Nhiễu nặng:} hạ xuống 100\,dpi, làm mờ 0,6, nén JPEG chất lượng 30, xoay tối đa $1^\circ$, thêm nhiễu muối tiêu 1\% điểm ảnh.
+\end{itemize}
+Mỗi dòng đích được sinh ở cả hai mức nhiễu. Ví dụ một dòng tiếng Việt nhiễu nặng có đầu vào OCR ``Đồng tại hgáy 31 hặng 12 năm 4023:3 990.000.000, 000 Đồng) đãyđiược dinjg đổ àm tài sân tế chấp ch các khoán'' tương ứng đích ``Đồng (tại ngày 31 tháng 12 năm 2023: 3.990.000.000.000 Đồng) đã được dùng để làm tài sản thế chấp cho các khoản'', hội tụ đủ lỗi dấu, nhầm ký tự, sai số, tách-gộp và mất ký tự.
+
+\subsection{Phân chia chống rò rỉ và các tập dữ liệu}
+Để đo khả năng tổng quát hóa sang doanh nghiệp mới, dữ liệu được tách theo mã chứng khoán và quan hệ sở hữu tại ngày 31/12/2024: mọi công ty đánh giá cùng công ty mẹ, công ty con và công ty cùng tập đoàn đều bị loại khỏi tập huấn luyện ở mọi năm và ngôn ngữ. Tập kiểm tra bổ sung chọn ngẫu nhiên có kiểm soát để bao gồm cả ngân hàng và công ty chứng khoán. Nhóm lọc trùng giữa tập huấn luyện và mọi tập đánh giá sau chuẩn hóa Unicode, đổi chữ thường, bỏ dấu câu và quy mọi chữ số về một ký hiệu chung: loại trùng chính xác, trùng sau chuẩn hóa số, tương đồng mờ ở ngưỡng cao và trùng chuỗi con liên tiếp. Bảng~\ref{tab:datasets} tóm tắt kích thước các tập dữ liệu. Khi kiểm định giả thuyết, tập kiểm tra và kiểm tra bổ sung được gộp theo ngôn ngữ gồm 18 tài liệu tiếng Việt và 15 tài liệu tiếng Anh từ 23 công ty ngoài tập huấn luyện.
+
+\begin{table}[t]
 \centering
-\renewcommand{\arraystretch}{1.6}
-\begin{tabularx}{\linewidth}{@{}c L{4.6cm} c X@{}}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
 \toprule
-\textbf{STT} & \textbf{Họ và tên} & \textbf{Mã sinh viên} & \textbf{Nhiệm vụ}\\
+\textbf{Tập} & \textbf{Thành phần} & \textbf{Kích thước}\\
 \midrule
-1 & Nguyễn Việt Đức & 24022295 & \\
-2 & Đồng Minh Đức & 24022289 & \\
-3 & Trần Quốc Anh & 24022259 & \\
-4 & Nguyễn Công Kiên & 24022373 & \\
-5 & Nguyễn Văn Vũ & 24022493 & \\
+Huấn luyện & 24 mã chứng khoán & 100.533 VI; 106.533 EN\\
+Xác thực & 4 mã doanh nghiệp & 1.200 dòng: 800 VI, 400 EN\\
+Kiểm tra & 10 mã doanh nghiệp & 3.000 dòng: 2.000 VI, 1.000 EN\\
+Kiểm tra bổ sung & 8 mã VI, 5 mã EN ở 2 mức nhiễu & 2.100 dòng\\
+Scan thật & Bản scan ký của 4 doanh nghiệp & 180 VI, 119 EN dòng\\
+Scan ứng dụng & 2 mã, chỉ dùng chọn bộ OCR & 80 dòng VI\\
+Ngữ pháp kiểm tra & 4 tầng lỗi và câu đúng & 400 câu: 200 VI, 200 EN\\
+Ngữ pháp phát triển & 30 câu lỗi, 50 câu đúng mỗi ngôn ngữ & 160 câu\\
+Dòng chỉ lỗi ngữ pháp & Chỉ có lỗi ngữ pháp, không nhiễu & 128 dòng: 59 VI, 69 EN\\
+Thêm dấu & Đích VI của 2 tập kiểm tra, bỏ dấu & 1.800 dòng\\
 \bottomrule
-\end{tabularx}
+\end{tabular}%
+}
+\caption{Kích thước các tập dữ liệu.}
+\label{tab:datasets}
 \end{table}
 
-\clearpage
-\unsection{TÓM TẮT}
-\input{chuong/0_tom_tat}
+\subsection{Gắn nhãn tập scan, ngữ pháp và kiểm tra chất lượng}
+Với tập scan thật, ảnh dòng cắt từ bản scan được OCR rồi gióng mờ trong đúng trang tương ứng của bản PDF số cùng báo cáo, chỉ nhận khi độ khớp đạt ngưỡng cao và vượt rõ ứng viên thứ hai. Sau đó hai mô hình đa phương thức thuộc hai họ khác nhau đọc độc lập ảnh và đích đề xuất; mục bất đồng do mô hình thứ ba phân xử, mục không giải quyết được bị loại. Tập câu ngữ pháp cũng qua quy trình kiểm định hai lượt độc lập này.
 
-\clearpage
-\tableofcontents
-\clearpage
-\listoffigures
-\clearpage
-\listoftables
-\clearpage
-\unsection{DANH MỤC TỪ VIẾT TẮT VÀ THUẬT NGỮ}
-\input{chuong/0_viet_tat}
+Để kiểm định chất lượng dữ liệu tổng hợp, nhóm lấy mẫu phân tầng 100 dòng gồm 60 dòng tiếng Việt và 40 dòng tiếng Anh chia đều cho 10 doanh nghiệp ở hai mức nhiễu. Năm thành viên mỗi người gắn nhãn 40 dòng sao cho mỗi dòng có đúng hai người chấm độc lập theo năm nhóm lỗi: sai hoặc mất dấu, nhầm ký tự chữ, sai số hoặc đơn vị, tách-gộp từ và mất-thừa ký tự. Kết quả tại Bảng~\ref{tab:qa} cho thấy không dòng nào bị loại, tỷ lệ trùng khớp hoàn toàn đạt 0,94, Jaccard 0,9808 và hệ số đồng thuận $\kappa$ trên từng nhóm lỗi đạt từ 0,9452 đến 1,0. Ở mức nặng, 22/30 dòng tiếng Việt có lỗi dấu; ở mức nhẹ, 17/30 dòng tiếng Việt và 16/20 dòng tiếng Anh không có lỗi, đặt ra yêu cầu không làm hỏng dòng sạch.
 
-% =====================================================================
-% NỘI DUNG CHÍNH
-% =====================================================================
-\clearpage
-\pagenumbering{arabic}
-\setcounter{page}{1}
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Loại lỗi} & \textbf{VI nặng} & \textbf{VI nhẹ} & \textbf{EN nặng} & \textbf{EN nhẹ}\\
+\midrule
+Dấu tiếng Việt & 22/30 & 5/30 & -- & --\\
+Nhầm ký tự chữ & 27/30 & 9/30 & 18/20 & 4/20\\
+Số, phân cách, đơn vị & 9/30 & 0/30 & 3/20 & 0/20\\
+Tách, gộp từ & 13/30 & 0/30 & 10/20 & 0/20\\
+Mất, thừa ký tự hoặc từ & 21/30 & 2/30 & 17/20 & 0/20\\
+Không có lỗi & 1/30 & 17/30 & 1/20 & 16/20\\
+\bottomrule
+\end{tabular}%
+}
+\caption{Phân bố lỗi trên 100 dòng kiểm tra chất lượng.}
+\label{tab:qa}
+\end{table}
 
-\input{chuong/1_gioi_thieu}
-\input{chuong/2_tong_quan}
-\input{chuong/3_du_lieu}
-\input{chuong/4_phuong_phap}
-\input{chuong/5_ket_qua}
-\input{chuong/6_ung_dung}
-\input{chuong/7_thao_luan}
-\input{chuong/8_ket_luan}
+Nhóm xây dựng danh sách thuật ngữ BCTC song ngữ gồm 53 mục tiếng Việt và 52 mục tiếng Anh thuộc ba nhóm chỉ tiêu tài chính, từ viết tắt và đơn vị, khóa trước khi chấm và chỉ dùng để đánh giá.
 
-% =====================================================================
-% TÀI LIỆU THAM KHẢO
-% =====================================================================
-\clearpage
-\phantomsection
-\addcontentsline{toc}{section}{TÀI LIỆU THAM KHẢO}
-\bibliographystyle{unsrt}
-\bibliography{references}
+\section{Phương pháp và giao thức đánh giá}
+\label{sec:method}
 
-% =====================================================================
-% PHỤ LỤC
-% =====================================================================
-\clearpage
-\appendix
-\renewcommand{\thesection}{\Alph{section}}
-\titleformat{\section}{\fontsize{18}{22}\selectfont\bfseries}{PHỤ LỤC \thesection.}{0.4em}{}
-\input{chuong/9_phu_luc}
+\subsection{Mô hình sửa lỗi và cấu hình huấn luyện}
+Hệ thống xử lý độc lập từng dòng theo chuỗi: OCR $\to$ mô hình sửa lỗi $\to$ hậu xử lý chung $\to$ lớp bảo vệ $\to$ duyệt và xuất. Cặp so sánh chính gồm:
+\begin{itemize}
+\item \textbf{ByT5-base:} mô hình seq2seq đọc trực tiếp chuỗi byte UTF-8 nên thấy rõ khác biệt ``a/á/ạ''; bộ mã hóa hai chiều đọc toàn dòng nguồn trước khi giải mã tham lam với độ dài tối đa $\min(384;\ 1{,}25 \times \text{số byte} + 32)$.
+\item \textbf{Qwen3.5-0.8B:} LLM chỉ có bộ giải mã ở bản chat tắt chế độ suy nghĩ, fine-tune toàn phần với lệnh ngắn cố định và dòng nguồn; giải mã tham lam tối đa gấp đôi số token nguồn cộng 16 và dừng khi xuống dòng.
+\end{itemize}
+Cả hai được huấn luyện trên GPU RTX PRO 6000 với định dạng bf16 và trọng số chủ fp32, cùng dữ liệu và ngân sách 240 nghìn ví dụ được nâng từ 160 nghìn theo quy tắc quét lỗi xác thực ghi trước, lặp 3 lần chạy độc lập theo Bảng~\ref{tab:config}. Tốc độ học được chọn trên tập xác thực ở mức 4e-4 cho ByT5-base và 5e-5 cho Qwen3.5-0.8B; mô hình tốt nhất được giữ theo lỗi ký tự xác thực mỗi 500 bước. Nhóm còn đối chứng các mô hình chưa fine-tune gồm Qwen3.5-2B cho cả hai ngôn ngữ, BARTpho sửa chính tả cho tiếng Việt và CoEdIT-large cho tiếng Anh.
 
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+& \textbf{ByT5-base} & \textbf{Qwen3.5-0.8B} & \textbf{ByT5-small DSC}\\
+\midrule
+Kiến trúc & seq2seq byte & LLM giải mã & seq2seq byte\\
+Fine-tune & Toàn phần & Toàn phần & Toàn phần\\
+Bộ tối ưu & AdamW & AdamW & Adafactor\\
+Lưới tốc độ học & \{1, 2, 4\}e-4 & \{1, 2, 5\}e-5 & \{3e-4, 1e-3, 3e-3\}\\
+Mức được chọn & 4e-4 & 5e-5 & chọn trên xác thực\\
+Số ví dụ & 240 nghìn & 240 nghìn & 120 nghìn\\
+Số lần lặp & 3 & 3 & 3 gốc, 6 tích chập\\
+\bottomrule
+\end{tabular}%
+}
+\caption{Cấu hình huấn luyện các mô hình.}
+\label{tab:config}
+\end{table}
+
+\subsection{Hậu xử lý chung và lớp bảo vệ số liệu}
+\label{sec:guard}
+Mọi đầu ra đi qua bước hậu xử lý chung gồm chuẩn hóa Unicode, bỏ khoảng trắng biên, trả về nguyên nguồn nếu lặp lệnh, lặp cụm từ hoặc độ dài bất thường, và cắt phần sinh thừa bằng căn chỉnh cục bộ để tạo đầu ra thô. Tiếp theo, lớp bảo vệ số liệu chỉ giữ các chỉnh sửa an toàn qua ba thành phần cố định trước khi chấm kiểm tra:
+\begin{enumerate}
+\item \textbf{Biên dòng:} hoàn tác dấu câu tự chèn cuối dòng, đổi hoa/thường đầu dòng trừ cặp dễ nhầm và đổi kiểu dấu nháy.
+\item \textbf{Số liệu:} giữ nguyên mã chứng từ như B09-DN, 91B và số La Mã; chỉ nhận ánh xạ ký tự dễ nhầm trong số gồm O sang 0, l/I sang 1, S sang 5, B sang 8 khi dãy chữ số không đổi và đúng khuôn số của ngôn ngữ. Mọi đổi giá trị hay đổi dấu phân cách sai như 1,250 sang 1.250 bị chặn để chuyển người duyệt.
+\item \textbf{Cổng chấp nhận:} kiểm tra độ tương đồng tối thiểu, chênh lệch độ dài tối đa và khoảng cách sửa cho phép trên từng đoạn theo các ngưỡng chọn trên tập xác thực với ràng buộc làm hỏng dòng sạch không quá 2\%. Thành phần cổng từ vựng chưa bật do chưa có mô hình ngôn ngữ và từ điển phù hợp.
+\end{enumerate}
+
+\subsection{Thí nghiệm DSC và sửa lỗi ngữ pháp}
+Để đánh giá DSC có kiểm soát, nhóm huấn luyện ba nhánh ByT5-small giống hệt nhau với 120 nghìn ví dụ: bản gốc, thêm tích chập tĩnh cửa sổ 5 lên truy vấn, khóa và giá trị ở cả 12 lớp mã hóa, và thêm DSC cùng cửa sổ với nhánh hạng thấp bậc 16, kèm biến thể tích chập tĩnh khớp số tham số. Với sửa lỗi ngữ pháp, nhóm huấn luyện ByT5-base đa tác vụ gồm dữ liệu OCR và 30\% câu ngữ pháp; ngưỡng tin cậy 0,8 chọn trên tập phát triển với ràng buộc tối đa 5 báo động sai trên 100 câu đúng.
+
+\subsection{Chỉ số và giao thức đánh giá}
+Các chỉ số tính sau chuẩn hóa Unicode và quy về phần trăm: tỷ lệ lỗi ký tự CER, tỷ lệ lỗi từ WER, tỷ lệ dòng bị làm xấu, tỷ lệ dòng sạch bị làm sai, tỷ lệ dòng đúng hoàn toàn, tỷ lệ âm tiết sai dấu DER đo bằng gióng quy hoạch động bỏ qua khác biệt vị trí đặt dấu như ``hoà/hòa'', tỷ lệ âm tiết sai, tỷ lệ làm hỏng dấu, độ chính xác số liệu, số lần làm đổi giá trị số, độ phủ và tỷ lệ làm hỏng thuật ngữ, cùng điểm F0.5 cho ngữ pháp.
+
+Theo giao thức ghi trước, tập kiểm tra khóa mã băm và chấm đúng một lần. Trên tập xác thực, cả ByT5-base và Qwen3.5-0.8B đều vượt ngưỡng làm sai dòng sạch nhẹ 2\% với mức 3,05\% và 9,62\%, nên ByT5-base được chọn làm hệ thống chính. Kiểm định thống kê dùng hoán vị dấu chính xác theo cụm tài liệu với 18 cụm tiếng Việt, 15 cụm tiếng Anh và 23 cụm doanh nghiệp cho số liệu và thuật ngữ, hiệu chỉnh Holm ở mức 0,04 cho chín giả thuyết H1-H9, cùng bảy tiêu chí chấp nhận C1-C7 tính cận trên Wilson 95\% hiệu chỉnh cụm cho chế độ tự áp dụng.
+
+\section{Kết quả thực nghiệm}
+\label{sec:results}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/report_main_cer.png}
+\caption{CER (\%) của OCR gốc, ByT5-base và Qwen3.5-0.8B theo mức nhiễu.}
+\label{fig:maincer}
+\end{figure*}
+
+\subsection{Mô hình chưa fine-tune}
+Bảng~\ref{tab:zeroshot} cho thấy các mô hình có sẵn gần như không sửa được lỗi OCR. Qwen3.5-2B làm CER tăng ở ba trên bốn nhóm, đặc biệt ở mức nhẹ với tiếng Việt tăng từ 1,31\% lên 3,01\% và tiếng Anh từ 0,26\% lên 2,48\% do viết lại câu; BARTpho và CoEdIT-large cũng làm xấu văn bản nhẹ và hầu như không cải thiện mức nặng, khẳng định cần fine-tune theo miền BCTC.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Mô hình} & \textbf{VI nặng} & \textbf{VI nhẹ} & \textbf{EN nặng} & \textbf{EN nhẹ}\\
+\midrule
+OCR gốc trên tập con & 11,51 & 1,31 & 9,19 & 0,26\\
+Qwen3.5-2B & 14,97 & 3,01 & 8,59 & 2,48\\
+BARTpho sửa chính tả & 11,57 & 2,54 & -- & --\\
+CoEdIT-large & -- & -- & 10,71 & 3,84\\
+\bottomrule
+\end{tabular}%
+}
+\caption{CER (\%) của các mô hình chưa fine-tune.}
+\label{tab:zeroshot}
+\end{table}
+
+\subsection{So sánh chính ByT5-base và Qwen3.5-0.8B}
+Hình~\ref{fig:maincer} và Bảng~\ref{tab:main} tổng hợp CER trên tập kiểm tra gộp 23 công ty và tập scan thật ở biến thể có bảo vệ. ByT5-base giảm khoảng một nửa lỗi ở mức nhiễu nặng: từ 11,92\% xuống 5,88\% ở tiếng Việt và từ 8,97\% xuống 4,53\% ở tiếng Anh; ở mức nhẹ giảm còn 0,32\% và 0,15\%. Trên trang scan thật, ByT5-base giảm CER tiếng Việt từ 2,59\% xuống 1,39\% với khoảng tin cậy bootstrap 95\% là [1,10; 1,63]; tiếng Anh chỉ có 2 tài liệu nên khoảng tin cậy rộng ở mức [0,63; 2,47]. Qwen3.5-0.8B có bảo vệ chỉ giảm nhẹ CER, còn 10,94\% ở tiếng Việt nặng, phần vì bản thân kém hơn với đầu ra thô 8,25\% so với 5,48\% của ByT5-base, phần vì hay viết lại nên bị lớp bảo vệ chặn trả về nguồn.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.8pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Hệ thống} & \textbf{VI nặng} & \textbf{VI nhẹ} & \textbf{EN nặng} & \textbf{EN nhẹ} & \textbf{Scan VI} & \textbf{Scan EN}\\
+\midrule
+OCR gốc & 11,92 & 1,71 & 8,97 & 0,22 & 2,59 & 2,12\\
+ByT5-base & \textbf{5,88} & \textbf{0,32} & \textbf{4,53} & \textbf{0,15} & \textbf{1,39} & 1,70\\
+Qwen3.5-0.8B & 10,94 & 1,31 & 8,44 & 0,21 & 1,67 & 1,93\\
+\midrule
+ByT5-small & 6,84 & 0,45 & 5,55 & 0,15 & 1,62 & 1,75\\
++ tích chập tĩnh & 6,93 & 0,47 & 5,61 & 0,16 & 1,59 & \textbf{1,64}\\
++ DSC & 6,84 & 0,46 & 5,55 & 0,16 & 1,56 & 1,74\\
+\bottomrule
+\end{tabular}%
+}
+\caption{CER (\%) các hệ thống có bảo vệ trên tập kiểm tra.}
+\label{tab:main}
+\end{table}
+
+\subsection{Kiểm định giả thuyết và độ an toàn chỉnh sửa}
+Bảng~\ref{tab:hyp} cho thấy cả chín giả thuyết chính H1-H9 đều bác bỏ giả thuyết không sau hiệu chỉnh Holm và vững ở mọi lần lặp: ByT5-base vượt Qwen3.5-0.8B kể cả khi so đầu ra thô ở H5 và H6 với mức giảm 2,69 và 2,36 điểm phần trăm. Về độ an toàn ở Bảng~\ref{tab:safety}, ByT5-base nâng tỷ lệ dòng đúng hoàn toàn tiếng Việt nặng từ 4,94\% lên 33,74\% và tiếng Việt nhẹ từ 55,94\% lên 84,69\%, giữ tỷ lệ làm xấu dòng ở mức thấp dưới 2,13\%, nhưng vẫn làm sai 2,85\% dòng sạch tiếng Việt nhẹ. Qwen3.5-0.8B làm sai 8,34\% dòng sạch và làm xấu 5,57\% dòng tiếng Việt nhẹ.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.8pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llccr@{}}
+\toprule
+\textbf{ID} & \textbf{So sánh} & \textbf{Cụm} & \textbf{Tác động} & \textbf{$p$ Holm}\\
+\midrule
+H1 & ByT5-base bảo vệ vs OCR, CER VI nặng & 18 & $-6{,}02$ & $3{,}05\cdot10^{-5}$\\
+H2 & ByT5-base bảo vệ vs OCR, CER EN nặng & 15 & $-4{,}45$ & $1{,}22\cdot10^{-4}$\\
+H3 & Qwen-0.8B bảo vệ vs OCR, CER VI nặng & 18 & $-1{,}03$ & $3{,}05\cdot10^{-5}$\\
+H4 & Qwen-0.8B bảo vệ vs OCR, CER EN nặng & 15 & $-0{,}53$ & $1{,}22\cdot10^{-4}$\\
+H5 & ByT5-base thô vs Qwen thô, VI nặng & 18 & $-2{,}69$ & $3{,}81\cdot10^{-5}$\\
+H6 & ByT5-base thô vs Qwen thô, EN nặng & 15 & $-2{,}36$ & $1{,}22\cdot10^{-4}$\\
+H7 & ByT5-base bảo vệ vs OCR, DER VI nặng & 18 & $-9{,}23$ & $3{,}05\cdot10^{-5}$\\
+H8 & ByT5-base bảo vệ vs OCR, phủ thuật ngữ & 23 & $+31{,}02$ & $2{,}15\cdot10^{-6}$\\
+H9 & ByT5-base bảo vệ vs OCR, đúng số liệu & 23 & $+0{,}80$ & $3{,}91\cdot10^{-3}$\\
+\bottomrule
+\end{tabular}%
+}
+\caption{Kết quả kiểm định chín giả thuyết chính.}
+\label{tab:hyp}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\textbf{Chỉ số} & \textbf{Hệ thống} & \textbf{VI nặng} & \textbf{VI nhẹ} & \textbf{EN nặng} & \textbf{EN nhẹ}\\
+\midrule
+\multirow{2}{*}{Làm xấu dòng} & ByT5-base & 1,04 & 2,11 & 2,13 & 1,64\\
+ & Qwen3.5-0.8B & 0,93 & 5,57 & 0,58 & 3,69\\
+\midrule
+\multirow{2}{*}{Hỏng dòng sạch} & ByT5-base & 0,75 & 2,85 & 0,65 & 1,90\\
+ & Qwen3.5-0.8B & 6,74 & 8,34 & 3,92 & 3,65\\
+\midrule
+\multirow{3}{*}{Đúng hoàn toàn} & OCR gốc & 4,94 & 55,94 & 6,80 & 86,53\\
+ & ByT5-base & 33,74 & 84,69 & 42,31 & 90,18\\
+ & Qwen3.5-0.8B & 16,26 & 71,87 & 22,22 & 87,91\\
+\bottomrule
+\end{tabular}%
+}
+\caption{Tỷ lệ làm xấu, làm hỏng dòng sạch và đúng hoàn toàn (\%).}
+\label{tab:safety}
+\end{table}
+
+\subsection{Khôi phục dấu tiếng Việt và đường học thêm dấu}
+\label{sec:diacritics}
+ByT5-base giảm tỷ lệ âm tiết sai dấu ở tiếng Việt nặng từ 11,60\% xuống 2,57\% và tỷ lệ âm tiết sai từ 35,06\% xuống 12,43\%, trong khi chỉ làm hỏng 0,33\% ở mức nặng và 0,16\% ở mức nhẹ các âm tiết vốn đúng dấu như Bảng~\ref{tab:diac} và Hình~\ref{fig:diac}. Qwen3.5-0.8B đầu ra thô đạt DER 1,67\% nhưng bị lớp bảo vệ chặn nhiều nên còn 8,54\%. Ở thí nghiệm đường học thêm dấu riêng biệt trên 1.800 dòng bỏ dấu, khi tăng dữ liệu từ 0,25 lên 0,5 và 1 triệu âm tiết, ByT5-small nâng tỷ lệ dòng đúng hoàn toàn từ 56,11\% lên 69,44\% và 76,39\%, tương ứng độ chính xác âm tiết 97,57\% và CER 0,59\% so với 0,44\% và 21,29\% trước sửa, và đường học chưa bão hòa.
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{figures/report_diacritics.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{figures/report_diacritic_restoration.png}
+\end{minipage}
+\caption{Khôi phục dấu tiếng Việt: lỗi dấu theo mức nhiễu và đường học ByT5-small.}
+\label{fig:diac}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{Lỗi dấu DER}} & \multicolumn{2}{c}{\textbf{Âm tiết sai}} & \multicolumn{2}{c}{\textbf{Hỏng dấu}}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+\textbf{Hệ thống} & nặng & nhẹ & nặng & nhẹ & nặng & nhẹ\\
+\midrule
+OCR gốc & 11,60 & 1,12 & 35,06 & 6,47 & 0 & 0\\
+ByT5-base & \textbf{2,57} & \textbf{0,24} & \textbf{12,43} & \textbf{0,72} & 0,33 & 0,16\\
+Qwen3.5-0.8B & 8,54 & 0,45 & 30,76 & 4,75 & 0,15 & 0,23\\
+ByT5-small & 3,94 & 0,41 & 15,48 & 1,18 & 0,46 & 0,23\\
+ByT5-small + DSC & 4,01 & 0,43 & 15,55 & 1,20 & 0,43 & 0,24\\
+\bottomrule
+\end{tabular}%
+}
+\caption{Các chỉ số dấu tiếng Việt (\%).}
+\label{tab:diac}
+\end{table}
+
+\subsection{Bảo toàn số liệu, thuật ngữ và lựa chọn bộ OCR}
+Bảng~\ref{tab:numterm} minh họa đánh đổi rõ rệt của lớp bảo vệ: ByT5-base thô đạt độ chính xác số liệu 79,42\% ở tiếng Việt nặng nhưng làm hỏng 0,80\% số đúng, trong khi Qwen thô làm hỏng 6,16\%. Khi bật lớp bảo vệ, tỷ lệ làm hỏng số của ByT5-base giảm về 0 trên cả bốn nhóm và không có giá trị số nào bị đổi sai trên toàn tập kiểm tra ở mọi lần chạy, đổi lại độ chính xác số về sát mức OCR là 67,33\% so với 66,40\% vì phần sửa số còn lại chuyển cho người duyệt. Độ phủ thuật ngữ tiếng Việt nặng tăng từ 46,78\% lên 79,44\% và không thuật ngữ đúng nào bị làm hỏng.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.8pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\textbf{Chỉ số} & \textbf{Hệ thống} & \textbf{VI nặng} & \textbf{VI nhẹ} & \textbf{EN nặng} & \textbf{EN nhẹ}\\
+\midrule
+\multirow{3}{*}{\makecell[l]{Đúng\\số liệu}} & OCR gốc & 66,40 & 91,33 & 74,93 & 99,20\\
+ & ByT5-base thô & 79,42 & 95,20 & 85,69 & 99,64\\
+ & ByT5-base bảo vệ & 67,33 & 92,13 & 75,82 & 99,20\\
+\midrule
+\multirow{3}{*}{\makecell[l]{Làm hỏng\\số}} & ByT5-base thô & 0,80 & 0,15 & 0,71 & 0,09\\
+ & Qwen-0.8B thô & 6,16 & 2,09 & 4,51 & 1,08\\
+ & ByT5-base bảo vệ & \textbf{0} & \textbf{0} & \textbf{0} & \textbf{0}\\
+\midrule
+\multirow{3}{*}{\makecell[l]{Phủ thuật\\ngữ}} & OCR gốc & 46,78 & 84,75 & 64,86 & 100\\
+ & ByT5-base bảo vệ & \textbf{79,44} & \textbf{99,10} & \textbf{86,79} & 100\\
+ & Qwen-0.8B bảo vệ & 55,71 & 92,09 & 68,47 & 100\\
+\bottomrule
+\end{tabular}%
+}
+\caption{Độ chính xác số liệu và độ phủ thuật ngữ (\%).}
+\label{tab:numterm}
+\end{table}
+
+Trên tập scan riêng để chọn bộ OCR cho ứng dụng ở Bảng~\ref{tab:ocr}, tổ hợp RapidOCR và VietOCR đạt CER 1,38\% với tiếng Việt, thấp hơn nhiều so với 6,82\% của Tesseract và 11,24\% của RapidOCR đơn lẻ; với tiếng Anh, RapidOCR đạt 0,44\% so với 10,37\% của Tesseract. Do đó ứng dụng dùng RapidOCR kết hợp VietOCR cho tiếng Việt, RapidOCR cho tiếng Anh và giữ Tesseract làm dự phòng.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\textbf{Ngôn ngữ} & \textbf{Bộ OCR} & \textbf{CER} & \textbf{WER} & \textbf{DER} & \textbf{Giây/trang}\\
+\midrule
+\multirow{3}{*}{VI, 80 dòng} & Tesseract & 6,82 & 14,61 & 5,88 & 7,04\\
+ & RapidOCR & 11,24 & 49,20 & 20,59 & 2,94\\
+ & RapidOCR + VietOCR & \textbf{1,38} & \textbf{4,90} & \textbf{2,54} & 5,14\\
+\midrule
+\multirow{2}{*}{EN, 119 dòng} & Tesseract & 10,37 & 16,58 & -- & 6,61\\
+ & RapidOCR & \textbf{0,44} & \textbf{1,95} & -- & 3,13\\
+\bottomrule
+\end{tabular}%
+}
+\caption{So sánh các bộ OCR nguyên trang (\%).}
+\label{tab:ocr}
+\end{table}
+
+\subsection{Kết quả phụ: DSC, sửa ngữ pháp và tiêu chí C1-C7}
+\textbf{DSC.} Kiểm định $t$ ghép cặp một phía trên 6 cặp lặp ở tiếng Việt nặng cho ước lượng $-0{,}07$ điểm phần trăm, khoảng tin cậy 95\% là [$-0{,}43$; $0{,}31$] và $p = 0{,}35$ như Hình~\ref{fig:subexp}: DSC không cải thiện có ý nghĩa thống kê so với tích chập tĩnh.
+
+\textbf{Ngữ pháp.} Theo Bảng~\ref{tab:grammar} và Hình~\ref{fig:subexp}, với tiếng Anh, ByT5-base sửa ngữ pháp đạt F0.5 cao nhất là 0,594 và chỉ báo động sai 3/90 câu đúng, tương ứng 3,3\%, vượt xa CoEdIT-large và Qwen3.5-2B chưa fine-tune với tỷ lệ báo động sai 40\% và 30\%. Với tiếng Việt, ByT5-base quá thận trọng với F0.5 0,226, recall 0,063 và không báo động sai, còn Qwen3.5-2B đạt F0.5 0,499 nhưng báo động sai 14\%. Các điểm ngữ pháp mang tính mô tả do chưa lưu chi tiết từng câu và chỉ còn 190/200 câu đúng sau lọc nên không kiểm định được.
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.36\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{figures/report_dsc.png}
+\end{minipage}\hspace{0.03\textwidth}
+\begin{minipage}[t]{0.54\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{figures/report_grammar.png}
+\end{minipage}
+\caption{Kết quả phụ: so sánh DSC trên ByT5-small và F0.5 sửa lỗi ngữ pháp.}
+\label{fig:subexp}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.8pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\textbf{Ngôn ngữ} & \textbf{Mô hình} & \textbf{P} & \textbf{R} & \textbf{F0.5} & \textbf{Báo động sai}\\
+\midrule
+\multirow{3}{*}{EN} & ByT5-base ngữ pháp & 0,775 & 0,307 & \textbf{0,594} & 3/90 (3,3\%)\\
+ & CoEdIT-large chưa fine-tune & 0,374 & 0,752 & 0,416 & 36/90 (40\%)\\
+ & Qwen3.5-2B chưa fine-tune & 0,422 & 0,693 & 0,458 & 27/90 (30\%)\\
+\midrule
+\multirow{3}{*}{VI} & ByT5-base ngữ pháp & 0,636 & 0,063 & 0,226 & 0/100 (0\%)\\
+ & BARTpho chưa fine-tune & 0,038 & 0,027 & 0,035 & 58/100 (58\%)\\
+ & Qwen3.5-2B chưa fine-tune & 0,510 & 0,459 & \textbf{0,499} & 14/100 (14\%)\\
+\bottomrule
+\end{tabular}%
+}
+\caption{Kết quả sửa lỗi ngữ pháp.}
+\label{tab:grammar}
+\end{table}
+
+\textbf{Tiêu chí chấp nhận C1-C7.} Bảng~\ref{tab:criteria} cho thấy ByT5-base đạt 6/7 tiêu chí về an toàn ở mức nhẹ, bảo toàn số, thuật ngữ và không lặp lệnh, nhưng không đạt C6: trên 128 dòng chỉ có lỗi ngữ pháp mà không có nhiễu OCR, mô hình vẫn sửa 15,4\% số dòng với cận trên 22,0\%, vượt ngưỡng 5\%. Qwen3.5-0.8B không đạt ba tiêu chí gồm C1 tiếng Anh, C2 tiếng Việt và C6. Do đó hệ thống chưa được phép tự áp dụng hoàn toàn.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lp{4.4cm}ll@{}}
+\toprule
+\textbf{ID} & \textbf{Tiêu chí và ngưỡng} & \textbf{ByT5-base} & \textbf{Qwen-0.8B}\\
+\midrule
+C1 & CER nhẹ không kém OCR quá biên & VI \ok, EN \ok & EN \ko\\
+C2 & Cận trên làm xấu nhẹ $<5\%$ & VI 3,35\%, EN 2,60\% & VI 7,11\%, \ko\\
+C3 & Cận trên hỏng dấu VI nhẹ $<1\%$ & 0,22\%, \ok & 0,29\%, \ok\\
+C4 & Đổi giá trị số bằng 0 & 0, \ok & 0, \ok\\
+C5 & Cận trên hỏng thuật ngữ $\le 1\%$ & 0,47\%, \ok & 0,58\%, \ok\\
+C6 & Cận trên sửa dòng ngữ pháp $\le 5\%$ & 15,4\%, cận 22,0\%, \ko & 28,9\%, \ko\\
+C7 & Không lặp lại lệnh & 0, \ok & 0, \ok\\
+\bottomrule
+\end{tabular}%
+}
+\caption{Kiểm tra bảy tiêu chí chấp nhận.}
+\label{tab:criteria}
+\end{table}
+
+\section{Ứng dụng web}
+\label{sec:app}
+Do tiêu chí C6 chưa đạt, nhóm thiết kế ứng dụng web gồm backend FastAPI phục vụ OCR, suy luận theo lô, lớp bảo vệ và xuất văn bản cùng frontend Next.js theo nguyên tắc mô hình đề xuất, người dùng quyết định như Hình~\ref{fig:app}. Người dùng tải ảnh hoặc PDF, chọn vùng và bộ OCR giữ tọa độ từng dòng trên trang gốc, rồi chạy ByT5-base tải từ Hugging Face hoặc so sánh nhiều mô hình. Dòng quá ngắn hoặc ô chỉ chứa số được giữ nguyên. Mỗi chỉnh sửa được phân loại theo thứ tự:
+\begin{itemize}
+\item Chạm số, đơn vị, viết tắt hoặc thuộc chế độ ngữ pháp: luôn chờ duyệt; không cho xuất khi còn chỉnh sửa số chưa quyết định.
+\item Bị lớp bảo vệ từ chối hoặc độ tin cậy mô hình từ 0,1 trở xuống: tự từ chối.
+\item Độ tin cậy mô hình từ 0,98 trở lên và độ tin cậy OCR thấp nhất tại từ liên quan dưới 60: tự áp dụng; các trường hợp còn lại chờ duyệt.
+\end{itemize}
+Mô hình ngữ pháp không thay thế ByT5-base trong ứng dụng vì CER tiếng Việt nặng trên tập xác thực cao hơn biên cho phép.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/app_review.png}
+\caption{Giao diện web FinOCRFix với tài liệu gốc và bảng duyệt chỉnh sửa.}
+\label{fig:app}
+\end{figure*}
+
+\section{Thảo luận và kết luận}
+\label{sec:conclusion}
+\textbf{Vì sao seq2seq vượt LLM cỡ nhỏ.} ByT5-base vượt Qwen3.5-0.8B ở mọi nhóm kiểm tra do ba nguyên nhân: sửa lỗi OCR gần với sao chép có chỉnh sửa, nơi bộ mã hóa hai chiều nhìn thấy toàn dòng trước khi sinh hiệu quả hơn sinh từ trái sang phải; biểu diễn mức byte thấy trực tiếp dấu tiếng Việt thay vì gộp nhiều ký tự trong token con; và Qwen3.5-0.8B có xu hướng viết lại câu với 8,34\% làm sai dòng sạch tiếng Việt nhẹ, dẫn đến bị lớp bảo vệ chặn nhiều, nhất quán với nhận xét của \citet{kanerva2025ocr}.
+
+\textbf{Về kết quả âm tính và đánh đổi.} Lớp bảo vệ hạ độ chính xác số liệu từ 79,42\% xuống 67,33\% nhưng đảm bảo không có giá trị số nào bị đổi sai, một sự đánh đổi tất yếu cho BCTC. DSC không cải thiện ByT5-small ($p=0{,}35$) có thể do tầng byte và cơ chế tự chú ý đã nắm bắt tốt ngữ cảnh cục bộ hoặc ngân sách 120 nghìn ví dụ chưa đủ cho nhánh động. Việc ByT5-base sửa 15,4\% dòng chỉ lỗi ngữ pháp cho thấy cần thêm ví dụ đối chứng giữ nguyên.
+
+\textbf{Kết luận.} Đề tài đã xây dựng hoàn chỉnh quy trình dữ liệu chống rò rỉ, lớp bảo vệ số liệu, giao thức đánh giá chặt chẽ và ứng dụng web duyệt chỉnh sửa. ByT5-base giảm một nửa lỗi OCR ở mức nặng, giảm tỷ lệ lỗi dấu còn 2,57\%, bảo toàn 100\% giá trị số và nâng độ phủ thuật ngữ thêm 31 điểm phần trăm, khẳng định hướng seq2seq mức byte kèm lớp bảo vệ và người duyệt là giải pháp phù hợp cho BCTC song ngữ.
+
+\section*{Hạn chế và hướng phát triển}
+Phần lớn tập kiểm tra dùng nhiễu tổng hợp qua Tesseract; tập scan thật còn ít với tiếng Anh chỉ 2 tài liệu nên khoảng tin cậy rộng, và nhãn scan cùng ngữ pháp sinh bán tự động. Do giới hạn thời gian và tài nguyên tính toán, nhóm đã cắt thử nghiệm fine-tune LLM cỡ 2B-4B và tinh chỉnh ngữ pháp tiết kiệm tham số. Cổng từ vựng của lớp bảo vệ chưa bật do thiếu mô hình ngôn ngữ và từ điển phù hợp; mô hình xử lý độc lập từng dòng chưa dùng ngữ cảnh bảng biểu. Hướng phát triển gồm mở rộng tập scan thật, fine-tune LLM lớn hơn, bổ sung dữ liệu đối chứng ngữ pháp để đạt tiêu chí C6, mở rộng dữ liệu thêm dấu và tích hợp ngữ cảnh nhiều dòng.
+
+{\small\bibliography{references}}
 \end{document}
