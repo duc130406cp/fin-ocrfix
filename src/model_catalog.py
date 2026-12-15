@@ -109,8 +109,6 @@ def _entry(id, family, path, dtype_rule, loader, runner, name, langs=("vi", "en"
             "loader": loader, "runner": runner, "name": name, "langs": langs, "modes": ("ocr",), **options}
 
 
-PROMPT_LABELS = {"basic": "cơ bản", "strict": "chặt"}
-
 MODEL_CATALOG = {
     "baseline": _entry("baseline", "baseline", None, "none", None, None, "Không sửa"),
     "byt5-base": _entry(
@@ -137,8 +135,8 @@ MODEL_CATALOG = {
         "CoEdIT-large", langs=("en",), prefix="Fix grammatical errors in this sentence: ", note="Mô hình có sẵn, chưa fine-tune.",
         modes=("ocr", "grammar"), review_mode="grammar",
     ),
-    **{f"Qwen/Qwen3.5-2B ({variant})": _entry(
-        f"Qwen/Qwen3.5-2B ({variant})", "qwen", "Qwen/Qwen3.5-2B", "auto", load_qwen, run_qwen,
-        f"Qwen3.5-2B (prompt {PROMPT_LABELS[variant]})", prompt=variant, note="Mô hình có sẵn, chưa fine-tune.",
-    ) for variant in ("basic", "strict")},
+    "Qwen/Qwen3.5-2B (strict)": _entry(
+        "Qwen/Qwen3.5-2B (strict)", "qwen", "Qwen/Qwen3.5-2B", "auto", load_qwen, run_qwen,
+        "Qwen3.5-2B", prompt="strict", note="Mô hình có sẵn, chưa fine-tune.",
+    ),
 }
