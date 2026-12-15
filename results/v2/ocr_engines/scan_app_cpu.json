@@ -1,0 +1,79 @@
+{
+  "set": "scan_app_vi",
+  "gold": "data/v2/scan_app_vi.jsonl",
+  "tesseract": "5.4.0.20240606",
+  "environment": {
+    "machine": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+    "gpu": "NVIDIA GeForce RTX 2060",
+    "vietocr_device": "cpu",
+    "rapidocr_device": "cpu",
+    "onnxruntime": "1.28.0",
+    "rapidocr": "3.10.1",
+    "torch": "2.6.0+cu124",
+    "seconds_per_page": {
+      "rapidocr+vietocr": {
+        "mean": 16.094601863264927,
+        "median": 14.469331599997531,
+        "pages": 49
+      }
+    }
+  },
+  "page": {
+    "rapidocr+vietocr": {
+      "n_lines": 80,
+      "cer": 0.013769009453349773,
+      "wer": 0.049010367577756835,
+      "exact_line_rate": 0.625,
+      "empty_lines": 0,
+      "der_fixed": 0.02535496957403651,
+      "syl_er": 0.02738336713995943,
+      "syl_n": 986,
+      "num_n": 66,
+      "num_acc": 0.9545454545454546,
+      "num_errors": 3,
+      "num_spurious": 0,
+      "num_tokens": 66,
+      "num_tokens_missed": 3,
+      "num_tokens_extra": 2,
+      "number_lines": {
+        "n_lines": 42,
+        "cer": 0.02147239263803681,
+        "num_n": 66,
+        "num_acc": 0.9545454545454546,
+        "num_errors": 3,
+        "num_tokens": 66,
+        "num_tokens_missed": 3,
+        "num_tokens_extra": 2
+      }
+    }
+  },
+  "crop": {
+    "rapidocr+vietocr": {
+      "n_lines": 80,
+      "cer": 0.060008220304151254,
+      "wer": 0.11687087653157399,
+      "exact_line_rate": 0.425,
+      "empty_lines": 4,
+      "der_fixed": 0.03144016227180527,
+      "syl_er": 0.04259634888438134,
+      "syl_n": 986,
+      "num_n": 66,
+      "num_acc": 0.8484848484848485,
+      "num_errors": 10,
+      "num_spurious": 5,
+      "num_tokens": 66,
+      "num_tokens_missed": 9,
+      "num_tokens_extra": 11,
+      "number_lines": {
+        "n_lines": 42,
+        "cer": 0.06792287467134094,
+        "num_n": 66,
+        "num_acc": 0.8484848484848485,
+        "num_errors": 10,
+        "num_tokens": 66,
+        "num_tokens_missed": 9,
+        "num_tokens_extra": 7
+      }
+    }
+  }
+}

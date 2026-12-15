@@ -32,9 +32,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-# ==============================================================================
 # Hằng số
-# ==============================================================================
 
 # Chuỗi số theo C5: chữ số, có thể có dấu chấm/phẩy phân cách và dấu % ở cuối.
 NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)*%?")
@@ -80,9 +78,7 @@ def _normalized_pairs(
     return norm_preds, norm_targets
 
 
-# ==============================================================================
 # Chuẩn hoá
-# ==============================================================================
 
 
 def normalize_text(text: str) -> str:
@@ -96,9 +92,7 @@ def normalize_text(text: str) -> str:
     return _WHITESPACE_RE.sub(" ", unicodedata.normalize("NFC", text)).strip()
 
 
-# ==============================================================================
 # CER / WER
-# ==============================================================================
 
 
 def corpus_cer(preds: Sequence[str], targets: Sequence[str]) -> float:
@@ -144,9 +138,7 @@ def cer_improvement(cer_source: float, cer_pred: float) -> float:
     return (cer_source - cer_pred) / cer_source
 
 
-# ==============================================================================
 # Sửa quá tay & làm hỏng dòng đúng
-# ==============================================================================
 
 
 def worse_rate(
@@ -185,9 +177,7 @@ def clean_corrupted_rate(
     return n_corrupted / n_clean if n_clean else math.nan
 
 
-# ==============================================================================
 # Bảo toàn số liệu
-# ==============================================================================
 
 
 def extract_numbers(text: str) -> list[str]:
@@ -263,9 +253,7 @@ def number_preservation(
     }
 
 
-# ==============================================================================
 # Bảo toàn thuật ngữ
-# ==============================================================================
 
 
 @dataclass(frozen=True)
@@ -397,9 +385,7 @@ def term_preservation(
     }
 
 
-# ==============================================================================
 # Lỗi dấu tiếng Việt
-# ==============================================================================
 
 
 def strip_vi_diacritics(text: str) -> str:
@@ -452,9 +438,7 @@ def diacritic_error_rate(preds: Sequence[str], targets: Sequence[str]) -> dict[s
     return {"rate": n_errors / n_pairs if n_pairs else math.nan, "n_pairs": n_pairs}
 
 
-# ==============================================================================
 # Theo loại lỗi
-# ==============================================================================
 
 
 def error_type_fix_rates(
@@ -496,9 +480,7 @@ def error_type_fix_rates(
     return result
 
 
-# ==============================================================================
 # Ghép prediction với gold
-# ==============================================================================
 
 
 def align_predictions(

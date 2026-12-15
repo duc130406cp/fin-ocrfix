@@ -1,4 +1,4 @@
-"""R1: kiểm tra bộ lọc PDF, chống rò rỉ, tái lập nhiễu và hợp đồng JSONL."""
+"""Kiểm tra bộ lọc PDF, chống rò rỉ, tái lập nhiễu và hợp đồng JSONL."""
 
 from __future__ import annotations
 

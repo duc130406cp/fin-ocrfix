@@ -3,13 +3,17 @@
 from __future__ import annotations
 
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 import demo  # noqa: E402
+import model_catalog  # noqa: E402
 
 
 class TestDemo(unittest.TestCase):
@@ -98,7 +102,7 @@ class TestDemo(unittest.TestCase):
             demo._cached("a", lambda: "A2")          # dùng lại "a" -> "b" thành cũ nhất
             demo._cached("c", lambda: "C")           # phải đẩy "b" ra
             self.assertEqual(demo.loaded_model_keys(), ["a", "c"])
-            self.assertEqual(demo._cached("a", lambda: "X"), "A")  # vẫn là bản đã cache
+            self.assertEqual(demo._cached("a", lambda: "X"), "A")
         finally:
             demo.MAX_LOADED_MODELS = old_max
             demo.unload_models(keep=0)
@@ -107,7 +111,6 @@ class TestDemo(unittest.TestCase):
         self.assertTrue(demo.is_model_downloaded("baseline"))
 
     def test_model_runner_functions_exist(self) -> None:
-        # Bản demo Gradio cũ gọi nhầm tên hàm của run_seq2seq_en nên CoEdIT không chạy được.
         import run_llm
         import run_seq2seq_en
         import run_seq2seq_vi
@@ -124,6 +127,93 @@ class TestDemo(unittest.TestCase):
     def test_unsupported_model_raises(self) -> None:
         with self.assertRaises(ValueError):
             demo.run_model_on_lines("unknown/model", ["abc"], lang="vi")
+
+    def test_catalog_dispatches_loader_and_runner_and_caches(self) -> None:
+        calls = []
+
+        def load(entry, dtype):
+            calls.append(("load", entry["path"], dtype))
+            return "loaded"
+
+        def run(entry, loaded, lines, lang, budget, scores):
+            self.assertEqual(loaded, "loaded")
+            calls.append(("run", lang, budget))
+            return ["thuần" for _ in lines]
+
+        entry = {"id": "fake", "family": "byt5", "path": "fake/path", "dtype_rule": "t5",
+                 "loader": load, "runner": run, "langs": ("vi", "en")}
+        demo.unload_models()
+        try:
+            with patch.dict(demo.MODEL_CATALOG, {"fake": entry}), \
+                    patch.object(demo, "resolve_dtype", return_value="fp32"):
+                self.assertEqual(demo.run_model_on_lines("fake", ["thuan"], "vi"), ["thuần"])
+                demo.run_model_on_lines("fake", ["thuan"], "en")
+            self.assertEqual(calls, [("load", "fake/path", "fp32"), ("run", "vi", 256), ("run", "en", 256)])
+        finally:
+            demo.unload_models()
+
+    def test_t5_dtype_rule_on_cpu_turing_and_ampere(self) -> None:
+        entry = demo.MODEL_CATALOG["byt5-base"]
+        for available, major, expected in [(False, 0, "fp32"), (True, 7, "fp32"), (True, 8, "bf16"), (True, 9, "bf16")]:
+            torch = SimpleNamespace(cuda=SimpleNamespace(is_available=lambda: available,
+                                                         get_device_capability=lambda i: (major, 0)))
+            with self.subTest(available=available, major=major), patch.dict(sys.modules, {"torch": torch}):
+                self.assertEqual(model_catalog.resolve_dtype(entry, "auto"), expected)
+                self.assertEqual(model_catalog.resolve_dtype(entry, "fp16"), expected)
+                self.assertEqual(model_catalog.resolve_dtype(demo.MODEL_CATALOG["grammarly/coedit-large"]), expected)
+
+    def test_byt5_loader_restores_saved_dsc(self) -> None:
+        calls = []
+        model = SimpleNamespace(to=lambda device: model, eval=lambda: calls.append("eval"))
+        tokenizer = SimpleNamespace()
+        transformers = SimpleNamespace(
+            AutoModelForSeq2SeqLM=SimpleNamespace(from_pretrained=lambda path, **kw: model),
+            AutoTokenizer=SimpleNamespace(from_pretrained=lambda path: tokenizer),
+        )
+        torch = SimpleNamespace(device=lambda value: value, float32="fp32", bfloat16="bf16",
+                                cuda=SimpleNamespace(is_available=lambda: False))
+        train_common = SimpleNamespace(attach_saved_dsc=lambda model, path: calls.append(("dsc", path)))
+        with patch.dict(sys.modules, {"torch": torch, "transformers": transformers, "train_common": train_common}):
+            loaded = model_catalog.load_byt5({"path": "saved/byt5-dsc"}, "fp32")
+        self.assertIs(loaded[0], model)
+        self.assertEqual(tokenizer.padding_side, "right")
+        self.assertEqual(calls, [("dsc", "saved/byt5-dsc"), "eval"])
+
+    def test_qwen_catalog_loads_merged_checkpoint(self) -> None:
+        import run_llm
+
+        entry = demo.MODEL_CATALOG["qwen-0.8b-lora"]
+        with patch.object(run_llm, "load_model_and_tokenizer", return_value="merged") as load:
+            self.assertEqual(model_catalog.load_qwen(entry, "bf16"), "merged")
+            load.assert_called_once_with(entry["path"], dtype_arg="bf16")
+
+    def test_qwen_catalog_rejects_unmerged_adapter_directory(self) -> None:
+        import run_llm
+
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "adapter_config.json").write_text("{}", encoding="utf-8")
+            with patch.object(run_llm, "load_model_and_tokenizer") as load:
+                with self.assertRaisesRegex(ValueError, "gộp LoRA"):
+                    model_catalog.load_qwen({"path": directory}, "fp32")
+                load.assert_not_called()
+
+    def test_score_collection_preserves_predictions_and_provides_edit_confidence(self) -> None:
+        def run(entry, loaded, lines, lang, budget, scores):
+            if scores is not None:
+                scores.append({"text": "thuần", "char_end": [1, 2, 3, 4, 5], "logprobs": [-0.01] * 5})
+            return ["thuần"]
+
+        entry = {"id": "fake", "family": "byt5", "path": "fake", "dtype_rule": "t5",
+                 "loader": lambda entry, dtype: None, "runner": run, "langs": ("vi",)}
+        demo.unload_models()
+        try:
+            with patch.dict(demo.MODEL_CATALOG, {"fake": entry}), patch.object(demo, "resolve_dtype", return_value="fp32"):
+                plain = demo.run_model_on_lines("fake", ["thuan"], "vi")
+                scored = demo.run_model_on_lines("fake", ["thuan"], "vi", save_scores=True)
+            self.assertEqual(plain, scored)
+            self.assertGreater(demo.last_edit_scores()[0][0], 0.98)
+        finally:
+            demo.unload_models()
 
 
 if __name__ == "__main__":

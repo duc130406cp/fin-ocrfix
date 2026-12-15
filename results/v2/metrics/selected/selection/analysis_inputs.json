@@ -1,0 +1,1 @@
+{"application":{"seed":3,"status":"computed","system":"S2S-B"},"application_seed":3,"baselines":{"en":"ZS-QWEN3.5-2B-GRAMMAR","vi":"ZS-QWEN3.5-2B-GRAMMAR"},"d1_pairs":6,"gram":"GR-S2S","grammar_threshold":0.8,"main":"S2S-B"}

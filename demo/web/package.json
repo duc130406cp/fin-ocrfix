@@ -9,8 +9,7 @@
     "lint": "eslint",
     "test": "vitest run lib",
     "typecheck": "next typegen && tsc --noEmit",
-    "test:e2e": "playwright test",
-    "record:demo": "node scripts/record-demo.mjs"
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

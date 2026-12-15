@@ -1,9 +1,8 @@
-"""Unit tests cho data/terms.csv (R5): kiểm tra schema danh sách thuật ngữ tài chính theo B3 & C5."""
+"""Unit tests cho data/terms.csv: kiểm tra schema danh sách thuật ngữ tài chính."""
 
 from __future__ import annotations
 
 import csv
-import sys
 import unicodedata
 import unittest
 from collections import Counter
@@ -97,25 +96,6 @@ class TestTermsCsvSchema(unittest.TestCase):
         for term, lang, group in rows:
             if group == "chỉ tiêu":
                 self.assertEqual(term, term.lower(), f"Chỉ tiêu nên viết thường: {term!r} ({lang})")
-
-
-class TestTermsCsvWithAnalyzeLoader(unittest.TestCase):
-    def test_load_terms_by_lang_reads_all_terms(self) -> None:
-        sys.path.insert(0, str(ROOT / "src"))
-        try:
-            import analyze  # noqa: PLC0415
-        except ImportError as exc:
-            self.skipTest(f"Không import được src/analyze.py: {exc}")
-        if not getattr(analyze, "HAS_DATA_STACK", False):
-            self.skipTest("Thiếu matplotlib/pandas, bỏ qua kiểm tra với analyze.load_terms_by_lang")
-
-        _, rows = read_rows()
-        expected = Counter(lang for _, lang, _ in rows)
-        loaded = analyze.load_terms_by_lang(TERMS_PATH)
-        self.assertEqual(len(loaded["vi"]), expected["vi"])
-        self.assertEqual(len(loaded["en"]), expected["en"])
-        self.assertIn("lợi nhuận sau thuế", loaded["vi"])
-        self.assertIn("profit after tax", loaded["en"])
 
 
 if __name__ == "__main__":

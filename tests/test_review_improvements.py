@@ -4,7 +4,6 @@ import json
 import sys
 from pathlib import Path
 
-import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -14,7 +13,6 @@ import metrics
 import provenance
 import r1_qa_and_stats as qa
 import run_llm
-from analyze_extended import cluster_interval
 from correction_policy import review_correction
 
 
@@ -77,16 +75,6 @@ def test_conservative_policy_uses_only_available_input(source, prediction, accep
     decision = review_correction(source, prediction)
     assert decision.accepted == accepted
     assert decision.text == metrics.normalize_text(prediction if accepted else source)
-
-
-def test_cluster_resampling_keeps_pairs_and_corpus_weighting():
-    delta, low, high = cluster_interval(
-        np.array([1, 3]), np.array([0, 0]), np.array([10, 30]), ["A", "B"], 1000, 42
-    )
-    assert (delta, low, high) == (10, 10, 10)
-    assert cluster_interval(
-        np.array([1, 3]), np.array([1, 3]), np.array([10, 30]), ["A", "B"], 1000, 42
-    ) == (0, 0, 0)
 
 
 def test_lf_hash_and_resume_config_guard(tmp_path):

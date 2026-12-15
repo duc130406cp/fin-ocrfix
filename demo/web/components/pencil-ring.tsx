@@ -1,7 +1,4 @@
-/**
- * Vòng bút chì đỏ khoanh con số bị đổi sai, như kiểm toán viên khoanh số sai trên chứng từ.
- * Nét vẽ hở, hai đầu chồng lên nhau để giống nét tay; vẽ một lần khi xuất hiện.
- */
+/** Khoanh con số bị đổi sai bằng nét SVG; vẽ một lần khi xuất hiện. */
 export function PencilRing({ children, label }: { children: React.ReactNode; label: string }) {
   return (
     <ins className="pencil-ring no-underline" title={label}>

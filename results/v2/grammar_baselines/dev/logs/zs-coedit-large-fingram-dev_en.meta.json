@@ -1,0 +1,83 @@
+{
+  "baseline": "coedit-large",
+  "batch_size": 1,
+  "code_commit": "84bf984aa7b455384a50059dd94b7df2cfa27171",
+  "decoding": "greedy",
+  "device": "cuda",
+  "dtype_requested": "fp16",
+  "effective_dtype": "fp32",
+  "family": "t5",
+  "lang": "en",
+  "max_new_tokens": "2 * source_tokens + 16",
+  "max_source_length": 512,
+  "mode": "gec",
+  "model_id": "grammarly/coedit-large",
+  "n_lines": 73,
+  "num_beams": 1,
+  "official_test": false,
+  "pred_sha256": "458370be9442a9d00c033df8e8b1e24022b59b8f3285e9cfc7fca9846f8b20ed",
+  "prefix": "Fix grammatical errors in this sentence: ",
+  "prompt_sha256": {},
+  "protocol": null,
+  "resolved_model_revision": null,
+  "revision": "5637bcdf9d8d4419f97c8cfea36f7d35c79232b6",
+  "run_config": {
+    "baseline": "coedit-large",
+    "batch_size": 1,
+    "data_sha256_lf": "7e39382c6b05a97715eb0d861c774ce6855f6a82d638c97d1ca8261de61153ec",
+    "decoding": "greedy",
+    "device": "cuda",
+    "dtype_requested": "fp16",
+    "effective_dtype": "fp32",
+    "family": "t5",
+    "hub_kernels_disabled": true,
+    "inference_code_sha256": {
+      "run_llm": "e36dbb83531f0fa7a89c9fe98832af4ccf45e9d1287cbe2591c405238c75292f",
+      "run_seq2seq_en": "61af3a6e92a019455925c4d1cf82bdbe696d83fdaa76dacec5f2cb2586ea64bd",
+      "run_seq2seq_vi": "2f1b33207a1c0f6a7bc5619c1659652d9354aaa21adba643972afdba3073a9cf",
+      "runner_v2": "d4cf58ed8e6e2d1f59604b710797bd67b146e6849914fe4b9ea6f0d52a23bb47"
+    },
+    "kernel_backend": "pytorch",
+    "kernel_packages": {
+      "causal_conv1d": null,
+      "fla": null,
+      "kernels": "0.19.1"
+    },
+    "lang": "en",
+    "max_new_tokens": "2 * source_tokens + 16",
+    "max_source_length": 512,
+    "mode": "gec",
+    "model_id": "grammarly/coedit-large",
+    "num_beams": 1,
+    "prefix": "Fix grammatical errors in this sentence: ",
+    "prompt_sha256": {},
+    "revision": "5637bcdf9d8d4419f97c8cfea36f7d35c79232b6",
+    "runner_output": {
+      "applied_by": "evaluator",
+      "function": "clean_output",
+      "module": "src/postprocess.py",
+      "runner_output": "decoded output after format cleanup only (NFC, whitespace, first line)"
+    },
+    "runner_sha256_lf": "f305d1d800c2bb9b7f4d5574012c76cdec15dec68b590f794af93ff4ab57bf3a",
+    "save_scores": true,
+    "seed": 42,
+    "shared_code_sha256_lf": {
+      "metrics.py": "898558d2d68e85114b69aff08ae28fc05b8ac12d3106665bff7e7901902f11ce",
+      "provenance.py": "8c80f2b665e648521924cf80abf4da1204342bdf73d97801695e897cc2374c0d"
+    },
+    "split": "fingram-dev",
+    "stop_at_newline": false
+  },
+  "run_fingerprint": "b7810dafc4257f55e575111b0f2d6ee32787b4322b9c48dad8e28b07cd16b88d",
+  "runner_output": {
+    "applied_by": "evaluator",
+    "function": "clean_output",
+    "module": "src/postprocess.py",
+    "runner_output": "decoded output after format cleanup only (NFC, whitespace, first line)"
+  },
+  "save_scores": true,
+  "seconds": 59.531,
+  "seed": 42,
+  "split": "fingram-dev",
+  "stop_at_newline": false
+}

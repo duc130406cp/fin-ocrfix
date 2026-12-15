@@ -7,6 +7,7 @@ export interface ModelInfo {
   note: string
   downloaded: boolean
   loaded: boolean
+  modes?: ("ocr" | "grammar")[]
 }
 
 export interface ModelsResponse {
@@ -44,6 +45,49 @@ export interface OcrLine {
   id: string
   text: string
   bbox: BoundingBox
+  words?: OcrWord[]
+  bypass?: boolean
+  bypass_reasons?: string[]
+  needs_review?: boolean
+}
+
+export interface OcrWord {
+  text: string
+  conf: number | null
+  span?: { start: number; end: number }
+}
+
+export interface LineReview {
+  bypass: boolean
+  bypass_reasons: string[]
+  needs_review: boolean
+}
+
+export type EditType = "Dấu" | "Ký tự" | "Số" | "Tách-gộp" | "Thiếu-thừa" | "Thuật ngữ" | "Ngữ pháp"
+export type Decision = "accept" | "reject"
+export interface ReviewEdit {
+  id: string
+  edit_id: string
+  type: EditType
+  span: { start: number; end: number }
+  source: string
+  replacement: string
+  ocr_confidences: (number | null)[]
+  ocr_confidence: { min: number | null; mean: number | null }
+  model_confidence: number | null
+  decision: "auto_apply" | "auto_reject" | "pending"
+  reason: string
+  touches_number: boolean
+  touches_unit: boolean
+  touches_abbreviation: boolean
+}
+
+export interface ReviewBatch {
+  index: number
+  line_start: number
+  source: string
+  prediction: string
+  review_edits: ReviewEdit[]
 }
 
 export interface OcrResponse {
@@ -57,6 +101,10 @@ export interface OcrResponse {
   lang: Lang
   sha256: string
   region: BoundingBox | null
+  tesseract_version?: string | null
+  engine?: "tesseract" | "rapidocr" | "rapidocr+vietocr"
+  engine_version?: string | null
+  engine_fallback?: string | null
 }
 
 export interface LineStats {
@@ -88,6 +136,13 @@ export interface ModelResult {
   policy?: string
   accepted?: boolean[]
   abstention_reasons?: string[][]
+  source?: string
+  prediction?: string
+  review_edits?: ReviewEdit[] | null
+  review_text?: string | null
+  review_mode?: "ocr" | "grammar"
+  review_batches?: ReviewBatch[]
+  batch_errors?: string[]
 }
 
 export interface CorrectResponse {
@@ -101,12 +156,14 @@ export interface CorrectResponse {
   source_line_ids?: string[]
   document?: Omit<DocumentPage, "image_url"> & { region: BoundingBox | null }
   ocr_lines?: OcrLine[]
+  line_reviews?: LineReview[]
+  complete?: boolean
 }
 
 export interface ReplayCase {
   id: string
   title: string
-  split: "test"
+  split: "test" | "fixture"
   response: CorrectResponse
 }
 
@@ -118,13 +175,14 @@ export interface HealthResponse {
   tesseract_languages: string[]
   busy: boolean
   loaded: string[]
-  limits: { max_lines: number; max_chars_per_line: number; max_document_bytes?: number; max_image_bytes?: number }
+  limits: { max_lines: number; batch_lines?: number; max_chars_per_line: number; max_document_bytes?: number; max_image_bytes?: number }
 }
 
 export class ApiError extends Error {
   constructor(
     message: string,
     public status: number,
+    public detail?: { pending_number_edits?: ReviewEdit[] },
   ) {
     super(message)
   }
@@ -148,7 +206,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError("Không kết nối được giao diện với máy chủ. Kiểm tra lệnh npm run dev còn chạy.", 0)
   }
   const body = await res.json().catch(() => null)
-  if (!res.ok) throw new ApiError(detailOf(body, `Lỗi ${res.status}.`), res.status)
+  if (!res.ok) throw new ApiError(detailOf(body, `Lỗi ${res.status}.`), res.status, body?.detail)
   return body as T
 }
 
@@ -157,7 +215,13 @@ export const api = {
   health: () => request<HealthResponse>("/api/health"),
   models: () => request<ModelsResponse>("/api/models"),
   examples: () => request<ExamplesResponse>("/api/examples"),
-  correct: (payload: { lang: Lang; text: string; target?: string; models: string[]; conservative?: boolean }) =>
+  export: (payload: { source: string; prediction: string; decisions: Record<string, Decision> }) =>
+    request<{ text: string; decisions: Record<string, Decision> }>("/api/export", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
+  correct: (payload: { lang: Lang; text: string; target?: string; models: string[]; conservative?: boolean; line_boxes?: { text: string; words: OcrWord[] }[] }) =>
     request<CorrectResponse>("/api/correct", {
       method: "POST",
       headers: { "content-type": "application/json" },

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Chạy demo fin-ocrfix trên macOS/Linux (hoặc Git Bash): máy chủ mô hình + giao diện.
-#   ./demo/start.sh            # production, nạp sẵn 2 model BARTpho
+#   ./demo/start.sh            # production, nạp sẵn ByT5-base
 #   ./demo/start.sh --dev      # chế độ phát triển
 # Biến môi trường: API_PORT (8000), WEB_PORT (3000), PRELOAD, PYTHON (python3)
 set -euo pipefail
@@ -9,7 +9,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WEB="$ROOT/demo/web"
 API_PORT="${API_PORT:-8000}"
 WEB_PORT="${WEB_PORT:-3000}"
-PRELOAD="${PRELOAD-bmd1905/vietnamese-correction-v2,nrl-ai/vn-spell-correction-small}"
+PRELOAD="${PRELOAD-byt5-base}"
 PYTHON="${PYTHON:-python3}"
 MODE=start
 [ "${1:-}" = "--dev" ] && MODE=dev

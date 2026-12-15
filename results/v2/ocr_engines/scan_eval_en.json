@@ -1,0 +1,138 @@
+{
+  "set": "scan_eval_en",
+  "gold": "data/v2/scan_eval_en.jsonl",
+  "tesseract": "5.4.0.20240606",
+  "environment": {
+    "machine": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+    "gpu": "NVIDIA GeForce RTX 2060",
+    "vietocr_device": null,
+    "rapidocr_device": "cpu",
+    "onnxruntime": "1.28.0",
+    "rapidocr": "3.10.1",
+    "torch": "2.6.0+cu124",
+    "seconds_per_page": {
+      "tesseract": {
+        "mean": 6.605609977172919,
+        "median": 6.666585049992136,
+        "pages": 92
+      },
+      "rapidocr": {
+        "mean": 3.1279581434782417,
+        "median": 3.0553629000060027,
+        "pages": 92
+      }
+    }
+  },
+  "page": {
+    "tesseract": {
+      "n_lines": 119,
+      "cer": 0.10369206598586017,
+      "wer": 0.1658255227108868,
+      "exact_line_rate": 0.5462184873949579,
+      "empty_lines": 0,
+      "der_fixed": 0.0,
+      "syl_er": 0.05784469096671949,
+      "syl_n": 1262,
+      "num_n": 124,
+      "num_acc": 0.9435483870967742,
+      "num_errors": 7,
+      "num_spurious": 11,
+      "num_tokens": 124,
+      "num_tokens_missed": 7,
+      "num_tokens_extra": 18,
+      "number_lines": {
+        "n_lines": 68,
+        "cer": 0.08641444539982802,
+        "num_n": 124,
+        "num_acc": 0.9435483870967742,
+        "num_errors": 7,
+        "num_tokens": 124,
+        "num_tokens_missed": 7,
+        "num_tokens_extra": 12
+      }
+    },
+    "rapidocr": {
+      "n_lines": 119,
+      "cer": 0.004376613174727865,
+      "wer": 0.01946647440519106,
+      "exact_line_rate": 0.865546218487395,
+      "empty_lines": 0,
+      "der_fixed": 0.0,
+      "syl_er": 0.008716323296354992,
+      "syl_n": 1262,
+      "num_n": 124,
+      "num_acc": 0.9838709677419355,
+      "num_errors": 2,
+      "num_spurious": 4,
+      "num_tokens": 124,
+      "num_tokens_missed": 2,
+      "num_tokens_extra": 4,
+      "number_lines": {
+        "n_lines": 68,
+        "cer": 0.006233877901977644,
+        "num_n": 124,
+        "num_acc": 0.9838709677419355,
+        "num_errors": 2,
+        "num_tokens": 124,
+        "num_tokens_missed": 2,
+        "num_tokens_extra": 2
+      }
+    }
+  },
+  "crop": {
+    "tesseract": {
+      "n_lines": 119,
+      "cer": 0.021209740769835034,
+      "wer": 0.06705118961788031,
+      "exact_line_rate": 0.6218487394957983,
+      "empty_lines": 0,
+      "der_fixed": 0.000792393026941363,
+      "syl_er": 0.030110935023771792,
+      "syl_n": 1262,
+      "num_n": 124,
+      "num_acc": 0.9274193548387096,
+      "num_errors": 9,
+      "num_spurious": 6,
+      "num_tokens": 124,
+      "num_tokens_missed": 9,
+      "num_tokens_extra": 16,
+      "number_lines": {
+        "n_lines": 68,
+        "cer": 0.024720550300945828,
+        "num_n": 124,
+        "num_acc": 0.9274193548387096,
+        "num_errors": 9,
+        "num_tokens": 124,
+        "num_tokens_missed": 9,
+        "num_tokens_extra": 13
+      }
+    },
+    "rapidocr": {
+      "n_lines": 119,
+      "cer": 0.058691504881607,
+      "wer": 0.07642393655371305,
+      "exact_line_rate": 0.7983193277310925,
+      "empty_lines": 0,
+      "der_fixed": 0.0,
+      "syl_er": 0.001584786053882726,
+      "syl_n": 1262,
+      "num_n": 124,
+      "num_acc": 1.0,
+      "num_errors": 0,
+      "num_spurious": 4,
+      "num_tokens": 124,
+      "num_tokens_missed": 0,
+      "num_tokens_extra": 4,
+      "number_lines": {
+        "n_lines": 68,
+        "cer": 0.049441100601891656,
+        "num_n": 124,
+        "num_acc": 1.0,
+        "num_errors": 0,
+        "num_tokens": 124,
+        "num_tokens_missed": 0,
+        "num_tokens_extra": 2
+      }
+    }
+  }
+}

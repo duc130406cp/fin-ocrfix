@@ -116,9 +116,7 @@ def cohen_kappa(y1: list[bool], y2: list[bool]) -> float | None:
     return (po - pe) / (1.0 - pe)
 
 
-# ==============================================================================
 # 1. Thống kê mô tả dữ liệu (stats)
-# ==============================================================================
 
 
 def _fmt_pct(value: float | None) -> str:
@@ -304,9 +302,7 @@ def render_stats_markdown(stats: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-# ==============================================================================
 # 2. Xuất gói kiểm tra chất lượng & gắn nhãn chéo 100 dòng (export-qa)
-# ==============================================================================
 
 
 def select_qa_sample(
@@ -601,9 +597,7 @@ def export_qa_package(
     }
 
 
-# ==============================================================================
 # 3. Tổng hợp kết quả QA 2 người chấm (aggregate-qa)
-# ==============================================================================
 
 
 def aggregate_qa_sheets(qa_dir: Path, *, write_adjudication: bool = True) -> dict[str, Any]:
@@ -733,9 +727,7 @@ def aggregate_qa_sheets(qa_dir: Path, *, write_adjudication: bool = True) -> dic
     return summary
 
 
-# ==============================================================================
 # 4. Cập nhật trường error_types sau khi nhóm chốt nhãn (apply-labels)
-# ==============================================================================
 
 
 def apply_consensus_labels(labels_csv: Path, data_dir: Path) -> dict[str, int]:
@@ -775,9 +767,7 @@ def apply_consensus_labels(labels_csv: Path, data_dir: Path) -> dict[str, int]:
     return updated_counts
 
 
-# ==============================================================================
 # CLI
-# ==============================================================================
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:

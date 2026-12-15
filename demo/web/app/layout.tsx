@@ -3,7 +3,6 @@ import { Be_Vietnam_Pro, IBM_Plex_Mono } from "next/font/google"
 
 import "./globals.css"
 
-// Kiểu chữ do người Việt thiết kế cho tiếng Việt.
 const body = Be_Vietnam_Pro({
   variable: "--font-body",
   subsets: ["latin", "latin-ext", "vietnamese"],
@@ -11,8 +10,7 @@ const body = Be_Vietnam_Pro({
   display: "swap",
 })
 
-// Font máy chữ của IBM (hãng từng làm máy kế toán) cho các dòng văn bản: chữ số đều độ rộng,
-// có dấu tiếng Việt. Bản Google Fonts không có số 0 gạch, nên chữ cái lẫn trong số được tô riêng.
+// Bản Google Fonts không có số 0 gạch, nên chữ cái lẫn trong số được tô riêng.
 const ledger = IBM_Plex_Mono({
   variable: "--font-ledger",
   subsets: ["latin", "latin-ext", "vietnamese"],

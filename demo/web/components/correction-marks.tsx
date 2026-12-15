@@ -1,27 +1,28 @@
 import type { LineStats } from "@/lib/api"
 import type { SegmentKind } from "@/lib/diff"
+import { Check, X } from "lucide-react"
 
 import { MARK_LABEL, numberMarkLabel } from "./diff-line"
 import { PencilRing } from "./pencil-ring"
 
 export function Verdict({ stats }: { stats: LineStats }) {
   const items: { text: string; tone: "ok" | "bad" | "plain" }[] = []
-  if (stats.exact) items.push({ text: "khớp đáp án", tone: "ok" })
-  if (stats.corrupted_clean) items.push({ text: "làm hỏng dòng đúng", tone: "bad" })
-  else if (stats.worse_than_ocr) items.push({ text: "tệ hơn OCR", tone: "bad" })
+  if (stats.exact) items.push({ text: "Khớp đáp án", tone: "ok" })
+  if (stats.corrupted_clean) items.push({ text: "Làm hỏng dòng đúng", tone: "bad" })
+  else if (stats.worse_than_ocr) items.push({ text: "Tệ hơn OCR", tone: "bad" })
   else if (!stats.exact && stats.cer_pred !== null && stats.cer_ocr !== null && stats.cer_pred < stats.cer_ocr) {
-    items.push({ text: "tốt hơn OCR", tone: "plain" })
+    items.push({ text: "Tốt hơn OCR", tone: "plain" })
   }
-  if (stats.broken_valid_numbers) items.push({ text: "làm mất số vốn đúng", tone: "bad" })
-  if (stats.numbers_remaining_wrong) items.push({ text: "còn lỗi số", tone: "bad" })
-  else if (stats.numbers_restored) items.push({ text: "khôi phục tập số", tone: "ok" })
+  if (stats.broken_valid_numbers) items.push({ text: "Làm mất số vốn đúng", tone: "bad" })
+  if (stats.numbers_remaining_wrong) items.push({ text: "Còn lỗi số", tone: "bad" })
+  else if (stats.numbers_restored) items.push({ text: "Khôi phục tập số", tone: "ok" })
   if (stats.number_set_match && !stats.number_sequence_match) {
-    items.push({ text: "khác thứ tự hoặc số lần lặp", tone: "bad" })
+    items.push({ text: "Khác thứ tự hoặc số lần lặp", tone: "bad" })
   }
   if (stats.numbers_changed && stats.number_set_match === null) {
-    items.push({ text: "đổi số liệu, cần kiểm", tone: "bad" })
+    items.push({ text: "Đổi số liệu, cần kiểm tra", tone: "bad" })
   }
-  if (!stats.changed) items.push({ text: "giữ nguyên", tone: "plain" })
+  if (!stats.changed) items.push({ text: "Giữ nguyên", tone: "plain" })
 
   return (
     <ul className="flex flex-col gap-0.5 text-[0.8125rem] leading-snug">
@@ -34,7 +35,7 @@ export function Verdict({ stats }: { stats: LineStats }) {
         >
           {it.tone !== "plain" && (
             <span aria-hidden="true" className="mr-1 inline-block w-3">
-              {it.tone === "ok" ? "✓" : "✗"}
+              {it.tone === "ok" ? <Check className="size-3" /> : <X className="size-3" />}
             </span>
           )}
           {it.text}

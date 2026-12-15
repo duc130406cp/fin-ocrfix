@@ -8,12 +8,13 @@ import type { CorrectResponse } from "@/lib/api"
 import { Confusables, DiffLine } from "./diff-line"
 import { Legend, Verdict } from "./correction-marks"
 import { SummaryTable } from "./summary-table"
+import { ReviewPanel } from "./review-panel"
 
-export function CorrectionPanel({ data, activeLineId, onLine, onExport }: {
+export function CorrectionPanel({ data, activeLineId, onLine, busy }: {
   data: CorrectResponse
   activeLineId: string | null
   onLine: (id: string) => void
-  onExport: () => void
+  busy: boolean
 }) {
   const [selectedModel, setSelectedModel] = useState<string | null>(null)
   const [diff, setDiff] = useState(true)
@@ -25,10 +26,9 @@ export function CorrectionPanel({ data, activeLineId, onLine, onExport }: {
     <section aria-labelledby="correction-title" className="min-w-0 rounded-md border border-rule bg-sheet p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="correction-title" className="font-semibold text-ink">Bản soát</h2>
-        <Button type="button" size="sm" variant="outline" onClick={onExport}>Xuất kết quả JSON</Button>
       </div>
       <p role="status" className="mt-2 break-words text-xs leading-relaxed text-ink-soft">
-        {data.mode === "replay" ? "Phát lại kết quả test đã lưu · không chạy mô hình" : "Kết quả chạy trực tiếp"}
+        {data.mode === "replay" ? "Phát lại kết quả đã lưu · không chạy mô hình" : "Kết quả chạy trực tiếp"}
         {` · ${data.lang === "vi" ? "Tiếng Việt" : "Tiếng Anh"} · ${data.lines.length} dòng`}
         {data.sample_ids?.length ? ` · ${data.sample_ids.join(", ")}` : ""}
       </p>
@@ -58,6 +58,7 @@ export function CorrectionPanel({ data, activeLineId, onLine, onExport }: {
         {current?.error ? <p role="alert" className="text-sm text-pencil">{current.error}</p> : current?.predictions?.map((prediction, index) => {
           const id = data.source_line_ids?.[index]
           const stats = current.stats?.[index]
+          const review = data.line_reviews?.[index]
           const sourceIndex = id ? data.ocr_lines?.findIndex((line) => line.id === id) : undefined
           const number = sourceIndex !== undefined && sourceIndex >= 0 ? sourceIndex + 1 : index + 1
           return (
@@ -69,12 +70,16 @@ export function CorrectionPanel({ data, activeLineId, onLine, onExport }: {
                   : <span className="ledger-line"><Confusables text={prediction} /></span>}
               </div>
               {data.targets && <p className="mt-2 break-words text-xs text-ink-soft">Đáp án: {data.targets[index]}</p>}
+              {review?.bypass && <p className="mt-2 text-xs text-ink-soft">Bỏ qua bộ sửa: {review.bypass_reasons.map((reason) => reason === "short_line" ? "dưới 5 từ" : reason === "number_only" ? "ô chỉ có số" : reason).join(", ")}{review.needs_review && " · Chờ duyệt OCR"}</p>}
               {stats && <div className="mt-2"><Verdict stats={stats} /></div>}
               {current.accepted?.[index] === false && <p className="mt-2 text-xs text-ink-soft">Bộ lọc giữ OCR gốc, cần người kiểm tra.</p>}
             </article>
           )
         })}
       </div>
+      {data.results.map((model) => <div key={model.model} hidden={model.model !== current?.model}>
+        <ReviewPanel data={data} model={model} onLine={onLine} disabled={busy} />
+      </div>)}
       <details className="mt-5 border-t border-rule pt-3">
         <summary className="cursor-pointer text-sm font-medium text-ink">Chỉ số theo mô hình</summary>
         <div className="mt-3"><SummaryTable data={data} /></div>

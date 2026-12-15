@@ -3,7 +3,7 @@
   Chạy demo fin-ocrfix: máy chủ mô hình (FastAPI) + giao diện (Next.js), rồi mở trình duyệt.
 
 .EXAMPLE
-  .\demo\start.ps1                 # chạy bản production, nạp sẵn 2 model BARTpho
+  .\demo\start.ps1                 # chạy bản production, nạp sẵn ByT5-base
   .\demo\start.ps1 -Dev            # chế độ phát triển (tự tải lại khi sửa code giao diện)
   .\demo\start.ps1 -Rebuild        # build lại giao diện trước khi chạy
   .\demo\start.ps1 -Preload ""     # không nạp sẵn model nào
@@ -14,7 +14,7 @@ param(
     [switch]$Dev,
     [switch]$Rebuild,
     [switch]$Check,
-    [string]$Preload = "bmd1905/vietnamese-correction-v2,nrl-ai/vn-spell-correction-small",
+    [string]$Preload = "byt5-base",
     [int]$ApiPort = 8000,
     [int]$WebPort = 3000,
     [string]$Python = "python"

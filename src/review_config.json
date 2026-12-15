@@ -1,0 +1,9 @@
+{
+  "ocr_low": 60.0,
+  "model_accept": 0.98,
+  "model_reject": 0.1,
+  "theta_sim": 0.7,
+  "theta_len": 0.25,
+  "k_abs": 3,
+  "k_rel": 0.3
+}

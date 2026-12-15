@@ -1,0 +1,550 @@
+{
+  "baseline_dev": [
+    {
+      "split": "fingram_dev",
+      "zero_shot": true,
+      "system": "ZS-BMD1905",
+      "lang": "vi",
+      "f05": 0.048309
+    },
+    {
+      "split": "fingram_dev",
+      "zero_shot": true,
+      "system": "ZS-COEDIT-LARGE",
+      "lang": "en",
+      "f05": 0.286624
+    },
+    {
+      "split": "fingram_dev",
+      "zero_shot": true,
+      "system": "ZS-QWEN3.5-2B-GRAMMAR",
+      "lang": "en",
+      "f05": 0.485437
+    },
+    {
+      "split": "fingram_dev",
+      "zero_shot": true,
+      "system": "ZS-QWEN3.5-2B-GRAMMAR",
+      "lang": "vi",
+      "f05": 0.402844
+    }
+  ],
+  "grammar": [
+    {
+      "split": "fingram_dev",
+      "system": "GR-S2S",
+      "lang": "vi",
+      "threshold": 0.0,
+      "tp": 4,
+      "fp": 4,
+      "fn": 31,
+      "false_alarms": 2,
+      "correct_sentences": 50
+    },
+    {
+      "split": "fingram_dev",
+      "system": "GR-S2S",
+      "lang": "vi",
+      "threshold": 0.5,
+      "tp": 4,
+      "fp": 4,
+      "fn": 31,
+      "false_alarms": 2,
+      "correct_sentences": 50
+    },
+    {
+      "split": "fingram_dev",
+      "system": "GR-S2S",
+      "lang": "vi",
+      "threshold": 0.7,
+      "tp": 4,
+      "fp": 4,
+      "fn": 31,
+      "false_alarms": 2,
+      "correct_sentences": 50
+    },
+    {
+      "split": "fingram_dev",
+      "system": "GR-S2S",
+      "lang": "vi",
+      "threshold": 0.8,
+      "tp": 4,
+      "fp": 4,
+      "fn": 31,
+      "false_alarms": 2,
+      "correct_sentences": 50
+    },
+    {
+      "split": "fingram_dev",
+      "system": "GR-S2S",
+      "lang": "vi",
+      "threshold": 0.9,
+      "tp": 4,
+      "fp": 4,
+      "fn": 31,
+      "false_alarms": 2,
+      "correct_sentences": 50
+    },
+    {
+      "split": "fingram_dev",
+      "system": "GR-S2S",
+      "lang": "vi",
+      "threshold": 0.95,
+      "tp": 3,
+      "fp": 4,
+      "fn": 32,
+      "false_alarms": 2,
+      "correct_sentences": 50
+    },
+    {
+      "split": "fingram_dev",
+      "system": "GR-S2S",
+      "lang": "vi",
+      "threshold": 0.98,
+      "tp": 2,
+      "fp": 3,
+      "fn": 33,
+      "false_alarms": 1,
+      "correct_sentences": 50
+    },
+    {
+      "split": "fingram_dev",
+      "system": "GR-S2S",
+      "lang": "vi",
+      "threshold": 0.99,
+      "tp": 1,
+      "fp": 3,
+      "fn": 34,
+      "false_alarms": 1,
+      "correct_sentences": 50
+    },
+    {
+      "split": "fingram_dev",
+      "system": "GR-S2S",
+      "lang": "vi",
+      "threshold": 1.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 35,
+      "false_alarms": 0,
+      "correct_sentences": 50
+    },
+    {
+      "split": "fingram_dev",
+      "system": "GR-S2S",
+      "lang": "en",
+      "threshold": 0.0,
+      "tp": 13,
+      "fp": 3,
+      "fn": 17,
+      "false_alarms": 0,
+      "correct_sentences": 43
+    },
+    {
+      "split": "fingram_dev",
+      "system": "GR-S2S",
+      "lang": "en",
+      "threshold": 0.5,
+      "tp": 13,
+      "fp": 3,
+      "fn": 17,
+      "false_alarms": 0,
+      "correct_sentences": 43
+    },
+    {
+      "split": "fingram_dev",
+      "system": "GR-S2S",
+      "lang": "en",
+      "threshold": 0.7,
+      "tp": 13,
+      "fp": 3,
+      "fn": 17,
+      "false_alarms": 0,
+      "correct_sentences": 43
+    },
+    {
+      "split": "fingram_dev",
+      "system": "GR-S2S",
+      "lang": "en",
+      "threshold": 0.8,
+      "tp": 13,
+      "fp": 2,
+      "fn": 17,
+      "false_alarms": 0,
+      "correct_sentences": 43
+    },
+    {
+      "split": "fingram_dev",
+      "system": "GR-S2S",
+      "lang": "en",
+      "threshold": 0.9,
+      "tp": 12,
+      "fp": 2,
+      "fn": 18,
+      "false_alarms": 0,
+      "correct_sentences": 43
+    },
+    {
+      "split": "fingram_dev",
+      "system": "GR-S2S",
+      "lang": "en",
+      "threshold": 0.95,
+      "tp": 8,
+      "fp": 1,
+      "fn": 22,
+      "false_alarms": 0,
+      "correct_sentences": 43
+    },
+    {
+      "split": "fingram_dev",
+      "system": "GR-S2S",
+      "lang": "en",
+      "threshold": 0.98,
+      "tp": 3,
+      "fp": 1,
+      "fn": 27,
+      "false_alarms": 0,
+      "correct_sentences": 43
+    },
+    {
+      "split": "fingram_dev",
+      "system": "GR-S2S",
+      "lang": "en",
+      "threshold": 0.99,
+      "tp": 3,
+      "fp": 1,
+      "fn": 27,
+      "false_alarms": 0,
+      "correct_sentences": 43
+    },
+    {
+      "split": "fingram_dev",
+      "system": "GR-S2S",
+      "lang": "en",
+      "threshold": 1.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 30,
+      "false_alarms": 0,
+      "correct_sentences": 43
+    }
+  ],
+  "rq6": [
+    {
+      "split": "val",
+      "system": "S2S-B",
+      "seed": 3,
+      "tau": 0.5,
+      "documents": {
+        "KDC_2024_BCTN_VI": {
+          "successes": 137,
+          "trials": 199
+        },
+        "BVH_2024_BCTN_VI": {
+          "successes": 94,
+          "trials": 217
+        },
+        "BMP_2024_BCTN_VI": {
+          "successes": 114,
+          "trials": 166
+        },
+        "STB_2024_BCTN_VI": {
+          "successes": 86,
+          "trials": 106
+        },
+        "STB_2024_BCTN_EN": {
+          "successes": 34,
+          "trials": 43
+        },
+        "BMP_2024_BCTN_EN": {
+          "successes": 46,
+          "trials": 62
+        },
+        "KDC_2024_BCTN_EN": {
+          "successes": 61,
+          "trials": 80
+        },
+        "BVH_2024_BCTN_EN": {
+          "successes": 33,
+          "trials": 35
+        }
+      }
+    },
+    {
+      "split": "val",
+      "system": "S2S-B",
+      "seed": 3,
+      "tau": 0.7,
+      "documents": {
+        "KDC_2024_BCTN_VI": {
+          "successes": 137,
+          "trials": 198
+        },
+        "BVH_2024_BCTN_VI": {
+          "successes": 94,
+          "trials": 214
+        },
+        "BMP_2024_BCTN_VI": {
+          "successes": 114,
+          "trials": 164
+        },
+        "STB_2024_BCTN_VI": {
+          "successes": 86,
+          "trials": 105
+        },
+        "STB_2024_BCTN_EN": {
+          "successes": 34,
+          "trials": 42
+        },
+        "BMP_2024_BCTN_EN": {
+          "successes": 46,
+          "trials": 62
+        },
+        "KDC_2024_BCTN_EN": {
+          "successes": 60,
+          "trials": 78
+        },
+        "BVH_2024_BCTN_EN": {
+          "successes": 33,
+          "trials": 35
+        }
+      }
+    },
+    {
+      "split": "val",
+      "system": "S2S-B",
+      "seed": 3,
+      "tau": 0.8,
+      "documents": {
+        "KDC_2024_BCTN_VI": {
+          "successes": 135,
+          "trials": 192
+        },
+        "BVH_2024_BCTN_VI": {
+          "successes": 93,
+          "trials": 207
+        },
+        "BMP_2024_BCTN_VI": {
+          "successes": 114,
+          "trials": 159
+        },
+        "STB_2024_BCTN_VI": {
+          "successes": 86,
+          "trials": 105
+        },
+        "STB_2024_BCTN_EN": {
+          "successes": 34,
+          "trials": 41
+        },
+        "BMP_2024_BCTN_EN": {
+          "successes": 45,
+          "trials": 60
+        },
+        "KDC_2024_BCTN_EN": {
+          "successes": 60,
+          "trials": 77
+        },
+        "BVH_2024_BCTN_EN": {
+          "successes": 33,
+          "trials": 34
+        }
+      }
+    },
+    {
+      "split": "val",
+      "system": "S2S-B",
+      "seed": 3,
+      "tau": 0.9,
+      "documents": {
+        "KDC_2024_BCTN_VI": {
+          "successes": 134,
+          "trials": 181
+        },
+        "BVH_2024_BCTN_VI": {
+          "successes": 92,
+          "trials": 163
+        },
+        "BMP_2024_BCTN_VI": {
+          "successes": 111,
+          "trials": 139
+        },
+        "STB_2024_BCTN_VI": {
+          "successes": 82,
+          "trials": 98
+        },
+        "STB_2024_BCTN_EN": {
+          "successes": 34,
+          "trials": 41
+        },
+        "BMP_2024_BCTN_EN": {
+          "successes": 45,
+          "trials": 57
+        },
+        "KDC_2024_BCTN_EN": {
+          "successes": 60,
+          "trials": 76
+        },
+        "BVH_2024_BCTN_EN": {
+          "successes": 33,
+          "trials": 34
+        }
+      }
+    },
+    {
+      "split": "val",
+      "system": "S2S-B",
+      "seed": 3,
+      "tau": 0.95,
+      "documents": {
+        "KDC_2024_BCTN_VI": {
+          "successes": 122,
+          "trials": 153
+        },
+        "BVH_2024_BCTN_VI": {
+          "successes": 87,
+          "trials": 133
+        },
+        "BMP_2024_BCTN_VI": {
+          "successes": 102,
+          "trials": 120
+        },
+        "STB_2024_BCTN_VI": {
+          "successes": 78,
+          "trials": 87
+        },
+        "STB_2024_BCTN_EN": {
+          "successes": 34,
+          "trials": 40
+        },
+        "BMP_2024_BCTN_EN": {
+          "successes": 45,
+          "trials": 53
+        },
+        "KDC_2024_BCTN_EN": {
+          "successes": 57,
+          "trials": 71
+        },
+        "BVH_2024_BCTN_EN": {
+          "successes": 33,
+          "trials": 34
+        }
+      }
+    },
+    {
+      "split": "val",
+      "system": "S2S-B",
+      "seed": 3,
+      "tau": 0.98,
+      "documents": {
+        "KDC_2024_BCTN_VI": {
+          "successes": 109,
+          "trials": 128
+        },
+        "BVH_2024_BCTN_VI": {
+          "successes": 76,
+          "trials": 98
+        },
+        "BMP_2024_BCTN_VI": {
+          "successes": 95,
+          "trials": 104
+        },
+        "STB_2024_BCTN_VI": {
+          "successes": 70,
+          "trials": 72
+        },
+        "STB_2024_BCTN_EN": {
+          "successes": 32,
+          "trials": 36
+        },
+        "BMP_2024_BCTN_EN": {
+          "successes": 43,
+          "trials": 48
+        },
+        "BVH_2024_BCTN_EN": {
+          "successes": 32,
+          "trials": 33
+        },
+        "KDC_2024_BCTN_EN": {
+          "successes": 53,
+          "trials": 61
+        }
+      }
+    },
+    {
+      "split": "val",
+      "system": "S2S-B",
+      "seed": 3,
+      "tau": 0.99,
+      "documents": {
+        "KDC_2024_BCTN_VI": {
+          "successes": 105,
+          "trials": 119
+        },
+        "BVH_2024_BCTN_VI": {
+          "successes": 71,
+          "trials": 87
+        },
+        "STB_2024_BCTN_VI": {
+          "successes": 67,
+          "trials": 69
+        },
+        "BMP_2024_BCTN_VI": {
+          "successes": 85,
+          "trials": 91
+        },
+        "STB_2024_BCTN_EN": {
+          "successes": 29,
+          "trials": 33
+        },
+        "BMP_2024_BCTN_EN": {
+          "successes": 42,
+          "trials": 46
+        },
+        "BVH_2024_BCTN_EN": {
+          "successes": 30,
+          "trials": 30
+        },
+        "KDC_2024_BCTN_EN": {
+          "successes": 50,
+          "trials": 58
+        }
+      }
+    },
+    {
+      "split": "val",
+      "system": "S2S-B",
+      "seed": 3,
+      "tau": 1.0,
+      "documents": {
+        "KDC_2024_BCTN_VI": {
+          "successes": 6,
+          "trials": 6
+        },
+        "BVH_2024_BCTN_VI": {
+          "successes": 2,
+          "trials": 2
+        },
+        "STB_2024_BCTN_VI": {
+          "successes": 2,
+          "trials": 2
+        },
+        "BVH_2024_BCTN_EN": {
+          "successes": 2,
+          "trials": 2
+        },
+        "KDC_2024_BCTN_EN": {
+          "successes": 3,
+          "trials": 3
+        },
+        "STB_2024_BCTN_EN": {
+          "successes": 3,
+          "trials": 3
+        },
+        "BMP_2024_BCTN_EN": {
+          "successes": 2,
+          "trials": 2
+        }
+      }
+    }
+  ]
+}

@@ -3,7 +3,7 @@ import type { CorrectResponse } from "@/lib/api"
 
 const seconds = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 })
 
-/** Tổng hợp theo mô hình. Số liệu lấy từ metric của R5 (src/metrics.py) qua API. */
+/** Tổng hợp chỉ số theo mô hình từ API. */
 export function SummaryTable({ data }: { data: CorrectResponse }) {
   const n = data.lines.length
   const hasTarget = Boolean(data.targets)
@@ -36,7 +36,7 @@ export function SummaryTable({ data }: { data: CorrectResponse }) {
               </TableCell>
               {r.error ? (
                 <TableCell colSpan={hasTarget ? 4 : 2} className="text-right text-pencil">
-                  lỗi
+                  Lỗi
                 </TableCell>
               ) : (
                 <>

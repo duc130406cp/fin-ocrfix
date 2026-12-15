@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Lõi demo hậu xử lý lỗi OCR báo cáo tài chính (R2).
-
-Module này không có giao diện. Nó chạy mô hình, tính nhãn cho từng dòng và quản lý cache model;
-API FastAPI ở demo/api/app.py dùng lại các hàm ở đây, giao diện Next.js nằm ở demo/web/.
-Chạy demo: xem demo/README.md.
-"""
+"""Chạy mô hình sửa lỗi OCR, tính nhãn từng dòng và quản lý cache cho API demo."""
 
 from __future__ import annotations
 
@@ -20,50 +15,18 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 import metrics  # noqa: E402
-import run_llm  # noqa: E402
-import run_seq2seq_en  # noqa: E402
-import run_seq2seq_vi  # noqa: E402
 
-AVAILABLE_MODELS: dict[str, list[str]] = {
-    "vi": [
-        "baseline",
-        "bmd1905/vietnamese-correction-v2",
-        "nrl-ai/vn-spell-correction-small",
-        "Qwen/Qwen3.5-2B (basic)",
-        "Qwen/Qwen3.5-2B (strict)",
-    ],
-    "en": [
-        "baseline",
-        "grammarly/coedit-large",
-        "Qwen/Qwen3.5-2B (basic)",
-        "Qwen/Qwen3.5-2B (strict)",
-    ],
+from model_catalog import MODEL_CATALOG, resolve_dtype  # noqa: E402
+
+AVAILABLE_MODELS = {
+    lang: [key for key, entry in MODEL_CATALOG.items() if lang in entry["langs"]]
+    for lang in ("vi", "en")
 }
-
-DEFAULT_MODELS: dict[str, list[str]] = {
-    "vi": ["baseline", "bmd1905/vietnamese-correction-v2", "nrl-ai/vn-spell-correction-small"],
-    "en": ["baseline", "grammarly/coedit-large"],
-}
-
-# Mô tả ngắn cho giao diện. hf_repo: checkpoint trên Hugging Face (None = không cần tải).
-MODEL_INFO: dict[str, dict[str, Any]] = {
-    "baseline": {"name": "Không sửa", "family": "baseline", "hf_repo": None,
-                 "note": "Giữ nguyên dòng OCR, dùng làm mốc so sánh."},
-    "bmd1905/vietnamese-correction-v2": {"name": "BARTpho · bmd1905", "family": "seq2seq",
-                                         "hf_repo": "bmd1905/vietnamese-correction-v2",
-                                         "note": "Seq2seq tiếng Việt, ~0,4B tham số."},
-    "nrl-ai/vn-spell-correction-small": {"name": "BARTpho · nrl-ai small", "family": "seq2seq",
-                                         "hf_repo": "nrl-ai/vn-spell-correction-small",
-                                         "note": "Seq2seq tiếng Việt, ~0,1B, train trên nhiễu kiểu OCR."},
-    "grammarly/coedit-large": {"name": "CoEdIT large", "family": "seq2seq",
-                               "hf_repo": "grammarly/coedit-large",
-                               "note": "Seq2seq tiếng Anh (Flan-T5), sửa ngữ pháp."},
-    "Qwen/Qwen3.5-2B (basic)": {"name": "Qwen3.5-2B · prompt basic", "family": "llm",
-                                "hf_repo": "Qwen/Qwen3.5-2B",
-                                "note": "LLM nhỏ, prompt cơ bản."},
-    "Qwen/Qwen3.5-2B (strict)": {"name": "Qwen3.5-2B · prompt strict", "family": "llm",
-                                 "hf_repo": "Qwen/Qwen3.5-2B",
-                                 "note": "LLM nhỏ, prompt yêu cầu giữ nguyên số liệu (RQ4)."},
+DEFAULT_MODELS = {lang: ["byt5-base"] for lang in AVAILABLE_MODELS}
+MODEL_INFO = {
+    key: {"name": entry["name"], "family": entry["api_family"], "architecture": entry["family"], "hf_repo": entry["path"],
+          "note": entry.get("note", ""), "dtype_rule": entry["dtype_rule"], "modes": entry["modes"]}
+    for key, entry in MODEL_CATALOG.items()
 }
 
 # Ví dụ lấy nguyên văn từ data/vi_dev.jsonl và data/en_dev.jsonl (không dùng tập test).
@@ -91,17 +54,17 @@ EXAMPLES: dict[str, list[tuple[str, str, str]]] = {
     ],
     "en": [
         (
-            "Number and character errors",
+            "Lỗi số và ký tự",
             "of Shareholders,’in the second, phase of 2024, the\\Compaty paid:70% of tHe vatlable honus based on the EBITDA",
             "of Shareholders, in the second phase of 2024, the Company paid 70% of the variable bonus based on the EBITDA",
         ),
         (
-            "Split and merged words",
+            "Tách/gộp từ",
             "The financial statemeitts of the assockates dre prepared for the.sarvie'reporting period anc use,",
             "The financial statements of the associates are prepared for the same reporting period and use",
         ),
         (
-            "Already-correct lines",
+            "Dòng đã đúng",
             "14. REPORT OF THE BOARD OF DIRECTORS\n"
             "Circular 53 applies to credit institutions, foreign bank branches, and customers facing",
             "14. REPORT OF THE BOARD OF DIRECTORS\n"
@@ -110,9 +73,7 @@ EXAMPLES: dict[str, list[tuple[str, str, str]]] = {
     ],
 }
 
-# --------------------------------------------------------------------------------------
 # Cache model (LRU): giữ tối đa N model trong bộ nhớ để không tràn VRAM.
-# --------------------------------------------------------------------------------------
 _MODEL_CACHE: "OrderedDict[str, Any]" = OrderedDict()
 _CACHE_LOCK = threading.RLock()
 MAX_LOADED_MODELS = 2
@@ -165,33 +126,15 @@ def _cached(key: str, loader) -> Any:
     return value
 
 
-def _get_vi_seq2seq(model_id: str, dtype: str = "auto"):
-    return _cached(
-        f"vi_seq2seq::{model_id}::{dtype}",
-        lambda: run_seq2seq_vi.load_model_and_tokenizer(model_id, dtype_arg=dtype),
-    )
-
-
-def _get_en_seq2seq(model_id: str, dtype: str = "auto"):
-    # run_seq2seq_en.load_seq2seq_model_and_tokenizer -> (model, tokenizer, loaded_class, dtype)
-    return _cached(
-        f"en_seq2seq::{model_id}::{dtype}",
-        lambda: run_seq2seq_en.load_seq2seq_model_and_tokenizer(model_id, dtype_arg=dtype),
-    )
-
-
-def _get_llm(model_id: str, dtype: str = "auto"):
-    return _cached(
-        f"llm::{model_id}::{dtype}",
-        lambda: run_llm.load_model_and_tokenizer(model_id, dtype_arg=dtype),
-    )
-
-
 def is_model_downloaded(model_label: str) -> bool:
     """True nếu checkpoint đã có trong cache Hugging Face (không cần tải khi chạy lần đầu)."""
     repo = MODEL_INFO.get(model_label, {}).get("hf_repo")
     if repo is None:
         return True
+    if Path(repo).is_dir():
+        return (Path(repo) / "config.json").is_file()
+    if Path(repo).is_absolute():
+        return False
     try:
         from huggingface_hub import try_to_load_from_cache
 
@@ -201,14 +144,9 @@ def is_model_downloaded(model_label: str) -> bool:
         return False
 
 
-# --------------------------------------------------------------------------------------
 # Tesseract
-# --------------------------------------------------------------------------------------
 def find_tesseract() -> str | None:
-    """Đường dẫn tesseract: biến TESSERACT_CMD, PATH, rồi thư mục cài mặc định trên Windows.
-
-    Bộ cài Tesseract cho Windows (UB-Mannheim) không tự thêm vào PATH nên phải tự tìm.
-    """
+    """Đường dẫn tesseract: biến TESSERACT_CMD, PATH, rồi thư mục cài mặc định trên Windows."""
     import os
     import shutil
 
@@ -253,9 +191,7 @@ def tesseract_languages() -> list[str]:
         return []
 
 
-# --------------------------------------------------------------------------------------
 # Chạy mô hình
-# --------------------------------------------------------------------------------------
 def ocr_image_to_text(image, lang: str = "vi") -> str:
     """Chạy Tesseract OCR trên ảnh đầu vào (PIL Image hoặc đường dẫn ảnh)."""
     if image is None:
@@ -299,63 +235,43 @@ def run_model_on_lines(
     lang: str,
     dtype: str = "auto",
     max_new_tokens: int = 256,
+    save_scores: bool = False,
 ) -> list[str]:
     _RUN_TIMING.load_seconds = 0.0
+    _RUN_TIMING.edit_scores = []
     if not lines:
         return []
     if model_label == "baseline":
         return [metrics.normalize_text(line) for line in lines]
 
-    if model_label in ("bmd1905/vietnamese-correction-v2", "nrl-ai/vn-spell-correction-small"):
-        model, tokenizer, _, device = _get_vi_seq2seq(model_label, dtype=dtype)
-        max_len = run_seq2seq_vi.default_max_input_length(model_label)
-        return run_seq2seq_vi.generate_batch(
-            model=model,
-            tokenizer=tokenizer,
-            sources=lines,
-            device=device,
-            max_input_length=max_len,
-            max_new_tokens=max_new_tokens,
-        )
+    entry = MODEL_CATALOG.get(model_label)
+    if entry is None or lang not in entry["langs"]:
+        raise ValueError(f"Mô hình không được hỗ trợ: {model_label}")
+    resolved = resolve_dtype(entry, dtype)
+    loaded = _cached(f"{entry['loader'].__name__}::{entry['path']}::{resolved}",
+                     lambda: entry["loader"](entry, resolved))
+    scores = [] if save_scores else None
+    predictions = entry["runner"](entry, loaded, lines, lang, max_new_tokens, scores)
+    from postprocess import clean_outputs
 
-    if model_label == "grammarly/coedit-large":
-        model, tokenizer, _, _ = _get_en_seq2seq(model_label, dtype=dtype)
-        prefix = run_seq2seq_en.DEFAULT_COEDIT_PREFIX
-        raw = run_seq2seq_en.generate_seq2seq_batch(
-            model=model,
-            tokenizer=tokenizer,
-            sources=lines,
-            prefix=prefix,
-            max_new_tokens=max_new_tokens,
-            max_source_length=512,
-        )
-        return [run_seq2seq_en.postprocess_seq2seq_output(r, prefix=prefix)[0] for r in raw]
+    predictions = [result.text for result in clean_outputs(lines, predictions, lang)]
+    if scores:
+        from review import scores_for_edits
 
-    if model_label.startswith("Qwen/Qwen3.5-2B"):
-        variant = "strict" if "strict" in model_label else "basic"
-        prompt_path = ROOT / "prompts" / f"{lang}_{variant}.txt"
-        template = prompt_path.read_text(encoding="utf-8")
-        prompts = [run_llm.fill_prompt(template, s) for s in lines]
-        model, tokenizer, _, _, is_multimodal = _get_llm("Qwen/Qwen3.5-2B", dtype=dtype)
-        outputs = run_llm.generate_batch(
-            model=model,
-            tokenizer=tokenizer,
-            prompts=prompts,
-            is_multimodal=is_multimodal,
-            max_new_tokens=max_new_tokens,
-        )
-        return [run_llm.postprocess_output(clean)[0] for _, clean in outputs]
+        _RUN_TIMING.edit_scores = [scores_for_edits(src, pred, score)
+                                   for src, pred, score in zip(lines, predictions, scores)]
+    return predictions
 
-    raise ValueError(f"Mô hình không được hỗ trợ: {model_label}")
+
+def last_edit_scores() -> list[list[float | None]]:
+    return getattr(_RUN_TIMING, "edit_scores", [])
 
 
 def last_load_seconds() -> float:
     return float(getattr(_RUN_TIMING, "load_seconds", 0.0))
 
 
-# --------------------------------------------------------------------------------------
-# Nhãn cho từng dòng & bảng tóm tắt (dùng metric của R5 để thống nhất với báo cáo)
-# --------------------------------------------------------------------------------------
+# Nhãn từng dòng và bảng tóm tắt dùng chung metric với báo cáo.
 def line_stats(source: str, prediction: str, target: str | None = None) -> dict[str, Any]:
     """Nhãn cho một dòng: đổi gì, có đổi số không, và (nếu có đáp án) tốt lên hay tệ đi."""
     src = metrics.normalize_text(source)
@@ -428,7 +344,7 @@ def compare_outputs(
 
 if __name__ == "__main__":
     print(
-        "Demo đã chuyển sang Next.js + FastAPI. Xem hướng dẫn chạy ở demo/README.md:\n"
+        "Chạy ứng dụng theo README.md:\n"
         "  python demo/api/app.py          # API mô hình (cổng 8000)\n"
         "  cd demo/web && npm run dev      # giao diện (cổng 3000)"
     )

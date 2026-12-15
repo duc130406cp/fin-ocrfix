@@ -1,31 +1,51 @@
-# Python bytecode & cache
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-
-# Virtual environments
 .venv/
 venv/
 env/
-
-# Jupyter / Colab
 .ipynb_checkpoints/
 
-# Dự án fin-ocrfix (C2, C8): không commit PDF gốc và ảnh dòng dung lượng lớn
-data/pdf/
-data/lines/
-
-# OS & editor
+# Editor và hệ điều hành
+.vscode/
 .DS_Store
 Thumbs.db
 *.swp
 *.swo
 
-# Tài liệu tham khảo 
+# Tài liệu tham khảo
 references/
-results/recheck/
-demo/.logs/
 
+# Dữ liệu tải từ Hugging Face hoặc sinh lại được
+data/pdf/
+data/lines/
+data/l4/
+data/v2/*
+!data/v2/dataset_v2.lock.json
+
+# Trọng số mô hình
+checkpoints/
+checkpoint-*/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+
+# Đầu ra khi chạy
+demo/.logs/
+results/recheck/
+results/v2/sealed/
+results/v2/**/*.scores.jsonl
+results/v2/evaluation/
+results/v2/analysis/*.md
+results/v2/colab/
+results/v2/kaggle/
+results/v2/l4/
+results/v2/local/
+results/v2/grammar_baselines/opened/
+results/v2/grammar_baselines/sealed_work/

@@ -1,0 +1,852 @@
+{
+  "acceptance": {
+    "LLM-0.8+G": {
+      "recommended_for_auto_apply": false,
+      "status": "fail"
+    },
+    "S2S-B+G": {
+      "recommended_for_auto_apply": false,
+      "status": "fail"
+    }
+  },
+  "bootstrap_draws": 2000,
+  "grammar_selection": {
+    "selection": "Provided frozen GRAM and deployment threshold reports"
+  },
+  "hypotheses": [
+    {
+      "alpha": 0.04,
+      "alternative": "less",
+      "cell": "vi/heavy",
+      "cluster": "document",
+      "decision": "reject",
+      "draws": 262144,
+      "exact": true,
+      "family": "H",
+      "id": "H1",
+      "metric": "cer",
+      "min_p": 3.814697265625e-06,
+      "n_clusters": 18,
+      "notes": [
+        "Template sensitivity unavailable: evaluator drops line-level overlap scores; no template-independent claim is established"
+      ],
+      "p": 3.814697265625e-06,
+      "p_holm": 3.0517578125e-05,
+      "robust": true,
+      "seed_effects": [
+        -0.05997730196419301,
+        -0.0603802847541961,
+        -0.06028576106794567
+      ],
+      "split_effects": {
+        "test_b": -0.05874373582920682,
+        "test_v1": -0.0613910200084354
+      },
+      "statistic": -0.06021444926211158,
+      "systems": [
+        "S2S-B:guard",
+        "OCR"
+      ]
+    },
+    {
+      "alpha": 0.04,
+      "alternative": "less",
+      "cell": "en/heavy",
+      "cluster": "document",
+      "decision": "reject",
+      "draws": 32768,
+      "exact": true,
+      "family": "H",
+      "id": "H2",
+      "metric": "cer",
+      "min_p": 3.0517578125e-05,
+      "n_clusters": 15,
+      "notes": [
+        "Template sensitivity unavailable: evaluator drops line-level overlap scores; no template-independent claim is established"
+      ],
+      "p": 3.0517578125e-05,
+      "p_holm": 0.0001220703125,
+      "robust": true,
+      "seed_effects": [
+        -0.044799115466237625,
+        -0.044551026980490675,
+        -0.04408196306998989
+      ],
+      "split_effects": {
+        "test_b": -0.048265557584224274,
+        "test_v1": -0.04258327396624696
+      },
+      "statistic": -0.04447736850557273,
+      "systems": [
+        "S2S-B:guard",
+        "OCR"
+      ]
+    },
+    {
+      "alpha": 0.04,
+      "alternative": "less",
+      "cell": "vi/heavy",
+      "cluster": "document",
+      "decision": "reject",
+      "draws": 262144,
+      "exact": true,
+      "family": "H",
+      "id": "H3",
+      "metric": "cer",
+      "min_p": 3.814697265625e-06,
+      "n_clusters": 18,
+      "notes": [
+        "Template sensitivity unavailable: evaluator drops line-level overlap scores; no template-independent claim is established"
+      ],
+      "p": 3.814697265625e-06,
+      "p_holm": 3.0517578125e-05,
+      "robust": true,
+      "seed_effects": [
+        -0.010494990624738222,
+        -0.009604212481141688,
+        -0.010804443747505525
+      ],
+      "split_effects": {
+        "test_b": -0.013391826326967234,
+        "test_v1": -0.007828727050457472
+      },
+      "statistic": -0.010301215617795144,
+      "systems": [
+        "LLM-0.8:guard",
+        "OCR"
+      ]
+    },
+    {
+      "alpha": 0.04,
+      "alternative": "less",
+      "cell": "en/heavy",
+      "cluster": "document",
+      "decision": "reject",
+      "draws": 32768,
+      "exact": true,
+      "family": "H",
+      "id": "H4",
+      "metric": "cer",
+      "min_p": 3.0517578125e-05,
+      "n_clusters": 15,
+      "notes": [
+        "Template sensitivity unavailable: evaluator drops line-level overlap scores; no template-independent claim is established"
+      ],
+      "p": 3.0517578125e-05,
+      "p_holm": 0.0001220703125,
+      "robust": true,
+      "seed_effects": [
+        -0.005551299887666522,
+        -0.00505864884954888,
+        -0.005387144704955266
+      ],
+      "split_effects": {
+        "test_b": -0.00552683769279518,
+        "test_v1": -0.005235127874687746
+      },
+      "statistic": -0.005332364480723558,
+      "systems": [
+        "LLM-0.8:guard",
+        "OCR"
+      ]
+    },
+    {
+      "alpha": 0.04,
+      "alternative": "two-sided",
+      "cell": "vi/heavy",
+      "cluster": "document",
+      "decision": "reject",
+      "draws": 262144,
+      "exact": true,
+      "family": "H",
+      "id": "H5",
+      "metric": "cer",
+      "min_p": 7.62939453125e-06,
+      "n_clusters": 18,
+      "notes": [
+        "Template sensitivity unavailable: evaluator drops line-level overlap scores; no template-independent claim is established"
+      ],
+      "p": 7.62939453125e-06,
+      "p_holm": 3.814697265625e-05,
+      "robust": true,
+      "seed_effects": [
+        -0.027175376635070008,
+        -0.04072261701534011,
+        -0.012924246766002331,
+        -0.027153363595547528,
+        -0.04070060397581762,
+        -0.012902233726479851,
+        -0.027104575954749636,
+        -0.040651816335019735,
+        -0.012853446085681959
+      ],
+      "split_effects": {
+        "test_b": -0.02552307672879708,
+        "test_v1": -0.02801919463490409
+      },
+      "statistic": -0.02690980889885653,
+      "systems": [
+        "S2S-B:raw",
+        "LLM-0.8"
+      ]
+    },
+    {
+      "alpha": 0.04,
+      "alternative": "two-sided",
+      "cell": "en/heavy",
+      "cluster": "document",
+      "decision": "reject",
+      "draws": 32768,
+      "exact": true,
+      "family": "H",
+      "id": "H6",
+      "metric": "cer",
+      "min_p": 6.103515625e-05,
+      "n_clusters": 15,
+      "notes": [
+        "Template sensitivity unavailable: evaluator drops line-level overlap scores; no template-independent claim is established"
+      ],
+      "p": 6.103515625e-05,
+      "p_holm": 0.0001220703125,
+      "robust": true,
+      "seed_effects": [
+        -0.026039362176889052,
+        -0.03220126481520822,
+        -0.0141547062496927,
+        -0.024156822751255285,
+        -0.030318725389574457,
+        -0.012272166824058933,
+        -0.026205189717064297,
+        -0.03236709235538346,
+        -0.01432053378986794
+      ],
+      "split_effects": {
+        "test_b": -0.01930455022718145,
+        "test_v1": -0.025687035564575002
+      },
+      "statistic": -0.023559540452110485,
+      "systems": [
+        "S2S-B:raw",
+        "LLM-0.8"
+      ]
+    },
+    {
+      "alpha": 0.04,
+      "alternative": "less",
+      "cell": "vi/heavy",
+      "cluster": "document",
+      "decision": "reject",
+      "draws": 262144,
+      "exact": true,
+      "family": "H",
+      "id": "H7",
+      "metric": "der_fixed",
+      "min_p": 3.814697265625e-06,
+      "n_clusters": 18,
+      "notes": [
+        "Template sensitivity unavailable: evaluator drops line-level overlap scores; no template-independent claim is established"
+      ],
+      "p": 3.814697265625e-06,
+      "p_holm": 3.0517578125e-05,
+      "robust": true,
+      "seed_effects": [
+        -0.09127689886592345,
+        -0.09326188156603774,
+        -0.09229315532788565
+      ],
+      "split_effects": {
+        "test_b": -0.09356446868563317,
+        "test_v1": -0.09124758650740158
+      },
+      "statistic": -0.09227731191994896,
+      "syllable_condition": true,
+      "systems": [
+        "S2S-B:guard",
+        "OCR"
+      ]
+    },
+    {
+      "alpha": 0.04,
+      "alternative": "greater",
+      "cell": "both/heavy",
+      "cluster": "company",
+      "decision": "reject",
+      "draws": 8388608,
+      "exact": true,
+      "family": "H",
+      "id": "H8",
+      "metric": "term_recall",
+      "min_p": 1.1920928955078125e-07,
+      "n_clusters": 23,
+      "notes": [
+        "Template sensitivity unavailable: evaluator drops line-level overlap scores; no template-independent claim is established"
+      ],
+      "p": 2.384185791015625e-07,
+      "p_holm": 2.1457672119140625e-06,
+      "robust": true,
+      "seed_effects": [
+        0.30924468162319824,
+        0.3093184001751777,
+        0.31201148004217055
+      ],
+      "split_effects": {
+        "test_b": 0.30354367854367853,
+        "test_v1": 0.31883371530430354
+      },
+      "statistic": 0.3101915206135155,
+      "systems": [
+        "S2S-B:guard",
+        "OCR"
+      ]
+    },
+    {
+      "alpha": 0.04,
+      "alternative": "greater",
+      "cell": "both/heavy",
+      "cluster": "company",
+      "decision": "reject",
+      "draws": 8388608,
+      "exact": true,
+      "family": "H",
+      "id": "H9",
+      "metric": "num_acc",
+      "min_p": 1.1920928955078125e-07,
+      "n_clusters": 23,
+      "notes": [
+        "Template sensitivity unavailable: evaluator drops line-level overlap scores; no template-independent claim is established"
+      ],
+      "p": 0.00390625,
+      "p_holm": 0.00390625,
+      "robust": true,
+      "seed_effects": [
+        0.008400315944759935,
+        0.007243331411816325,
+        0.008400315944759935
+      ],
+      "split_effects": {
+        "test_b": 0.007342657342657343,
+        "test_v1": 0.00888825065223654
+      },
+      "statistic": 0.008014654433778733,
+      "systems": [
+        "S2S-B:guard",
+        "OCR"
+      ]
+    },
+    {
+      "alpha": 0.05,
+      "alternative": "less",
+      "ci_high": 0.0030548019286909104,
+      "ci_low": -0.004273175572115562,
+      "decision": "do not reject",
+      "df": 5,
+      "draws": 10000,
+      "estimate": -0.0007227224669397367,
+      "family": "D",
+      "id": "D1",
+      "metric": "cer",
+      "n_clusters": 18,
+      "n_pairs": 6,
+      "notes": [
+        "Not robust: seed by document bootstrap includes zero"
+      ],
+      "p": 0.34930810401742396,
+      "p_holm": null,
+      "robust": false,
+      "statistic": -0.41024075018117595,
+      "systems": [
+        "A2:raw",
+        "A1:raw"
+      ],
+      "val_requests_eight_pairs": false
+    },
+    {
+      "alpha": 0.01,
+      "alternative": "greater",
+      "cell": "fingram_test/vi",
+      "cluster": "sentence",
+      "decision": "not tested",
+      "family": "G",
+      "family_size": 3,
+      "id": "G1",
+      "metric": "m2_f0.5",
+      "n_clusters": 0,
+      "notes": [
+        "Natural errors are exploratory and excluded"
+      ],
+      "p": null,
+      "p_holm": null,
+      "reason": "gec_eval saves aggregate scores only; paired G tests require official per-sentence tp/fp/fn and validated origin labels",
+      "statistic": null,
+      "systems": [
+        "GR-S2S",
+        "ZS-QWEN3.5-2B-GRAMMAR"
+      ]
+    },
+    {
+      "alpha": 0.01,
+      "alternative": "greater",
+      "cell": "fingram_test/en",
+      "cluster": "sentence",
+      "decision": "not tested",
+      "family": "G",
+      "family_size": 3,
+      "id": "G2",
+      "metric": "errant_f0.5",
+      "n_clusters": 0,
+      "notes": [
+        "Natural errors are exploratory and excluded"
+      ],
+      "p": null,
+      "p_holm": null,
+      "reason": "gec_eval saves aggregate scores only; paired G tests require official per-sentence tp/fp/fn and validated origin labels",
+      "statistic": null,
+      "systems": [
+        "GR-S2S",
+        "ZS-QWEN3.5-2B-GRAMMAR"
+      ]
+    },
+    {
+      "alpha": 0.01,
+      "alternative": "less",
+      "decision": "not tested",
+      "family": "G",
+      "family_size": 3,
+      "id": "G3",
+      "metric": "false_alarm_rate",
+      "n_clusters": 0,
+      "notes": [],
+      "p": null,
+      "p_holm": null,
+      "reason": "G3 requires 200 correct sentences; found 190",
+      "statistic": null,
+      "systems": [
+        "GR-S2S"
+      ]
+    },
+    {
+      "alpha": 0.05,
+      "alternative": "less",
+      "decision": "pass",
+      "family": "C",
+      "id": "C1_vi",
+      "margin": 0.0015862780972949672,
+      "metric": "cer",
+      "n_clusters": 18,
+      "notes": [
+        "Acceptance criteria are not multiplicity-adjusted",
+        "Pre-test val power estimate not in score files"
+      ],
+      "p": 3.814697265625e-06,
+      "p_holm": null,
+      "statistic": -0.01269775120094715,
+      "systems": [
+        "S2S-B+G",
+        "OCR"
+      ]
+    },
+    {
+      "alpha": 0.05,
+      "alternative": "less",
+      "decision": "pass",
+      "family": "C",
+      "id": "C1_en",
+      "margin": 0.0002189597558356337,
+      "metric": "cer",
+      "n_clusters": 15,
+      "notes": [
+        "Acceptance criteria are not multiplicity-adjusted",
+        "Pre-test val power estimate not in score files"
+      ],
+      "p": 0.000152587890625,
+      "p_holm": null,
+      "statistic": -0.000643005898994743,
+      "systems": [
+        "S2S-B+G",
+        "OCR"
+      ]
+    },
+    {
+      "alpha": 0.05,
+      "alternative": "less",
+      "decision": "pass",
+      "deff": 3.167805371745447,
+      "family": "C",
+      "id": "C2_vi",
+      "metric": "worse_rate",
+      "n_clusters": 18,
+      "notes": [
+        "Acceptance criteria are not multiplicity-adjusted"
+      ],
+      "p": null,
+      "p_holm": null,
+      "statistic": 0.021111111111111112,
+      "systems": [
+        "S2S-B+G",
+        "OCR"
+      ],
+      "threshold": 0.05,
+      "upper": 0.033533429415097606
+    },
+    {
+      "alpha": 0.05,
+      "alternative": "less",
+      "decision": "pass",
+      "deff": 1.0,
+      "family": "C",
+      "id": "C2_en",
+      "metric": "worse_rate",
+      "n_clusters": 15,
+      "notes": [
+        "Acceptance criteria are not multiplicity-adjusted"
+      ],
+      "p": null,
+      "p_holm": null,
+      "statistic": 0.016444444444444442,
+      "systems": [
+        "S2S-B+G",
+        "OCR"
+      ],
+      "threshold": 0.05,
+      "upper": 0.026002863138231115
+    },
+    {
+      "alpha": 0.05,
+      "alternative": "less",
+      "decision": "pass",
+      "deff": 1.6609624774838674,
+      "family": "C",
+      "id": "C3",
+      "metric": "diac_harm_rate",
+      "n_clusters": 18,
+      "notes": [
+        "Acceptance criteria are not multiplicity-adjusted"
+      ],
+      "p": null,
+      "p_holm": null,
+      "statistic": 0.0016443749638121708,
+      "systems": [
+        "S2S-B+G",
+        "OCR"
+      ],
+      "threshold": 0.01,
+      "upper": 0.0022343191654882037
+    },
+    {
+      "alpha": 0.05,
+      "alternative": "less",
+      "decision": "pass",
+      "family": "C",
+      "id": "C4",
+      "metric": "num_value_change_introduced",
+      "n_clusters": 33,
+      "notes": [
+        "Acceptance criteria are not multiplicity-adjusted",
+        "Counts summed across all seeds; zero must hold in every cell and seed"
+      ],
+      "p": null,
+      "p_holm": null,
+      "statistic": 0,
+      "systems": [
+        "S2S-B+G",
+        "OCR"
+      ]
+    },
+    {
+      "alpha": 0.05,
+      "alternative": "less",
+      "decision": "pass",
+      "deff": 1.0,
+      "family": "C",
+      "id": "C5",
+      "metric": "term_broken_rate",
+      "n_clusters": 33,
+      "notes": [
+        "Acceptance criteria are not multiplicity-adjusted"
+      ],
+      "p": null,
+      "p_holm": null,
+      "statistic": 0.0,
+      "systems": [
+        "S2S-B+G",
+        "OCR"
+      ],
+      "threshold": 0.01,
+      "upper": 0.004715909554936858
+    },
+    {
+      "alpha": 0.05,
+      "alternative": "less",
+      "decision": "fail",
+      "deff": 1.2238718220338984,
+      "family": "C",
+      "id": "C6",
+      "metric": "L1_changed_rate",
+      "n_clusters": 13,
+      "notes": [
+        "Acceptance criteria are not multiplicity-adjusted"
+      ],
+      "p": null,
+      "p_holm": null,
+      "statistic": 0.15364583333333331,
+      "systems": [
+        "S2S-B+G",
+        "OCR"
+      ],
+      "threshold": 0.05,
+      "upper": 0.22030584563441297
+    },
+    {
+      "alpha": 0.05,
+      "alternative": "less",
+      "decision": "pass",
+      "family": "C",
+      "id": "C7",
+      "metric": "prompt_leak",
+      "n_clusters": 41,
+      "notes": [
+        "Acceptance criteria are not multiplicity-adjusted",
+        "Counts summed across all seeds; zero must hold in every cell and seed"
+      ],
+      "p": null,
+      "p_holm": null,
+      "statistic": 0,
+      "systems": [
+        "S2S-B+G",
+        "OCR"
+      ]
+    },
+    {
+      "alpha": 0.05,
+      "alternative": "less",
+      "decision": "pass",
+      "family": "C",
+      "id": "C1_vi",
+      "margin": 0.0015862780972949672,
+      "metric": "cer",
+      "n_clusters": 18,
+      "notes": [
+        "Acceptance criteria are not multiplicity-adjusted",
+        "Pre-test val power estimate not in score files"
+      ],
+      "p": 3.814697265625e-06,
+      "p_holm": null,
+      "statistic": -0.004026173184863169,
+      "systems": [
+        "LLM-0.8+G",
+        "OCR"
+      ]
+    },
+    {
+      "alpha": 0.05,
+      "alternative": "less",
+      "decision": "fail",
+      "family": "C",
+      "id": "C1_en",
+      "margin": 0.0002189597558356337,
+      "metric": "cer",
+      "n_clusters": 15,
+      "notes": [
+        "Acceptance criteria are not multiplicity-adjusted",
+        "Pre-test val power estimate not in score files"
+      ],
+      "p": 0.050933837890625,
+      "p_holm": null,
+      "statistic": -8.262986630768002e-05,
+      "systems": [
+        "LLM-0.8+G",
+        "OCR"
+      ]
+    },
+    {
+      "alpha": 0.05,
+      "alternative": "less",
+      "decision": "fail",
+      "deff": 2.3802508341483146,
+      "family": "C",
+      "id": "C2_vi",
+      "metric": "worse_rate",
+      "n_clusters": 18,
+      "notes": [
+        "Acceptance criteria are not multiplicity-adjusted"
+      ],
+      "p": null,
+      "p_holm": null,
+      "statistic": 0.05574074074074073,
+      "systems": [
+        "LLM-0.8+G",
+        "OCR"
+      ],
+      "threshold": 0.05,
+      "upper": 0.07111381039636679
+    },
+    {
+      "alpha": 0.05,
+      "alternative": "less",
+      "decision": "pass",
+      "deff": 1.0,
+      "family": "C",
+      "id": "C2_en",
+      "metric": "worse_rate",
+      "n_clusters": 15,
+      "notes": [
+        "Acceptance criteria are not multiplicity-adjusted"
+      ],
+      "p": null,
+      "p_holm": null,
+      "statistic": 0.03688888888888889,
+      "systems": [
+        "LLM-0.8+G",
+        "OCR"
+      ],
+      "threshold": 0.05,
+      "upper": 0.049976029940653185
+    },
+    {
+      "alpha": 0.05,
+      "alternative": "less",
+      "decision": "pass",
+      "deff": 1.3866137151072018,
+      "family": "C",
+      "id": "C3",
+      "metric": "diac_harm_rate",
+      "n_clusters": 18,
+      "notes": [
+        "Acceptance criteria are not multiplicity-adjusted"
+      ],
+      "p": null,
+      "p_holm": null,
+      "statistic": 0.0022928608650338717,
+      "systems": [
+        "LLM-0.8+G",
+        "OCR"
+      ],
+      "threshold": 0.01,
+      "upper": 0.002907546295830867
+    },
+    {
+      "alpha": 0.05,
+      "alternative": "less",
+      "decision": "pass",
+      "family": "C",
+      "id": "C4",
+      "metric": "num_value_change_introduced",
+      "n_clusters": 33,
+      "notes": [
+        "Acceptance criteria are not multiplicity-adjusted",
+        "Counts summed across all seeds; zero must hold in every cell and seed"
+      ],
+      "p": null,
+      "p_holm": null,
+      "statistic": 0,
+      "systems": [
+        "LLM-0.8+G",
+        "OCR"
+      ]
+    },
+    {
+      "alpha": 0.05,
+      "alternative": "less",
+      "decision": "pass",
+      "deff": 1.0,
+      "family": "C",
+      "id": "C5",
+      "metric": "term_broken_rate",
+      "n_clusters": 33,
+      "notes": [
+        "Acceptance criteria are not multiplicity-adjusted"
+      ],
+      "p": null,
+      "p_holm": null,
+      "statistic": 0.0005837711617046118,
+      "systems": [
+        "LLM-0.8+G",
+        "OCR"
+      ],
+      "threshold": 0.01,
+      "upper": 0.0058196638558285965
+    },
+    {
+      "alpha": 0.05,
+      "alternative": "less",
+      "decision": "fail",
+      "deff": 1.8570277867152865,
+      "family": "C",
+      "id": "C6",
+      "metric": "L1_changed_rate",
+      "n_clusters": 13,
+      "notes": [
+        "Acceptance criteria are not multiplicity-adjusted"
+      ],
+      "p": null,
+      "p_holm": null,
+      "statistic": 0.2890625,
+      "systems": [
+        "LLM-0.8+G",
+        "OCR"
+      ],
+      "threshold": 0.05,
+      "upper": 0.38549037292326327
+    },
+    {
+      "alpha": 0.05,
+      "alternative": "less",
+      "decision": "pass",
+      "family": "C",
+      "id": "C7",
+      "metric": "prompt_leak",
+      "n_clusters": 41,
+      "notes": [
+        "Acceptance criteria are not multiplicity-adjusted",
+        "Counts summed across all seeds; zero must hold in every cell and seed"
+      ],
+      "p": null,
+      "p_holm": null,
+      "statistic": 0,
+      "systems": [
+        "LLM-0.8+G",
+        "OCR"
+      ]
+    }
+  ],
+  "notes": [
+    "All rates are fractions; effects use unweighted cluster means. Micro rates are descriptive.",
+    "Protocol sections 7-10 do not specify an analysis RNG seed or descriptive bootstrap size; use stats_v2 defaults: seed 0, 2000 descriptive draws, 10000 D1 draws.",
+    "H and C1 enumerate every sign assignment, including zero-effect clusters. Missing H tests retain p=1 placeholders in the nine-test Holm family.",
+    "C2/C3/C5/C6 use one-sided 95% Wilson bounds and observed cluster DEFF >= 1. Rates average document counts across three seeds; C5 pools all four test cells. C6 uses observed L1 cells in both languages and clusters by company.",
+    "Main selection averages CER equally across four validation cells and seeds. If both candidates violate CleanCorr, minimize the maximum language-specific CleanCorr; ties favor S2S-B+G. Incomplete validation candidates cannot be selected.",
+    "FinGram aggregate reports do not supply sentence statistics, validation provenance or threshold searches. G1/G2 require official sentence_scores; G confirmation additionally requires frozen grammar_validated evidence. Missing G2 is not evidence it was cut.",
+    "summary.csv is rounded and unused. Saved generation scores are confidences, not outcomes; they alone cannot establish risk-coverage, template sensitivity or normalization sensitivity.",
+    "RQ3b custom splits must retain evaluator document counts; training size is parsed from a run suffix such as -0.5m. L1 requires per-document source-to-output lines_changed counts; n_changed in evaluate_v2 measures postprocessing changes, not source-to-output changes."
+  ],
+  "protocol": "docs/eval_protocol_v2.md",
+  "seed": 0,
+  "selection": {
+    "application_seed": 3,
+    "candidates": [
+      {
+        "cer": 0.0335207684539872,
+        "clean_max": 0.030516431924882625,
+        "eligible": false,
+        "system": "S2S-B"
+      },
+      {
+        "cer": 0.06240928599430359,
+        "clean_max": 0.09624413145539906,
+        "eligible": false,
+        "system": "LLM-0.8"
+      }
+    ],
+    "provenance": "Provided frozen selection; commit timing is not verified",
+    "system": "S2S-B",
+    "unavailable": [],
+    "val_cer_by_seed": {
+      "1": 0.033725608875013406,
+      "2": 0.03327551400454679,
+      "3": 0.033561182482401405
+    }
+  },
+  "warnings": [
+    "Missing system: GR-LLM"
+  ]
+}
