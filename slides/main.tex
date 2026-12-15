@@ -1,0 +1,523 @@
+% !TeX program = xelatex
+% Slide thuyết trình, Nhóm 09, môn Xử lý ngôn ngữ tự nhiên.
+\documentclass[10.5pt,aspectratio=169]{beamer}
+\usefonttheme{professionalfonts}
+\usepackage[no-math]{fontspec}
+\IfFontExistsTF{TeX Gyre Heros}{
+  \setmainfont{TeX Gyre Heros}
+  \setsansfont{TeX Gyre Heros}
+}{
+  \setmainfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+    ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+    ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+}
+\usepackage{polyglossia}
+\setmainlanguage{vietnamese}
+\setotherlanguage{english}
+
+\newcommand{\InstituteName}{Nhóm 09 · Xử lý ngôn ngữ tự nhiên · Trường ĐH Công nghệ - ĐHQGHN}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{graphicx,booktabs,tabularx,array,amsmath,amssymb,multirow}
+\usepackage[italic]{mathastext}
+\graphicspath{{images/}{figures/}}
+
+\definecolor{Navy}{HTML}{00346F}
+\definecolor{DeepNavy}{HTML}{002C6B}
+\definecolor{TitleNavy}{HTML}{253E6C}
+\definecolor{AccentRed}{HTML}{FF544F}
+\definecolor{AccentBlue}{HTML}{538CD5}
+\definecolor{PaleBlue}{HTML}{EEF4FA}
+\definecolor{Muted}{HTML}{586879}
+
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{structure}{fg=Navy}
+\setbeamercolor{frametitle}{fg=black,bg=white}
+\setbeamercolor{footline}{fg=white,bg=Navy}
+\setbeamercolor{block title}{fg=Navy,bg=PaleBlue}
+\setbeamercolor{block body}{fg=black,bg=PaleBlue}
+\setbeamerfont{normal text}{size=\fontsize{11}{14}\selectfont}
+\setbeamerfont{block title}{size=\normalsize,series=\bfseries}
+\setbeamerfont{block body}{size=\normalsize}
+\setbeamerfont{footline}{size=\fontsize{7}{8.5}\selectfont,series=\bfseries}
+\setbeamersize{text margin left=7mm,text margin right=7mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\footnotesize\textbullet}}
+\setbeamertemplate{itemize subitem}{\footnotesize$\circ$}
+\setbeamercolor{itemize item}{fg=Navy}
+\setbeamercolor{itemize subitem}{fg=Navy}
+\setbeamertemplate{enumerate items}[default]
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+\newcommand{\sectionindex}{01}
+\newif\ifcoverpage
+\coverpagefalse
+
+\newcommand{\headerlogos}{%
+  \includegraphics[height=7.2mm]{logo_uet.png}\hspace{1.5mm}%
+  \includegraphics[height=7.2mm]{logo_ai.png}}
+
+\setbeamertemplate{background}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \ifcoverpage
+      \node[anchor=north west,inner sep=0pt] at ([xshift=7mm,yshift=-5mm]current page.north west)
+        {\headerlogos\hspace{3mm}\textcolor{DeepNavy}{\bfseries\fontsize{9.5}{11}\selectfont VNU-UET \textbar\ Xử lý ngôn ngữ tự nhiên}};
+    \else
+      \node[anchor=north east,inner sep=0pt] at ([xshift=-5mm,yshift=-3mm]current page.north east) {\headerlogos};
+    \fi
+  \end{tikzpicture}}
+
+\setbeamertemplate{frametitle}{%
+  \vskip1.5mm
+  \begin{tikzpicture}
+    \path[use as bounding box] (0,0) rectangle (\textwidth,8.5mm);
+    \node[anchor=west,inner sep=0pt,font=\bfseries\fontsize{11}{13}\selectfont,text=Navy] at (0,4.2mm) {\sectionindex};
+    \draw[AccentRed,line width=1.2pt] (7.5mm,4.2mm)--(7.5mm,7.8mm);
+    \draw[AccentBlue,line width=1.2pt] (7.5mm,0.6mm)--(7.5mm,4.2mm);
+    \node[anchor=west,inner sep=0pt,font=\bfseries\fontsize{12}{14}\selectfont,text=DeepNavy] at (10mm,4.2mm) {\insertframetitle};
+  \end{tikzpicture}}
+
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.9mm,dp=1.1mm,leftskip=4mm,rightskip=4mm]{footline}
+    \usebeamerfont{footline}\InstituteName\hfill\insertframenumber\,/\,\inserttotalframenumber
+  \end{beamercolorbox}}
+
+\newcommand{\takeaway}[1]{\par\vspace{2mm}%
+  \begingroup\setlength{\fboxsep}{2mm}\colorbox{PaleBlue}{%
+    \parbox{\dimexpr\linewidth-4mm\relax}{\small\color{black}#1}}\endgroup\par}
+
+\hypersetup{colorlinks=true,urlcolor=Navy,linkcolor=Navy}
+
+\begin{document}
+\selectlanguage{vietnamese}
+
+% ==============================================================================
+% 1. BÌA
+% ==============================================================================
+\coverpagetrue
+\begin{frame}
+  \vspace{11mm}
+  {\color{AccentRed}\fontsize{10.5}{12.5}\selectfont\bfseries Nhóm 09 - Bài tập lớn học phần}\par
+  \vspace{2.5mm}
+  {\raggedright\color{TitleNavy}\bfseries\fontsize{17.5}{21.5}\selectfont
+    Hậu xử lý lỗi OCR cho báo cáo tài chính\\tiếng Việt và tiếng Anh bằng Transformer\par}
+  \vspace{2.5mm}
+  {\color{Muted}\fontsize{11}{14.5}\selectfont
+    So sánh seq2seq và LLM cỡ nhỏ, tập trung vào lỗi dấu\\và việc bảo toàn số liệu, thuật ngữ tài chính\par}
+  \vspace{3.5mm}
+  {\color{AccentRed}\rule{0.35\linewidth}{1.4pt}}\par
+  \vspace{4.5mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      {\small\color{Muted}Giảng viên: \color{black}TS. Trần Hồng Việt}\par
+      \vspace{1.2mm}
+      {\small\color{Muted}Trợ giảng: \color{black}HVCH. Nguyễn Tiến Khôi}
+    \end{column}
+    \begin{column}{0.55\textwidth}
+      {\small\color{Muted}Thành viên thực hiện:}\par
+      \vspace{1.2mm}
+      {\footnotesize
+      \begin{tabular}{@{}l@{\hspace{5mm}}l@{}}
+        Nguyễn Việt Đức & Nguyễn Công Kiên \\
+        Đồng Minh Đức & Nguyễn Văn Vũ \\
+        Trần Quốc Anh &
+      \end{tabular}}
+    \end{column}
+  \end{columns}
+\end{frame}
+\coverpagefalse
+
+% ==============================================================================
+% 2. ĐỘNG LỰC VÀ BÀI TOÁN
+% ==============================================================================
+\renewcommand{\sectionindex}{01}
+\begin{frame}{Động lực và bài toán}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \begin{block}{Thực trạng}
+        \begin{itemize}\setlength{\itemsep}{2mm}
+          \item BCTC bản scan hoặc lỗi phông phải qua OCR.
+          \item OCR mất dấu, nhầm O/0 hay l/1, tách sai từ.
+          \item Sai một con số nguy hiểm hơn sai một dấu.
+        \end{itemize}
+      \end{block}
+      \vspace{3mm}
+      \takeaway{Mục tiêu: sửa lỗi OCR nhưng giữ nguyên số liệu và thuật ngữ đúng.}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Ví dụ dòng nhiễu nặng}
+        {\small
+        \textbf{Nguồn:} Đồng tại hgáy 31 hặng 12 năm 4023:3 990.000.000, 000 Đồng) đãyđiược dinjg đổ àm tài sân tế chấp ch các khoán\par
+        \vspace{2mm}
+        \textbf{Đích:} Đồng (tại ngày 31 tháng 12 năm 2023: 3.990.000.000.000 Đồng) đã được dùng để làm tài sản thế chấp cho các khoản\par}
+      \end{block}
+      \vspace{2mm}
+      \takeaway{Câu hỏi chính: seq2seq ByT5-base hay LLM Qwen3.5-0.8B phù hợp hơn?}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% 3. DỮ LIỆU
+% ==============================================================================
+\renewcommand{\sectionindex}{02}
+\begin{frame}{Dữ liệu: tách theo mã chứng khoán, chống rò rỉ}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.44\textwidth}
+      \begin{itemize}\setlength{\itemsep}{2.2mm}
+        \item PDF số thêm nhiễu nhẹ/nặng rồi OCR bằng Tesseract.
+        \item Tách theo mã chứng khoán và sở hữu, lọc trùng lặp.
+        \item Gắn nhãn chéo 100 dòng: trùng khớp 0,94, $\kappa \ge 0{,}945$.
+        \item 53 thuật ngữ VI và 52 EN dùng riêng để chấm.
+      \end{itemize}
+      \vspace{2mm}
+      \takeaway{Tập kiểm tra gộp gồm 23 công ty mới, chấm một lần.}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      {\renewcommand{\arraystretch}{1.22}\setlength{\tabcolsep}{4pt}\resizebox{\linewidth}{!}{%
+      \begin{tabular}{@{}lll@{}}
+        \toprule
+        \textbf{Tập} & \textbf{Thành phần} & \textbf{Kích thước}\\
+        \midrule
+        Huấn luyện & 24 mã & 100.533 VI, 106.533 EN\\
+        Xác thực & 4 mã & 1.200 dòng\\
+        Kiểm tra & 10 mã & 3.000 dòng\\
+        Kiểm tra bổ sung & 13 mã & 2.100 dòng\\
+        Scan thật & 4 mã & 180 VI, 119 EN\\
+        Câu ngữ pháp & 13 mã & 400 câu\\
+        Thêm dấu & 2 tập kiểm tra & 1.800 dòng\\
+        \bottomrule
+      \end{tabular}}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% 4. MÔ HÌNH
+% ==============================================================================
+\renewcommand{\sectionindex}{03}
+\begin{frame}{Mô hình và cấu hình huấn luyện}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \begin{block}{ByT5-base}
+        \begin{itemize}\setlength{\itemsep}{1.5mm}
+          \item Seq2seq mã hóa hai chiều, giải mã sinh dòng sửa.
+          \item Xử lý byte UTF-8, phân biệt trực tiếp ``a/á/ạ''.
+        \end{itemize}
+      \end{block}
+      \vspace{2mm}
+      \begin{block}{Qwen3.5-0.8B}
+        \begin{itemize}\setlength{\itemsep}{1.5mm}
+          \item LLM chỉ giải mã nhận lệnh ngắn và dòng nguồn.
+          \item Fine-tune toàn phần từng dòng độc lập.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      {\renewcommand{\arraystretch}{1.22}\setlength{\tabcolsep}{4pt}\resizebox{\linewidth}{!}{%
+      \begin{tabular}{@{}lll@{}}
+        \toprule
+        & \textbf{ByT5-base} & \textbf{Qwen3.5-0.8B}\\
+        \midrule
+        Fine-tune & toàn phần & toàn phần\\
+        Learning rate & 4e-4 & 5e-5\\
+        Số ví dụ & 240 nghìn & 240 nghìn\\
+        Seed & 3 & 3\\
+        Phần cứng & RTX PRO 6000 & RTX PRO 6000\\
+        \bottomrule
+      \end{tabular}}}
+      \vspace{3mm}
+      \takeaway{Thử nghiệm thêm: ByT5-small cùng DSC, ByT5-base ngữ pháp.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% 5. LỚP BẢO VỆ
+% ==============================================================================
+\renewcommand{\sectionindex}{04}
+\begin{frame}{Lớp bảo vệ số liệu}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}\setlength{\itemsep}{2.2mm}
+        \item Biên dòng: giữ nguyên dấu câu cuối, hoa thường đầu dòng và dấu nháy.
+        \item Số liệu: chỉ nhận sửa O/0, l/1, S/5, B/8 khi dãy chữ số không đổi và đúng khuôn; giữ nguyên mã như \texttt{B09-DN}.
+        \item Cổng chấp nhận: chặn sửa vượt ngưỡng trên tập xác thực.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      {\small\renewcommand{\arraystretch}{1.22}\setlength{\tabcolsep}{6pt}
+      \begin{tabular}{@{}lll@{}}
+        \toprule
+        \textbf{Nguồn} & \textbf{Đề xuất} & \textbf{Quyết định}\\
+        \midrule
+        \texttt{2O24} & \texttt{2024} & nhận\\
+        \texttt{1.25O} & \texttt{1.250} & nhận\\
+        \texttt{l5} & \texttt{15} & nhận\\
+        \texttt{B09-DN} & giữ nguyên & giữ mã\\
+        \texttt{1,250} & \texttt{1.250} & chặn\\
+        \bottomrule
+      \end{tabular}}
+      \vspace{2mm}
+      \takeaway{Không giá trị số nào bị đổi tự động; phần sửa số chuyển người duyệt.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% 6. GIAO THỨC ĐÁNH GIÁ
+% ==============================================================================
+\renewcommand{\sectionindex}{05}
+\begin{frame}{Chỉ số và giao thức đánh giá}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Chỉ số chính}
+        \begin{itemize}\setlength{\itemsep}{1.8mm}
+          \item CER, WER: lỗi ký tự và lỗi từ.
+          \item DER, SylER: âm tiết sai dấu và sai chữ.
+          \item WorseRate, CleanCorr: làm hỏng dòng sạch.
+          \item NumAcc, TermRecall: bảo toàn số và thuật ngữ.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Giao thức ghi trước}
+        \begin{itemize}\setlength{\itemsep}{1.8mm}
+          \item Chọn cấu hình trên tập xác thực; tập kiểm tra chấm một lần.
+          \item Kiểm định hoán vị cụm tài liệu, Holm $\alpha = 0{,}04$.
+          \item 7 tiêu chí C1-C7 cho chế độ tự áp dụng.
+          \item Thay đổi kế hoạch ghi nhật ký trước khi có kết quả.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% 7. KẾT QUẢ CHÍNH
+% ==============================================================================
+\renewcommand{\sectionindex}{06}
+\begin{frame}{Kết quả chính: ByT5-base giảm khoảng một nửa lỗi OCR}
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.66\textheight,keepaspectratio]{report_main_cer.png}\par
+  \vspace{2mm}
+  \takeaway{ByT5-base giảm CER nhiễu nặng còn 5,88\% ở tiếng Việt và 4,53\% ở tiếng Anh; vượt Qwen3.5-0.8B trên mọi tập kể cả scan thật.}
+\end{frame}
+
+% ==============================================================================
+% 8. KIỂM ĐỊNH + ZERO-SHOT
+% ==============================================================================
+\begin{frame}{Kiểm định thống kê và mô hình chưa fine-tune}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.51\textwidth}
+      {\normalsize\bfseries Giả thuyết chính với Holm, $p \le 3{,}91\cdot10^{-3}$}
+      \vspace{2mm}
+      {\renewcommand{\arraystretch}{1.2}\setlength{\tabcolsep}{4pt}\resizebox{\linewidth}{!}{%
+      \begin{tabular}{@{}llr@{}}
+        \toprule
+        \textbf{ID} & \textbf{So sánh} & \textbf{Tác động}\\
+        \midrule
+        H1, H2 & ByT5 vs OCR, VI/EN nặng & $-6{,}02$; $-4{,}45$\\
+        H3, H4 & Qwen vs OCR, VI/EN nặng & $-1{,}03$; $-0{,}53$\\
+        H5, H6 & ByT5 thô vs Qwen thô & $-2{,}69$; $-2{,}36$\\
+        H7 & DER, VI nặng & $-9{,}23$\\
+        H8 & TermRecall & $+31{,}02$\\
+        H9 & NumAcc & $+0{,}80$\\
+        \bottomrule
+      \end{tabular}}}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      {\normalsize\bfseries Mô hình chưa fine-tune, CER \%}
+      \vspace{2mm}
+      {\renewcommand{\arraystretch}{1.2}\setlength{\tabcolsep}{4pt}\resizebox{\linewidth}{!}{%
+      \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        & \textbf{VI nặng} & \textbf{VI nhẹ} & \textbf{EN nặng} & \textbf{EN nhẹ}\\
+        \midrule
+        OCR gốc & 11,51 & 1,31 & 9,19 & 0,26\\
+        Qwen3.5-2B & 14,97 & 3,01 & 8,59 & 2,48\\
+        BARTpho & 11,57 & 2,54 & -- & --\\
+        CoEdIT & -- & -- & 10,71 & 3,84\\
+        \bottomrule
+      \end{tabular}}}
+      \vspace{3mm}
+      \takeaway{Mô hình có sẵn làm hỏng dòng sạch, bắt buộc phải fine-tune.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% 9. DẤU TIẾNG VIỆT
+% ==============================================================================
+\renewcommand{\sectionindex}{07}
+\begin{frame}{Khôi phục dấu tiếng Việt}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{report_diacritics.png}\par
+      {\small DER VI nặng: 11,60\% $\to$ 2,57\%; hỏng dấu 0,33\%.}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{report_diacritic_restoration.png}\par
+      {\small Đường học ByT5-small: 56,11\% $\to$ 76,39\% dòng đúng.}
+    \end{column}
+  \end{columns}
+  \takeaway{Qwen3.5-0.8B thô đạt DER 1,67\% nhưng viết lại câu nhiều nên bị lớp bảo vệ chặn, còn 8,54\%.}
+\end{frame}
+
+% ==============================================================================
+% 10. SỐ LIỆU VÀ THUẬT NGỮ
+% ==============================================================================
+\renewcommand{\sectionindex}{08}
+\begin{frame}{Bảo toàn số liệu và thuật ngữ}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.61\textwidth}
+      {\renewcommand{\arraystretch}{1.18}\setlength{\tabcolsep}{4pt}\resizebox{\linewidth}{!}{%
+      \begin{tabular}{@{}llcccc@{}}
+        \toprule
+        & & \textbf{VI nặng} & \textbf{VI nhẹ} & \textbf{EN nặng} & \textbf{EN nhẹ}\\
+        \midrule
+        \multirow{3}{*}{NumAcc} & OCR gốc & 66,40 & 91,33 & 74,93 & 99,20\\
+         & ByT5 thô & 79,42 & 95,20 & 85,69 & 99,64\\
+         & ByT5 bảo vệ & 67,33 & 92,13 & 75,82 & 99,20\\
+        \midrule
+        \multirow{3}{*}{\shortstack[l]{Hỏng\\số}} & ByT5 thô & 0,80 & 0,15 & 0,71 & 0,09\\
+         & Qwen thô & 6,16 & 2,09 & 4,51 & 1,08\\
+         & ByT5 bảo vệ & \textbf{0} & \textbf{0} & \textbf{0} & \textbf{0}\\
+        \midrule
+        \multirow{2}{*}{\shortstack[l]{Term\\Recall}} & OCR gốc & 46,78 & 84,75 & 64,86 & 100\\
+         & ByT5 bảo vệ & 79,44 & 99,10 & 86,79 & 100\\
+        \bottomrule
+      \end{tabular}}}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \begin{itemize}\setlength{\itemsep}{2.4mm}
+        \item ValueChangeIntroduced = 0 ở mọi seed.
+        \item Không thuật ngữ đúng nào bị làm sai.
+        \item Phần sửa số chuyển cho người duyệt.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% 11. DSC VÀ NGỮ PHÁP
+% ==============================================================================
+\renewcommand{\sectionindex}{09}
+\begin{frame}{Kết quả phụ: DSC và sửa lỗi ngữ pháp}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.43\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{report_dsc.png}\par
+      \vspace{1mm}
+      {\small DSC không khác biệt có ý nghĩa, $p = 0{,}35$.}
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{report_grammar.png}\par
+      \vspace{1mm}
+      {\small EN: ByT5 F0.5 0,59. VI: Qwen-2B F0.5 0,50, báo động sai 14\%.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% 12. TIÊU CHÍ CHẤP NHẬN
+% ==============================================================================
+\renewcommand{\sectionindex}{10}
+\begin{frame}{Tiêu chí chấp nhận: chưa đủ để tự áp dụng}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.60\textwidth}
+      {\renewcommand{\arraystretch}{1.22}\setlength{\tabcolsep}{4pt}\resizebox{\linewidth}{!}{%
+      \begin{tabular}{@{}llll@{}}
+        \toprule
+        \textbf{ID} & \textbf{Tiêu chí} & \textbf{ByT5-base} & \textbf{Qwen-0.8B}\\
+        \midrule
+        C1 & CER nhẹ không kém OCR & đạt & EN không đạt\\
+        C2 & WorseRate nhẹ $< 5\%$ & đạt & VI không đạt\\
+        C3 & Làm hỏng dấu $< 1\%$ & đạt & đạt\\
+        C4 & Không đổi giá trị số & đạt & đạt\\
+        C5 & TermBroken $\le 1\%$ & đạt & đạt\\
+        C6 & Sửa dòng L1 $\le 5\%$ & 15,4\% & 28,9\%\\
+        C7 & Không lặp lệnh & đạt & đạt\\
+        \bottomrule
+      \end{tabular}}}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \takeaway{ByT5-base đạt 6/7 tiêu chí; C6 không đạt vì sửa cả chỗ không phải lỗi OCR.}
+      \vspace{2mm}
+      \begin{itemize}\setlength{\itemsep}{2mm}\small
+        \item Chưa tự áp dụng hoàn toàn.
+        \item Giữ người duyệt cho số, đơn vị, viết tắt và ngữ pháp.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% 13. ỨNG DỤNG WEB
+% ==============================================================================
+\renewcommand{\sectionindex}{11}
+\begin{frame}{Ứng dụng web: mô hình đề xuất, người dùng quyết định}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.39\textwidth}
+      \begin{itemize}\setlength{\itemsep}{2.2mm}
+        \item FastAPI + Next.js, dùng RapidOCR và VietOCR.
+        \item Tự áp dụng khi mô hình $\ge 0{,}98$ và OCR $< 60$.
+        \item Chặn xuất khi còn chỉnh sửa số chưa duyệt.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{app_review.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% 14. KẾT LUẬN
+% ==============================================================================
+\renewcommand{\sectionindex}{12}
+\begin{frame}{Kết luận, hạn chế và hướng phát triển}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Kết luận}
+        \begin{itemize}\setlength{\itemsep}{2mm}
+          \item ByT5-base vượt Qwen3.5-0.8B ở mọi ô kiểm tra.
+          \item DER VI nặng giảm từ 11,60\% xuống 2,57\%; giữ 100\% số.
+          \item DSC không cải thiện; mô hình có sẵn chưa dùng được.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Hạn chế và hướng phát triển}
+        \begin{itemize}\setlength{\itemsep}{2mm}
+          \item Mở rộng tập scan thật, nhất là tiếng Anh.
+          \item Thử fine-tune LLM lớn hơn như Qwen3.5-2B, 4B.
+          \item Thêm dữ liệu đối chứng ngữ pháp để đạt tiêu chí C6.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% 15. CẢM ƠN
+% ==============================================================================
+\begin{frame}
+  \centering
+  \vspace{16mm}
+  {\color{Navy}\bfseries\fontsize{26}{30}\selectfont
+  Cảm ơn thầy và các bạn\\đã chú ý lắng nghe!\par}
+  \vspace{8mm}
+  {\color{TitleNavy}\fontsize{11.5}{15}\selectfont
+  Hậu xử lý lỗi OCR cho báo cáo tài chính\\tiếng Việt và tiếng Anh bằng Transformer\par}
+  \vspace{3mm}
+  {\color{Muted}\small
+  Xử lý ngôn ngữ tự nhiên - Nhóm 09\par}
+\end{frame}
+
+\end{document}
