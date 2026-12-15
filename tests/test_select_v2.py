@@ -446,14 +446,27 @@ def test_baseline_rejects_duplicate_language_system():
         sv.select_baselines([row, dict(row, system="x")])
 
 
-def test_fingram_commands_use_gec_threshold_and_never_route_rq3b_to_ocr(tmp_path, monkeypatch):
+def test_l1_current_replaces_old_prediction_without_adding_a_split(tmp_path, monkeypatch):
+    directory, _ = val_fixture(tmp_path, monkeypatch)
+    collected = tmp_path / "collected"
+    name = "s2s-b-s1-l1_vi_gram.jsonl"
+    for folder in ("l1", "l1_current"):
+        write_jsonl(collected / "test" / folder / name, [])
+    result = sv.select(directory, tmp_path / "out", tiny_grid(), {}, ev.Processing(), collected, draws=2)
+    command, = result["official_test_commands"]
+    assert command[command.index("--split") + 1] == "l1"
+    assert Path(command[command.index("--pred") + 1]) == collected / "test/l1_current" / name
+
+
+@pytest.mark.parametrize("prefix", ["", "lite-"])
+def test_fingram_commands_use_gec_threshold_and_never_route_rq3b_to_ocr(tmp_path, monkeypatch, prefix):
     directory, _ = val_fixture(tmp_path, monkeypatch)
     collected = tmp_path / "collected"
     for lang in ("vi", "en"):
         for system in ("gr-s2s-s1", "zs-demo"):
             write_jsonl(collected / f"test/fingram_test/{system}-fingram-test_{lang}_gram.jsonl", [])
         write_jsonl(collected / f"test/rq3b/rq3b-probe-rq3b-test_{lang}_dia.jsonl", [])
-        write_jsonl(collected / f"artifacts/gr-s2s-s1/sealed/logs/gr-s2s-s1-fingram-test_{lang}.scores.jsonl", [])
+        write_jsonl(collected / f"artifacts/gr-s2s-s1/sealed/logs/{prefix}gr-s2s-s1-fingram-test_{lang}.scores.jsonl", [])
     write_jsonl(collected / "test/test_v1/s2s-b-s1-test_vi_light.jsonl", [])
     evidence = {"grammar": [grammar(0.6, 10, 0, 0, 0, lang) for lang in ("vi", "en")],
                 "baseline_dev": [{"split": "fingram_dev", "zero_shot": True, "system": "ZS-DEMO",
@@ -478,7 +491,7 @@ def test_fingram_commands_use_gec_threshold_and_never_route_rq3b_to_ocr(tmp_path
         assert args.official_test and args.split == "test"
         assert "--guard_config" not in command and "--terms" not in command
         if "gr-s2s" in str(args.pred):
-            assert args.threshold == 0.6 and args.scores.is_file()
+            assert args.threshold == 0.6 and args.scores is not None and args.scores.is_file()
         else:
             assert args.threshold is None
 

@@ -33,6 +33,15 @@ class V1PathError(ValueError):
     """Script v2 định ghi vào một đường dẫn của v1."""
 
 
+def current_prediction(path: Path) -> Path:
+    """Ưu tiên bản L1 đã lọc theo các ID hiện hành (giao thức lần 14)."""
+    if path.parts[-3:-1] == ("test", "l1"):
+        current = path.parents[1] / "l1_current" / path.name
+        if current.is_file():
+            return current
+    return path
+
+
 def _key(path: Path) -> str:
     return os.path.normcase(str(path))
 

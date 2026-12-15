@@ -36,7 +36,7 @@ import metrics_v2 as mv
 import stats_v2 as stats
 from guardrails import GuardConfig, apply_guard
 from postprocess import PostprocessConfig
-from v2paths import RESULTS_V2, assert_v2_path
+from v2paths import RESULTS_V2, assert_v2_path, current_prediction
 
 
 DEFAULT_GRID = {"theta_sim": [0.7, 0.85, 0.95], "theta_len": [0.1, 0.25],
@@ -485,10 +485,10 @@ def select(metrics_dir: Path, out: Path, grid: dict, evidence: dict,
     for system in sorted({key[0] for key in rows}):
         slug = system.lower()
         for split_dir in sorted((collected / "test").glob("*")):
-            if split_dir.name in ("fingram_test", "rq3b"):
+            if split_dir.name in ("fingram_test", "rq3b", "l1_current"):
                 continue
             for lang in ("vi", "en"):
-                files = [p for p in sorted(split_dir.glob(f"*_{lang}_*.jsonl"))
+                files = [current_prediction(p) for p in sorted(split_dir.glob(f"*_{lang}_*.jsonl"))
                          if av.system_identity(ev.parse_pred_file(p).system, split_dir.name)[0] == system]
                 if not files:
                     continue
@@ -533,7 +533,9 @@ def select(metrics_dir: Path, out: Path, grid: dict, evidence: dict,
                    "--out", str(score_dir / (path.stem + ".gec.json"))]
         if is_gram:
             command += ["--threshold", str(result["gram"]["threshold"])]
-            scores = sorted((collected / "artifacts").rglob(f"{info.system}_{info.lang}.scores.jsonl"))
+            score_name = f"{info.system}_{info.lang}.scores.jsonl"
+            scores = sorted(p for p in (collected / "artifacts").rglob("*.scores.jsonl")
+                            if p.name.removeprefix("lite-") == score_name)
             if len({ev.provenance.file_hash(p) for p in scores}) > 1:
                 raise ValueError(f"{path}: trùng file điểm ngữ pháp")
             if scores:

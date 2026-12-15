@@ -19,12 +19,14 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from v2paths import RESULTS_V2  # noqa: E402
+from v2paths import RESULTS_V2, current_prediction  # noqa: E402
 
 OUTPUT_FLAGS = {"--metrics_dir", "--summary", "--access_log"}
 
 
 def same_value(stored: Any, fresh: Any) -> bool:
+    if isinstance(stored, dict) and isinstance(fresh, dict):
+        return stored.keys() == fresh.keys() and all(same_value(v, fresh[k]) for k, v in stored.items())
     if isinstance(stored, list) and isinstance(fresh, (list, tuple)):
         return len(stored) == len(fresh) and all(map(same_value, stored, fresh))
     if stored is None or (isinstance(stored, float) and math.isnan(stored)):
@@ -49,12 +51,18 @@ def rewrite(command: list[str], out: Path) -> list[str]:
         if skip:
             skip = False
             continue
+        if arg == "--out" and index + 1 < len(command):
+            filename = Path(command[index + 1].replace("\\", "/")).name
+            args += [arg, str(out / "metrics" / filename)]
+            skip = True
+            continue
         if arg in OUTPUT_FLAGS:
             name = {"--metrics_dir": "metrics", "--summary": "summary.csv", "--access_log": "access.log"}[arg]
             args += [arg, str(out / name)]
             skip = index + 1 < len(command)
             continue
-        args.append(portable(arg))
+        value = portable(arg)
+        args.append(str(current_prediction(Path(value))) if value.endswith(".jsonl") else value)
     if "--access_log" not in command:
         args += ["--access_log", str(out / "access.log")]
     return args
@@ -63,6 +71,9 @@ def rewrite(command: list[str], out: Path) -> list[str]:
 def compare(saved: dict, fresh: dict, name: str) -> list[str]:
     errors = []
     pairs = [("metrics", saved.get("metrics", {}), fresh.get("metrics", {}))]
+    for key in ("overall", "by_origin"):
+        if key in saved:
+            pairs.append((key, saved[key], fresh.get(key, {})))
     for variant, block in saved.get("variants", {}).items():
         pairs.append((variant, block.get("metrics", {}), fresh.get("variants", {}).get(variant, {}).get("metrics", {})))
     for label, old, new in pairs:
@@ -101,7 +112,10 @@ def main(argv: list[str] | None = None) -> int:
             if result.returncode:
                 errors.append(f"lệnh {index} lỗi: {result.stderr.strip()[-400:]}")
                 continue
-            for fresh_path in sorted((out / "metrics").glob("*.json")):
+            outputs = sorted((out / "metrics").glob("*.json"))
+            if not outputs:
+                errors.append(f"lệnh {index} không tạo tệp chỉ số")
+            for fresh_path in outputs:
                 saved_path = args.metrics_dir / fresh_path.name
                 if not saved_path.is_file():
                     errors.append(f"{fresh_path.name}: không có trong {args.metrics_dir}")

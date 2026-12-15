@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -51,8 +52,30 @@ class TestRewrite(unittest.TestCase):
         self.assertEqual(recompute_v2.portable("guard"), "guard")
         self.assertEqual(recompute_v2.portable("results/v2/guards/s2s-b.json"), "results/v2/guards/s2s-b.json")
 
+    def test_gec_output_stays_in_temporary_metrics(self) -> None:
+        out = Path("tmp-out")
+        args = recompute_v2.rewrite(["src/gec_eval.py", "--out",
+                                     r"F:\old\results\v2\metrics\selected\vi.gec.json"], out)
+        self.assertEqual(Path(args[args.index("--out") + 1]), out / "metrics/vi.gec.json")
+
+    def test_l1_uses_current_ids_when_available(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            original = Path(tmp) / "test/l1/gr-s2s-s1-l1_vi_gram.jsonl"
+            current = original.parents[1] / "l1_current" / original.name
+            command = ["--split", "l1", "--pred", str(original)]
+            self.assertEqual(Path(recompute_v2.rewrite(command, Path(tmp))[3]), original)
+            current.parent.mkdir(parents=True)
+            current.touch()
+            self.assertEqual(Path(recompute_v2.rewrite(command, Path(tmp))[3]), current)
+
 
 class TestCompare(unittest.TestCase):
+    def test_gec_scores_are_compared(self) -> None:
+        saved = {"overall": {"primary": {"value": 0.5}}, "by_origin": {"a": {"items": 2}}}
+        fresh = {"overall": {"primary": {"value": 0.4}}, "by_origin": {"a": {"items": 1}}}
+        self.assertEqual(recompute_v2.compare(saved, saved, "vi.gec.json"), [])
+        self.assertEqual(len(recompute_v2.compare(saved, fresh, "vi.gec.json")), 2)
+
     def test_reports_changed_values_per_variant(self) -> None:
         saved = {"metrics": {"cer": 0.1}, "variants": {"guard": {"metrics": {"cer": 0.2}}}}
         self.assertEqual(recompute_v2.compare(saved, saved, "run"), [])
@@ -87,6 +110,14 @@ class TestMain(unittest.TestCase):
         code, _, err = run(["--selections", str(path)])
         self.assertEqual(code, 1)
         self.assertIn("download_data.py --predictions", err)
+
+    def test_success_without_metrics_fails(self) -> None:
+        path = self.write_selections([["src/evaluate_v2.py", "--pred", "a.jsonl"]])
+        with patch.object(recompute_v2.subprocess, "run") as process:
+            process.return_value.returncode = 0
+            code, _, err = run(["--selections", str(path)])
+        self.assertEqual(code, 1)
+        self.assertIn("không tạo", err)
 
 
 if __name__ == "__main__":
