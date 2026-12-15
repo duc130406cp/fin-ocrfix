@@ -1,0 +1,313 @@
+% Chương 5. Kết quả thực nghiệm
+% Quy ước: mọi số liệu là phần trăm, đã nhân 100 từ tỷ lệ trong CSV, làm tròn 2 chữ số như README.md.
+% "Gộp hai tập kiểm tra" = split pooled (test_v1 + test_b) trong results/v2/analysis/*.csv.
+\chuong{KẾT QUẢ THỰC NGHIỆM}
+
+Trừ khi ghi khác, mọi kết quả trong chương này được tính trên \textbf{tập kiểm tra gộp với tập kiểm tra bổ sung} (gọi tắt là tập kiểm tra gộp), biến thể có bảo vệ, và là trung bình của các seed. Bốn ô kết quả được ký hiệu theo ngôn ngữ và mức nhiễu: VI nặng, VI nhẹ, EN nặng, EN nhẹ.
+
+\subsection{Mô hình chưa fine-tune}
+Bảng~\ref{tab:zeroshot} cho thấy các mô hình có sẵn gần như không sửa được lỗi OCR. Qwen3.5-2B với lệnh sửa lỗi làm CER tăng ở ba trong bốn ô, đặc biệt ở mức nhiễu nhẹ (từ 1,31\% lên 3,01\% với tiếng Việt và từ 0,26\% lên 2,48\% với tiếng Anh): mô hình viết lại cả những dòng vốn đã đúng. BARTpho sửa chính tả giữ CER tiếng Việt nặng gần như không đổi và làm tăng lỗi ở mức nhẹ; CoEdIT-large làm tăng lỗi tiếng Anh ở cả hai mức. Chỉ Qwen3.5-2B ở ô EN nặng giảm nhẹ CER (9,19\% xuống 8,59\%). Kết quả này khẳng định cần fine-tune trên dữ liệu OCR của chính miền BCTC.
+
+% Nguồn: README.md, bảng "Mô hình có sẵn, chưa fine-tune" (chấm trên một phần tập kiểm tra nên dòng OCR gốc khác bảng chính).
+\begin{table}[H]
+\centering
+\caption{CER (\%) của các mô hình chưa fine-tune trên một phần tập kiểm tra}
+\label{tab:zeroshot}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Mô hình} & \textbf{VI nặng} & \textbf{VI nhẹ} & \textbf{EN nặng} & \textbf{EN nhẹ}\\
+\midrule
+OCR gốc & 11,51 & 1,31 & 9,19 & 0,26\\
+Qwen3.5-2B & 14,97 & 3,01 & 8,59 & 2,48\\
+BARTpho sửa chính tả & 11,57 & 2,54 & -- & --\\
+CoEdIT-large & -- & -- & 10,71 & 3,84\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{So sánh chính giữa ByT5-base và Qwen3.5-0.8B}
+Bảng~\ref{tab:main} và Hình~\ref{fig:maincer} trình bày CER của hai mô hình được fine-tune. ByT5-base giảm CER khoảng một nửa ở mức nhiễu nặng: từ 11,92\% xuống 5,88\% với tiếng Việt và từ 8,97\% xuống 4,53\% với tiếng Anh. Ở mức nhiễu nhẹ, CER tiếng Việt giảm từ 1,71\% xuống 0,32\%. Qwen3.5-0.8B cũng giảm lỗi nhưng ít hơn nhiều: 10,94\% với VI nặng và 8,44\% với EN nặng. Trên trang scan thật, ByT5-base giảm CER tiếng Việt từ 2,59\% xuống 1,39\%, còn với tiếng Anh từ 2,12\% xuống 1,70\%.
+
+% Nguồn: README.md bảng "Mô hình do nhóm fine-tune"; khớp results/v2/analysis/main_comparison.csv (split pooled, variant guard,
+% metric cer) và results/v2/analysis/scan_results.csv (variant guard, metric cer; OCR = cer_src).
+\begin{table}[H]
+\centering
+\caption{CER (\%) của các mô hình được fine-tune, biến thể có bảo vệ}
+\label{tab:main}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Hệ thống} & \textbf{VI nặng} & \textbf{VI nhẹ} & \textbf{EN nặng} & \textbf{EN nhẹ} & \textbf{Scan VI} & \textbf{Scan EN}\\
+\midrule
+OCR gốc & 11,92 & 1,71 & 8,97 & 0,22 & 2,59 & 2,12\\
+ByT5-base & \textbf{5,88} & \textbf{0,32} & \textbf{4,53} & \textbf{0,15} & \textbf{1,39} & 1,70\\
+Qwen3.5-0.8B & 10,94 & 1,31 & 8,44 & 0,21 & 1,67 & 1,93\\
+\midrule
+ByT5-small & 6,84 & 0,45 & 5,55 & 0,15 & 1,62 & 1,75\\
+ByT5-small + tích chập tĩnh & 6,93 & 0,47 & 5,61 & 0,16 & 1,59 & \textbf{1,64}\\
+ByT5-small + DSC & 6,84 & 0,46 & 5,55 & 0,16 & 1,56 & 1,74\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/report_main_cer.png}
+\caption{CER của OCR gốc, ByT5-base và Qwen3.5-0.8B theo mức nhiễu và ngôn ngữ}
+\label{fig:maincer}
+\end{figure}
+
+Một điểm cần lưu ý là lớp bảo vệ ảnh hưởng khác nhau lên hai mô hình. Với ByT5-base, đầu ra thô có CER VI nặng là 5,48\%, thấp hơn biến thể có bảo vệ (5,88\%): lớp bảo vệ hoàn tác một phần chỉnh sửa đúng để đổi lấy an toàn số liệu. Với Qwen3.5-0.8B, khoảng cách lớn hơn nhiều: đầu ra thô đạt 8,25\% nhưng biến thể có bảo vệ là 10,94\%, vì Qwen3.5-0.8B hay viết lại cả dòng nên nhiều dòng bị cổng chấp nhận trả về nguyên nguồn. Kể cả khi so đầu ra thô với đầu ra thô (giả thuyết H5, H6 ở mục sau), ByT5-base vẫn tốt hơn rõ rệt.
+% Nguồn: main_comparison.csv, pooled, variant raw: S2S-B 5.48/0.28/4.65/0.12; LLM-0.8 8.25/0.85/7.07/0.46.
+
+\subsection{Kiểm định các giả thuyết chính}
+Bảng~\ref{tab:hyp} trình bày chín giả thuyết chính. Cột ``Mức tác động'' là trung bình không trọng số theo cụm của hiệu chỉ số giữa hệ thống và đối chứng, tính bằng điểm phần trăm; vì là trung bình theo cụm nên giá trị có thể khác hiệu của hai số trong Bảng~\ref{tab:main}, vốn gộp theo ký tự. Cả chín giả thuyết đều bị bác bỏ giả thuyết không sau hiệu chỉnh Holm, và cả chín đều vững theo seed.
+
+% Nguồn: results/v2/analysis/hypothesis_results.csv (family H; statistic x 100; p_holm; n_clusters; robust = True).
+\begin{table}[H]
+\centering
+\caption{Kết quả kiểm định chín giả thuyết chính (Holm, $\alpha = 0{,}04$, $m = 9$)}
+\label{tab:hyp}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}c X c c c c@{}}
+\toprule
+\textbf{ID} & \textbf{Nội dung} & \textbf{Ô} & \textbf{Cụm} & \textbf{Mức tác động} & \textbf{$p$ sau Holm}\\
+\midrule
+H1 & ByT5-base có bảo vệ có CER thấp hơn OCR & VI nặng & 18 & $-6{,}02$ & $3{,}05\cdot10^{-5}$\\
+H2 & Như H1 & EN nặng & 15 & $-4{,}45$ & $1{,}22\cdot10^{-4}$\\
+H3 & Qwen3.5-0.8B có bảo vệ có CER thấp hơn OCR & VI nặng & 18 & $-1{,}03$ & $3{,}05\cdot10^{-5}$\\
+H4 & Như H3 & EN nặng & 15 & $-0{,}53$ & $1{,}22\cdot10^{-4}$\\
+H5 & CER khác nhau giữa ByT5-base thô và Qwen3.5-0.8B thô (hai phía) & VI nặng & 18 & $-2{,}69$ & $3{,}81\cdot10^{-5}$\\
+H6 & Như H5 & EN nặng & 15 & $-2{,}36$ & $1{,}22\cdot10^{-4}$\\
+H7 & ByT5-base có bảo vệ có DER thấp hơn OCR & VI nặng & 18 & $-9{,}23$ & $3{,}05\cdot10^{-5}$\\
+H8 & ByT5-base có bảo vệ có TermRecall cao hơn OCR & Cả hai, nặng & 23 & $+31{,}02$ & $2{,}15\cdot10^{-6}$\\
+H9 & ByT5-base có bảo vệ có NumAcc cao hơn OCR & Cả hai, nặng & 23 & $+0{,}80$ & $3{,}91\cdot10^{-3}$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Các giả thuyết H5 và H6 là phép so sánh trực tiếp hai họ mô hình. Mức tác động âm có nghĩa là ByT5-base có CER thấp hơn Qwen3.5-0.8B khoảng 2,7 điểm \% ở VI nặng và 2,4 điểm \% ở EN nặng. Với số cụm 18 và 15, giá trị $p$ nhỏ nhất có thể đạt được của phép hoán vị chính xác lần lượt là $3{,}8\cdot10^{-6}$ (một phía) và cỡ $10^{-5}$, nên các giá trị $p$ của H1--H7 nằm đúng ở giới hạn này (trước hiệu chỉnh): mọi tài liệu đều cho cùng chiều kết quả.
+
+\subsection{Độ an toàn của chỉnh sửa}
+CER chỉ cho biết lỗi trung bình. Với người dùng, điều quan trọng không kém là mô hình có làm hỏng dòng đúng hay không. Bảng~\ref{tab:antoan} so sánh tỷ lệ dòng bị làm xấu đi (WorseRate), tỷ lệ dòng sạch bị làm sai (CleanCorr) và tỷ lệ dòng đúng hoàn toàn (Exact-line).
+
+% Nguồn: results/v2/analysis/main_comparison.csv, pooled, variant guard (OCR: verbatim);
+% metric worse_rate, clean_corrupted_rate, exact_line_rate.
+\begin{table}[H]
+\centering
+\caption{Tỷ lệ dòng bị làm xấu, dòng sạch bị làm sai và dòng đúng hoàn toàn (\%)}
+\label{tab:antoan}
+\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\textbf{Chỉ số} & \textbf{Hệ thống} & \textbf{VI nặng} & \textbf{VI nhẹ} & \textbf{EN nặng} & \textbf{EN nhẹ}\\
+\midrule
+\multirow{2}{*}{WorseRate} & ByT5-base & 1,04 & 2,11 & 2,13 & 1,64\\
+ & Qwen3.5-0.8B & 0,93 & 5,57 & 0,58 & 3,69\\
+\midrule
+\multirow{2}{*}{CleanCorr} & ByT5-base & 0,75 & 2,85 & 0,65 & 1,90\\
+ & Qwen3.5-0.8B & 6,74 & 8,34 & 3,92 & 3,65\\
+\midrule
+\multirow{3}{*}{Exact-line} & OCR gốc & 4,94 & 55,94 & 6,80 & 86,53\\
+ & ByT5-base & 33,74 & 84,69 & 42,31 & 90,18\\
+ & Qwen3.5-0.8B & 16,26 & 71,87 & 22,22 & 87,91\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+ByT5-base nâng tỷ lệ dòng đúng hoàn toàn ở VI nặng từ 4,94\% lên 33,74\% và ở VI nhẹ từ 55,94\% lên 84,69\%. Tuy nhiên, tỷ lệ dòng sạch bị làm sai ở VI nhẹ vẫn là 2,85\%, cao hơn ngưỡng 2\% mà nhóm đặt ra trên tập xác thực. Qwen3.5-0.8B có WorseRate thấp ở mức nhiễu nặng chỉ vì lớp bảo vệ trả về nguyên nguồn cho nhiều dòng; ở mức nhiễu nhẹ, mô hình làm xấu 5,57\% số dòng tiếng Việt và làm sai 8,34\% số dòng vốn đã đúng.
+
+\subsection{Khôi phục dấu tiếng Việt}
+\label{sec:kq-dau}
+Bảng~\ref{tab:dau} và Hình~\ref{fig:dau} trình bày các chỉ số dấu. ByT5-base giảm DER ở VI nặng từ 11,60\% xuống 2,57\% và tỷ lệ âm tiết sai từ 35,06\% xuống 12,43\%. Tỷ lệ làm hỏng dấu (âm tiết đúng ở nguồn bị sai ở đầu ra) rất thấp: 0,33\% ở mức nặng và 0,16\% ở mức nhẹ. Qwen3.5-0.8B có bảo vệ chỉ giảm DER xuống 8,54\%, dù đầu ra thô của nó có DER 1,67\%: lớp bảo vệ chặn phần lớn các dòng Qwen3.5-0.8B đã sửa dấu vì những dòng đó cũng bị viết lại ở chỗ khác.
+
+% Nguồn: results/v2/analysis/diacritics.csv, pooled; der_fixed, syl_er, diac_harm_rate; OCR: verbatim.
+% Đầu ra thô LLM-0.8: der_fixed 1.67 (VI nặng).
+\begin{table}[H]
+\centering
+\caption{Chỉ số dấu tiếng Việt (\%)}
+\label{tab:dau}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{DER}} & \multicolumn{2}{c}{\textbf{SylER}} & \multicolumn{2}{c}{\textbf{Làm hỏng dấu}}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+\textbf{Hệ thống} & nặng & nhẹ & nặng & nhẹ & nặng & nhẹ\\
+\midrule
+OCR gốc & 11,60 & 1,12 & 35,06 & 6,47 & 0 & 0\\
+ByT5-base & \textbf{2,57} & \textbf{0,24} & \textbf{12,43} & \textbf{0,72} & 0,33 & 0,16\\
+Qwen3.5-0.8B & 8,54 & 0,45 & 30,76 & 4,75 & 0,15 & 0,23\\
+ByT5-small & 3,94 & 0,41 & 15,48 & 1,18 & 0,46 & 0,23\\
+ByT5-small + DSC & 4,01 & 0,43 & 15,55 & 1,20 & 0,43 & 0,24\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/report_diacritics.png}
+\caption{Tỷ lệ lỗi dấu tiếng Việt theo mức nhiễu}
+\label{fig:dau}
+\end{figure}
+
+Để hiểu riêng khả năng thêm dấu, nhóm làm thí nghiệm đường học: huấn luyện ByT5-small chỉ trên tác vụ thêm dấu cho văn bản đã bỏ dấu, với 0,25; 0,5 và 1 triệu âm tiết, rồi chấm trên 1.800 dòng đích tiếng Việt của hai tập kiểm tra đã bỏ dấu. Bảng~\ref{tab:rq3b} và Hình~\ref{fig:rq3b} cho thấy tỷ lệ dòng khôi phục đúng hoàn toàn tăng từ 56,11\% lên 76,39\% khi dữ liệu tăng bốn lần, trong khi văn bản không dấu chỉ đúng 0,44\% số dòng. Độ chính xác âm tiết đạt 97,57\% với 1 triệu âm tiết. Đường học chưa bão hòa, cho thấy thêm dữ liệu văn bản tài chính có dấu (vốn dễ thu thập) sẽ còn cải thiện được.
+
+% Nguồn: results/v2/analysis/rq3b_learning_curve.csv, variant raw (OCR: verbatim); exact_line_rate, syllable_accuracy, cer.
+\begin{table}[H]
+\centering
+\caption{Đường học của tác vụ thêm dấu trên 1.800 dòng (\%)}
+\label{tab:rq3b}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Dữ liệu huấn luyện} & \textbf{Dòng đúng hoàn toàn} & \textbf{Âm tiết đúng} & \textbf{CER}\\
+\midrule
+Văn bản không dấu (không sửa) & 0,44 & 15,18 & 21,29\\
+ByT5-small, 0,25 triệu âm tiết & 56,11 & 95,13 & 1,16\\
+ByT5-small, 0,5 triệu âm tiết & 69,44 & 96,73 & 0,77\\
+ByT5-small, 1 triệu âm tiết & 76,39 & 97,57 & 0,59\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{figures/report_diacritic_restoration.png}
+\caption{Tỷ lệ dòng được khôi phục dấu đúng hoàn toàn theo lượng dữ liệu huấn luyện}
+\label{fig:rq3b}
+\end{figure}
+
+\subsection{Bảo toàn số liệu và thuật ngữ}
+Bảng~\ref{tab:so} cho thấy vai trò của lớp bảo vệ. Ở đầu ra thô, ByT5-base đã sửa được nhiều token số bị OCR làm sai (NumAcc VI nặng 79,42\%) nhưng cũng làm hỏng 0,80\% số token số vốn đúng; Qwen3.5-0.8B thô làm hỏng 6,16\%. Sau lớp bảo vệ, tỷ lệ làm hỏng số của ByT5-base về 0 ở cả bốn ô và chỉ số ValueChangeIntroduced bằng 0 trên toàn bộ tập kiểm tra gộp, ở mọi seed. Cái giá phải trả là NumAcc giảm về gần mức OCR gốc (67,33\% so với 66,40\%), vì lớp bảo vệ chỉ cho phép sửa các ký tự dễ nhầm theo luật và để mọi thay đổi khác cho người duyệt. Đây là lựa chọn thiết kế có chủ đích: với BCTC, một con số bị mô hình đổi sai nguy hiểm hơn một con số vẫn còn lỗi OCR nhưng được đánh dấu để kiểm tra.
+
+Với thuật ngữ, ByT5-base có bảo vệ nâng TermRecall ở VI nặng từ 46,78\% lên 79,44\% và không làm hỏng thuật ngữ nào đã đúng. Qwen3.5-0.8B có bảo vệ chỉ đạt 55,71\%.
+
+% Nguồn: results/v2/analysis/numbers_terms.csv, pooled; num_acc, num_broken_rate, term_recall, term_broken_rate.
+\begin{table}[H]
+\centering
+\caption{Độ chính xác số liệu và độ phủ thuật ngữ (\%)}
+\label{tab:so}
+\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\textbf{Chỉ số} & \textbf{Hệ thống} & \textbf{VI nặng} & \textbf{VI nhẹ} & \textbf{EN nặng} & \textbf{EN nhẹ}\\
+\midrule
+\multirow{5}{*}{NumAcc} & OCR gốc & 66,40 & 91,33 & 74,93 & 99,20\\
+ & ByT5-base thô & 79,42 & 95,20 & 85,69 & 99,64\\
+ & ByT5-base có bảo vệ & 67,33 & 92,13 & 75,82 & 99,20\\
+ & Qwen3.5-0.8B thô & 73,73 & 93,60 & 81,51 & 98,67\\
+ & Qwen3.5-0.8B có bảo vệ & 66,76 & 91,96 & 75,29 & 99,20\\
+\midrule
+\multirow{4}{*}{\makecell[l]{Tỷ lệ làm\\hỏng số}} & ByT5-base thô & 0,80 & 0,15 & 0,71 & 0,09\\
+ & ByT5-base có bảo vệ & 0 & 0 & 0 & 0\\
+ & Qwen3.5-0.8B thô & 6,16 & 2,09 & 4,51 & 1,08\\
+ & Qwen3.5-0.8B có bảo vệ & 0 & 0,05 & 0 & 0\\
+\midrule
+\multirow{3}{*}{TermRecall} & OCR gốc & 46,78 & 84,75 & 64,86 & 100\\
+ & ByT5-base có bảo vệ & 79,44 & 99,10 & 86,79 & 100\\
+ & Qwen3.5-0.8B có bảo vệ & 55,71 & 92,09 & 68,47 & 100\\
+\midrule
+TermBroken & ByT5-base có bảo vệ & 0 & 0 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Trang scan thật và lựa chọn bộ OCR}
+Trên trang scan thật (cột Scan trong Bảng~\ref{tab:main}), lỗi của OCR thấp hơn nhiều so với dữ liệu nhiễu nặng tổng hợp vì bộ OCR đã được chọn tốt hơn. ByT5-base có bảo vệ giảm CER tiếng Việt từ 2,59\% xuống 1,39\% với khoảng tin cậy bootstrap 95\% theo tài liệu là [1,10; 1,63], nằm hoàn toàn dưới mức OCR. Với tiếng Anh, tập scan chỉ có 2 tài liệu nên khoảng tin cậy rất rộng ([0,63; 2,47]) và chưa đủ để kết luận.
+% Nguồn: results/v2/analysis/scan_results.csv, S2S-B guard: vi cer 0.0139 [0.0110; 0.0163], en 0.0170 [0.0063; 0.0247], n_clusters 4 và 2.
+
+Lựa chọn bộ OCR cho ứng dụng được thực hiện trên các tập scan riêng, không dùng tập scan đánh giá mô hình. Bảng~\ref{tab:ocrengine} cho thấy với tiếng Việt, tổ hợp RapidOCR phát hiện dòng và VietOCR nhận dạng chữ đạt CER 1,38\%, thấp hơn nhiều so với Tesseract (6,82\%) và RapidOCR đơn lẻ (11,24\%, do không có dấu tiếng Việt). Với tiếng Anh, RapidOCR đạt CER 0,44\% so với 10,37\% của Tesseract. Vì vậy ứng dụng dùng RapidOCR kết hợp VietOCR cho tiếng Việt và RapidOCR cho tiếng Anh, giữ Tesseract làm phương án dự phòng.
+
+% Nguồn: results/v2/ocr_engines/scan_app.csv (VI, 80 dòng, mode page) và scan_eval_en.csv (EN, 119 dòng, mode page);
+% thời gian đo trên GPU RTX 2060.
+\begin{table}[H]
+\centering
+\caption{So sánh bộ OCR trên trang scan, chế độ nguyên trang}
+\label{tab:ocrengine}
+\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\textbf{Ngôn ngữ} & \textbf{Bộ OCR} & \textbf{CER (\%)} & \textbf{WER (\%)} & \textbf{DER (\%)} & \textbf{Giây/trang}\\
+\midrule
+\multirow{3}{*}{VI (80 dòng)} & Tesseract & 6,82 & 14,61 & 5,88 & 7,04\\
+ & RapidOCR & 11,24 & 49,20 & 20,59 & 2,94\\
+ & RapidOCR + VietOCR & \textbf{1,38} & \textbf{4,90} & \textbf{2,54} & 5,14\\
+\midrule
+\multirow{2}{*}{EN (119 dòng)} & Tesseract & 10,37 & 16,58 & -- & 6,61\\
+ & RapidOCR & \textbf{0,44} & \textbf{1,95} & -- & 3,13\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Thí nghiệm tích chập ngắn động}
+Hình~\ref{fig:dsc} so sánh ba nhánh ByT5-small. Ở VI nặng, cả ByT5-small gốc và ByT5-small + DSC đều có CER 6,84\%, còn nhánh tích chập tĩnh là 6,93\%. Ở EN nặng, các giá trị tương ứng là 5,55\%, 5,55\% và 5,61\%. Kiểm định D1 so sánh DSC với tích chập tĩnh trên VI nặng (đầu ra thô) bằng kiểm định $t$ ghép cặp một phía trên 6 cặp seed cho ước lượng $-0{,}07$ điểm \%, khoảng tin cậy 95\% [$-0{,}43$; $0{,}31$] và $p = 0{,}35$. Khoảng tin cậy chứa 0 nên kết quả \textbf{không có ý nghĩa thống kê} và không vững. Nói cách khác, trong cấu hình của nhóm, DSC không cải thiện được ByT5-small trên bài toán sửa lỗi OCR.
+
+% Nguồn: results/v2/analysis/hypothesis_results.csv dòng D1: estimate -0.000723, ci [-0.004273; 0.003055], p 0.3493, n_pairs 6,
+% robust False; CER từ dsc_arms.csv / README.md.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{figures/report_dsc.png}
+\caption{CER của ByT5-small, ByT5-small + tích chập tĩnh và ByT5-small + DSC ở mức nhiễu nặng}
+\label{fig:dsc}
+\end{figure}
+
+\subsection{Sửa lỗi ngữ pháp}
+Bảng~\ref{tab:nguphap} và Hình~\ref{fig:nguphap} trình bày kết quả trên tập câu ngữ pháp kiểm tra. Với tiếng Anh, ByT5-base sửa ngữ pháp đạt F0.5 cao nhất (0,594), độ chính xác 0,775 và chỉ báo động sai 3 trên 90 câu đúng (3,3\%), trong khi CoEdIT-large và Qwen3.5-2B chưa fine-tune báo động sai lần lượt 40\% và 30\% số câu đúng. Với tiếng Việt, kết quả ngược lại: ByT5-base sửa ngữ pháp rất thận trọng (độ chính xác 0,636 nhưng độ phủ chỉ 0,063, F0.5 0,226, không báo động sai câu nào), còn Qwen3.5-2B chưa fine-tune đạt F0.5 0,499 nhưng báo động sai 14\% số câu đúng. BARTpho sửa chính tả gần như không dùng được (F0.5 0,035, báo động sai 58\%).
+
+% Nguồn: results/v2/analysis/grammar_fingram.csv, noise overall; errant:* (EN), m2:* (VI), false_alarm:*.
+\begin{table}[H]
+\centering
+\caption{Kết quả sửa lỗi ngữ pháp trên tập câu kiểm tra}
+\label{tab:nguphap}
+\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\textbf{Ngôn ngữ} & \textbf{Mô hình} & \textbf{P} & \textbf{R} & \textbf{F0.5} & \textbf{Báo động sai}\\
+\midrule
+\multirow{3}{*}{EN (ERRANT)} & ByT5-base sửa ngữ pháp & 0,775 & 0,307 & \textbf{0,594} & 3/90 (3,3\%)\\
+ & CoEdIT-large chưa fine-tune & 0,374 & 0,752 & 0,416 & 36/90 (40\%)\\
+ & Qwen3.5-2B chưa fine-tune & 0,422 & 0,693 & 0,458 & 27/90 (30\%)\\
+\midrule
+\multirow{3}{*}{VI (M2)} & ByT5-base sửa ngữ pháp & 0,636 & 0,063 & 0,226 & 0/100 (0\%)\\
+ & BARTpho chưa fine-tune & 0,038 & 0,027 & 0,035 & 58/100 (58\%)\\
+ & Qwen3.5-2B chưa fine-tune & 0,510 & 0,459 & \textbf{0,499} & 14/100 (14\%)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/report_grammar.png}
+\caption{F0.5 sửa lỗi ngữ pháp của mô hình fine-tune và các mô hình chưa fine-tune}
+\label{fig:nguphap}
+\end{figure}
+
+Các so sánh ngữ pháp (họ giả thuyết G) \textbf{không được kiểm định}: bộ chấm chỉ lưu điểm tổng hợp chứ không lưu số đúng, sai theo từng câu nên không thể làm phép kiểm định ghép cặp; giả thuyết về tỷ lệ báo động sai cần 200 câu đúng nhưng sau lọc chỉ còn 190 câu. Vì vậy các con số trong Bảng~\ref{tab:nguphap} chỉ mang tính mô tả.
+% Nguồn: hypothesis_results.csv, family G: decision "not tested"; G3 reason "requires 200 correct sentences; found 190".
+
+\subsection{Tiêu chí chấp nhận}
+Bảng~\ref{tab:tieuchi} tổng hợp bảy tiêu chí chấp nhận cho hai hệ thống có bảo vệ. ByT5-base đạt sáu trên bảy tiêu chí nhưng \textbf{không đạt C6}: trên bộ đo L1 gồm 128 dòng chỉ có lỗi ngữ pháp, không có lỗi OCR, mô hình vẫn thay đổi 15,4\% số dòng (cận trên 22,0\%), vượt xa ngưỡng 5\%. Nghĩa là mô hình sửa lỗi OCR đôi khi ``sửa'' cả những chỗ không phải lỗi OCR. Qwen3.5-0.8B không đạt ba tiêu chí: C1 với tiếng Anh ($p = 0{,}051$), C2 với tiếng Việt (WorseRate 5,57\%, cận trên 7,11\%) và C6 (28,9\%). Theo giao thức, hệ thống không đạt đủ tiêu chí thì không được khuyến nghị cho chế độ tự áp dụng; ứng dụng vì vậy luôn để người dùng duyệt các chỉnh sửa có rủi ro.
+
+% Nguồn: results/v2/analysis/hypothesis_results.csv, family C (statistic, upper, p, decision).
+\begin{table}[H]
+\centering
+\caption{Tiêu chí chấp nhận trên tập kiểm tra gộp}
+\label{tab:tieuchi}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}l X l l@{}}
+\toprule
+\textbf{ID} & \textbf{Nội dung và ngưỡng} & \textbf{ByT5-base} & \textbf{Qwen3.5-0.8B}\\
+\midrule
+C1 & Không kém OCR ở mức nhiễu nhẹ quá biên $\delta$ & VI \ok, EN \ok & VI \ok, EN \ko\ ($p = 0{,}051$)\\
+C2 & Cận trên WorseRate ở mức nhẹ $< 5\%$ & VI 3,35\%, EN 2,60\%: \ok & VI 7,11\%: \ko; EN 4,998\%: \ok\\
+C3 & Cận trên tỷ lệ làm hỏng dấu, VI nhẹ $< 1\%$ & 0,22\%: \ok & 0,29\%: \ok\\
+C4 & ValueChange\-Introduced $= 0$ & 0: \ok & 0: \ok\\
+C5 & Cận trên TermBroken $\leq 1\%$ & 0,47\%: \ok & 0,58\%: \ok\\
+C6 & Cận trên tỷ lệ dòng L1 bị sửa $\leq 5\%$ & 15,4\% (cận 22,0\%): \ko & 28,9\% (cận 38,5\%): \ko\\
+C7 & Không có đầu ra lặp lại lệnh & 0: \ok & 0: \ok\\
+\bottomrule
+\end{tabularx}
+\end{table}
