@@ -1,0 +1,33 @@
+% Chương 1. Giới thiệu
+\chuong{GIỚI THIỆU}
+
+\subsection{Đặt vấn đề}
+Báo cáo tài chính (BCTC) là nguồn dữ liệu quan trọng cho nhà đầu tư, kiểm toán viên và các hệ thống phân tích tự động. Ở Việt Nam, nhiều BCTC kiểm toán chỉ được công bố dưới dạng bản scan có chữ ký hoặc PDF mà lớp văn bản bị hỏng mã hóa phông chữ, nên muốn khai thác nội dung phải đi qua bước nhận dạng ký tự quang học (OCR). Văn bản OCR thường có ba nhóm lỗi điển hình: mất hoặc sai dấu thanh, dấu mũ của tiếng Việt (ví dụ ``tài sản'' thành ``tai san'' hoặc ``tải sân''); nhầm ký tự có hình dạng gần nhau (chữ \code{O} với số \code{0}, chữ \code{l} với số \code{1}); và tách, gộp từ sai.
+
+Với văn bản tài chính, sai một chữ số có hậu quả nghiêm trọng hơn nhiều so với sai một dấu thanh. Một hệ thống sửa lỗi tốt vì vậy không chỉ cần giảm số lỗi trung bình mà còn phải \emph{không làm hỏng} những gì vốn đã đúng, đặc biệt là số liệu và thuật ngữ chuyên ngành. Đây là điểm khác biệt chính giữa bài toán của nhóm và bài toán sửa lỗi chính tả thông thường.
+
+Các mô hình Transformer hiện nay cho phép tiếp cận bài toán theo hai hướng: (i) coi sửa lỗi là bài toán chuyển đổi chuỗi và dùng mô hình seq2seq có bộ mã hóa và bộ giải mã; (ii) dùng mô hình ngôn ngữ lớn (LLM) chỉ có bộ giải mã, đưa dòng lỗi vào lệnh và để mô hình sinh dòng đã sửa. Hướng thứ hai đang được quan tâm nhiều, nhưng các nghiên cứu gần đây cho thấy hiệu quả của LLM trên văn bản OCR phụ thuộc mạnh vào ngôn ngữ \cite{kanerva2025ocr}. Đề tài đặt câu hỏi: với cùng dữ liệu và cùng ngân sách huấn luyện, ở cỡ mô hình mà một nhóm sinh viên có thể huấn luyện được, hướng nào phù hợp hơn cho BCTC song ngữ Việt và Anh?
+
+\subsection{Mục tiêu và câu hỏi nghiên cứu}
+Mục tiêu của đề tài là xây dựng và đánh giá một hệ thống hậu xử lý lỗi OCR cho BCTC tiếng Việt và tiếng Anh, cùng một ứng dụng web để người dùng duyệt các chỉnh sửa. Các câu hỏi nghiên cứu cụ thể gồm:
+\begin{enumerate}
+\item Mô hình seq2seq mức byte (ByT5-base) và LLM cỡ nhỏ (Qwen3.5-0.8B), sau khi fine-tune, giảm được bao nhiêu lỗi so với văn bản OCR gốc, và mô hình nào tốt hơn?
+\item Mô hình khôi phục dấu tiếng Việt tốt đến mức nào, và cần bao nhiêu dữ liệu để học riêng tác vụ thêm dấu?
+\item Có thể sửa lỗi mà vẫn bảo toàn tuyệt đối giá trị số và thuật ngữ tài chính hay không?
+\item Kỹ thuật tích chập ngắn động (DSC) \cite{sieberling2026dsc} có cải thiện mô hình seq2seq trên bài toán này không?
+\item Mô hình có sẵn chưa fine-tune và mô hình sửa ngữ pháp có dùng được cho văn bản tài chính không?
+\end{enumerate}
+
+\subsection{Phạm vi và đóng góp}
+Đề tài giới hạn ở mức \emph{dòng văn bản}: đầu vào là một dòng do OCR tạo ra, đầu ra là dòng đã sửa. Bố cục bảng biểu, nhận dạng cấu trúc trang và trích xuất thông tin nằm ngoài phạm vi. Các đóng góp chính của nhóm gồm:
+\begin{itemize}
+\item Một bộ dữ liệu song ngữ từ BCTC của các công ty niêm yết, tách tập theo mã chứng khoán và theo quan hệ sở hữu, có lọc trùng lặp giữa tập huấn luyện và tập đánh giá, kèm tập dòng cắt từ trang scan thật và tập câu kiểm tra ngữ pháp.
+\item So sánh có kiểm soát giữa ByT5-base và Qwen3.5-0.8B theo một giao thức đánh giá ghi trước, với kiểm định thống kê theo cụm tài liệu và hiệu chỉnh đa so sánh.
+\item Một lớp bảo vệ số liệu đặt sau mô hình, đảm bảo không có giá trị số nào bị thay đổi trên toàn bộ tập kiểm tra.
+\item Hệ thống chỉ số đo riêng lỗi dấu, độ chính xác số liệu và độ phủ thuật ngữ, cùng danh sách thuật ngữ tài chính song ngữ dùng để chấm.
+\item Một thí nghiệm có kiểm soát về DSC trên ByT5-small, báo cáo trung thực kết quả không có ý nghĩa thống kê.
+\item Ứng dụng web gồm backend FastAPI và frontend Next.js, cho phép OCR, sửa lỗi và duyệt từng chỉnh sửa trước khi xuất văn bản.
+\end{itemize}
+
+\subsection{Cấu trúc báo cáo}
+Chương~2 tổng quan các công trình liên quan. Chương~3 mô tả dữ liệu. Chương~4 trình bày mô hình, lớp bảo vệ, hệ thống chỉ số và giao thức đánh giá. Chương~5 báo cáo kết quả thực nghiệm. Chương~6 mô tả ứng dụng web. Chương~7 thảo luận và nêu các hạn chế. Chương~8 kết luận và đề xuất hướng phát triển.
