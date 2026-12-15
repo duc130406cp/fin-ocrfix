@@ -1,0 +1,148 @@
+% Chương 3. Dữ liệu
+% Nguồn: docs/eval_protocol_v2.md (mục 2: bảng tập dữ liệu, quy tắc tách biệt, chống rò rỉ, nhãn scan, FinGram);
+% src/build_dataset.py (NOISE_SETTINGS); data/qa/qa_summary.json, data/qa/adjudication.csv, data/qa/README.md;
+% data/terms.csv; docs/eval_protocol_v2_changes.md ("Cấu hình cuối").
+\chuong{DỮ LIỆU}
+
+\subsection{Nguồn dữ liệu và quy trình tạo cặp lỗi}
+Dữ liệu được lấy từ BCTC kiểm toán và báo cáo thường niên năm tài chính 2024 (một số kết thúc đầu năm 2025) của các công ty niêm yết trên sàn chứng khoán Việt Nam, gồm cả bản tiếng Việt và bản tiếng Anh. Với các tệp PDF số có lớp văn bản tốt, văn bản của từng dòng được dùng làm \textbf{đích} (\eng{target}). Ảnh của dòng đó được cắt ra ở độ phân giải 300~dpi, thêm nhiễu ở một trong hai mức rồi đưa qua Tesseract để tạo \textbf{nguồn} (\eng{source}), tức là dòng OCR có lỗi. Cách làm này tạo được số lượng lớn cặp (nguồn, đích) mà không cần gõ tay, trong khi lỗi vẫn là lỗi thật của một bộ OCR. Hình~\ref{fig:pipeline} tóm tắt quy trình.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.55cm and 0.5cm,
+  box/.style={draw=khung, rounded corners=3pt, fill=nenxam, align=center,
+              minimum height=1.1cm, text width=2.35cm, font=\small},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, draw=khung}]
+\node[box] (pdf) {PDF số của BCTC};
+\node[box, right=of pdf] (dong) {Trích dòng và ảnh dòng 300 dpi};
+\node[box, right=of dong] (nhieu) {Thêm nhiễu nhẹ hoặc nặng};
+\node[box, right=of nhieu] (ocr) {OCR bằng Tesseract};
+\node[box, below=1.0cm of dong] (dich) {Đích: văn bản của lớp chữ PDF};
+\node[box, below=1.0cm of ocr] (nguon) {Nguồn: dòng OCR có lỗi};
+\node[box, below=1.0cm of nhieu, text width=2.6cm, fill=white] (loc) {Lọc rò rỉ, tách tập theo mã};
+\draw[arr] (pdf) -- (dong);
+\draw[arr] (dong) -- (nhieu);
+\draw[arr] (nhieu) -- (ocr);
+\draw[arr] (dong) -- (dich);
+\draw[arr] (ocr) -- (nguon);
+\draw[arr] (dich) -- (loc);
+\draw[arr] (nguon) -- (loc);
+\end{tikzpicture}
+\caption{Quy trình tạo cặp dòng nguồn và đích từ PDF số}
+\label{fig:pipeline}
+\end{figure}
+
+Hai mức nhiễu được cố định trong mã tạo dữ liệu. Mức \textbf{nhẹ} hạ ảnh xuống 150~dpi, làm mờ Gauss bán kính 0,3 và nén JPEG chất lượng 60. Mức \textbf{nặng} hạ xuống 100~dpi, làm mờ bán kính 0,6, nén JPEG chất lượng 30, xoay ảnh tối đa 1 độ và thêm nhiễu muối tiêu ở 1\% điểm ảnh. Mỗi dòng đích được tạo ở cả hai mức nhiễu, nên hai mức là hai lần đo lặp trên cùng một đích. Ví dụ một dòng tiếng Việt ở mức nhiễu nặng trong bộ kiểm tra chất lượng:
+
+\begin{center}
+\small
+\begin{tabularx}{0.95\linewidth}{@{}l X@{}}
+\textbf{Nguồn:} & Đồng tại hgáy 31 hặng 12 năm 4023:3 990.000.000, 000 Đồng) đãyđiược dinjg đổ àm tài sân tế chấp ch các khoán\\
+\textbf{Đích:} & Đồng (tại ngày 31 tháng 12 năm 2023: 3.990.000.000.000 Đồng) đã được dùng để làm tài sản thế chấp cho các khoản\\
+\end{tabularx}
+\end{center}
+
+\noindent Chỉ trong một dòng đã có đủ các loại lỗi: sai dấu (``tài sân''), nhầm ký tự (``hgáy''), sai số (``4023''), tách gộp từ (``đãyđiược'') và mất ký tự (dấu ngoặc mở).
+
+\subsection{Phân chia tập dữ liệu và chống rò rỉ}
+Để kết quả phản ánh đúng khả năng tổng quát hóa sang công ty mới, dữ liệu được tách theo \textbf{mã chứng khoán}: mọi mã thuộc bất kỳ tập đánh giá nào đều bị loại khỏi tập huấn luyện ở mọi năm và mọi bản ngôn ngữ. Công ty mẹ, công ty con và công ty cùng tập đoàn của mã đánh giá cũng bị loại, dựa trên bảng sở hữu tại ngày 31/12/2024. Tập kiểm tra bổ sung được chọn bằng bốc thăm có seed cố định trong danh sách ứng viên, có ràng buộc về ngân hàng và công ty chứng khoán để đa dạng mẫu biểu.
+
+Ngoài tách theo mã, nhóm lọc trùng lặp giữa tập huấn luyện và mọi tập đánh giá sau khi chuẩn hóa (NFC, đổi chữ thường, bỏ dấu câu, đổi chữ số thành 0). Một dòng huấn luyện bị loại nếu trùng chính xác, trùng sau khi thay chữ số, hoặc có độ tương đồng mờ vượt ngưỡng (\code{fuzz.ratio} $\geq 85$; \code{token_set_ratio} $\geq 95$ kèm tỷ lệ độ dài $\geq 0{,}8$), hoặc nằm trong cửa sổ văn bản chứa phần lớn n-gram của một câu đích. Các câu đánh giá được tạo sau khi khóa dữ liệu cũng được lọc ngược với tập huấn luyện. Bảng~\ref{tab:taptdulieu} liệt kê kích thước các tập.
+
+% Nguồn: docs/eval_protocol_v2.md, mục 2 (bảng "Tập dữ liệu"); số dòng scan: results/v2/metrics/selected/s2s-b-s1-scan_*_scan.json (n_lines).
+\begin{table}[H]
+\centering
+\caption{Kích thước các tập dữ liệu}
+\label{tab:taptdulieu}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}L{3.4cm} X L{4.3cm}@{}}
+\toprule
+\textbf{Tập} & \textbf{Thành phần} & \textbf{Số bản ghi}\\
+\midrule
+Huấn luyện & 24 mã; mỗi dòng gốc có thể sinh nhiều cặp nguồn và đích & 100.533 ví dụ VI, 106.533 ví dụ EN (38.705 và 41.015 dòng gốc)\\
+Xác thực & 4 mã: STB, BVH, KDC, BMP & 1.200 dòng (VI 800, EN 400)\\
+Kiểm tra & 10 mã: DHG, FPT, GMD, HPG, IMP, PNJ, REE, SAB, SSI, VCB; hai mức nhiễu & 3.000 dòng (VI 2.000, EN 1.000)\\
+Kiểm tra bổ sung & VI: BAF, CTF, DXG, HPT, LPB, NBB, PC1, TRA; EN: DSE, SSB, VBB, VCI, VCS; hai mức nhiễu & 2.100 dòng\\
+Scan thật & BCTC kiểm toán bản scan ký của ACB, EIB, NVL, PDR; đích lấy từ bản số cùng báo cáo & 180 dòng VI, 119 dòng EN\\
+Scan cho ứng dụng & RAL, KHG; chỉ dùng chọn cấu hình OCR của ứng dụng & 80 dòng VI\\
+Câu ngữ pháp (kiểm tra) & 200 câu mỗi ngôn ngữ: 40 lỗi do LLM sinh, 30 lỗi tự nhiên, 30 lỗi chèn bằng luật, 100 câu đúng & 400 câu\\
+Câu ngữ pháp (phát triển) & 80 câu mỗi ngôn ngữ: 30 câu lỗi, 50 câu đúng & 160 câu\\
+Bộ đo L1 & Câu chỉ có lỗi ngữ pháp, không nhiễu OCR, cắt thành dòng & 128 dòng (VI 59, EN 69)\\
+Thêm dấu & Đích tiếng Việt của hai tập kiểm tra, bỏ dấu & 1.800 dòng\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Tập kiểm tra và tập kiểm tra bổ sung được gộp theo ngôn ngữ khi kiểm định giả thuyết: tiếng Việt có 18 tài liệu, tiếng Anh có 15 tài liệu, tổng cộng 23 công ty. Tập kiểm tra bổ sung giúp kết luận không phụ thuộc vào một nhóm 10 công ty duy nhất.
+
+\subsection{Gắn nhãn tập scan và tập câu ngữ pháp}
+Với tập scan, mỗi ảnh cắt từ bản scan được OCR rồi ghép mờ với văn bản của bản PDF số cùng báo cáo, cùng năm, chỉ trong trang tương ứng; nhận khi điểm ghép từ 90 trở lên và hơn ứng viên thứ hai ít nhất 5 điểm. Đoạn văn bản số khớp được lấy làm đích. Sau đó hai mô hình đa phương thức thuộc hai họ khác nhau, không thuộc các hệ thống được đánh giá, đọc độc lập ảnh và đích đề xuất; mục bất đồng được phân xử bởi một mô hình thứ ba, mục không giải quyết được bị loại. Tập câu ngữ pháp được tạo theo bốn tầng (câu đúng nguyên văn báo cáo, lỗi chèn bằng luật, lỗi do LLM sinh và lỗi tự nhiên) và được kiểm định theo cùng quy trình hai lượt đọc độc lập. Vì vậy nhãn của các tập này là \emph{bán tự động}; nhóm kiểm tra ngẫu nhiên một phần mẫu có seed để phát hiện nhãn sai.
+
+\subsection{Kiểm tra chất lượng bằng gắn nhãn chéo}
+Để kiểm tra chất lượng cặp dữ liệu tự sinh và hiểu phân bố lỗi, nhóm lấy mẫu phân tầng 100 dòng (60 VI, 40 EN; đều theo 10 doanh nghiệp và hai mức nhiễu). Năm thành viên mỗi người gắn nhãn 40 dòng, sao cho mỗi dòng có đúng hai người gắn độc lập. Mỗi người xác nhận đích có khớp ảnh sạch không, ảnh có cắt đúng một dòng không, và gán các loại lỗi theo năm mã: \textbf{DAU} (sai hoặc mất dấu), \textbf{KT} (nhầm ký tự chữ), \textbf{SO} (sai ký tự trong số, dấu phân cách hoặc đơn vị), \textbf{TACH} (tách, gộp sai từ) và \textbf{MAT} (mất hoặc thừa ký tự, từ). Bảng~\ref{tab:qa} cho thấy không dòng nào bị loại và mức đồng thuận giữa hai người gắn nhãn rất cao.
+
+% Nguồn: data/qa/qa_summary.json
+\begin{table}[H]
+\centering
+\caption{Đồng thuận giữa hai người gắn nhãn trên 100 dòng kiểm tra chất lượng}
+\label{tab:qa}
+\small
+\begin{tabular}{@{}lc@{}}
+\toprule
+\textbf{Chỉ số} & \textbf{Giá trị}\\
+\midrule
+Số dòng bị loại (theo ít nhất một người) & 0\\
+Tỷ lệ trùng khớp hoàn toàn tập nhãn & 0,94\\
+Jaccard trung bình giữa hai tập nhãn & 0,9808\\
+Cohen $\kappa$: DAU / KT / SO & 0,9743 / 1,0 / 0,9543\\
+Cohen $\kappa$: TACH / MAT & 0,9452 / 0,9587\\
+Số dòng cần phân xử & 6\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% Nguồn: data/qa/adjudication.csv (cột error_types sau phân xử), đếm theo ngôn ngữ và mức nhiễu.
+\begin{table}[H]
+\centering
+\caption{Số dòng có từng loại lỗi trong 100 dòng kiểm tra chất lượng sau phân xử}
+\label{tab:loailoi}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Loại lỗi} & \textbf{VI nặng (30)} & \textbf{VI nhẹ (30)} & \textbf{EN nặng (20)} & \textbf{EN nhẹ (20)}\\
+\midrule
+DAU (dấu) & 22 & 5 & -- & --\\
+KT (ký tự chữ) & 27 & 9 & 18 & 4\\
+SO (số) & 9 & 0 & 3 & 0\\
+TACH (tách, gộp từ) & 13 & 0 & 10 & 0\\
+MAT (mất, thừa) & 21 & 2 & 17 & 0\\
+Không có lỗi & 1 & 17 & 1 & 16\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Phân bố lỗi khẳng định hai điều. Thứ nhất, ở mức nhiễu nặng gần như dòng nào cũng có lỗi và thường có nhiều loại lỗi cùng lúc, trong đó lỗi dấu xuất hiện ở 22/30 dòng tiếng Việt. Thứ hai, ở mức nhiễu nhẹ đa số dòng đã đúng (17/30 dòng VI, 16/20 dòng EN), nên một mô hình sửa lỗi phải biết \emph{giữ nguyên} các dòng này; đây là lý do nhóm theo dõi riêng chỉ số làm hỏng dòng sạch ở Chương~4.
+
+\subsection{Danh sách thuật ngữ tài chính}
+Để đo khả năng bảo toàn thuật ngữ, nhóm xây dựng danh sách thuật ngữ BCTC song ngữ gồm ba nhóm: chỉ tiêu tài chính (ví dụ ``doanh thu thuần'', ``lợi nhuận gộp'', \eng{gross profit}), từ viết tắt (LNST, VCSH, EBITDA, EPS) và đơn vị tiền tệ, số lượng (``triệu đồng'', \eng{billion}, VND). Danh sách chỉ dùng để chấm điểm, không đưa vào lớp bảo vệ hay ứng dụng, để tránh mô hình được lợi từ chính danh sách dùng để đánh giá. Danh sách được khóa bằng mã băm trước khi chấm tập kiểm tra và không được mở rộng sau đó.
+
+% Nguồn: data/terms.csv (đếm theo cột lang, group)
+\begin{table}[H]
+\centering
+\caption{Số thuật ngữ trong danh sách chấm theo nhóm}
+\label{tab:thuatngu}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Nhóm} & \textbf{Tiếng Việt} & \textbf{Tiếng Anh} & \textbf{Ví dụ}\\
+\midrule
+Chỉ tiêu tài chính & 33 & 32 & giá vốn hàng bán, \eng{cost of goods sold}\\
+Từ viết tắt & 11 & 11 & LNTT, HĐQT, ROE, IFRS\\
+Đơn vị & 9 & 9 & tỷ đồng, nghìn đồng, \eng{million}, USD\\
+\midrule
+Tổng & 53 & 52 & \\
+\bottomrule
+\end{tabular}
+\end{table}
