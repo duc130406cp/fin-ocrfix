@@ -42,6 +42,7 @@ ROW_OVERLAP = 0.5
 
 _rapid_lock = threading.Lock()
 _vietocr_lock = threading.Lock()
+_vietocr_weights_lock = threading.Lock()
 TESSERACT_LOCK = threading.RLock()
 
 
@@ -364,7 +365,9 @@ def vietocr_weights(directory: Path | None = None, download: bool = False) -> Pa
                     out.write(chunk)
         if _sha256(partial) != VIETOCR_SHA256:
             raise OSError("sha256 không khớp")
-        partial.replace(path)
+        with _vietocr_weights_lock:
+            if not path.is_file():
+                partial.replace(path)
     except (OSError, HTTPException) as exc:
         raise EngineUnavailable(f"Không tải được trọng số VietOCR vào {path.parent}: {exc}") from exc
     finally:

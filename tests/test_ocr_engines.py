@@ -7,6 +7,7 @@ import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 from http.client import IncompleteRead
 from pathlib import Path
 from types import SimpleNamespace
@@ -119,11 +120,15 @@ def test_download_http_failures_are_reported_and_temp_files_removed(monkeypatch,
     assert not list((tmp_path / "vietocr").iterdir())
 
 
-def test_concurrent_downloads_use_unique_temp_files_and_publish_verified_weights(monkeypatch, tmp_path):
-    barrier = threading.Barrier(2)
+@pytest.mark.parametrize("workers", [2, 8])
+def test_concurrent_downloads_use_unique_temp_files_and_publish_verified_weights(monkeypatch, tmp_path, workers):
+    barrier = threading.Barrier(workers)
     target = tmp_path / "vietocr/vgg_transformer.pth"
     temporary = []
     payload = b"verified weights"
+    replace = Path.replace
+    publication_lock = threading.Lock()
+    published = []
 
     def response(*args, **kwargs):
         barrier.wait(timeout=5)
@@ -134,10 +139,20 @@ def test_concurrent_downloads_use_unique_temp_files_and_publish_verified_weights
 
     monkeypatch.setattr(ocr_engines.urllib.request, "urlopen", response)
     monkeypatch.setattr(ocr_engines, "VIETOCR_SHA256", hashlib.sha256(payload).hexdigest())
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        results = list(pool.map(lambda _: ocr_engines.vietocr_weights(tmp_path, download=True), range(2)))
-    assert results == [target, target]
-    assert len(set(temporary)) == 2
+    with ExitStack() as readers:
+        def publish(source, destination):
+            with publication_lock:
+                result = replace(source, destination)
+                published.append(readers.enter_context(result.open("rb")))
+                return result
+
+        monkeypatch.setattr(Path, "replace", publish)
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            results = list(pool.map(lambda _: ocr_engines.vietocr_weights(tmp_path, download=True), range(workers)))
+        assert len(published) == 1
+        assert published[0].read() == payload
+    assert results == [target] * workers
+    assert len(set(temporary)) == workers
     assert target.read_bytes() == payload
     assert list(target.parent.iterdir()) == [target]
 
