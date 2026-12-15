@@ -27,26 +27,32 @@
 \usepackage{array}
 \usepackage{url}
 \usepackage{xurl}
-\usepackage{placeins}
-\usepackage{flafter}
-\linespread{1.06}
-\setlength{\parskip}{4pt plus 1pt}
-\setlength{\textfloatsep}{16pt plus 3pt minus 2pt}
-\setlength{\dbltextfloatsep}{18pt plus 3pt minus 2pt}
-\setcounter{topnumber}{1}
-\setcounter{bottomnumber}{1}
-\setcounter{totalnumber}{2}
-\setlength{\bibsep}{2pt}
+\setlength{\bibsep}{0pt}
 \clubpenalty=10000
 \widowpenalty=10000
 \displaywidowpenalty=10000
-\setlength\titlebox{6.3cm}
+\setlength\titlebox{5.5cm}
+
+\makeatletter
+\def\thebibliography#1{\vskip\parskip%
+\vskip\baselineskip%
+\def\baselinestretch{1}%
+\ifx\@currsize\normalsize\@normalsize\else\@currsize\fi%
+\vskip-\parskip%
+\vskip-\baselineskip%
+\section*{Tài liệu tham khảo\@mkboth{Tài liệu tham khảo}{Tài liệu tham khảo}}\list
+ {}{\setlength{\labelwidth}{0pt}\setlength{\leftmargin}{\parindent}
+ \setlength{\itemindent}{-\parindent}}
+ \def\newblock{\hskip .11em plus .33em minus -.07em}
+ \sloppy\clubpenalty4000\widowpenalty4000
+ \sfcode`\.=1000\relax}
+\makeatother
 
 \newcommand{\code}[1]{\texttt{\detokenize{#1}}}
 \newcommand{\ok}{đạt}
 \newcommand{\ko}{không đạt}
 
-\title{Hậu xử lý lỗi OCR cho báo cáo tài chính tiếng Việt và tiếng Anh bằng Transformer:\\so sánh seq2seq và LLM cỡ nhỏ, tập trung vào lỗi dấu và việc bảo toàn số liệu, thuật ngữ tài chính}
+\title{Hậu xử lý lỗi OCR cho báo cáo tài chính tiếng Việt và tiếng Anh\\bằng Transformer: so sánh seq2seq và LLM cỡ nhỏ,\\tập trung vào lỗi dấu và việc bảo toàn số liệu, thuật ngữ tài chính}
 
 \author{
   \textbf{Nguyễn Việt Đức} (24022295) \quad
@@ -64,7 +70,7 @@
 \maketitle
 
 \begin{abstract}
-Báo cáo tài chính của doanh nghiệp Việt Nam thường chỉ lưu hành ở dạng bản scan hoặc tệp PDF hỏng phông chữ, đòi hỏi bước nhận dạng ký tự quang học OCR vốn dễ làm mất dấu tiếng Việt, nhầm ký tự và sai lệch số liệu. Đề tài nghiên cứu bài toán hậu xử lý lỗi OCR ở mức dòng cho báo cáo tài chính song ngữ Việt-Anh, so sánh có kiểm soát hai họ Transformer được fine-tune toàn phần trên cùng dữ liệu và ngân sách 240 nghìn ví dụ: mô hình seq2seq mức byte ByT5-base và mô hình ngôn ngữ lớn cỡ nhỏ Qwen3.5-0.8B. Nhóm xây dựng bộ dữ liệu từ báo cáo của các công ty niêm yết, tách tập theo mã chứng khoán và quan hệ sở hữu với 23 công ty kiểm tra ngoài tập huấn luyện, kèm tập trang scan thật, tập câu ngữ pháp và lớp bảo vệ số liệu đặt sau mô hình. Mọi lựa chọn được chốt trên tập xác thực và tập kiểm tra chỉ chấm đúng một lần. Kết quả cho thấy ByT5-base có bảo vệ giảm tỷ lệ lỗi ký tự ở mức nhiễu nặng từ 11,92\% xuống 5,88\% với tiếng Việt và từ 8,97\% xuống 4,53\% với tiếng Anh, giảm tỷ lệ lỗi dấu tiếng Việt từ 11,60\% xuống 2,57\%, nâng độ phủ thuật ngữ thêm 31 điểm phần trăm, không làm đổi giá trị số nào và vượt Qwen3.5-0.8B có ý nghĩa thống kê ở mọi phép so sánh chính ($p \le 3{,}91\cdot10^{-3}$). Các mô hình chưa fine-tune gần như không sửa được lỗi OCR; kỹ thuật tích chập ngắn động DSC trên ByT5-small không cải thiện rõ rệt ($p = 0{,}35$). Do ByT5-base vẫn thay đổi 15,4\% dòng chỉ có lỗi ngữ pháp, chưa đạt ngưỡng 5\% cho chế độ tự áp dụng, nhóm xây dựng ứng dụng web theo nguyên tắc mô hình đề xuất, người dùng duyệt từng chỉnh sửa trước khi xuất.
+Báo cáo tài chính của doanh nghiệp Việt Nam thường lưu hành ở dạng bản scan hoặc tệp PDF hỏng phông chữ, đòi hỏi nhận dạng ký tự quang học OCR vốn dễ làm mất dấu tiếng Việt, nhầm ký tự và sai số liệu. Đề tài nghiên cứu hậu xử lý lỗi OCR ở mức dòng cho báo cáo tài chính song ngữ Việt-Anh, so sánh có kiểm soát hai họ Transformer được fine-tune toàn phần trên cùng dữ liệu 240 nghìn ví dụ: seq2seq mức byte ByT5-base và mô hình ngôn ngữ lớn cỡ nhỏ Qwen3.5-0.8B. Nhóm xây dựng bộ dữ liệu từ báo cáo của các công ty niêm yết, tách theo mã chứng khoán và quan hệ sở hữu với 23 công ty kiểm tra ngoài tập huấn luyện, kèm tập scan thật, tập câu ngữ pháp và lớp bảo vệ số liệu đặt sau mô hình. Mọi lựa chọn chốt trên tập xác thực và tập kiểm tra chỉ chấm một lần. Kết quả cho thấy ByT5-base có bảo vệ giảm tỷ lệ lỗi ký tự mức nhiễu nặng từ 11,92\% xuống 5,88\% ở tiếng Việt và từ 8,97\% xuống 4,53\% ở tiếng Anh, giảm lỗi dấu từ 11,60\% xuống 2,57\%, nâng độ phủ thuật ngữ thêm 31 điểm phần trăm, bảo toàn 100\% giá trị số và vượt Qwen3.5-0.8B có ý nghĩa thống kê ($p \le 3{,}91\cdot10^{-3}$). Các mô hình chưa fine-tune và tích chập ngắn động DSC ($p = 0{,}35$) không cải thiện rõ rệt; do chưa đạt ngưỡng tự áp dụng trên dòng lỗi ngữ pháp, nhóm phát triển ứng dụng web theo nguyên tắc mô hình đề xuất, người dùng duyệt từng chỉnh sửa.
 \end{abstract}
 
 \section{Giới thiệu}
@@ -426,11 +432,11 @@ Trên tập scan riêng để chọn bộ OCR cho ứng dụng ở Bảng~\ref{t
 
 \begin{figure*}[t]
 \centering
-\begin{minipage}[t]{0.42\textwidth}
+\begin{minipage}[t]{0.36\textwidth}
   \centering
   \includegraphics[width=\linewidth]{figures/report_dsc.png}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.55\textwidth}
+\end{minipage}\hspace{0.03\textwidth}
+\begin{minipage}[t]{0.54\textwidth}
   \centering
   \includegraphics[width=\linewidth]{figures/report_grammar.png}
 \end{minipage}
@@ -498,7 +504,7 @@ Mô hình ngữ pháp không thay thế ByT5-base trong ứng dụng vì CER ti�
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.90\textwidth]{figures/app_review.png}
+\includegraphics[width=0.78\textwidth]{figures/app_review.png}
 \caption{Giao diện web FinOCRFix với tài liệu gốc và bảng duyệt chỉnh sửa.}
 \label{fig:app}
 \end{figure*}
@@ -511,10 +517,8 @@ Mô hình ngữ pháp không thay thế ByT5-base trong ứng dụng vì CER ti�
 
 \textbf{Kết luận.} Đề tài đã xây dựng hoàn chỉnh quy trình dữ liệu chống rò rỉ, lớp bảo vệ số liệu, giao thức đánh giá chặt chẽ và ứng dụng web duyệt chỉnh sửa. ByT5-base giảm một nửa lỗi OCR ở mức nặng, giảm tỷ lệ lỗi dấu còn 2,57\%, bảo toàn 100\% giá trị số và nâng độ phủ thuật ngữ thêm 31 điểm phần trăm, khẳng định hướng seq2seq mức byte kèm lớp bảo vệ và người duyệt là giải pháp phù hợp cho BCTC song ngữ.
 
-\FloatBarrier
 \section*{Hạn chế và hướng phát triển}
 Phần lớn tập kiểm tra dùng nhiễu tổng hợp qua Tesseract; tập scan thật còn ít với tiếng Anh chỉ 2 tài liệu nên khoảng tin cậy rộng, và nhãn scan cùng ngữ pháp sinh bán tự động. Do giới hạn thời gian và tài nguyên tính toán, nhóm đã cắt thử nghiệm fine-tune LLM cỡ 2B-4B và tinh chỉnh ngữ pháp tiết kiệm tham số. Cổng từ vựng của lớp bảo vệ chưa bật do thiếu mô hình ngôn ngữ và từ điển phù hợp; mô hình xử lý độc lập từng dòng chưa dùng ngữ cảnh bảng biểu. Hướng phát triển gồm mở rộng tập scan thật, fine-tune LLM lớn hơn, bổ sung dữ liệu đối chứng ngữ pháp để đạt tiêu chí C6, mở rộng dữ liệu thêm dấu và tích hợp ngữ cảnh nhiều dòng.
 
-\FloatBarrier
 {\small\bibliography{references}}
 \end{document}

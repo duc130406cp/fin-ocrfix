@@ -143,8 +143,6 @@
           \item Sai một con số nguy hiểm hơn sai một dấu.
         \end{itemize}
       \end{block}
-      \vspace{3mm}
-      \takeaway{Mục tiêu: sửa lỗi OCR nhưng giữ nguyên số liệu và thuật ngữ đúng.}
     \end{column}
     \begin{column}{0.49\textwidth}
       \begin{block}{Ví dụ dòng nhiễu nặng}
@@ -153,7 +151,14 @@
         \vspace{2mm}
         \textbf{Đích:} Đồng (tại ngày 31 tháng 12 năm 2023: 3.990.000.000.000 Đồng) đã được dùng để làm tài sản thế chấp cho các khoản\par}
       \end{block}
-      \vspace{2mm}
+    \end{column}
+  \end{columns}
+  \vspace{2mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \takeaway{Mục tiêu: sửa lỗi OCR nhưng giữ nguyên số liệu và thuật ngữ đúng.}
+    \end{column}
+    \begin{column}{0.49\textwidth}
       \takeaway{Câu hỏi chính: seq2seq ByT5-base hay LLM Qwen3.5-0.8B phù hợp hơn?}
     \end{column}
   \end{columns}
@@ -338,8 +343,8 @@
         \midrule
         OCR gốc & 11,51 & 1,31 & 9,19 & 0,26\\
         Qwen3.5-2B & 14,97 & 3,01 & 8,59 & 2,48\\
-        BARTpho & 11,57 & 2,54 & -- & --\\
-        CoEdIT & -- & -- & 10,71 & 3,84\\
+        BARTpho & 11,57 & 2,54 & - & -\\
+        CoEdIT & - & - & 10,71 & 3,84\\
         \bottomrule
       \end{tabular}}}
       \vspace{3mm}
@@ -357,14 +362,17 @@
     \begin{column}{0.49\textwidth}
       \centering
       \includegraphics[width=\linewidth]{report_diacritics.png}\par
+      \vspace{1.5mm}
       {\small DER VI nặng: 11,60\% $\to$ 2,57\%; hỏng dấu 0,33\%.}
     \end{column}
     \begin{column}{0.49\textwidth}
       \centering
       \includegraphics[width=\linewidth]{report_diacritic_restoration.png}\par
+      \vspace{1.5mm}
       {\small Đường học ByT5-small: 56,11\% $\to$ 76,39\% dòng đúng.}
     \end{column}
   \end{columns}
+  \vspace{1mm}
   \takeaway{Qwen3.5-0.8B thô đạt DER 1,67\% nhưng viết lại câu nhiều nên bị lớp bảo vệ chặn, còn 8,54\%.}
 \end{frame}
 
@@ -373,7 +381,7 @@
 % ==============================================================================
 \renewcommand{\sectionindex}{08}
 \begin{frame}{Bảo toàn số liệu và thuật ngữ}
-  \begin{columns}[T,onlytextwidth]
+  \begin{columns}[c,onlytextwidth]
     \begin{column}{0.61\textwidth}
       {\renewcommand{\arraystretch}{1.18}\setlength{\tabcolsep}{4pt}\resizebox{\linewidth}{!}{%
       \begin{tabular}{@{}llcccc@{}}
@@ -395,7 +403,7 @@
     \end{column}
     \begin{column}{0.36\textwidth}
       \begin{itemize}\setlength{\itemsep}{2.4mm}
-        \item ValueChangeIntroduced = 0 ở mọi seed.
+        \item Số lần đổi giá trị số bằng 0 ở mọi seed.
         \item Không thuật ngữ đúng nào bị làm sai.
         \item Phần sửa số chuyển cho người duyệt.
       \end{itemize}
@@ -404,32 +412,32 @@
 \end{frame}
 
 % ==============================================================================
-% 11. DSC VÀ NGỮ PHÁP
+% 11. KẾT QUẢ PHỤ: DSC
 % ==============================================================================
 \renewcommand{\sectionindex}{09}
-\begin{frame}{Kết quả phụ: DSC và sửa lỗi ngữ pháp}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.43\textwidth}
-      \centering
-      \includegraphics[width=\linewidth]{report_dsc.png}\par
-      \vspace{1mm}
-      {\small DSC không khác biệt có ý nghĩa, $p = 0{,}35$.}
-    \end{column}
-    \begin{column}{0.54\textwidth}
-      \centering
-      \includegraphics[width=\linewidth]{report_grammar.png}\par
-      \vspace{1mm}
-      {\small EN: ByT5 F0.5 0,59. VI: Qwen-2B F0.5 0,50, báo động sai 14\%.}
-    \end{column}
-  \end{columns}
+\begin{frame}{Kết quả phụ: tích chập ngắn động DSC}
+  \centering
+  \includegraphics[width=0.74\textwidth,height=0.63\textheight,keepaspectratio]{report_dsc.png}\par
+  \vspace{2mm}
+  \takeaway{Thêm DSC trên ByT5-small không tạo khác biệt có ý nghĩa thống kê so với mô hình gốc ($p = 0{,}35$).}
 \end{frame}
 
 % ==============================================================================
-% 12. TIÊU CHÍ CHẤP NHẬN
+% 12. KẾT QUẢ PHỤ: SỬA LỖI NGỮ PHÁP
+% ==============================================================================
+\begin{frame}{Kết quả phụ: sửa lỗi ngữ pháp}
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.63\textheight,keepaspectratio]{report_grammar.png}\par
+  \vspace{2mm}
+  \takeaway{Tiếng Anh: ByT5-base fine-tune đạt F0.5 = 0,59. Tiếng Việt: Qwen3.5-2B chưa fine-tune đạt F0.5 = 0,50 nhưng báo động sai 14\%.}
+\end{frame}
+
+% ==============================================================================
+% 13. TIÊU CHÍ CHẤP NHẬN
 % ==============================================================================
 \renewcommand{\sectionindex}{10}
 \begin{frame}{Tiêu chí chấp nhận: chưa đủ để tự áp dụng}
-  \begin{columns}[T,onlytextwidth]
+  \begin{columns}[c,onlytextwidth]
     \begin{column}{0.60\textwidth}
       {\renewcommand{\arraystretch}{1.22}\setlength{\tabcolsep}{4pt}\resizebox{\linewidth}{!}{%
       \begin{tabular}{@{}llll@{}}
@@ -437,11 +445,11 @@
         \textbf{ID} & \textbf{Tiêu chí} & \textbf{ByT5-base} & \textbf{Qwen-0.8B}\\
         \midrule
         C1 & CER nhẹ không kém OCR & đạt & EN không đạt\\
-        C2 & WorseRate nhẹ $< 5\%$ & đạt & VI không đạt\\
+        C2 & Làm xấu dòng nhẹ $< 5\%$ & đạt & VI không đạt\\
         C3 & Làm hỏng dấu $< 1\%$ & đạt & đạt\\
         C4 & Không đổi giá trị số & đạt & đạt\\
-        C5 & TermBroken $\le 1\%$ & đạt & đạt\\
-        C6 & Sửa dòng L1 $\le 5\%$ & 15,4\% & 28,9\%\\
+        C5 & Làm hỏng thuật ngữ $\le 1\%$ & đạt & đạt\\
+        C6 & Sửa dòng chuẩn $\le 5\%$ & 15,4\% & 28,9\%\\
         C7 & Không lặp lệnh & đạt & đạt\\
         \bottomrule
       \end{tabular}}}
@@ -458,19 +466,19 @@
 \end{frame}
 
 % ==============================================================================
-% 13. ỨNG DỤNG WEB
+% 14. ỨNG DỤNG WEB
 % ==============================================================================
 \renewcommand{\sectionindex}{11}
 \begin{frame}{Ứng dụng web: mô hình đề xuất, người dùng quyết định}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.39\textwidth}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.34\textwidth}
       \begin{itemize}\setlength{\itemsep}{2.2mm}
         \item FastAPI + Next.js, dùng RapidOCR và VietOCR.
         \item Tự áp dụng khi mô hình $\ge 0{,}98$ và OCR $< 60$.
         \item Chặn xuất khi còn chỉnh sửa số chưa duyệt.
       \end{itemize}
     \end{column}
-    \begin{column}{0.58\textwidth}
+    \begin{column}{0.63\textwidth}
       \centering
       \includegraphics[width=\linewidth]{app_review.png}
     \end{column}
@@ -493,11 +501,17 @@
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{block}{Hạn chế và hướng phát triển}
-        \begin{itemize}\setlength{\itemsep}{2mm}
-          \item Mở rộng tập scan thật, nhất là tiếng Anh.
-          \item Thử fine-tune LLM lớn hơn như Qwen3.5-2B, 4B.
-          \item Thêm dữ liệu đối chứng ngữ pháp để đạt tiêu chí C6.
+      \begin{block}{Hạn chế}
+        \begin{itemize}\setlength{\itemsep}{1.5mm}
+          \item Tập scan thật còn ít; chưa fine-tune LLM cỡ 2B-4B.
+          \item Xử lý từng dòng độc lập và chưa đạt tiêu chí C6.
+        \end{itemize}
+      \end{block}
+      \vspace{2mm}
+      \begin{block}{Hướng phát triển}
+        \begin{itemize}\setlength{\itemsep}{1.5mm}
+          \item Mở rộng tập scan thật và thử fine-tune LLM lớn hơn.
+          \item Thêm dữ liệu đối chứng ngữ pháp và ngữ cảnh bảng biểu.
         \end{itemize}
       \end{block}
     \end{column}
