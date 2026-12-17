@@ -1,0 +1,68 @@
+{
+ "preds": "ocr_preds_scan_eval_vi.json",
+ "mode": "page",
+ "reference": "pp-ocrv5+vietocr",
+ "sign": "delta_cer = CER(engine) - CER(reference)",
+ "engines": {
+  "tesseract": {
+   "delta_cer": -0.004,
+   "ci95": [
+    -0.0454,
+    0.0373
+   ],
+   "p_sign_flip": 1.0,
+   "min_attainable_p": 0.125,
+   "clusters": 4,
+   "lines": 180,
+   "line_errors": [
+    504,
+    554
+   ]
+  },
+  "rapidocr": {
+   "delta_cer": 0.0715,
+   "ci95": [
+    0.0339,
+    0.1092
+   ],
+   "p_sign_flip": 0.125,
+   "min_attainable_p": 0.125,
+   "clusters": 4,
+   "lines": 180,
+   "line_errors": [
+    1439,
+    554
+   ]
+  },
+  "rapidocr+vietocr": {
+   "delta_cer": -0.0163,
+   "ci95": [
+    -0.0518,
+    0.0191
+   ],
+   "p_sign_flip": 0.375,
+   "min_attainable_p": 0.125,
+   "clusters": 4,
+   "lines": 180,
+   "line_errors": [
+    352,
+    554
+   ]
+  },
+  "pp-ocrv5": {
+   "delta_cer": 0.0713,
+   "ci95": [
+    0.0394,
+    0.1032
+   ],
+   "p_sign_flip": 0.125,
+   "min_attainable_p": 0.125,
+   "clusters": 4,
+   "lines": 180,
+   "line_errors": [
+    1436,
+    554
+   ]
+  }
+ }
+}

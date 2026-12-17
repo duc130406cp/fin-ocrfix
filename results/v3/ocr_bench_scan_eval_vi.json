@@ -1,0 +1,819 @@
+{
+  "dataset": "scan_eval_vi.jsonl",
+  "dataset_sha256": "30e33004a7d60337b2d6e41c64ab27f5faabf8edabac894d5a312a88aaba822b",
+  "crops_sha256": "b775177ccefffcfc975d99976c879eab8943dc463a6c4405cfe75ce605b90a0d",
+  "n_lines": 180,
+  "modes": {
+    "page": {
+      "tesseract": {
+        "available": true,
+        "n_lines": 180,
+        "cer": 0.0407,
+        "wer": 0.105,
+        "exact_line_rate": 0.3389,
+        "empty_lines": 0,
+        "der_fixed": 0.059,
+        "der_raw": 0.0593,
+        "syl_er": 0.0645,
+        "syl_n": 2389,
+        "num_acc_token": 0.9352,
+        "num_n_tokens": 247,
+        "num_errors": 16,
+        "num_spurious": 6,
+        "num_acc_line": 0.8614,
+        "n_number_lines": 101,
+        "num_tokens": 247,
+        "num_tokens_missed": 16,
+        "num_tokens_extra": 23,
+        "seconds_per_page": 2.259
+      },
+      "rapidocr": {
+        "available": true,
+        "n_lines": 180,
+        "cer": 0.1163,
+        "wer": 0.4945,
+        "exact_line_rate": 0.0389,
+        "empty_lines": 0,
+        "der_fixed": 0.1155,
+        "der_raw": 0.1955,
+        "syl_er": 0.522,
+        "syl_n": 2389,
+        "num_acc_token": 0.9676,
+        "num_n_tokens": 247,
+        "num_errors": 8,
+        "num_spurious": 1,
+        "num_acc_line": 0.9802,
+        "n_number_lines": 101,
+        "num_tokens": 247,
+        "num_tokens_missed": 7,
+        "num_tokens_extra": 7,
+        "seconds_per_page": 2.224
+      },
+      "rapidocr+vietocr": {
+        "available": true,
+        "n_lines": 180,
+        "cer": 0.0285,
+        "wer": 0.0667,
+        "exact_line_rate": 0.5389,
+        "empty_lines": 0,
+        "der_fixed": 0.0272,
+        "der_raw": 0.0273,
+        "syl_er": 0.031,
+        "syl_n": 2389,
+        "num_acc_token": 0.9676,
+        "num_n_tokens": 247,
+        "num_errors": 8,
+        "num_spurious": 5,
+        "num_acc_line": 0.9505,
+        "n_number_lines": 101,
+        "num_tokens": 247,
+        "num_tokens_missed": 7,
+        "num_tokens_extra": 13,
+        "seconds_per_page": 4.251
+      },
+      "pp-ocrv5": {
+        "available": true,
+        "n_lines": 180,
+        "cer": 0.1161,
+        "wer": 0.4824,
+        "exact_line_rate": 0.0389,
+        "empty_lines": 0,
+        "der_fixed": 0.1118,
+        "der_raw": 0.1862,
+        "syl_er": 0.509,
+        "syl_n": 2389,
+        "num_acc_token": 0.9798,
+        "num_n_tokens": 247,
+        "num_errors": 5,
+        "num_spurious": 6,
+        "num_acc_line": 0.9604,
+        "n_number_lines": 101,
+        "num_tokens": 247,
+        "num_tokens_missed": 4,
+        "num_tokens_extra": 12,
+        "seconds_per_page": 3.25
+      },
+      "pp-ocrv5+vietocr": {
+        "available": true,
+        "n_lines": 180,
+        "cer": 0.0448,
+        "wer": 0.0796,
+        "exact_line_rate": 0.5222,
+        "empty_lines": 0,
+        "der_fixed": 0.0239,
+        "der_raw": 0.024,
+        "syl_er": 0.0285,
+        "syl_n": 2389,
+        "num_acc_token": 0.9555,
+        "num_n_tokens": 247,
+        "num_errors": 11,
+        "num_spurious": 5,
+        "num_acc_line": 0.9505,
+        "n_number_lines": 101,
+        "num_tokens": 247,
+        "num_tokens_missed": 10,
+        "num_tokens_extra": 11,
+        "seconds_per_page": 8.205
+      }
+    },
+    "crop": {
+      "tesseract": {
+        "available": true,
+        "n_lines": 180,
+        "cer": 0.0259,
+        "wer": 0.0906,
+        "exact_line_rate": 0.3167,
+        "empty_lines": 0,
+        "der_fixed": 0.0515,
+        "der_raw": 0.052,
+        "syl_er": 0.0611,
+        "syl_n": 2389,
+        "num_acc_token": 0.9109,
+        "num_n_tokens": 247,
+        "num_errors": 22,
+        "num_spurious": 2,
+        "num_acc_line": 0.8119,
+        "n_number_lines": 101,
+        "num_tokens": 247,
+        "num_tokens_missed": 21,
+        "num_tokens_extra": 26,
+        "seconds_per_line": 0.265
+      },
+      "rapidocr": {
+        "available": true,
+        "n_lines": 180,
+        "cer": 0.1293,
+        "wer": 0.5021,
+        "exact_line_rate": 0.0167,
+        "empty_lines": 0,
+        "der_fixed": 0.1478,
+        "der_raw": 0.236,
+        "syl_er": 0.5195,
+        "syl_n": 2389,
+        "num_acc_token": 0.9838,
+        "num_n_tokens": 247,
+        "num_errors": 4,
+        "num_spurious": 4,
+        "num_acc_line": 0.9901,
+        "n_number_lines": 101,
+        "num_tokens": 247,
+        "num_tokens_missed": 3,
+        "num_tokens_extra": 8,
+        "seconds_per_line": 3.776
+      },
+      "rapidocr+vietocr": {
+        "available": true,
+        "n_lines": 180,
+        "cer": 0.0442,
+        "wer": 0.0868,
+        "exact_line_rate": 0.4444,
+        "empty_lines": 0,
+        "der_fixed": 0.0272,
+        "der_raw": 0.0274,
+        "syl_er": 0.0352,
+        "syl_n": 2389,
+        "num_acc_token": 0.9595,
+        "num_n_tokens": 247,
+        "num_errors": 10,
+        "num_spurious": 14,
+        "num_acc_line": 0.9307,
+        "n_number_lines": 101,
+        "num_tokens": 247,
+        "num_tokens_missed": 8,
+        "num_tokens_extra": 24,
+        "seconds_per_line": 3.972
+      },
+      "pp-ocrv5": {
+        "available": true,
+        "n_lines": 180,
+        "cer": 0.1238,
+        "wer": 0.4937,
+        "exact_line_rate": 0.0389,
+        "empty_lines": 0,
+        "der_fixed": 0.1155,
+        "der_raw": 0.1922,
+        "syl_er": 0.5115,
+        "syl_n": 2389,
+        "num_acc_token": 0.9717,
+        "num_n_tokens": 247,
+        "num_errors": 7,
+        "num_spurious": 10,
+        "num_acc_line": 0.9307,
+        "n_number_lines": 101,
+        "num_tokens": 247,
+        "num_tokens_missed": 6,
+        "num_tokens_extra": 17,
+        "seconds_per_line": 0.124
+      },
+      "pp-ocrv5+vietocr": {
+        "available": true,
+        "n_lines": 180,
+        "cer": 0.0571,
+        "wer": 0.0913,
+        "exact_line_rate": 0.4444,
+        "empty_lines": 0,
+        "der_fixed": 0.0243,
+        "der_raw": 0.0244,
+        "syl_er": 0.028,
+        "syl_n": 2389,
+        "num_acc_token": 0.9717,
+        "num_n_tokens": 247,
+        "num_errors": 7,
+        "num_spurious": 8,
+        "num_acc_line": 0.9406,
+        "n_number_lines": 101,
+        "num_tokens": 247,
+        "num_tokens_missed": 6,
+        "num_tokens_extra": 16,
+        "seconds_per_line": 0.48
+      }
+    }
+  },
+  "discrepancy": {
+    "tesseract": {
+      "total_target_chars": 12370,
+      "page_edit_errors": 504,
+      "crop_edit_errors": 321,
+      "net_extra_edit_errors": -183,
+      "page_cer": 0.0407,
+      "crop_cer": 0.0259,
+      "empty_crop_lines": 0,
+      "empty_page_lines": 0,
+      "attribution": {
+        "missed_detection_empty_crops": {
+          "extra_edits": 0,
+          "share_of_gap": 0.0
+        },
+        "crop_edge_hallucination_bleed": {
+          "lines": 5,
+          "extra_edits": 20,
+          "share_of_gap": 0.0
+        },
+        "alignment_and_substitution_diff": {
+          "extra_edits": -203,
+          "share_of_gap": 0.0
+        }
+      },
+      "top_diff_examples": [
+        {
+          "id": "scan_ACB_vi_p083_l020",
+          "target": "Dự phòng cụ thể - (50.000) - (1.657.154) - - (1.707.154)",
+          "page_pred": "Dự phòng cụ thể - (50.000) - (1.657.154) ˆ - (1.707.154)",
+          "crop_pred": "Dự phòng cụ thể - (50.000) - — (1657.154) ˆ - — (1707.184)",
+          "page_edit_dist": 1,
+          "crop_edit_dist": 8,
+          "delta_edits": 7
+        },
+        {
+          "id": "scan_EIB_vi_p033_l021",
+          "target": "dịch vụ chỉ được ghi nhận khi đồng thời thỏa mãn bốn (4) điều kiện sau:",
+          "page_pred": "dịch vụ chỉ được ghi nhận khi đồng thời thỏa mãn bốn (4) điều kiện sau: :",
+          "crop_pred": "dịch vụ chỉ được ghi nhận khi đồng thời thỏa mãn bốn (4) điều kiện sau: - - ' ị",
+          "page_edit_dist": 2,
+          "crop_edit_dist": 8,
+          "delta_edits": 6
+        },
+        {
+          "id": "scan_EIB_vi_p015_l014",
+          "target": "tháng 1 năm 1990. Giấy chứng nhận đăng ký doanh nghiệp điều chỉnh gần nhất lần thứ 32 được",
+          "page_pred": "tháng 1 năm 1990. Giấy chứng nhận đăng ký doanh nghiệp điều chỉnh gần nhất lần thứ 32 được",
+          "crop_pred": "tháng. 4 năm 1 990. Giấy chứng nhận đăng ký doanh nghiệp : điều chỉnh gần nhất lần thứ 32 được",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 5,
+          "delta_edits": 5
+        },
+        {
+          "id": "scan_NVL_vi_p042_l045",
+          "target": "(Tại 31/12/2023 là 14 tỷ Đồng). Tiền gửi đang được quản lý bởi ngân hàng cho vay theo mục đích sử dụng cho từng dự án",
+          "page_pred": "b (Tai 31/12/2023 là 14 tỷ Đông). Tiền gửi đang được quản lý bởi ngân hàng cho vay theo mục đích sử dụng cho từng dự án",
+          "crop_pred": "| (Tại 31⁄1 2⁄2 023 là 14 Dị Đồng). Tiên gửi đang được quản lý bởi ngân hàng cho vay theo mục đích sử dụng cho từng dự án",
+          "page_edit_dist": 4,
+          "crop_edit_dist": 9,
+          "delta_edits": 5
+        },
+        {
+          "id": "scan_ACB_vi_p062_l010",
+          "target": "- Bằng ngoại tệ 8.447.796 7.411.358",
+          "page_pred": "- Bằng ngoại tệ 8.447.796 7.411.358",
+          "crop_pred": "- Bằng ngoại tệ 8447796 — 7.411.358",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 4,
+          "delta_edits": 4
+        },
+        {
+          "id": "scan_ACB_vi_p066_l029",
+          "target": "Tại ngày 31 tháng 12 năm 2024 4.466.657.912 44.666.579",
+          "page_pred": "Tại ngày 31 tháng 12 năm 2024 4.466.857.812 44.666.579",
+          "crop_pred": "Tại ngày 31 tháng 12 năm 2024 44666576812 44666579",
+          "page_edit_dist": 2,
+          "crop_edit_dist": 6,
+          "delta_edits": 4
+        },
+        {
+          "id": "scan_EIB_vi_p022_l043",
+          "target": "có đăng ký niêm yết cổ phiếu trên SGDCK phát hành; 30%",
+          "page_pred": "có đăng ký niêm yết cổ phiếu trên SGDCK phát hành; 30%",
+          "crop_pred": "có đăng ký niêm yết cổ phiếu trên SGDCK phát hành, | 30%",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 3,
+          "delta_edits": 3
+        },
+        {
+          "id": "scan_NVL_vi_p068_l048",
+          "target": "và phần vốn góp của tất cả thành viên góp vốn tại công ty chủ đầu tư dự án. Tại ngày 31/12/2024, dư nợ vay còn lại là",
+          "page_pred": "và phân vốn góp của tất cả thành viên góp vốn tại công ty chủ đâu tư dự án. Tại ngày 31/12/2024, dư nợ vay còn lại là",
+          "crop_pred": "và phần vấn góp của tắt cả thành viên góp vẫn tại công ty chủ đâu tr dự án. Tại ngày 31/12/2024, dư nợ vay còn lại là",
+          "page_edit_dist": 2,
+          "crop_edit_dist": 5,
+          "delta_edits": 3
+        },
+        {
+          "id": "scan_NVL_vi_p069_l044",
+          "target": "2,55%/năm. Khoản vay được bảo đảm bằng quyền sử dụng đất; tài sản đã hình thành và hình thành trong tương lai; quyền",
+          "page_pred": "2,559/năm. Khoản vay được bảo đảm bằng quyền sử dụng đất; tài sản đã hình thành và hình thành trong tương lai; quyền",
+          "crop_pred": "2,559/măm. Khoản vay được bảo đảm bằng quyên sử dụng đất; tài sản đã hình thành và hình thành trong tương lai; quyên",
+          "page_edit_dist": 1,
+          "crop_edit_dist": 4,
+          "delta_edits": 3
+        },
+        {
+          "id": "scan_NVL_vi_p071_l034",
+          "target": "* Khoản vay Deutsche Investitions-und Entwicklungsgesellschaft mbH theo hợp đồng tín dụng hạn mức 20 triệu đô la Mỹ,",
+          "page_pred": "* Khoản vay Deutsehe Investitions-und Entiwicklungsgesellschaft mbH theo hợp đồng tín dụng hạn mức 20 triệu đô la Mỹ,",
+          "crop_pred": "* Khoản vay Deutsche Investitions-und Entuieklungsgesellschafl mbH theo hợp đồng tín dựng hạn mức 20 triệu đô la Mỹ",
+          "page_edit_dist": 2,
+          "crop_edit_dist": 5,
+          "delta_edits": 3
+        }
+      ]
+    },
+    "rapidocr": {
+      "total_target_chars": 12370,
+      "page_edit_errors": 1439,
+      "crop_edit_errors": 1599,
+      "net_extra_edit_errors": 160,
+      "page_cer": 0.1163,
+      "crop_cer": 0.1293,
+      "empty_crop_lines": 0,
+      "empty_page_lines": 0,
+      "attribution": {
+        "missed_detection_empty_crops": {
+          "extra_edits": 0,
+          "share_of_gap": 0.0
+        },
+        "crop_edge_hallucination_bleed": {
+          "lines": 5,
+          "extra_edits": 132,
+          "share_of_gap": 0.825
+        },
+        "alignment_and_substitution_diff": {
+          "extra_edits": 28,
+          "share_of_gap": 0.175
+        }
+      },
+      "top_diff_examples": [
+        {
+          "id": "scan_EIB_vi_p052_l030",
+          "target": "phải trả và khi thuế TNDN hoãn lại có liên quan đến cùng một cơ quan thuế.",
+          "page_pred": "phi trvà khi thu TNDN hon li có liên quan đn cùng mt c quan thu.",
+          "crop_pred": "con co quyen nop pap auc bu trt gitra tar san tue rNDN mm phi trà và khi thu TNDN hon lai có liên quan đn cùng mt cơ quan thu.",
+          "page_edit_dist": 10,
+          "crop_edit_dist": 66,
+          "delta_edits": 56
+        },
+        {
+          "id": "scan_PDR_vi_p049_l008",
+          "target": "năm sau được tính liên tục không quá 5 năm kể từ sau năm phát sinh khoản chi phí lãi vay",
+          "page_pred": "năm sau đưc tính liên tc không quá 5 năm k tù sau năm phát sinh khoàn chi phí lāi vay",
+          "crop_pred": "năm sau đưc tính liên tc khng quá 5 năm k tù sau năm phát sinh khon chi phí lăi vay Nhém Cêna ty cé các khen chi nhí lãi N.H.",
+          "page_edit_dist": 6,
+          "crop_edit_dist": 49,
+          "delta_edits": 43
+        },
+        {
+          "id": "scan_NVL_vi_p063_l003",
+          "target": "23.1 Trái phiếu (tiếp theo)",
+          "page_pred": "23.1 Trái phiu (tip theo)",
+          "crop_pred": "23.1",
+          "page_edit_dist": 2,
+          "crop_edit_dist": 23,
+          "delta_edits": 21
+        },
+        {
+          "id": "scan_EIB_vi_p058_l029",
+          "target": "Trích lập dự phòng cụ thể cho vay khách hàng",
+          "page_pred": "Trích lp d phòng c th cho vay khách hàng",
+          "crop_pred": "Trích lâp d phòng c th cho vay khách hàng (Thuvt minh 8.8)",
+          "page_edit_dist": 4,
+          "crop_edit_dist": 21,
+          "delta_edits": 17
+        },
+        {
+          "id": "scan_PDR_vi_p056_l041",
+          "target": "chuyển nhượng quyền sử dụng đất ký ngày 23 tháng 12 năm 2024 được phê duyệt theo",
+          "page_pred": "chuyn nhưng quyn s dng đt ký ngày 23 tháng 12 năm 2024 đưc phê duyt theo",
+          "crop_pred": "chuyn nhương quyn s dung đt ký ngày 23 tháng 12 năm 2024 đưc phê duyt theo a12 něm.2024",
+          "page_edit_dist": 8,
+          "crop_edit_dist": 21,
+          "delta_edits": 13
+        },
+        {
+          "id": "scan_PDR_vi_p029_l014",
+          "target": "Giá trị khấu hao lũy kế",
+          "page_pred": "Giá tr khu hao lūyk",
+          "crop_pred": "tr hao lūy",
+          "page_edit_dist": 5,
+          "crop_edit_dist": 14,
+          "delta_edits": 9
+        },
+        {
+          "id": "scan_EIB_vi_p022_l025",
+          "target": "kinh doanh vàng; số dư tiền gửi, chứng chỉ tiền gửi bằng ngoại tệ tại chính",
+          "page_pred": "kinh doanh vàng; s dư tin gi, chng chǐ tin gi bng ngoi t ti chính",
+          "crop_pred": "kinh doanh vàng; s dư tin gi, chng chĩ tin gi bng ngoi t ti chính marpmca",
+          "page_edit_dist": 11,
+          "crop_edit_dist": 19,
+          "delta_edits": 8
+        },
+        {
+          "id": "scan_EIB_vi_p049_l027",
+          "target": "14.2 Vay các TCTD khác",
+          "page_pred": "14.2 Vay các TCTD khác",
+          "crop_pred": "14.2 Vay các khác",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 5,
+          "delta_edits": 5
+        },
+        {
+          "id": "scan_ACB_vi_p025_l024",
+          "target": "(vi) Trích lập dự phòng cụ thể bổ sung đối với khách hàng có số dư nợ được cơ cấu lại thời",
+          "page_pred": "(vi) Trich lp d phòng c th b sung đi vi khách hàng có s dư n đuc cơ cu li thi",
+          "crop_pred": "(vi) Trich lp dư phòng cu th b sung đi vi khách háng có s dư n duc co cáu lai thi",
+          "page_edit_dist": 15,
+          "crop_edit_dist": 18,
+          "delta_edits": 3
+        },
+        {
+          "id": "scan_ACB_vi_p042_l030",
+          "target": "Đối với quỹ dự phòng tài chính và rủi ro nghiệp vụ đã trích lập theo quy định của Thông tư 146,",
+          "page_pred": "Đi vói quý d phòng tài chinh và ri ro nghip vų đå trích lâp theo quy đinh ca Thông tu 146,",
+          "crop_pred": "Đi vói quý dy phòng tài chinh và ri ro nghiep vu đå trích lâp theo quy dinh cua Thòng tu 146.",
+          "page_edit_dist": 13,
+          "crop_edit_dist": 16,
+          "delta_edits": 3
+        }
+      ]
+    },
+    "rapidocr+vietocr": {
+      "total_target_chars": 12370,
+      "page_edit_errors": 352,
+      "crop_edit_errors": 547,
+      "net_extra_edit_errors": 195,
+      "page_cer": 0.0285,
+      "crop_cer": 0.0442,
+      "empty_crop_lines": 0,
+      "empty_page_lines": 0,
+      "attribution": {
+        "missed_detection_empty_crops": {
+          "extra_edits": 0,
+          "share_of_gap": 0.0
+        },
+        "crop_edge_hallucination_bleed": {
+          "lines": 20,
+          "extra_edits": 200,
+          "share_of_gap": 1.0256
+        },
+        "alignment_and_substitution_diff": {
+          "extra_edits": -5,
+          "share_of_gap": -0.0256
+        }
+      },
+      "top_diff_examples": [
+        {
+          "id": "scan_EIB_vi_p052_l030",
+          "target": "phải trả và khi thuế TNDN hoãn lại có liên quan đến cùng một cơ quan thuế.",
+          "page_pred": "phải trà và khi thuế TNDN hoãn lại có liên quan đến cùng một cơ quan thuế.",
+          "crop_pred": "con co quyen nơp pháp được bù trường ưa là sau phải trà và khi thuề TNDN hoàn lại có liên quan đến cùng một cơ quan thuế.",
+          "page_edit_dist": 1,
+          "crop_edit_dist": 50,
+          "delta_edits": 49
+        },
+        {
+          "id": "scan_PDR_vi_p049_l008",
+          "target": "năm sau được tính liên tục không quá 5 năm kể từ sau năm phát sinh khoản chi phí lãi vay",
+          "page_pred": "năm sau được tính liên tục không quá 5 năm kể từ sau năm phát sinh khoản chi phí lãi vay",
+          "crop_pred": "năm sau được tính liên tục không quá 5 năm kể từ sau năm phát sinh khoản chi phí lãi vay Nhóm Công tu có các khoản chỉ nhí lãi tháng 2",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 46,
+          "delta_edits": 46
+        },
+        {
+          "id": "scan_NVL_vi_p063_l003",
+          "target": "23.1 Trái phiếu (tiếp theo)",
+          "page_pred": "23.1 Trái phiếu (tiếp theo)",
+          "crop_pred": "23.1",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 23,
+          "delta_edits": 23
+        },
+        {
+          "id": "scan_EIB_vi_p058_l029",
+          "target": "Trích lập dự phòng cụ thể cho vay khách hàng",
+          "page_pred": "Trích lập dự phòng cụ thể cho vay khách hàng",
+          "crop_pred": "Trích lập dự phòng cụ thể cho vay khách hàng Thi minh 2 g)",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 14,
+          "delta_edits": 14
+        },
+        {
+          "id": "scan_PDR_vi_p056_l041",
+          "target": "chuyển nhượng quyền sử dụng đất ký ngày 23 tháng 12 năm 2024 được phê duyệt theo",
+          "page_pred": "chuyển nhượng quyền sử dụng đất ký ngày 23 tháng 12 năm 2024 được phê duyệt theo",
+          "crop_pred": "chuyển nhượng quyền sử dụng đất ký ngày 23 tháng 12 năm 2024 được phê duyệt theo saisnxmonsive",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 14,
+          "delta_edits": 14
+        },
+        {
+          "id": "scan_ACB_vi_p087_l033",
+          "target": "Phát hành giấy tờ có giá",
+          "page_pred": "Phát hành giấy tờ có giá",
+          "crop_pred": "Phát tất hành 1 và giấy tờ 9 có giá",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 11,
+          "delta_edits": 11
+        },
+        {
+          "id": "scan_PDR_vi_p029_l014",
+          "target": "Giá trị khấu hao lũy kế",
+          "page_pred": "Giá trị khấu hao lũy kế",
+          "crop_pred": "trị u hao lũy",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 10,
+          "delta_edits": 10
+        },
+        {
+          "id": "scan_EIB_vi_p022_l025",
+          "target": "kinh doanh vàng; số dư tiền gửi, chứng chỉ tiền gửi bằng ngoại tệ tại chính",
+          "page_pred": "kinh doanh vàng, số dư tiền gửi, chứng chỉ tiền gửi bằng ngoại tệ tại chính",
+          "crop_pred": "kinh doanh vàng, số dư tiền gửi, chứng chỉ tiền gửi bằng ngoại tệ tại chính stalpivu",
+          "page_edit_dist": 1,
+          "crop_edit_dist": 10,
+          "delta_edits": 9
+        },
+        {
+          "id": "scan_NVL_vi_p074_l010",
+          "target": "Chênh lệch tạm thời từ lãi chưa thực hiện trong hàng",
+          "page_pred": "Chênh lệch tạm thời từ lãi chưa thực hiện trong hàng",
+          "crop_pred": "Chênh lệch tạm thời tơi từ lãi chưa từ thực hiện trong hàng",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 7,
+          "delta_edits": 7
+        },
+        {
+          "id": "scan_PDR_vi_p045_l014",
+          "target": "Chi phí hỗ trợ lãi suất cho khách hàng mua",
+          "page_pred": "Chi phi hỗ trợ lãi suất cho khách hàng mua",
+          "crop_pred": "Chi phí hỗ trị nhỏ trợ lãi suất cho khách hàng mua",
+          "page_edit_dist": 1,
+          "crop_edit_dist": 8,
+          "delta_edits": 7
+        }
+      ]
+    },
+    "pp-ocrv5": {
+      "total_target_chars": 12370,
+      "page_edit_errors": 1436,
+      "crop_edit_errors": 1532,
+      "net_extra_edit_errors": 96,
+      "page_cer": 0.1161,
+      "crop_cer": 0.1238,
+      "empty_crop_lines": 0,
+      "empty_page_lines": 0,
+      "attribution": {
+        "missed_detection_empty_crops": {
+          "extra_edits": 0,
+          "share_of_gap": 0.0
+        },
+        "crop_edge_hallucination_bleed": {
+          "lines": 4,
+          "extra_edits": 76,
+          "share_of_gap": 0.7917
+        },
+        "alignment_and_substitution_diff": {
+          "extra_edits": 20,
+          "share_of_gap": 0.2083
+        }
+      },
+      "top_diff_examples": [
+        {
+          "id": "scan_EIB_vi_p022_l025",
+          "target": "kinh doanh vàng; số dư tiền gửi, chứng chỉ tiền gửi bằng ngoại tệ tại chính",
+          "page_pred": "kinh doanh vàng; s dư tin gi, chng ch tin gi bng ngoi t ti chính",
+          "crop_pred": "kinh doanh vàng; s dư tin gi, chng ch tin gi bng ngoi t ti chính Tar piea om pma,vamg nomg oo qa",
+          "page_edit_dist": 11,
+          "crop_edit_dist": 43,
+          "delta_edits": 32
+        },
+        {
+          "id": "scan_EIB_vi_p041_l029",
+          "target": "139.651 triệu đồng (tại ngày 31 tháng 12 năm 2023: 72.995 triệu đồng) dự phòng bổ sung",
+          "page_pred": "139.651 triu đồng (ti ngày 31 tháng 12 năm 2023: 72.995 triu đồng) d phòng b sung",
+          "crop_pred": "139.651 triu đồng (ti ngày 31 tháng 12 năm 2023: 72.995 triu đồng) d phòng b sung lr ngay 31 tnang 121a1202",
+          "page_edit_dist": 5,
+          "crop_edit_dist": 31,
+          "delta_edits": 26
+        },
+        {
+          "id": "scan_PDR_vi_p009_l027",
+          "target": "có quyền biểu quyết 8.731.400.830.000 7.388.108.400.000",
+          "page_pred": "có quyn biu quyt 8.731.400.830.000 7.388.108.400.000",
+          "crop_pred": "o pmoapmo tmome có quyn biu quyt 8.731.400.830.000 7.388.108.400.000",
+          "page_edit_dist": 3,
+          "crop_edit_dist": 19,
+          "delta_edits": 16
+        },
+        {
+          "id": "scan_NVL_vi_p080_l021",
+          "target": "Các khoản giao dịch không bằng tiền ảnh hưởng đến báo cáo lưu chuyển tiền tệ trong tương lai",
+          "page_pred": "Các khon giao dch không bng tin nh hưng đn báo cáo lưu chuyn tin t trong tưong lai",
+          "crop_pred": "Các khon giao dch không bng tin nh hưng đn báo cáo luu chuyn 0 tiên t tê trong tuong lai",
+          "page_edit_dist": 11,
+          "crop_edit_dist": 17,
+          "delta_edits": 6
+        },
+        {
+          "id": "scan_EIB_vi_p028_l030",
+          "target": "kết quả hoạt động hợp nhất theo phương pháp đường thẳng trong suốt thời gian còn lại ước tính",
+          "page_pred": "kt qu hot đng hp nht theo phưng pháp đưng thng trong sut thi gian còn li ưc tính",
+          "crop_pred": "kt qu hot đng hp nht theo phưng pháp đưng thng trong sut thi gian còn li ưc tính 1111",
+          "page_edit_dist": 13,
+          "crop_edit_dist": 18,
+          "delta_edits": 5
+        },
+        {
+          "id": "scan_ACB_vi_p066_l029",
+          "target": "Tại ngày 31 tháng 12 năm 2024 4.466.657.912 44.666.579",
+          "page_pred": "Ti ngày 31 tháng 12 năm 2024 4.466.657.912 44.666.579",
+          "crop_pred": "Ti ngày 31 tháng 12 năm 2024 4,466,657,912 44.666.579",
+          "page_edit_dist": 1,
+          "crop_edit_dist": 4,
+          "delta_edits": 3
+        },
+        {
+          "id": "scan_NVL_vi_p061_l016",
+          "target": "phần khoản trái phiếu này đã được hoán đổi bằng cổ phần của một công ty con trong Công ty trong năm 2023. Ngày 22",
+          "page_pred": "phn khoàn trái phiu này đã đuc hoán đi bng c phàn cúa mt công ty con trong Công ty trong năm 2023. Ngày 22",
+          "crop_pred": "phn khoàn trái phiu này đã đuc hoán đi bng c phàn cúa mt công ty con trong Công ty trong năm 2023. Ngày 22 54",
+          "page_edit_dist": 11,
+          "crop_edit_dist": 14,
+          "delta_edits": 3
+        },
+        {
+          "id": "scan_NVL_vi_p074_l018",
+          "target": "lý tại ngày mua công ty con 9.675.221.573.232 9.847.342.903.833 (172.121.330.601)",
+          "page_pred": "lý ti ngày mua công ty con 9.675.221.573.232 9.847.342.903.833 (172.121.330.601)",
+          "crop_pred": "lý ti ngày mua công ty con 9.675,221.573,232 9,847.342.903.833 (172.121.330.601)",
+          "page_edit_dist": 1,
+          "crop_edit_dist": 4,
+          "delta_edits": 3
+        },
+        {
+          "id": "scan_PDR_vi_p014_l019",
+          "target": "Tỉnh Bình Dương, Việt Nam. Hoạt động chính của Cao Ốc Bình Dương là kinh doanh bất",
+          "page_pred": "Tinh Bình Dương, Vit Nam. Hot đng chính ca Cao Óc Bình Dương là kinh doanh bt",
+          "crop_pred": "Tnh Bình Dương, Vit Nam. Hot đng chính ca Cao Oc E Bình Dưong là kinh doanh bt",
+          "page_edit_dist": 7,
+          "crop_edit_dist": 10,
+          "delta_edits": 3
+        },
+        {
+          "id": "scan_PDR_vi_p056_l041",
+          "target": "chuyển nhượng quyền sử dụng đất ký ngày 23 tháng 12 năm 2024 được phê duyệt theo",
+          "page_pred": "chuyn nhưng quyn s dng đt ký ngày 23 tháng 12 năm 2024 đưc phê duyt theo",
+          "crop_pred": "chuyn nhưng quyn s dng đt ký ngày 23 tháng 12 năm 2024 đưc phê duyt theo 34",
+          "page_edit_dist": 8,
+          "crop_edit_dist": 11,
+          "delta_edits": 3
+        }
+      ]
+    },
+    "pp-ocrv5+vietocr": {
+      "total_target_chars": 12370,
+      "page_edit_errors": 554,
+      "crop_edit_errors": 706,
+      "net_extra_edit_errors": 152,
+      "page_cer": 0.0448,
+      "crop_cer": 0.0571,
+      "empty_crop_lines": 0,
+      "empty_page_lines": 0,
+      "attribution": {
+        "missed_detection_empty_crops": {
+          "extra_edits": 0,
+          "share_of_gap": 0.0
+        },
+        "crop_edge_hallucination_bleed": {
+          "lines": 27,
+          "extra_edits": 287,
+          "share_of_gap": 1.8882
+        },
+        "alignment_and_substitution_diff": {
+          "extra_edits": -135,
+          "share_of_gap": -0.8882
+        }
+      },
+      "top_diff_examples": [
+        {
+          "id": "scan_EIB_vi_p022_l025",
+          "target": "kinh doanh vàng; số dư tiền gửi, chứng chỉ tiền gửi bằng ngoại tệ tại chính",
+          "page_pred": "kinh doanh vàng; số dư tiền gửi, chứng chỉ tiền gửi bằng ngoại tệ tại chính",
+          "crop_pred": "kinh doanh vàng, số dư tiền gửi, chứng chi tiền gửi bằng ngoại tệ tại chính THEO THE TAI VIIIMEU VINT VIIIVA VAILY IIIVIIM WIVV VW",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 57,
+          "delta_edits": 57
+        },
+        {
+          "id": "scan_ACB_vi_p039_l024",
+          "target": "hoãn lại được ghi giảm trong phạm vi không còn chắc chắn là các lợi ích về thuế liên quan này sẽ",
+          "page_pred": "thuế trong tương lai để tài sản thuế thu nhập này có thể sử dụng được, Tài sản thuế thu nhập hoãn lại được ghi giảm trong phạm vì không còn chắc chắn là các lợi ích về thuế liên quan này sẽ sử dụng được",
+          "crop_pred": "The cong thanh thuyen thuoc trung trung trung tai uc toi son tiec unu Anap nay co tie su qung quoc, vai san thuc tnu nhao hoãn lại được ghi giảm trong phạm vi không còn chắc chắn là các lợi ích về thuế liên quan này sẽ sử dụng được",
+          "page_edit_dist": 107,
+          "crop_edit_dist": 135,
+          "delta_edits": 28
+        },
+        {
+          "id": "scan_EIB_vi_p041_l029",
+          "target": "139.651 triệu đồng (tại ngày 31 tháng 12 năm 2023: 72.995 triệu đồng) dự phòng bổ sung",
+          "page_pred": "139.651 triệu đông (tại ngày 31 tháng 12 năm 2023: 72.995 triệu đồng) dự phòng bổ sung",
+          "crop_pred": "139.651 triệu đồng (tại ngày 31 tháng 12 năm 2023: 72.995 triệu đồng) dự phòng bổ sung alarnyayosiany LEVICTIVE",
+          "page_edit_dist": 1,
+          "crop_edit_dist": 25,
+          "delta_edits": 24
+        },
+        {
+          "id": "scan_NVL_vi_p012_l002",
+          "target": "Mặc dù không đưa ra ý kiến kiểm toán ngoại trừ, chúng tôi lưu ý người đọc đến Thuyết minh III.2 \"Giả định",
+          "page_pred": "Mặc dù không đưa ra ý kiến kiểm toán ngoại trừ, chúng tôi lưu ý người đọc đến Thuyết minh IIIL2 ?Giả định",
+          "crop_pred": "Thành Mặc dù không đưa ra ý kiến kiểm toán ngoại trừ, chúng tôi lưu ý người đọc đến Thuận Nhiều \"Thuyết minh III.2 \"Giả định\"",
+          "page_edit_dist": 2,
+          "crop_edit_dist": 20,
+          "delta_edits": 18
+        },
+        {
+          "id": "scan_ACB_vi_p004_l008",
+          "target": "thúc cùng ngày. Trong quá trình lập báo cáo tài chính hợp nhất này, Ban Tổng Giám đốc được yêu cầu",
+          "page_pred": "thúc cùng ngày. Trong quá trình lập báo cáo tài chính hợp nhất này, Ban Tổng Giám đốc được yêu cầu",
+          "crop_pred": "Thúc cùng ngày, Trong quả trình lập báo cáo tái chính hợp nhất này, Ban Tổng Giám đốc được yêu cầu thuật thuật",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 16,
+          "delta_edits": 16
+        },
+        {
+          "id": "scan_PDR_vi_p033_l004",
+          "target": "Chi tiết các khoản đầu tư vào công ty liên kết này như sau:",
+          "page_pred": "Chi tiết các khoản đầu tư vào công ty liên kết này như sau:",
+          "crop_pred": "Các Chi tiết các khoản đầu tư vào công ty liên kết này như sau: thuật thuận",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 16,
+          "delta_edits": 16
+        },
+        {
+          "id": "scan_EIB_vi_p047_l013",
+          "target": "thực hiện kháng cáo một phần Bản án sơ thẩm nêu trên liên quan đến trách nhiệm dân sự",
+          "page_pred": "thực hiện kháng cáo một phần Bản án sơ thẩm nêu trên liên quan đến trách nhiệm dân sự 1–",
+          "crop_pred": "thực hiện kháng cáo một phần Bản án sơ thẩm nêu trên liên quan đến trách nhiệm dân sự OVTWYMPHILITING",
+          "page_edit_dist": 3,
+          "crop_edit_dist": 16,
+          "delta_edits": 13
+        },
+        {
+          "id": "scan_PDR_vi_p009_l027",
+          "target": "có quyền biểu quyết 8.731.400.830.000 7.388.108.400.000",
+          "page_pred": "là có quyền biểu quyết tế 8.731.400.830.000 7.388.108.400.000",
+          "crop_pred": "OVERVUMNIVIVITY có quyền biểu quyết 8.731.400.830.000 7.388.108.400.000",
+          "page_edit_dist": 6,
+          "crop_edit_dist": 16,
+          "delta_edits": 10
+        },
+        {
+          "id": "scan_PDR_vi_p015_l039",
+          "target": "2.2 Hình thức sổ kế toán áp dụng",
+          "page_pred": "2.2 Hình thức sổ kế toán áp dụng",
+          "crop_pred": "2.2 Trong Hình thức sổ kế toán áp dụng trị",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 10,
+          "delta_edits": 10
+        },
+        {
+          "id": "scan_PDR_vi_p045_l014",
+          "target": "Chi phí hỗ trợ lãi suất cho khách hàng mua",
+          "page_pred": "Chi phí hỗ trợ lãi suất cho khách hàng mua",
+          "crop_pred": "Trong Chi phí hỗ trợ lãi suất cho khách hàng mua nha",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 10,
+          "delta_edits": 10
+        }
+      ]
+    }
+  }
+}

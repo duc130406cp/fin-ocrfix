@@ -178,8 +178,36 @@ def test_merge_numbers_keeps_paddle_digits_and_vietocr_letters():
     from fin2.service import merge_numbers
 
     assert merge_numbers("Thuyết minh số 9,3 tại ngày", "Thuyt minh s 9.3 ti ngày") == "Thuyết minh số 9.3 tại ngày"
-    assert merge_numbers("khoảng 217,86 tỷ đồng, Năm 1996", "khong 217,86 t đòng.") == "khoảng 217,86 tỷ đồng, Năm"
+    assert merge_numbers("khoảng 217,86 tỷ đồng, Năm 1996", "khong 217,86 t đòng.") == "khoảng 217,86 tỷ đồng, Năm 1996"
     assert merge_numbers("Doanh thu thuần", "Doanh thu thun") == "Doanh thu thuần"
+
+
+def test_merge_numbers_keeps_numbers_without_paddle_evidence():
+    from fin2.service import merge_numbers
+
+    assert merge_numbers("Tong doanh thu 100 dong va 2024", "7 Tong doanh thu dong va 2024") == \
+        "Tong doanh thu 100 dong va 2024"
+    assert merge_numbers("Tong 5 gia tri A100 la dong", "Tong 5 gia tri A la dong") == "Tong 5 gia tri A100 la dong"
+    assert merge_numbers("Nam 2024", "Nam") == "Nam 2024"
+    assert merge_numbers("Nam 2024 doanh thu 100", "Nam 2024 doanh thu") == "Nam 2024 doanh thu 100"
+    assert merge_numbers("Tong doanh thu 5 dong va 2024", "7 Tong doanh thu dong va 2024") == \
+        "Tong doanh thu 5 dong va 2024"
+
+
+def test_merge_numbers_aligns_in_order_and_joins_split_paddle_digits():
+    from fin2.service import merge_numbers
+
+    vietocr = "Tại ngày 31 tháng 12 năm 2024, tổng số nợ gốc vay là 61.566 tỷ"
+    paddle = "Tai ngay 3 1 thang 12 nam 2024, tong so no goc vay la 61.566 ty 31"
+    assert merge_numbers(vietocr, paddle) == vietocr
+    assert (merge_numbers("kết thúc ngày 31/12/2023 và 31/12/2024", "ket thuc ngay 31/12/2023 va 31/12/2024 7")
+            == "kết thúc ngày 31/12/2023 và 31/12/2024")
+    assert merge_numbers("Doanh thu 1.234 và 999 khác", "Doanh thu 1,234") == "Doanh thu 1,234 và 999 khác"
+    assert merge_numbers("Ngày 31 tháng 12 năm 2024", "Ngay 3 1 thang 12 nam") == "Ngày 31 tháng 12 năm 2024"
+    assert merge_numbers("Tong 12.345 dong", "Tong 12.346 dong") == "Tong 12.346 dong"
+    assert merge_numbers("Doanhthu banhang 10 12.345", "Doanh thu ban hang 10 12.346") == "Doanhthu banhang 10 12.346"
+    assert merge_numbers("Tổng 12.345 và 6.789 đồng", "Tong 12.346 va 6.789 dong") == "Tổng 12.346 và 6.789 đồng"
+    assert merge_numbers("Mục 5 gồm 7 khoản và 9 dòng", "Muc 5 gom khoan va 9 dong") == "Mục 5 gồm 7 khoản và 9 dòng"
 
 
 def test_ocr_eval_explain_discrepancy_and_scan_eval_guard(tmp_path):

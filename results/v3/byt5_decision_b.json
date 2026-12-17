@@ -21,17 +21,17 @@
       },
       "byt5_raw": {
         "n": 80,
-        "cer": 0.0273,
+        "cer": 0.0288,
         "cer_src": 0.043,
-        "delta_cer": -0.0156,
+        "delta_cer": -0.0142,
         "exact_line_rate": 0.5875,
-        "worse_rate": 0.075,
+        "worse_rate": 0.0875,
         "clean_corrupted_rate": 0.1154,
         "changed_rate": 0.65,
         "num_acc": 0.8939,
         "num_errors": 7,
-        "value_change_introduced": 0,
-        "der_fixed": 0.0051
+        "value_change_introduced": 4,
+        "der_fixed": 0.0041
       },
       "byt5_guarded": {
         "n": 80,
@@ -45,7 +45,7 @@
         "num_acc": 0.9242,
         "num_errors": 5,
         "value_change_introduced": 0,
-        "der_fixed": 0.0051
+        "der_fixed": 0.0061
       }
     },
     "scan_app_vi_page_rapidocr": {
@@ -76,7 +76,7 @@
         "changed_rate": 0.9125,
         "num_acc": 0.9091,
         "num_errors": 6,
-        "value_change_introduced": 0,
+        "value_change_introduced": 6,
         "der_fixed": 0.0568
       },
       "byt5_guarded": {
@@ -122,7 +122,7 @@
         "changed_rate": 0.325,
         "num_acc": 0.8788,
         "num_errors": 8,
-        "value_change_introduced": 0,
+        "value_change_introduced": 5,
         "der_fixed": 0.0122
       },
       "byt5_guarded": {
@@ -159,31 +159,31 @@
       },
       "byt5_raw": {
         "n": 80,
-        "cer": 0.1147,
+        "cer": 0.1182,
         "cer_src": 0.1118,
-        "delta_cer": 0.0029,
-        "exact_line_rate": 0.1375,
-        "worse_rate": 0.2875,
+        "delta_cer": 0.0064,
+        "exact_line_rate": 0.15,
+        "worse_rate": 0.325,
         "clean_corrupted_rate": 0.1667,
         "changed_rate": 0.9,
         "num_acc": 0.8939,
         "num_errors": 7,
-        "value_change_introduced": 0,
-        "der_fixed": 0.0558
+        "value_change_introduced": 7,
+        "der_fixed": 0.0527
       },
       "byt5_guarded": {
         "n": 80,
-        "cer": 0.0917,
+        "cer": 0.0927,
         "cer_src": 0.1118,
-        "delta_cer": -0.0201,
-        "exact_line_rate": 0.1375,
-        "worse_rate": 0.1625,
+        "delta_cer": -0.0191,
+        "exact_line_rate": 0.15,
+        "worse_rate": 0.175,
         "clean_corrupted_rate": 0.1667,
         "changed_rate": 0.8625,
         "num_acc": 0.9394,
         "num_errors": 4,
         "value_change_introduced": 0,
-        "der_fixed": 0.072
+        "der_fixed": 0.0781
       }
     },
     "scan_app_vi_page_pp-ocrv5+vietocr": {
@@ -214,7 +214,7 @@
         "changed_rate": 0.4125,
         "num_acc": 0.8636,
         "num_errors": 9,
-        "value_change_introduced": 0,
+        "value_change_introduced": 5,
         "der_fixed": 0.0132
       },
       "byt5_guarded": {
@@ -228,7 +228,7 @@
         "changed_rate": 0.3625,
         "num_acc": 0.9242,
         "num_errors": 5,
-        "value_change_introduced": 0,
+        "value_change_introduced": 1,
         "der_fixed": 0.0132
       }
     },
@@ -260,7 +260,7 @@
         "changed_rate": 0.65,
         "num_acc": 0.8788,
         "num_errors": 8,
-        "value_change_introduced": 0,
+        "value_change_introduced": 5,
         "der_fixed": 0.0071
       },
       "byt5_guarded": {
@@ -297,23 +297,23 @@
       },
       "byt5_raw": {
         "n": 80,
-        "cer": 0.133,
+        "cer": 0.1328,
         "cer_src": 0.1305,
-        "delta_cer": 0.0025,
+        "delta_cer": 0.0023,
         "exact_line_rate": 0.1,
         "worse_rate": 0.2375,
         "clean_corrupted_rate": 0.0,
         "changed_rate": 0.8875,
         "num_acc": 0.8788,
         "num_errors": 8,
-        "value_change_introduced": 0,
-        "der_fixed": 0.0527
+        "value_change_introduced": 6,
+        "der_fixed": 0.0517
       },
       "byt5_guarded": {
         "n": 80,
-        "cer": 0.1036,
+        "cer": 0.1034,
         "cer_src": 0.1305,
-        "delta_cer": -0.0269,
+        "delta_cer": -0.0271,
         "exact_line_rate": 0.0875,
         "worse_rate": 0.125,
         "clean_corrupted_rate": 0.0,
@@ -321,7 +321,7 @@
         "num_acc": 0.9242,
         "num_errors": 5,
         "value_change_introduced": 0,
-        "der_fixed": 0.0761
+        "der_fixed": 0.0751
       }
     },
     "scan_app_vi_crop_rapidocr+vietocr": {
@@ -352,7 +352,7 @@
         "changed_rate": 0.425,
         "num_acc": 0.803,
         "num_errors": 13,
-        "value_change_introduced": 0,
+        "value_change_introduced": 4,
         "der_fixed": 0.0152
       },
       "byt5_guarded": {
@@ -389,31 +389,31 @@
       },
       "byt5_raw": {
         "n": 80,
-        "cer": 0.1289,
+        "cer": 0.1258,
         "cer_src": 0.1237,
-        "delta_cer": 0.0051,
+        "delta_cer": 0.0021,
         "exact_line_rate": 0.1,
-        "worse_rate": 0.325,
+        "worse_rate": 0.3125,
         "clean_corrupted_rate": 0.0,
         "changed_rate": 0.925,
         "num_acc": 0.8939,
         "num_errors": 7,
-        "value_change_introduced": 0,
-        "der_fixed": 0.0558
+        "value_change_introduced": 7,
+        "der_fixed": 0.0548
       },
       "byt5_guarded": {
         "n": 80,
-        "cer": 0.1065,
+        "cer": 0.1054,
         "cer_src": 0.1237,
-        "delta_cer": -0.0173,
+        "delta_cer": -0.0183,
         "exact_line_rate": 0.1,
-        "worse_rate": 0.175,
+        "worse_rate": 0.1625,
         "clean_corrupted_rate": 0.0,
         "changed_rate": 0.8625,
         "num_acc": 0.9697,
         "num_errors": 2,
         "value_change_introduced": 0,
-        "der_fixed": 0.0801
+        "der_fixed": 0.0791
       }
     },
     "scan_app_vi_crop_pp-ocrv5+vietocr": {
@@ -444,7 +444,7 @@
         "changed_rate": 0.4375,
         "num_acc": 0.8636,
         "num_errors": 9,
-        "value_change_introduced": 0,
+        "value_change_introduced": 5,
         "der_fixed": 0.0142
       },
       "byt5_guarded": {
@@ -458,7 +458,7 @@
         "changed_rate": 0.4125,
         "num_acc": 0.9242,
         "num_errors": 5,
-        "value_change_introduced": 0,
+        "value_change_introduced": 1,
         "der_fixed": 0.0142
       }
     },
@@ -481,31 +481,31 @@
       },
       "byt5_raw": {
         "n": 800,
-        "cer": 0.0546,
+        "cer": 0.0544,
         "cer_src": 0.1025,
-        "delta_cer": -0.0479,
-        "exact_line_rate": 0.5363,
-        "worse_rate": 0.0512,
+        "delta_cer": -0.0481,
+        "exact_line_rate": 0.535,
+        "worse_rate": 0.0462,
         "clean_corrupted_rate": 0.0201,
         "changed_rate": 0.795,
         "num_acc": 0.8895,
         "num_errors": 38,
-        "value_change_introduced": 0,
-        "der_fixed": 0.0158
+        "value_change_introduced": 14,
+        "der_fixed": 0.0157
       },
       "byt5_guarded": {
         "n": 800,
-        "cer": 0.0574,
+        "cer": 0.0573,
         "cer_src": 0.1025,
-        "delta_cer": -0.0451,
-        "exact_line_rate": 0.5125,
+        "delta_cer": -0.0452,
+        "exact_line_rate": 0.5112,
         "worse_rate": 0.015,
         "clean_corrupted_rate": 0.0201,
         "changed_rate": 0.735,
         "num_acc": 0.8372,
         "num_errors": 56,
         "value_change_introduced": 0,
-        "der_fixed": 0.022
+        "der_fixed": 0.0218
       }
     },
     "val_en": {
@@ -579,7 +579,7 @@
         "changed_rate": 0.3185,
         "num_acc": 0.9598,
         "num_errors": 9,
-        "value_change_introduced": 0,
+        "value_change_introduced": 9,
         "der_fixed": 0.011
       },
       "byt5_guarded": {
@@ -625,7 +625,7 @@
         "changed_rate": 0.2571,
         "num_acc": 0.9924,
         "num_errors": 2,
-        "value_change_introduced": 0,
+        "value_change_introduced": 3,
         "der_fixed": 0.0011
       },
       "byt5_guarded": {
@@ -670,7 +670,7 @@
         "changed_rate": 0.1698,
         "num_acc": 0.9859,
         "num_errors": 6,
-        "value_change_introduced": 0
+        "value_change_introduced": 7
       },
       "byt5_guarded": {
         "n": 648,
@@ -713,7 +713,7 @@
         "changed_rate": 0.1371,
         "num_acc": 0.9859,
         "num_errors": 3,
-        "value_change_introduced": 0
+        "value_change_introduced": 3
       },
       "byt5_guarded": {
         "n": 350,

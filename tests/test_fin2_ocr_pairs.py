@@ -2,6 +2,8 @@ import random
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
@@ -64,3 +66,111 @@ def test_finetune_mix_splits_documents_and_balances_v2():
         pass
     else:
         raise AssertionError("pairs from an evaluation company must be refused")
+
+
+def test_ocr_compare_is_negative_when_engine_makes_fewer_errors():
+    from fin2.ocr_compare import compare
+
+    rows = [{"id": f"scan_{c}_vi_p001_l{i:03d}", "target": "Tổng cộng 1.234"} for c in "ABCD" for i in range(3)]
+    good = [row["target"] for row in rows]
+    bad = ["Tong cong 1.24" for _ in rows]
+    result = compare(rows, good, bad)
+    assert result["delta_cer"] < 0
+    assert result["clusters"] == 4
+    assert result["line_errors"][0] == 0
+
+
+def test_finetune_pairs_must_keep_the_same_digits():
+    from fin2.finetune_data import same_numbers
+
+    assert not same_numbers("Lãi cơ bản trên cổ phiếu 1.910 321", "Lãi cơ bản trên cổ phiếu 70 42 1.910 321")
+    assert not same_numbers("ngày 31/ và 31/12/2024", "ngày 31/12/2023 và 31/12/2024")
+    assert same_numbers("Năm 2O24 lãi l.910", "Năm 2024 lãi 1.910")
+    assert same_numbers("Doanh thu 1,910", "Doanh thu 1.910")
+    assert same_numbers("of7 members", "of 7 members")
+    assert not same_numbers("lãi100", "lãi 1.100")
+    assert not same_numbers("l,l1", "111")
+
+
+def test_finetune_ingest_applies_the_registered_rule(tmp_path):
+    import copy
+    import json
+    import subprocess
+    import zipfile
+
+    from fin2 import finetune_ingest as fi
+
+    config = json.loads(fi.CONFIG.read_text(encoding="utf-8"))
+    val_files = [fi.ROOT / name for name in config["training"]["val"]]
+    if not all(path.is_file() for path in [*val_files, fi.ROOT / "data/v3/finetune/train_mix.jsonl"]):
+        pytest.skip("cần dữ liệu fine-tune: python tools/download_data.py --finetune")
+    base = json.loads(fi.BEFORE.read_text(encoding="utf-8"))
+    tuned = copy.deepcopy(base)
+    decision = base["summary"]["decision_slice"]
+    tuned["slices"][decision]["byt5_guarded"]["cer"] -= 0.01
+    commit = subprocess.run(["git", "-C", str(fi.ROOT), "rev-parse", "HEAD"], capture_output=True,
+                            text=True, check=True).stdout.strip()
+    files = {
+        "byt5_decision_b_base.json": base, "byt5_decision_b_finetuned.json": tuned,
+        "training_manifest.json": {
+            "train_data": {"files": [{"name": "train_mix.jsonl", "sha256": config["data"]["sha256"]["train_mix.jsonl"]}],
+                           "fraction": None, "splits": None,
+                           "examples_before_filter": fi.count_lines(fi.ROOT / "data/v3/finetune/train_mix.jsonl")},
+            "val_data": {"files": [{"name": path.name, "sha256": fi.sha256(path)} for path in val_files],
+                         "records": sum(fi.count_lines(path) for path in val_files)},
+            "args": {"limit_train": None, "limit_val": None},
+            "selection": {"best_step": 300},
+            "recipe": {"max_examples": None, "effective_batch": 64,
+                       **{key: config["training"][key] for key in ("lr", "epochs", "seed", "precision",
+                                                                   "eval_every", "early_stopping_patience")}}},
+        "prep_manifest.json": {"commit": commit, "model": {"revision": config["base_model"]["revision"]}},
+        "finetune_byt5_config.json": config, "timing.json": {"train_minutes": 1.0},
+    }
+
+    def pack(name, payload):
+        path = tmp_path / name
+        with zipfile.ZipFile(path, "w") as archive:
+            for key, value in payload.items():
+                archive.writestr(key, json.dumps(value))
+        return path
+
+    out = tmp_path / "result.json"
+    fi.main([str(pack("good.zip", files)), "--out", str(out)])
+    result = json.loads(out.read_text(encoding="utf-8"))
+    assert result["adopted"] and result["base_reproduces_before"]
+
+    tuned["slices"]["val_vi"]["byt5_guarded"]["cer"] = round(base["slices"]["val_vi"]["byt5_guarded"]["cer"] + 0.002, 4)
+    vi, en = (tuned["slices"][name]["byt5_guarded"] for name in fi.CLEAN)
+    vi["changed_rate"] += 1 / vi["n"]
+    en["changed_rate"] -= 1 / en["n"]
+    fi.main([str(pack("edge.zip", files)), "--out", str(out)])
+    assert json.loads(out.read_text(encoding="utf-8"))["adopted"]
+
+    vi["changed_rate"] += 1 / vi["n"]
+    fi.main([str(pack("worse.zip", files)), "--out", str(out)])
+    assert not json.loads(out.read_text(encoding="utf-8"))["adopted"]
+
+    files["training_manifest.json"]["recipe"]["max_examples"] = 256
+    try:
+        fi.main([str(pack("trial.zip", files)), "--out", str(out)])
+    except SystemExit as exc:
+        assert "không khớp" in str(exc)
+    else:
+        raise AssertionError("trial run accepted")
+    files["training_manifest.json"]["recipe"]["max_examples"] = None
+    files["training_manifest.json"]["args"]["limit_train"] = 256
+    try:
+        fi.main([str(pack("limited.zip", files)), "--out", str(out)])
+    except SystemExit as exc:
+        assert "không khớp" in str(exc)
+    else:
+        raise AssertionError("limited training set accepted")
+    files["training_manifest.json"]["args"]["limit_train"] = None
+
+    files["training_manifest.json"]["train_data"]["files"][0]["sha256"] = "0" * 64
+    try:
+        fi.main([str(pack("wrong.zip", files)), "--out", str(out)])
+    except SystemExit as exc:
+        assert "không khớp" in str(exc)
+    else:
+        raise AssertionError("wrong training data accepted")

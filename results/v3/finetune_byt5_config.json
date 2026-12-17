@@ -11,7 +11,12 @@
   "selection": "15% tài liệu (theo hash doc_id) để chọn checkpoint, không huấn luyện",
   "mix": "toàn bộ cặp thật của các tài liệu còn lại cộng một mẫu v2 train cùng số lượng (70% tiếng Việt, 30% tiếng Anh); mẫu v2 bỏ mọi dòng của công ty thuộc heldout hoặc test v3, của tài liệu chọn checkpoint và của các tập đánh giá v2",
   "leakage_check": "không công ty hay tài liệu nào trùng với v2 val, valtrain, test-B, scan, cũng như các file chấm val_vi, val_en, grammar_val, scan_eval_vi và scan_app_vi; finetune_data.py từ chối cặp của các công ty này",
-  "note": "dữ liệu train v2 (và mô hình gốc) có chứa chữ của một số tài liệu nay thuộc heldout và test v3; các phép chấm v3 trên heldout và test không dùng ByT5, và mô hình fine-tune không học thêm dòng nào của các công ty này"
+  "note": "dữ liệu train v2 (và mô hình gốc) có chứa chữ của một số tài liệu nay thuộc heldout và test v3; các phép chấm v3 trên heldout và test không dùng ByT5, và mô hình fine-tune không học thêm dòng nào của các công ty này",
+  "number_filter": "bỏ mọi cặp (thật và v2) có chuỗi chữ số khác nhau giữa đầu vào và đích; O, o, l, I, | chỉ được tính là 0 hoặc 1 khi đứng sát một chữ số (kể cả qua một dấu . hoặc ,). Lý do: mô hình không thể biết số mà OCR không đọc được, giữ các cặp này là dạy mô hình bịa số",
+  "sha256": {
+   "train_mix.jsonl": "4cc96a72b5dd0a5c4cba5e74c6b7afd619c5897aa0922940a31f5c09a6c0306e",
+   "selection_pairs.jsonl": "607c3b54271d33ac24b1c1751a251292ae7813c5f43594ce0b31f0a582619dfd"
+  }
  },
  "training": {
   "script": "src/train_seq2seq.py",
@@ -42,5 +47,9 @@
   "adopt_if": "CER có bảo vệ giảm trên lát cắt quyết định, val_vi và val_en không tăng quá 0,2 điểm, tỷ lệ sửa câu đúng của grammar_val không tăng"
  },
  "compute": "Kaggle RTX PRO 6000, một tài khoản, notebook train offline",
- "revised_at": "2026-12-17T18:15+07:00, trước mọi kết quả: thêm loại trừ công ty heldout/test v3 khỏi mẫu v2"
+ "revised_at": [
+  "2026-12-17T18:15+07:00, trước mọi kết quả: thêm loại trừ công ty heldout/test v3 khỏi mẫu v2",
+  "2026-12-17T23:37:20+07:00, trước mọi kết quả: thêm bộ lọc chữ số cho cặp thật và mẫu v2 (loại 285/9.083 cặp thật; 4.743 dòng v2 khỏi kho lấy mẫu)",
+  "2026-12-17T23:58:40+07:00, trước mọi kết quả: sửa bộ lọc chữ số để chỉ xét chữ cái gốc kề chữ số (không lan qua chữ cái đã đổi); 4.755 dòng v2 bị loại thay vì 4.743, mẫu v2 đổi theo"
+ ]
 }

@@ -1,5 +1,7 @@
 {
  "pairs": 9083,
+ "dropped_number_mismatch": 285,
+ "v2_dropped_number_mismatch": 4755,
  "train_documents": 34,
  "selection_documents": [
   "BSR_2024_BCTN_VI",
@@ -7,18 +9,18 @@
   "STK_2024_BCTN_VI",
   "TCM_2024_BCTN_VI"
  ],
- "train_real_pairs": 8094,
- "train_real_changed": 3455,
- "selection_pairs": 989,
- "selection_changed": 386,
- "mix_rows": 16188,
+ "train_real_pairs": 7850,
+ "train_real_changed": 3211,
+ "selection_pairs": 948,
+ "selection_changed": 345,
+ "mix_rows": 15700,
  "mix_by_origin": {
-  "v3": 8094,
-  "v2": 8094
+  "v2": 7850,
+  "v3": 7850
  },
  "mix_by_lang": {
-  "vi": 13760,
-  "en": 2428
+  "en": 2355,
+  "vi": 13345
  },
  "v2_rows_excluded_by_company": {
   "CTG": 12995,
@@ -33,8 +35,8 @@
   "VNM": 7599
  },
  "files": {
-  "train_mix.jsonl": "da29f5d7c6047cfdd369cf8529337a6b3fc3044d9d9bd42190466f5dfd7ce2a7",
-  "selection_pairs.jsonl": "15b4ab0d323095faf9f4bef3a6c508d9da3394c6ae262dfe5dbf31de4c82a02a"
+  "train_mix.jsonl": "4cc96a72b5dd0a5c4cba5e74c6b7afd619c5897aa0922940a31f5c09a6c0306e",
+  "selection_pairs.jsonl": "607c3b54271d33ac24b1c1751a251292ae7813c5f43594ce0b31f0a582619dfd"
  },
  "pairs_sha256": "ad9fbd77eef86999e52266556d30eba43f0e1cbca77ce822c12a796dd611d95d"
 }

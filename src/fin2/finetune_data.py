@@ -1,6 +1,7 @@
 """Fine-tune data for ByT5-base on real OCR errors: real pairs from train documents mixed with v2 data.
 
-Documents are split by a hash of doc_id: a few are held out to pick the checkpoint, the rest are trained on.
+Pairs whose digits differ between source and target are dropped, real and v2 alike: the model cannot know a number the OCR
+missed. Documents are split by a hash of doc_id: a few are held out to pick the checkpoint, the rest are trained on.
 An equal number of v2 lines (Vietnamese and English) is mixed in so the model keeps what it learned.
 """
 
@@ -11,6 +12,7 @@ import csv
 import hashlib
 import json
 import random
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -21,6 +23,7 @@ SELECTION_SHARE = 0.15
 V2_SHARE = {"vi": 0.7, "en": 0.3}
 V2_EVAL_SOURCES = ("sources_val.csv", "sources_valtrain.csv", "sources_testB.csv", "sources_testB_pool.csv",
                    "sources_scan.csv")
+CONFUSABLE = {"O": "0", "o": "0", "l": "1", "I": "1", "|": "1"}
 
 
 def read_jsonl(path: Path) -> list[dict]:
@@ -32,6 +35,26 @@ def write_jsonl(path: Path, rows: list[dict]) -> str:
     text = "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows)
     path.write_text(text, encoding="utf-8", newline="\n")
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def touches_digit(chars: list[str], k: int, step: int) -> bool:
+    n = k + step
+    if 0 <= n < len(chars) and chars[n] in ".," and 0 <= n + step < len(chars):
+        n += step
+    return 0 <= n < len(chars) and chars[n].isdigit()
+
+
+def digit_string(text: str) -> str:
+    """Digits in reading order; O, o, l, I and | count as 0 or 1 only when they touch a digit (2O24, l.910)."""
+    chars = list(text)
+    mapped = [CONFUSABLE[ch] if ch in CONFUSABLE and (touches_digit(chars, k, -1) or touches_digit(chars, k, 1))
+              else ch for k, ch in enumerate(chars)]
+    return re.sub(r"\D", "", "".join(mapped))
+
+
+def same_numbers(source: str, target: str) -> bool:
+    """A pair asking the model to add or drop digits the OCR never read is unusable for training."""
+    return digit_string(source) == digit_string(target)
 
 
 def selection_document(doc_id: str) -> bool:
@@ -57,11 +80,14 @@ def build(pairs: list[dict], v2: dict[str, list[dict]], tickers: dict[str, str],
     kept = [p for p in pairs if tickers[p["doc_id"]] not in blocked]
     if len(kept) != len(pairs):
         raise ValueError("cặp từ công ty thuộc tập đánh giá v2")
+    mismatched = sum(not same_numbers(p["source"], p["target"]) for p in kept)
+    kept = [p for p in kept if same_numbers(p["source"], p["target"])]
     selection = [p for p in kept if selection_document(p["doc_id"])]
     train = [p for p in kept if not selection_document(p["doc_id"])]
     held_out = v3_eval | {tickers[p["doc_id"]] for p in selection}
     rng = random.Random(SEED)
     excluded = Counter()
+    v2_mismatched = 0
     mixed = [{"id": f"v3_{p['id']}", "lang": p["lang"], "source": p["source"], "target": p["target"]}
              for p in train]
     for lang, share in V2_SHARE.items():
@@ -73,13 +99,17 @@ def build(pairs: list[dict], v2: dict[str, list[dict]], tickers: dict[str, str],
             if company in held_out or company in blocked:
                 excluded[company] += 1
                 continue
+            if not same_numbers(r["source"], r["target"]):
+                v2_mismatched += 1
+                continue
             pool.append(r)
         for row in rng.sample(pool, round(len(train) * share)):
             mixed.append({"id": f"v2_{row['id']}", "lang": lang, "source": row["source"], "target": row["target"]})
     rng.shuffle(mixed)
     val = [{"id": f"v3_{p['id']}", "lang": p["lang"], "source": p["source"], "target": p["target"]}
            for p in selection]
-    stats = {"pairs": len(pairs), "train_documents": len({p["doc_id"] for p in train}),
+    stats = {"pairs": len(pairs), "dropped_number_mismatch": mismatched,
+             "v2_dropped_number_mismatch": v2_mismatched, "train_documents": len({p["doc_id"] for p in train}),
              "selection_documents": sorted({p["doc_id"] for p in selection}),
              "train_real_pairs": len(train), "train_real_changed": sum(p["source"] != p["target"] for p in train),
              "selection_pairs": len(val), "selection_changed": sum(p["source"] != p["target"] for p in selection),
@@ -110,7 +140,7 @@ def main(argv: list[str] | None = None) -> int:
                       "selection_pairs.jsonl": write_jsonl(args.out_dir / "selection_pairs.jsonl", val)}
     stats["pairs_sha256"] = hashlib.sha256(args.pairs.read_bytes()).hexdigest()
     args.report.write_text(json.dumps(stats, ensure_ascii=False, indent=1) + "\n",
-                                                    encoding="utf-8")
+                           encoding="utf-8", newline="\n")
     print(json.dumps({k: v for k, v in stats.items() if k != "files"}, ensure_ascii=False))
     return 0
 

@@ -48,28 +48,110 @@ def paddle_raw(image: Image.Image, lang: str, orientation: bool = True) -> list[
 NUMBER_TOKEN = re.compile(r"\(?[-–]?\d[\d.,]*%?\)?")
 
 
-def merge_numbers(vietocr: str, paddle: str) -> str:
-    """VietOCR letters with PP-OCRv5 numbers: Paddle is the authority for every numeric token.
+def align_numbers(ours: list[str], theirs: list[str], max_run: int = 3) -> list[int | tuple[int, int] | None]:
+    """Order-preserving alignment with the most exact digit matches.
 
-    Same count of numeric tokens: replace by position. Otherwise keep VietOCR numbers whose digits match
-    a Paddle number (taking Paddle's spelling) and drop the rest, which are usually edge hallucinations.
+    A VietOCR number may match a run of up to max_run consecutive Paddle tokens (Paddle often splits 31 into
+    3 1). Returns, per VietOCR number, the Paddle index, a (start, end) run, or None when unmatched.
     """
+    key = [re.sub(r"\D", "", t) for t in ours]
+    digits = [re.sub(r"\D", "", t) for t in theirs]
+    n, m = len(ours), len(theirs)
+    best = [[0] * (m + 1) for _ in range(n + 1)]
+
+    def runs(i: int, j: int) -> list[int]:
+        return [r for r in range(1, min(max_run, m - j) + 1) if key[i] and "".join(digits[j:j + r]) == key[i]]
+
+    for i in range(n - 1, -1, -1):
+        for j in range(m - 1, -1, -1):
+            best[i][j] = max([best[i + 1][j], best[i][j + 1]] + [1 + best[i + 1][j + r] for r in runs(i, j)])
+    out: list[int | tuple[int, int] | None] = []
+    i = j = 0
+    while i < n:
+        if j < m:
+            run = next((r for r in runs(i, j) if best[i][j] == 1 + best[i + 1][j + r]), None)
+            if run is not None:
+                out.append(j if run == 1 else (j, j + run))
+                i, j = i + 1, j + run
+                continue
+            if best[i][j] == best[i][j + 1]:
+                j += 1
+                continue
+        out.append(None)
+        i += 1
+    return out
+
+
+def choose_numbers(vietocr: str, ours: list[re.Match], theirs: list[str],
+                   their_words: list[int] | None = None) -> list[str]:
+    """Paddle's reading for each VietOCR number where the two readings correspond, VietOCR's own otherwise.
+
+    Between two matched anchors, leftover numbers pair up by position when both sides have the same count
+    (Paddle corrects a misread digit). Before the first or after the last anchor they pair up only when the
+    numbers are near-identical and sit at about the same word distance from that anchor (from the line start
+    when nothing matched). A number only VietOCR saw is kept.
+    """
+    aligned = align_numbers([m.group() for m in ours], theirs)
+    chosen = [theirs[link] if isinstance(link, int) else ours[k].group() for k, link in enumerate(aligned)]
+    anchors = [-1] + [k for k, link in enumerate(aligned) if link is not None] + [len(ours)]
+    used = {j for link in aligned if isinstance(link, int) for j in [link]}
+    used |= {j for link in aligned if isinstance(link, tuple) for j in range(*link)}
+    our_words = [_word_index(vietocr, m.start()) for m in ours]
+    for left, right in zip(anchors, anchors[1:]):
+        gap = list(range(left + 1, right))
+        if not gap:
+            continue
+        low = -1 if left < 0 else _paddle_end(aligned[left])
+        high = len(theirs) if right >= len(ours) else _paddle_start(aligned[right])
+        free = [j for j in range(low + 1, high) if j not in used]
+        if len(free) != len(gap):
+            continue
+        pairs = list(zip(gap, free))
+        interior = left >= 0 and right < len(ours)
+        if left >= 0:
+            origin = (our_words[left], their_words[_paddle_end(aligned[left])] if their_words else 0)
+        elif right < len(ours):
+            origin = (our_words[right], their_words[_paddle_start(aligned[right])] if their_words else 0)
+        else:
+            origin = (0, 0)
+        if interior or (their_words is not None and all(
+                _near(ours[k].group(), theirs[j])
+                and abs((our_words[k] - origin[0]) - (their_words[j] - origin[1])) <= 1 for k, j in pairs)):
+            for k, j in pairs:
+                chosen[k] = theirs[j]
+    return chosen
+
+
+def _word_index(text: str, position: int) -> int:
+    return len(text[:position].split()) - (0 if position == 0 or text[position - 1].isspace() else 1)
+
+
+def _near(a: str, b: str) -> bool:
+    """Same digit count and at most one differing digit: a misread, not a different number."""
+    x, y = re.sub(r"\D", "", a), re.sub(r"\D", "", b)
+    return len(x) == len(y) and sum(c != d for c, d in zip(x, y)) <= 1
+
+
+def _paddle_start(link: int | tuple[int, int]) -> int:
+    return link if isinstance(link, int) else link[0]
+
+
+def _paddle_end(link: int | tuple[int, int]) -> int:
+    return link if isinstance(link, int) else link[1] - 1
+
+
+def merge_numbers(vietocr: str, paddle: str) -> str:
+    """VietOCR letters with PP-OCRv5 numbers, Paddle being the authority on digits (see choose_numbers)."""
     ours = list(NUMBER_TOKEN.finditer(vietocr))
-    theirs = [m.group() for m in NUMBER_TOKEN.finditer(paddle)]
+    found = list(NUMBER_TOKEN.finditer(paddle))
     if not ours:
         return vietocr
-    digits = [re.sub(r"\D", "", t) for t in theirs]
-    out, last, used = [], 0, 0
-    for k, match in enumerate(ours):
+    theirs = [m.group() for m in found]
+    their_words = [_word_index(paddle, m.start()) for m in found]
+    out, last = [], 0
+    for match, token in zip(ours, choose_numbers(vietocr, ours, theirs, their_words)):
         out.append(vietocr[last:match.start()])
-        if len(ours) == len(theirs):
-            out.append(theirs[k])
-        else:
-            key = re.sub(r"\D", "", match.group())
-            hit = next((j for j in range(used, len(theirs)) if digits[j] == key), None)
-            if hit is not None:
-                out.append(theirs[hit])
-                used = hit + 1
+        out.append(token)
         last = match.end()
     out.append(vietocr[last:])
     return re.sub(r"\s+", " ", "".join(out)).strip()
