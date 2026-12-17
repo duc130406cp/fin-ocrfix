@@ -67,7 +67,7 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m pip install fastapi==0.136.3 uvicorn==0.48.0 python-multipart==0.0.32
-          httpx==0.28.1 jiwer==4.0.0 Pillow==12.2.0 PyMuPDF==1.28.0
+          httpx==0.28.1 jiwer==4.0.0 Pillow==12.2.0 PyMuPDF==1.28.0 openpyxl==3.1.5
       - run: npm ci --no-audit --no-fund
       - run: npm test
       - run: npm run typecheck
