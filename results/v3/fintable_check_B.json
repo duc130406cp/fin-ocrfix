@@ -1,0 +1,58 @@
+{
+  "engine": "pp-ocrv5",
+  "max_docs": 6,
+  "levels": {
+    "light": {
+      "cell_recall": 0.9452,
+      "cell_recall_nonzero": 0.9531,
+      "num_acc_found": 0.999,
+      "num_acc_all": 0.9442,
+      "equation_pass_rate": 0.997,
+      "ocr_error_detection_recall": 1.0,
+      "correct_cells_flagged_rate": 0.001,
+      "suggestion_precision": null,
+      "seconds_per_page_uncached": 11.6098,
+      "counts": {
+        "gt_cells": 1076,
+        "zero_missing": 9,
+        "found": 1017,
+        "exact": 1016,
+        "wrong": 1,
+        "wrong_flagged": 1,
+        "correct_flagged": 1,
+        "suggestions": 0,
+        "correct_suggestions": 0,
+        "equations": 338,
+        "passed": 337,
+        "pages": 14,
+        "seconds": 162.54
+      }
+    },
+    "heavy": {
+      "cell_recall": 0.4182,
+      "cell_recall_nonzero": 0.4237,
+      "num_acc_found": 0.8022,
+      "num_acc_all": 0.3355,
+      "equation_pass_rate": 0.4032,
+      "ocr_error_detection_recall": 0.5955,
+      "correct_cells_flagged_rate": 0.4515,
+      "suggestion_precision": 1.0,
+      "seconds_per_page_uncached": 11.843,
+      "counts": {
+        "gt_cells": 1076,
+        "zero_missing": 14,
+        "found": 450,
+        "exact": 361,
+        "wrong": 89,
+        "wrong_flagged": 53,
+        "correct_flagged": 163,
+        "suggestions": 2,
+        "correct_suggestions": 2,
+        "equations": 124,
+        "passed": 50,
+        "pages": 14,
+        "seconds": 165.8
+      }
+    }
+  }
+}

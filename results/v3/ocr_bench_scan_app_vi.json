@@ -1,0 +1,218 @@
+{
+  "data": "scan_app_vi.jsonl",
+  "n_lines": 80,
+  "engines": {
+    "tesseract": {
+      "available": false,
+      "reason": "Tesseract chưa cài trên máy này"
+    },
+    "rapidocr": {
+      "available": true,
+      "cer": 0.1307,
+      "wer": 0.524,
+      "der": 0.3183,
+      "num_acc": 0.8571,
+      "n_number_lines": 42,
+      "exact_line": 0.0125,
+      "seconds_per_line": 1.523,
+      "samples": [
+        {
+          "id": "scan_app_KHG_vi_p005_l004",
+          "target": "Số: 109 /2025/BCKT-AVI-TC1",
+          "pred": "Só: 109 /2025/BCKT-AVI-TC1"
+        },
+        {
+          "id": "scan_app_KHG_vi_p006_l001",
+          "target": "Như trình bày tại Thuyết minh số 9.3 trên Bản thuyết minh báo cáo tài chính hợp nhất: Tại ngày",
+          "pred": "Như trinh bày tąi Thuyét minh só 9.3 trên Bàn thuyét minh báo cáo tài chính hop nhát: Tai ngày"
+        },
+        {
+          "id": "scan_app_KHG_vi_p006_l006",
+          "target": "đang được các đối tác triển khai, thực hiện với chủ đầu tư, chưa có kết quả hợp tác kinh doanh cuối cùng.",
+          "pred": "đang đuc các đi tác trin khai, thưc hiên vói ch đu tu, chua có kt quà hp tác kinh doanh cui cùng."
+        },
+        {
+          "id": "scan_app_KHG_vi_p006_l009",
+          "target": "tiếp tục thống nhất chia lợi nhuận tạm tính trong năm cho Công ty với số tiền khoảng 217,86 tỷ đồng. Hội",
+          "pred": "tip tuc thông nhát chia loi nhun tam tinh trong năm cho Cng ty vi s tièn khoàng 217,86 ty đòng. Hi"
+        },
+        {
+          "id": "scan_app_KHG_vi_p007_l025",
+          "target": "1. Phải thu về cho vay dài hạn 215 - 490.000.000.000",
+          "pred": "1. Phài thu v cho vay dài hn 215 490.000.000.000"
+        },
+        {
+          "id": "scan_app_KHG_vi_p009_l003",
+          "target": "MẪU SỐ B02 - DN/HN",
+          "pred": ""
+        },
+        {
+          "id": "scan_app_KHG_vi_p009_l009",
+          "target": "2. Các khoản giảm trừ doanh thu 02 - 73.790.046.052",
+          "pred": "2. Các khoàn giàm trù doanh thu 02 73.790.046.052"
+        },
+        {
+          "id": "scan_app_KHG_vi_p009_l032",
+          "target": "Hồ Chí Minh, ngày 31 tháng 03 năm 2025",
+          "pred": "H Chí Minh, ngày 31 tháng 03 năm 2025"
+        }
+      ]
+    },
+    "rapidocr+vietocr": {
+      "available": true,
+      "cer": 0.0596,
+      "wer": 0.1159,
+      "der": 0.0318,
+      "num_acc": 0.7619,
+      "n_number_lines": 42,
+      "exact_line": 0.425,
+      "seconds_per_line": 2.668,
+      "samples": [
+        {
+          "id": "scan_app_KHG_vi_p005_l004",
+          "target": "Số: 109 /2025/BCKT-AVI-TC1",
+          "pred": "Số: 109/2025/BCKT-AVI-TC1"
+        },
+        {
+          "id": "scan_app_KHG_vi_p006_l001",
+          "target": "Như trình bày tại Thuyết minh số 9.3 trên Bản thuyết minh báo cáo tài chính hợp nhất: Tại ngày",
+          "pred": "\"Thành thức Như trình bày tại Thuyết minh số 9,3 trên Bản thuyết minh báo cáo tài chính hợp nhất: Tại ngày\""
+        },
+        {
+          "id": "scan_app_KHG_vi_p006_l006",
+          "target": "đang được các đối tác triển khai, thực hiện với chủ đầu tư, chưa có kết quả hợp tác kinh doanh cuối cùng.",
+          "pred": "đang được các đối tác triển khai, thực hiện với chủ đầu tư, chưa có kết quả hợp tác kinh doanh cuối cùng."
+        },
+        {
+          "id": "scan_app_KHG_vi_p006_l009",
+          "target": "tiếp tục thống nhất chia lợi nhuận tạm tính trong năm cho Công ty với số tiền khoảng 217,86 tỷ đồng. Hội",
+          "pred": "tiếp tục thống nhất chia lợi nhuận tạm tinh trong năm cho Công ty với số tiền khoảng 217,86 tỷ đồng, Hội"
+        },
+        {
+          "id": "scan_app_KHG_vi_p007_l025",
+          "target": "1. Phải thu về cho vay dài hạn 215 - 490.000.000.000",
+          "pred": "1011. Phải thu về cho vay dài hạn thái 215 490.000.000.000"
+        },
+        {
+          "id": "scan_app_KHG_vi_p009_l003",
+          "target": "MẪU SỐ B02 - DN/HN",
+          "pred": ""
+        },
+        {
+          "id": "scan_app_KHG_vi_p009_l009",
+          "target": "2. Các khoản giảm trừ doanh thu 02 - 73.790.046.052",
+          "pred": "2. Các khoản giảm trừ doanh thu 02 73.790.046.052"
+        },
+        {
+          "id": "scan_app_KHG_vi_p009_l032",
+          "target": "Hồ Chí Minh, ngày 31 tháng 03 năm 2025",
+          "pred": "Xã Hồ Chí Minh, ngày 31 tháng 03 năm 2025"
+        }
+      ]
+    },
+    "pp-ocrv5": {
+      "available": true,
+      "cer": 0.1237,
+      "wer": 0.4986,
+      "der": 0.3042,
+      "num_acc": 0.9524,
+      "n_number_lines": 42,
+      "exact_line": 0.0375,
+      "seconds_per_line": 2.214,
+      "samples": [
+        {
+          "id": "scan_app_KHG_vi_p005_l004",
+          "target": "Số: 109 /2025/BCKT-AVI-TC1",
+          "pred": "Só: 109/2025/BCKT-AVI-TC1"
+        },
+        {
+          "id": "scan_app_KHG_vi_p006_l001",
+          "target": "Như trình bày tại Thuyết minh số 9.3 trên Bản thuyết minh báo cáo tài chính hợp nhất: Tại ngày",
+          "pred": "Như trình bày ti Thuyt minh s 9.3 trên Bn thuyêt minh báo cáo tài chính hp nht: Ti ngày"
+        },
+        {
+          "id": "scan_app_KHG_vi_p006_l006",
+          "target": "đang được các đối tác triển khai, thực hiện với chủ đầu tư, chưa có kết quả hợp tác kinh doanh cuối cùng.",
+          "pred": "đang đuc các đői tác trin khai, thc hiên vói chù đu tu, chưra có kt quà hp tác kinh doanh cuôi cùng."
+        },
+        {
+          "id": "scan_app_KHG_vi_p006_l009",
+          "target": "tiếp tục thống nhất chia lợi nhuận tạm tính trong năm cho Công ty với số tiền khoảng 217,86 tỷ đồng. Hội",
+          "pred": "tip tuc thông nhát chia li nhun tam tinh trong năm cho Công ty vi só tin khong 217,86 t đòng. Hōi"
+        },
+        {
+          "id": "scan_app_KHG_vi_p007_l025",
+          "target": "1. Phải thu về cho vay dài hạn 215 - 490.000.000.000",
+          "pred": "1. Phài thu v cho vay dài hn 215 490.000.000.000"
+        },
+        {
+          "id": "scan_app_KHG_vi_p009_l003",
+          "target": "MẪU SỐ B02 - DN/HN",
+          "pred": "MÃU SÓ B02 - DN/HN"
+        },
+        {
+          "id": "scan_app_KHG_vi_p009_l009",
+          "target": "2. Các khoản giảm trừ doanh thu 02 - 73.790.046.052",
+          "pred": "2. Các khon giàm trù doanh thu 02 73.790.046.052"
+        },
+        {
+          "id": "scan_app_KHG_vi_p009_l032",
+          "target": "Hồ Chí Minh, ngày 31 tháng 03 năm 2025",
+          "pred": "Hồ Chí Minh, ngày 31 tháng 03 năm 2025"
+        }
+      ]
+    },
+    "pp-ocrv5+vietocr": {
+      "available": true,
+      "cer": 0.0917,
+      "wer": 0.131,
+      "der": 0.0266,
+      "num_acc": 0.9048,
+      "n_number_lines": 42,
+      "exact_line": 0.3625,
+      "seconds_per_line": 3.1,
+      "samples": [
+        {
+          "id": "scan_app_KHG_vi_p005_l004",
+          "target": "Số: 109 /2025/BCKT-AVI-TC1",
+          "pred": "Số: 109/2025/BCKT-AVI-TC1"
+        },
+        {
+          "id": "scan_app_KHG_vi_p006_l001",
+          "target": "Như trình bày tại Thuyết minh số 9.3 trên Bản thuyết minh báo cáo tài chính hợp nhất: Tại ngày",
+          "pred": "\"Thuật Như trình bày tại Thuyết minh số 9.3 trên Bản thuyết minh báo cáo tài chính hợp nhất Tại ngày \""
+        },
+        {
+          "id": "scan_app_KHG_vi_p006_l006",
+          "target": "đang được các đối tác triển khai, thực hiện với chủ đầu tư, chưa có kết quả hợp tác kinh doanh cuối cùng.",
+          "pred": "đang được các đối tác triển khai, thực hiện với chủ đầu tư, chưa có kết quả hợp tác kinh doanh cuối cùng."
+        },
+        {
+          "id": "scan_app_KHG_vi_p006_l009",
+          "target": "tiếp tục thống nhất chia lợi nhuận tạm tính trong năm cho Công ty với số tiền khoảng 217,86 tỷ đồng. Hội",
+          "pred": "\"có tiếp tục thống nhất chia lợi nhuận tạm tính trong năm cho Công ty với số tiền khoảng 217,86 tỷ đồng, Hội Năm \""
+        },
+        {
+          "id": "scan_app_KHG_vi_p007_l025",
+          "target": "1. Phải thu về cho vay dài hạn 215 - 490.000.000.000",
+          "pred": "1. Trong Phải thu về cho vay dài hạng thị 215 490.000.000.000"
+        },
+        {
+          "id": "scan_app_KHG_vi_p009_l003",
+          "target": "MẪU SỐ B02 - DN/HN",
+          "pred": "MĂU SỐ BO - DN/HN"
+        },
+        {
+          "id": "scan_app_KHG_vi_p009_l009",
+          "target": "2. Các khoản giảm trừ doanh thu 02 - 73.790.046.052",
+          "pred": "2. Các khoản giảm trừ doanh thu thế 02 73.790.046.052"
+        },
+        {
+          "id": "scan_app_KHG_vi_p009_l032",
+          "target": "Hồ Chí Minh, ngày 31 tháng 03 năm 2025",
+          "pred": "Thuật Hồ Chí Minh, ngày 31 tháng 03 năm 2025"
+        }
+      ]
+    }
+  }
+}

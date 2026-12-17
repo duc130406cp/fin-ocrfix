@@ -1,0 +1,94 @@
+{
+  "engine": "pp-ocrv5",
+  "dpi": 200,
+  "documents": [
+    {
+      "doc_id": "DPR_2022_BCTC_VI",
+      "pages_read": 14,
+      "statement_pages": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "sections": [
+        "B01",
+        "B02",
+        "B03"
+      ],
+      "equations": 81,
+      "passed": 81,
+      "fail": 0,
+      "ambiguous": 0,
+      "unique_suggestions": 0,
+      "seconds_per_page": 0.0,
+      "failing": []
+    },
+    {
+      "doc_id": "DBD_2022_BCTC_VI",
+      "pages_read": 14,
+      "statement_pages": [
+        6,
+        7,
+        8,
+        9
+      ],
+      "sections": [
+        "B01",
+        "B02",
+        "B03"
+      ],
+      "equations": 75,
+      "passed": 75,
+      "fail": 0,
+      "ambiguous": 0,
+      "unique_suggestions": 0,
+      "seconds_per_page": 0.0,
+      "failing": []
+    },
+    {
+      "doc_id": "PVD_2022_BCTC_VI",
+      "pages_read": 14,
+      "statement_pages": [
+        7,
+        8,
+        9,
+        10
+      ],
+      "sections": [
+        "B01",
+        "B02",
+        "B03"
+      ],
+      "equations": 77,
+      "passed": 73,
+      "fail": 4,
+      "ambiguous": 0,
+      "unique_suggestions": 0,
+      "seconds_per_page": 58.27,
+      "failing": [
+        {
+          "formula": "40 == 31 + 32 + 33 + 34 + 35 + 36",
+          "delta": -310713488668,
+          "trace": "40 == 31 + 32 + 33 + 34 + 35 + 36 lệch -310.713.488.668; không có cách sửa một ô nào hợp lệ (có thể từ hai lỗi trở lên hoặc thiếu dòng)."
+        },
+        {
+          "formula": "70 == 50 + 60 + 61",
+          "delta": 63299727531,
+          "trace": "70 == 50 + 60 + 61 lệch +63.299.727.531; không có cách sửa một ô nào hợp lệ (có thể từ hai lỗi trở lên hoặc thiếu dòng)."
+        },
+        {
+          "formula": "40 == 31 + 32 + 33 + 34 + 35 + 36",
+          "delta": -194952155242,
+          "trace": "40 == 31 + 32 + 33 + 34 + 35 + 36 lệch -194.952.155.242; không có cách sửa một ô nào hợp lệ (có thể từ hai lỗi trở lên hoặc thiếu dòng)."
+        },
+        {
+          "formula": "70 == 50 + 60 + 61",
+          "delta": -30630537226,
+          "trace": "70 == 50 + 60 + 61 lệch -30.630.537.226; không có cách sửa một ô nào hợp lệ (có thể từ hai lỗi trở lên hoặc thiếu dòng)."
+        }
+      ]
+    }
+  ],
+  "equation_pass_rate": 0.9828
+}

@@ -146,6 +146,31 @@ Truy cập ứng dụng tại: **[http://localhost:3000](http://localhost:3000)*
 
 Có thể dùng thử bằng [notebooks/demo.ipynb](notebooks/demo.ipynb) mà không cần giao diện.
 
+## FinOCRFix 2.0 (v3): Số hoá và kiểm tra BCTC
+
+Trang mặc định là **Workbench**: tải PDF/ảnh một lần, chọn trang, bấm **Phân tích BCTC**. Bảng B01/B02/B03 được kiểm tra cộng dọc, cân đối và đối chiếu chéo theo VAS (Thông tư 200); ô lệch tô đỏ, đề xuất sửa chỉ hiện khi có nghiệm duy nhất. Bấm đúp một số để sửa, phương trình được tính lại ngay. Chế độ cũ nằm ở **Lab Mode** (`/?mode=lab`).
+
+PaddleOCR chạy trong venv riêng cho trang scan:
+
+```powershell
+py -3.12 -m venv .venv-paddle
+.venv-paddle\Scripts\python.exe -m pip install -r requirements-paddle.txt -i https://www.paddlepaddle.org.cn/packages/stable/cpu/ --extra-index-url https://pypi.org/simple
+.venv-paddle\Scripts\python.exe src/fin2/paddle_worker.py --port 8010
+```
+
+Chế độ **Hybrid AI** đọc `.env` (không commit): `OPENAI_API_KEY`, `FIN_LLM_MODEL` (mặc định `gpt-4.1-mini`), `FIN_LLM_BASE_URL`. Phản hồi được cache theo SHA-256 trong `results/v3/cache/llm`; `FIN_LLM_OFFLINE=1` chỉ dùng cache.
+
+Dữ liệu và đánh giá v3:
+
+```powershell
+python -X utf8 src/fin2/corpus.py probe; python -X utf8 src/fin2/corpus.py download
+python -X utf8 src/fin2/corpus.py inspect; python -X utf8 src/fin2/corpus.py split
+python -X utf8 src/fin2/fintable.py build; python -X utf8 src/fin2/fintable.py inject
+python -X utf8 src/fin2/fintable.py evaluate; python -X utf8 src/fin2/fintable.py ocr
+python -X utf8 src/fin2/ocr_bench.py
+python -X utf8 src/fin2/corpus.py lock
+```
+
 ## Tái lập kết quả
 
 ```powershell

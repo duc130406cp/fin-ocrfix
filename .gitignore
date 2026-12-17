@@ -52,3 +52,11 @@ results/v2/grammar_baselines/sealed_work/
 
 # Dữ liệu ngoài repo (mặc định của FIN_OCRFIX_DATA)
 data/external/
+
+# Secrets and v3 local state
+.env
+.venv-paddle/
+results/v3/cache/
+data/v3/pdf/
+data/v3/work/
+demo/.sessions/

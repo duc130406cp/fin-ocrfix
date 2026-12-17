@@ -1,0 +1,7 @@
+# Separate venv for the PaddleOCR worker (src/fin2/paddle_worker.py), isolated from torch.
+# paddlepaddle CPU wheels: pip install -r requirements-paddle.txt -i https://www.paddlepaddle.org.cn/packages/stable/cpu/ --extra-index-url https://pypi.org/simple
+paddlepaddle==3.2.0
+paddleocr[doc-parser]==3.8.0
+fastapi==0.168.1
+uvicorn==0.57.0
+python-multipart==0.0.34

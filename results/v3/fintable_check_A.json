@@ -1,0 +1,110 @@
+{
+  "seed": 20261216,
+  "systems": {
+    "ocr_raw": {
+      "error_detection_recall": 0.0,
+      "unique_repair_accuracy": 0.0,
+      "note": "no consistency check; every corrupted value is accepted"
+    },
+    "ocr_guard_v2": {
+      "error_detection_recall": 0.0,
+      "unique_repair_accuracy": 0.0,
+      "note": "guard-v2 blocks model edits to numbers but never checks totals"
+    },
+    "symbolic_engine": {
+      "cases": 2660,
+      "equation_pass_rate": 0.9729,
+      "error_detection": {
+        "precision": 1.0,
+        "recall": 0.9921,
+        "f1": 0.996
+      },
+      "false_positive_rate": 0.0,
+      "localization_rate": 0.9825,
+      "unique_repair_accuracy": 0.5689,
+      "suggestion_precision": 0.9834,
+      "ambiguity_rate": 0.3675,
+      "by_kind": {
+        "clean": {
+          "n": 380,
+          "detected": 0,
+          "repaired": 0,
+          "ambiguous": 0
+        },
+        "single": {
+          "n": 1520,
+          "detected": 1502,
+          "repaired": 978,
+          "ambiguous": 466
+        },
+        "double": {
+          "n": 760,
+          "detected": 760,
+          "repaired": 319,
+          "ambiguous": 372
+        }
+      },
+      "counts": {
+        "clean": 380,
+        "clean_flagged": 0,
+        "corrupted": 2280,
+        "detected": 2262,
+        "localized": 2240,
+        "suggestions": 1985,
+        "correct_suggestions": 1952,
+        "repaired_cases": 1297,
+        "ambiguous_cases": 838,
+        "equations": 141960,
+        "equations_passed": 138116
+      }
+    },
+    "symbolic_engine_conf": {
+      "cases": 2660,
+      "equation_pass_rate": 0.9729,
+      "error_detection": {
+        "precision": 1.0,
+        "recall": 0.9921,
+        "f1": 0.996
+      },
+      "false_positive_rate": 0.0,
+      "localization_rate": 0.9825,
+      "unique_repair_accuracy": 0.8943,
+      "suggestion_precision": 0.9873,
+      "ambiguity_rate": 0.0311,
+      "by_kind": {
+        "clean": {
+          "n": 380,
+          "detected": 0,
+          "repaired": 0,
+          "ambiguous": 0
+        },
+        "single": {
+          "n": 1520,
+          "detected": 1502,
+          "repaired": 1406,
+          "ambiguous": 37
+        },
+        "double": {
+          "n": 760,
+          "detected": 760,
+          "repaired": 633,
+          "ambiguous": 34
+        }
+      },
+      "counts": {
+        "clean": 380,
+        "clean_flagged": 0,
+        "corrupted": 2280,
+        "detected": 2262,
+        "localized": 2240,
+        "suggestions": 2826,
+        "correct_suggestions": 2790,
+        "repaired_cases": 2039,
+        "ambiguous_cases": 71,
+        "equations": 141960,
+        "equations_passed": 138116
+      }
+    }
+  },
+  "corrupted_cases": 2280
+}
