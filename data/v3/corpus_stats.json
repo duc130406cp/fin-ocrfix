@@ -1,0 +1,48 @@
+{
+  "documents": 708,
+  "companies": 153,
+  "kinds": {
+    "BCTC": 541,
+    "BCTN": 167
+  },
+  "years": {
+    "2022": 147,
+    "2023": 178,
+    "2024": 235,
+    "2025": 148
+  },
+  "sectors": {
+    "bank": 89,
+    "construction": 50,
+    "consumer": 92,
+    "energy": 72,
+    "insurance": 25,
+    "logistics": 49,
+    "manufacturing": 95,
+    "pharma": 31,
+    "real_estate": 100,
+    "retail": 29,
+    "securities": 40,
+    "technology": 26,
+    "utilities": 10
+  },
+  "splits": {
+    "heldout": {
+      "documents": 201,
+      "companies": 38
+    },
+    "test": {
+      "documents": 129,
+      "companies": 25
+    },
+    "train": {
+      "documents": 378,
+      "companies": 90
+    }
+  },
+  "pages": 55022,
+  "digital_pages": 11035,
+  "scan_pages": 43974,
+  "broken_font_pages": 13,
+  "statement_pages": 437
+}

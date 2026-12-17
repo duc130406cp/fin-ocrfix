@@ -1,0 +1,2440 @@
+[
+ {
+  "doc_id": "AAA_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "AAA_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "AAA_2023_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "AAA_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "AAA_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "BAF_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "BAF_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "BAF_2023_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "BAF_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "BAF_2024_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 73,
+  "passed": 73,
+  "kept_sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "kept_equations": 73,
+  "kept": true
+ },
+ {
+  "doc_id": "BAF_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "BAF_2025_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 73,
+  "passed": 72,
+  "kept_sections": [
+   "B01",
+   "B02"
+  ],
+  "kept_equations": 58,
+  "kept": true
+ },
+ {
+  "doc_id": "BMP_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "BMP_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "BMP_2023_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 60,
+  "passed": 54,
+  "kept_sections": [
+   "B02"
+  ],
+  "kept_equations": 10,
+  "kept": true
+ },
+ {
+  "doc_id": "BMP_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "BMP_2024_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 62,
+  "passed": 55,
+  "kept_sections": [
+   "B02"
+  ],
+  "kept_equations": 7,
+  "kept": false
+ },
+ {
+  "doc_id": "BMP_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "BMP_2025_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 62,
+  "passed": 54,
+  "kept_sections": [
+   "B02"
+  ],
+  "kept_equations": 9,
+  "kept": false
+ },
+ {
+  "doc_id": "CII_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "CII_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "CII_2023_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "CII_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "CII_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "CII_2025_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "CTD_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "CTD_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "CTD_2023_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 55,
+  "passed": 55,
+  "kept_sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "kept_equations": 55,
+  "kept": true
+ },
+ {
+  "doc_id": "CTD_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "CTD_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DBD_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DBD_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DBD_2023_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DBD_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DBD_2024_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DBD_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DBD_2025_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DHG_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DHG_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DHG_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DHG_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DMC_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DMC_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DMC_2023_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DMC_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DMC_2024_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DMC_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DMC_2025_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DPR_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DPR_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DPR_2023_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DPR_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DPR_2024_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DPR_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DPR_2025_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DTD_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DTD_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DTD_2023_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DXG_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DXG_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DXG_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DXG_2024_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 77,
+  "passed": 75,
+  "kept_sections": [
+   "B01",
+   "B03"
+  ],
+  "kept_equations": 64,
+  "kept": true
+ },
+ {
+  "doc_id": "DXG_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "DXG_2025_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 79,
+  "passed": 79,
+  "kept_sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "kept_equations": 79,
+  "kept": true
+ },
+ {
+  "doc_id": "ELC_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "ELC_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "ELC_2023_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "ELC_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "ELC_2024_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 64,
+  "passed": 60,
+  "kept_sections": [
+   "B02",
+   "B03"
+  ],
+  "kept_equations": 18,
+  "kept": true
+ },
+ {
+  "doc_id": "ELC_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "ELC_2025_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "FPT_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "FPT_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "FPT_2023_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 71,
+  "passed": 66,
+  "kept_sections": [
+   "B02"
+  ],
+  "kept_equations": 10,
+  "kept": true
+ },
+ {
+  "doc_id": "FPT_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "FPT_2024_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 81,
+  "passed": 81,
+  "kept_sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "kept_equations": 81,
+  "kept": true
+ },
+ {
+  "doc_id": "FPT_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "FPT_2025_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 81,
+  "passed": 80,
+  "kept_sections": [
+   "B01",
+   "B03"
+  ],
+  "kept_equations": 66,
+  "kept": true
+ },
+ {
+  "doc_id": "FRT_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "FRT_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "FRT_2023_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "FRT_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "FRT_2024_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "FRT_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "FRT_2025_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "GMD_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "GMD_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "GMD_2023_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 40,
+  "passed": 40,
+  "kept_sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "kept_equations": 40,
+  "kept": true
+ },
+ {
+  "doc_id": "GMD_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "GMD_2024_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 59,
+  "passed": 57,
+  "kept_sections": [
+   "B02"
+  ],
+  "kept_equations": 9,
+  "kept": false
+ },
+ {
+  "doc_id": "GMD_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "GMD_2025_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 67,
+  "passed": 66,
+  "kept_sections": [
+   "B01",
+   "B02"
+  ],
+  "kept_equations": 60,
+  "kept": true
+ },
+ {
+  "doc_id": "HPG_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "HPG_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "HPG_2023_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 73,
+  "passed": 70,
+  "kept_sections": [
+   "B02"
+  ],
+  "kept_equations": 14,
+  "kept": true
+ },
+ {
+  "doc_id": "HPG_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "IMP_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "IMP_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "IMP_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "IMP_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "KDC_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "KDC_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "KDC_2023_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 79,
+  "passed": 71,
+  "kept_sections": [
+   "B02"
+  ],
+  "kept_equations": 14,
+  "kept": true
+ },
+ {
+  "doc_id": "KDC_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "KDC_2024_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 78,
+  "passed": 76,
+  "kept_sections": [
+   "B01",
+   "B02"
+  ],
+  "kept_equations": 63,
+  "kept": true
+ },
+ {
+  "doc_id": "KDC_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "KDC_2025_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 73,
+  "passed": 72,
+  "kept_sections": [
+   "B01",
+   "B02"
+  ],
+  "kept_equations": 63,
+  "kept": true
+ },
+ {
+  "doc_id": "KDH_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "KDH_2023_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 77,
+  "passed": 77,
+  "kept_sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "kept_equations": 77,
+  "kept": true
+ },
+ {
+  "doc_id": "KDH_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "KDH_2024_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 77,
+  "passed": 77,
+  "kept_sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "kept_equations": 77,
+  "kept": true
+ },
+ {
+  "doc_id": "KDH_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "KDH_2025_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 75,
+  "passed": 75,
+  "kept_sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "kept_equations": 75,
+  "kept": true
+ },
+ {
+  "doc_id": "KHG_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "KHG_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "KHG_2023_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 54,
+  "passed": 49,
+  "kept_sections": [
+   "B02",
+   "B03"
+  ],
+  "kept_equations": 27,
+  "kept": true
+ },
+ {
+  "doc_id": "KHG_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "KHG_2024_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 53,
+  "passed": 48,
+  "kept_sections": [
+   "B02"
+  ],
+  "kept_equations": 8,
+  "kept": false
+ },
+ {
+  "doc_id": "KHG_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "KHG_2025_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "LCG_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "LCG_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "LCG_2023_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "LCG_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "LCG_2024_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "LCG_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "LIX_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "LIX_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "LIX_2023_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "LIX_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "LIX_2024_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "LIX_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "LIX_2025_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "NLG_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "NLG_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "NLG_2023_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 77,
+  "passed": 74,
+  "kept_sections": [
+   "B01",
+   "B02"
+  ],
+  "kept_equations": 62,
+  "kept": true
+ },
+ {
+  "doc_id": "NLG_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "NLG_2024_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 77,
+  "passed": 74,
+  "kept_sections": [
+   "B01",
+   "B02"
+  ],
+  "kept_equations": 62,
+  "kept": true
+ },
+ {
+  "doc_id": "NLG_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "NLG_2025_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 77,
+  "passed": 71,
+  "kept_sections": [
+   "B02"
+  ],
+  "kept_equations": 12,
+  "kept": true
+ },
+ {
+  "doc_id": "NVL_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "NVL_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "NVL_2023_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 63,
+  "passed": 61,
+  "kept_sections": [
+   "B02",
+   "B03"
+  ],
+  "kept_equations": 27,
+  "kept": true
+ },
+ {
+  "doc_id": "NVL_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "NVL_2024_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "NVL_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PC1_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PC1_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PC1_2023_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 57,
+  "passed": 52,
+  "kept_sections": [
+   "B02"
+  ],
+  "kept_equations": 6,
+  "kept": false
+ },
+ {
+  "doc_id": "PC1_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PC1_2024_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PC1_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PC1_2025_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 61,
+  "passed": 57,
+  "kept_sections": [
+   "B01",
+   "B02"
+  ],
+  "kept_equations": 50,
+  "kept": true
+ },
+ {
+  "doc_id": "PDR_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PDR_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PDR_2023_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 77,
+  "passed": 77,
+  "kept_sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "kept_equations": 77,
+  "kept": true
+ },
+ {
+  "doc_id": "PDR_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PDR_2024_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 77,
+  "passed": 77,
+  "kept_sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "kept_equations": 77,
+  "kept": true
+ },
+ {
+  "doc_id": "PDR_2025_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PET_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PET_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PET_2023_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PET_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PET_2024_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PET_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PET_2025_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PNJ_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PNJ_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PNJ_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PNJ_2024_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 75,
+  "passed": 74,
+  "kept_sections": [
+   "B01",
+   "B02"
+  ],
+  "kept_equations": 62,
+  "kept": true
+ },
+ {
+  "doc_id": "PNJ_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PNJ_2025_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 41,
+  "passed": 41,
+  "kept_sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "kept_equations": 41,
+  "kept": true
+ },
+ {
+  "doc_id": "PTB_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PTB_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PTB_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PTB_2024_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PTB_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PTB_2025_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PVD_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PVD_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PVD_2023_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 56,
+  "passed": 54,
+  "kept_sections": [
+   "B01",
+   "B02"
+  ],
+  "kept_equations": 42,
+  "kept": true
+ },
+ {
+  "doc_id": "PVD_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PVD_2024_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PVD_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "PVD_2025_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "QNS_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "QNS_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "QNS_2023_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "RAL_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "RAL_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "RAL_2023_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 67,
+  "passed": 67,
+  "kept_sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "kept_equations": 67,
+  "kept": true
+ },
+ {
+  "doc_id": "RAL_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "RAL_2024_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 67,
+  "passed": 67,
+  "kept_sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "kept_equations": 67,
+  "kept": true
+ },
+ {
+  "doc_id": "RAL_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "RAL_2025_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "REE_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "REE_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "REE_2023_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 79,
+  "passed": 75,
+  "kept_sections": [
+   "B01",
+   "B02"
+  ],
+  "kept_equations": 64,
+  "kept": true
+ },
+ {
+  "doc_id": "REE_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "REE_2024_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 79,
+  "passed": 79,
+  "kept_sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "kept_equations": 79,
+  "kept": true
+ },
+ {
+  "doc_id": "REE_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "REE_2025_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 71,
+  "passed": 65,
+  "kept_sections": [
+   "B02",
+   "B03"
+  ],
+  "kept_equations": 21,
+  "kept": true
+ },
+ {
+  "doc_id": "SAB_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "SAB_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "SAB_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "SAB_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "TIG_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "TIG_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "TIG_2023_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "TRA_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "TRA_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "TRA_2023_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "TRA_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "TRA_2024_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 71,
+  "passed": 71,
+  "kept_sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "kept_equations": 71,
+  "kept": true
+ },
+ {
+  "doc_id": "TRA_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "TRA_2025_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "VCS_2023_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 59,
+  "passed": 59,
+  "kept_sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "kept_equations": 59,
+  "kept": true
+ },
+ {
+  "doc_id": "VCS_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "VJC_2022_BCTC_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 49,
+  "passed": 41,
+  "kept_sections": [
+   "B02",
+   "B03"
+  ],
+  "kept_equations": 7,
+  "kept": false
+ },
+ {
+  "doc_id": "VJC_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "VJC_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "VJC_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "VNM_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "VNM_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "VNM_2023_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "VNM_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "VNM_2024_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "VNM_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "VNM_2025_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "VSC_2022_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "VSC_2023_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "VSC_2023_BCTN_VI",
+  "sections": [
+   "B01",
+   "B02",
+   "B03"
+  ],
+  "equations": 75,
+  "passed": 69,
+  "kept_sections": [
+   "B01",
+   "B02"
+  ],
+  "kept_equations": 64,
+  "kept": true
+ },
+ {
+  "doc_id": "VSC_2024_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "VSC_2024_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "VSC_2025_BCTC_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ },
+ {
+  "doc_id": "VSC_2025_BCTN_VI",
+  "sections": [],
+  "equations": 0,
+  "passed": 0,
+  "kept_sections": [],
+  "kept_equations": 0,
+  "kept": false
+ }
+]
