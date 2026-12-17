@@ -24,6 +24,9 @@ def load_guard_config(lang: str, path: Path = GUARD_A0) -> guardrails.GuardConfi
     return guardrails.GuardConfig(**{k: v for k, v in data.items() if hasattr(guardrails.GuardConfig, k)})
 
 
+CHUNK = 64
+
+
 def apply_byt5_with_guard(
     sources: list[str],
     lang: str,
@@ -31,7 +34,9 @@ def apply_byt5_with_guard(
     model_label: str = "byt5-base",
     batch_runner=demo.run_model_on_lines,
 ) -> tuple[list[str], list[str]]:
-    raw = batch_runner(model_label, sources, lang=lang, save_scores=False)
+    raw = []
+    for start in range(0, len(sources), CHUNK):
+        raw += batch_runner(model_label, sources[start:start + CHUNK], lang=lang, save_scores=False)
     cfg = load_guard_config(lang)
     guarded = [res.text for res in guardrails.apply_guard_batch(sources, raw, lang, cfg)]
     return raw, guarded
@@ -62,7 +67,7 @@ def score_variant(
         "changed_rate": round(changed_rate, 4),
         "num_acc": round(float(num["num_acc"]), 4),
         "num_errors": int(num["num_n"] - num["num_class_OK"]),
-        "value_change_introduced": int(num.get("value_change_introduced", 0)),
+        "value_change_introduced": int(num["num_value_change_introduced"]),
     }
     if diac:
         out["der_fixed"] = round(float(diac["der_fixed"]), 4)
@@ -94,6 +99,9 @@ def _read_jsonl(path: Path) -> list[dict[str, Any]]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
+DECISION_SLICE = "scan_app_vi_page_pp-ocrv5+vietocr"
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scan-preds", type=Path, default=None, help="JSON bundle from ocr_eval --preds-out")
@@ -104,10 +112,12 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.scan_preds and args.scan_preds.is_file():
         bundle = json.loads(args.scan_preds.read_text(encoding="utf-8"))
+        dev = _read_jsonl(ROOT / "data/v2/scan_app_vi.jsonl")
+        if [(r["id"], r["target"]) for r in bundle["rows"]] != [(r["id"], r["target"]) for r in dev]:
+            raise SystemExit(f"{args.scan_preds}: rows differ from data/v2/scan_app_vi.jsonl, the dev set")
         targets = [r["target"] for r in bundle["rows"]]
-        for mode in ("page", "crop"):
-            for engine in ("pp-ocrv5", "pp-ocrv5+vietocr"):
-                preds = bundle.get("predictions", {}).get(mode, {}).get(engine)
+        for mode, by_engine in bundle.get("predictions", {}).items():
+            for engine, preds in by_engine.items():
                 if preds:
                     key = f"scan_app_vi_{mode}_{engine}"
                     slices[key] = evaluate_slice(key, preds, targets, "vi")
@@ -131,7 +141,7 @@ def main(argv: list[str] | None = None) -> int:
 
     headroom = {}
     for k, v in slices.items():
-        if k.startswith("scan_app_vi_"):
+        if k == DECISION_SLICE:
             headroom[k] = {
                 "ocr_cer": v["ocr"]["cer"],
                 "byt5_guarded_cer": v["byt5_guarded"]["cer"],
@@ -143,6 +153,8 @@ def main(argv: list[str] | None = None) -> int:
         for k, v in slices.items()
         if k.startswith("grammar_val_err_") or k.startswith("grammar_val_clean_")
     }
+    if DECISION_SLICE not in headroom:
+        raise SystemExit(f"missing {DECISION_SLICE}: run with the scan_app_vi prediction bundle")
     needs_v3 = any(
         item.get("residual_cer", 0) > 0.015 or item.get("delta_cer", 0) >= 0 for item in headroom.values()
     ) or any(rate > 0.05 for rate in c6_proxy.values())
@@ -152,6 +164,9 @@ def main(argv: list[str] | None = None) -> int:
         "guard": "results/v2/guards/a0.json",
         "slices": slices,
         "summary": {
+            "decision_slice": DECISION_SLICE,
+            "decision_rule": "residual CER > 1.5% or ByT5 does not lower CER on the deployed OCR slice, "
+                             "or ByT5 changes more than 5% of grammar_val lines",
             "scan_dev_headroom": headroom,
             "grammar_val_modification_rates": c6_proxy,
             "needs_v3_finetune": needs_v3,

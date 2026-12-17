@@ -216,5 +216,32 @@ def test_byt5_decision_b_evaluate_slice_preserves_numbers():
         batch_runner=fake_runner,
     )
     assert res["byt5_guarded"]["value_change_introduced"] == 0
+    assert res["byt5_raw"]["value_change_introduced"] >= 1
     assert res["byt5_guarded"]["cer"] < res["ocr"]["cer"]
     assert res["byt5_guarded"]["changed_rate"] == 0.5
+
+
+def test_ocr_eval_resumes_from_per_engine_checkpoints(tmp_path, monkeypatch):
+    import json
+
+    from fin2 import ocr_eval
+
+    labels = tmp_path / "scan_app_x.jsonl"
+    labels.write_text(json.dumps({"id": "a", "target": "Tổng 100", "page": 1}) + "\n", encoding="utf-8")
+    crops = tmp_path / "crops.jsonl"
+    crops.write_text(json.dumps({"id": "a", "pair": "p", "bbox": [0, 0, 1, 1]}) + "\n", encoding="utf-8")
+    calls = []
+
+    def fake_crops(rows, engines, **_):
+        calls.append(engines)
+        return {e: ["Tổng 100"] for e in engines}, {e: 0.1 for e in engines}, {}
+
+    monkeypatch.setattr(ocr_eval, "evaluate_crops", fake_crops)
+    args = dict(crops_path=crops, engines=("tesseract", "rapidocr"), modes=("crop",),
+                partial_dir=tmp_path / "partial")
+    first, _ = ocr_eval.run_benchmark(labels, **args)
+    second, _ = ocr_eval.run_benchmark(labels, **args)
+    assert calls == [("tesseract",), ("rapidocr",)]
+    assert first == second
+    assert sorted(p.name for p in (tmp_path / "partial").iterdir()) == ["crop-rapidocr.json",
+                                                                       "crop-tesseract.json"]

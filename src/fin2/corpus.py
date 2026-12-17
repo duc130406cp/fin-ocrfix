@@ -125,6 +125,11 @@ def fetch(row: dict) -> dict:
 def command_download(args: argparse.Namespace) -> int:
     PDF_DIR.mkdir(parents=True, exist_ok=True)
     rows = read_csv(SOURCES)
+    subset = bool(args.splits or args.min_digital_pages)
+    if subset:
+        splits = set(args.splits.split(",")) if args.splits else None
+        rows = [r for r in rows if (splits is None or r["split"] in splits)
+                and int(r["digital_pages"] or 0) >= args.min_digital_pages]
     done, failed = [], []
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         futures = {pool.submit(fetch, row): row for row in rows}
@@ -135,7 +140,8 @@ def command_download(args: argparse.Namespace) -> int:
                 failed.append(row["doc_id"])
                 print("FAIL", row["doc_id"], exc)
                 done.append(row)
-    write_sources(done)
+    if not subset:
+        write_sources(done)
     print(f"{len(rows) - len(failed)}/{len(rows)} PDFs verified")
     return 1 if failed else 0
 
@@ -292,6 +298,8 @@ def main(argv: list[str] | None = None) -> int:
     probe.add_argument("--eval_only", action="store_true", help="only non-financial test/heldout tickers")
     download = sub.add_parser("download")
     download.add_argument("--workers", type=int, default=3)
+    download.add_argument("--splits", default="", help="comma list, e.g. heldout,test; sources_v3.csv is left as is")
+    download.add_argument("--min_digital_pages", type=int, default=0)
     sub.add_parser("inspect")
     split = sub.add_parser("split")
     split.add_argument("--test_pct", type=int, default=20)

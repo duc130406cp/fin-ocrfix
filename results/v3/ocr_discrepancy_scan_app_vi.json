@@ -1,0 +1,818 @@
+{
+  "dataset": "scan_app_vi.jsonl",
+  "dataset_sha256": "829a7b1e892eadb36a39162027d89bfb5761816d6a38a5a7a4b9ca97ade6967c",
+  "n_lines": 80,
+  "modes": {
+    "page": {
+      "tesseract": {
+        "available": true,
+        "n_lines": 80,
+        "cer": 0.043,
+        "wer": 0.1131,
+        "exact_line_rate": 0.325,
+        "empty_lines": 0,
+        "der_fixed": 0.0538,
+        "der_raw": 0.0541,
+        "syl_er": 0.0609,
+        "syl_n": 986,
+        "num_acc_token": 0.9242,
+        "num_n_tokens": 66,
+        "num_errors": 5,
+        "num_spurious": 1,
+        "num_acc_line": 0.881,
+        "n_number_lines": 42,
+        "num_tokens": 66,
+        "num_tokens_missed": 5,
+        "num_tokens_extra": 7,
+        "seconds_per_page": 6.085
+      },
+      "rapidocr": {
+        "available": true,
+        "n_lines": 80,
+        "cer": 0.1124,
+        "wer": 0.492,
+        "exact_line_rate": 0.0625,
+        "empty_lines": 0,
+        "der_fixed": 0.2069,
+        "der_raw": 0.3037,
+        "syl_er": 0.5223,
+        "syl_n": 986,
+        "num_acc_token": 0.9848,
+        "num_n_tokens": 66,
+        "num_errors": 1,
+        "num_spurious": 1,
+        "num_acc_line": 0.9524,
+        "n_number_lines": 42,
+        "num_tokens": 66,
+        "num_tokens_missed": 1,
+        "num_tokens_extra": 3,
+        "seconds_per_page": 10.207
+      },
+      "rapidocr+vietocr": {
+        "available": true,
+        "n_lines": 80,
+        "cer": 0.0138,
+        "wer": 0.049,
+        "exact_line_rate": 0.625,
+        "empty_lines": 0,
+        "der_fixed": 0.0254,
+        "der_raw": 0.0254,
+        "syl_er": 0.0274,
+        "syl_n": 986,
+        "num_acc_token": 0.9545,
+        "num_n_tokens": 66,
+        "num_errors": 3,
+        "num_spurious": 0,
+        "num_acc_line": 0.9524,
+        "n_number_lines": 42,
+        "num_tokens": 66,
+        "num_tokens_missed": 3,
+        "num_tokens_extra": 2,
+        "seconds_per_page": 9.336
+      },
+      "pp-ocrv5": {
+        "available": true,
+        "n_lines": 80,
+        "cer": 0.1118,
+        "wer": 0.4854,
+        "exact_line_rate": 0.075,
+        "empty_lines": 0,
+        "der_fixed": 0.1937,
+        "der_raw": 0.2864,
+        "syl_er": 0.5101,
+        "syl_n": 986,
+        "num_acc_token": 0.9394,
+        "num_n_tokens": 66,
+        "num_errors": 4,
+        "num_spurious": 2,
+        "num_acc_line": 0.8571,
+        "n_number_lines": 42,
+        "num_tokens": 66,
+        "num_tokens_missed": 4,
+        "num_tokens_extra": 6,
+        "seconds_per_page": 4.806
+      },
+      "pp-ocrv5+vietocr": {
+        "available": true,
+        "n_lines": 80,
+        "cer": 0.0483,
+        "wer": 0.0782,
+        "exact_line_rate": 0.525,
+        "empty_lines": 0,
+        "der_fixed": 0.0274,
+        "der_raw": 0.0275,
+        "syl_er": 0.0314,
+        "syl_n": 986,
+        "num_acc_token": 0.9394,
+        "num_n_tokens": 66,
+        "num_errors": 4,
+        "num_spurious": 2,
+        "num_acc_line": 0.8571,
+        "n_number_lines": 42,
+        "num_tokens": 66,
+        "num_tokens_missed": 4,
+        "num_tokens_extra": 2,
+        "seconds_per_page": 9.069
+      }
+    },
+    "crop": {
+      "tesseract": {
+        "available": true,
+        "n_lines": 80,
+        "cer": 0.03,
+        "wer": 0.0971,
+        "exact_line_rate": 0.3125,
+        "empty_lines": 0,
+        "der_fixed": 0.0588,
+        "der_raw": 0.0592,
+        "syl_er": 0.0649,
+        "syl_n": 986,
+        "num_acc_token": 0.9242,
+        "num_n_tokens": 66,
+        "num_errors": 5,
+        "num_spurious": 3,
+        "num_acc_line": 0.8571,
+        "n_number_lines": 42,
+        "num_tokens": 66,
+        "num_tokens_missed": 5,
+        "num_tokens_extra": 6,
+        "seconds_per_line": 0.233
+      },
+      "rapidocr": {
+        "available": true,
+        "n_lines": 80,
+        "cer": 0.1305,
+        "wer": 0.5231,
+        "exact_line_rate": 0.0125,
+        "empty_lines": 4,
+        "der_fixed": 0.214,
+        "der_raw": 0.3178,
+        "syl_er": 0.5375,
+        "syl_n": 986,
+        "num_acc_token": 0.9242,
+        "num_n_tokens": 66,
+        "num_errors": 5,
+        "num_spurious": 1,
+        "num_acc_line": 0.8571,
+        "n_number_lines": 42,
+        "num_tokens": 66,
+        "num_tokens_missed": 5,
+        "num_tokens_extra": 5,
+        "seconds_per_line": 3.779
+      },
+      "rapidocr+vietocr": {
+        "available": true,
+        "n_lines": 80,
+        "cer": 0.0596,
+        "wer": 0.1159,
+        "exact_line_rate": 0.425,
+        "empty_lines": 4,
+        "der_fixed": 0.0314,
+        "der_raw": 0.0318,
+        "syl_er": 0.0426,
+        "syl_n": 986,
+        "num_acc_token": 0.8485,
+        "num_n_tokens": 66,
+        "num_errors": 10,
+        "num_spurious": 5,
+        "num_acc_line": 0.7619,
+        "n_number_lines": 42,
+        "num_tokens": 66,
+        "num_tokens_missed": 9,
+        "num_tokens_extra": 11,
+        "seconds_per_line": 3.834
+      },
+      "pp-ocrv5": {
+        "available": true,
+        "n_lines": 80,
+        "cer": 0.1237,
+        "wer": 0.4986,
+        "exact_line_rate": 0.0375,
+        "empty_lines": 0,
+        "der_fixed": 0.2099,
+        "der_raw": 0.3042,
+        "syl_er": 0.5132,
+        "syl_n": 986,
+        "num_acc_token": 0.9697,
+        "num_n_tokens": 66,
+        "num_errors": 2,
+        "num_spurious": 2,
+        "num_acc_line": 0.9524,
+        "n_number_lines": 42,
+        "num_tokens": 66,
+        "num_tokens_missed": 2,
+        "num_tokens_extra": 4,
+        "seconds_per_line": 0.128
+      },
+      "pp-ocrv5+vietocr": {
+        "available": true,
+        "n_lines": 80,
+        "cer": 0.0917,
+        "wer": 0.131,
+        "exact_line_rate": 0.3625,
+        "empty_lines": 0,
+        "der_fixed": 0.0264,
+        "der_raw": 0.0266,
+        "syl_er": 0.0345,
+        "syl_n": 986,
+        "num_acc_token": 0.9394,
+        "num_n_tokens": 66,
+        "num_errors": 4,
+        "num_spurious": 3,
+        "num_acc_line": 0.9048,
+        "n_number_lines": 42,
+        "num_tokens": 66,
+        "num_tokens_missed": 3,
+        "num_tokens_extra": 2,
+        "seconds_per_line": 0.467
+      }
+    }
+  },
+  "discrepancy": {
+    "tesseract": {
+      "total_target_chars": 4866,
+      "page_edit_errors": 209,
+      "crop_edit_errors": 146,
+      "net_extra_edit_errors": -63,
+      "page_cer": 0.043,
+      "crop_cer": 0.03,
+      "empty_crop_lines": 0,
+      "empty_page_lines": 0,
+      "attribution": {
+        "missed_detection_empty_crops": {
+          "extra_edits": 0,
+          "share_of_gap": 0.0
+        },
+        "crop_edge_hallucination_bleed": {
+          "lines": 4,
+          "extra_edits": 13,
+          "share_of_gap": 0.0
+        },
+        "alignment_and_substitution_diff": {
+          "extra_edits": -76,
+          "share_of_gap": 0.0
+        }
+      },
+      "top_diff_examples": [
+        {
+          "id": "scan_app_RAL_vi_p032_l001",
+          "target": "87 - 89 phố Hạ Đình, phường Thanh Xuân Trung, Báo cáo tài chính tổng hợp",
+          "page_pred": "87 - 89 phố Hạ Đình, phường Thanh Xuân Trung, Báo cáo tài chính tổng hợp",
+          "crop_pred": "87 - 89 phố Hạ Đình, phường Thanh Xuân Trung, ........ Báo cáo tài chính tổng hợp",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 9,
+          "delta_edits": 9
+        },
+        {
+          "id": "scan_app_KHG_vi_p010_l033",
+          "target": "III. LƯU CHUYỂN TIỀN TỪ HOẠT ĐỘNG TÀI CHÍNH",
+          "page_pred": "III. LƯU CHUYỂN TIỀN TỪ HOẠT ĐỘNG TÀI CHÍNH",
+          "crop_pred": "II. LƯU CHUYỀN TIỀN TỪ HOẠT ĐỘNG TÀI CHÍNH",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 2,
+          "delta_edits": 2
+        },
+        {
+          "id": "scan_app_RAL_vi_p043_l027",
+          "target": "34. THÔNG TIN BỔ SUNG CHO CÁC KHOẢN MỤC TRÌNH BÀY TRONG BÁO CÁO LƯU CHUYỂN TIỀN",
+          "page_pred": "# 34. THÔNG TIN BỎ SUNG CHO CÁC KHOẢN MỤC TRÌNH BÀY TRONG BÁO CÁO LƯU CHUYỂN TIỀN",
+          "crop_pred": "œ® 34. THÔNG TIN BỎ SUNG CHO CÁC KHOẢN MỤC TRÌNH BÀY TRONG BÁO CÁO LƯU CHUYỀN TIỀN",
+          "page_edit_dist": 3,
+          "crop_edit_dist": 5,
+          "delta_edits": 2
+        },
+        {
+          "id": "scan_app_KHG_vi_p006_l001",
+          "target": "Như trình bày tại Thuyết minh số 9.3 trên Bản thuyết minh báo cáo tài chính hợp nhất: Tại ngày",
+          "page_pred": "Như trình bày tại Thuyết minh số 9.3 trên Bản thuyết minh báo cáo tài chính hợp nhất: Tại ngày",
+          "crop_pred": "Như trình bày tại Thuyết minh số 9.3 trên Bản thuyết minh bảo cáo tài chính hợp nhất: Tại ngày",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 1,
+          "delta_edits": 1
+        },
+        {
+          "id": "scan_app_KHG_vi_p009_l009",
+          "target": "2. Các khoản giảm trừ doanh thu 02 - 73.790.046.052",
+          "page_pred": "2. Các khoản giảm trừ doanh thu 02 - 73.790.046.052",
+          "crop_pred": "2. Các khoản giảm trừ doanh thu 02 * 73.790.046.052",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 1,
+          "delta_edits": 1
+        },
+        {
+          "id": "scan_app_KHG_vi_p009_l032",
+          "target": "Hồ Chí Minh, ngày 31 tháng 03 năm 2025",
+          "page_pred": "Hồ Chí Minh, ngày 31 tháng 03 năm 2025",
+          "crop_pred": "Hè Chí Minh, ngày 31 tháng 03 năm 2025",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 1,
+          "delta_edits": 1
+        },
+        {
+          "id": "scan_app_KHG_vi_p016_l033",
+          "target": "khác (bao gồm cả lỗ mang sang, nếu có) và ngoài ra không bao gồm các chỉ tiêu không chịu thuế",
+          "page_pred": "khác (bao gồm cả lỗ mang sang, nếu có) và ngoài ra không bao gồm các chỉ tiêu không chịu thuế",
+          "crop_pred": "khác (bao gồm cả lỗ mang sang, néu có) và ngoài ra không bao gồm các chỉ tiêu không chịu thuế",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 1,
+          "delta_edits": 1
+        },
+        {
+          "id": "scan_app_KHG_vi_p018_l012",
+          "target": "7. PHẢI THU NGẮN HẠN CỦA KHÁCH HÀNG",
+          "page_pred": "7. PHẢI THU NGÁN HẠN CỦA KHÁCH HÀNG",
+          "crop_pred": "7. PHÀI THU NGÁN HẠN CỦA KHÁCH HÀNG",
+          "page_edit_dist": 1,
+          "crop_edit_dist": 2,
+          "delta_edits": 1
+        },
+        {
+          "id": "scan_app_KHG_vi_p020_l014",
+          "target": "Ký quỹ thực hiện các dự án môi giới bất động sản 48.143.918.350 50.559.028.310",
+          "page_pred": "Ký quỹ thực hiện các dự án môi giới bắt động sản 48.143.918.350 50.559.028.310",
+          "crop_pred": "Ký quỹ thực hiện các dự: án môi giới bát động sản 48.143.918.350 50.559.028.310",
+          "page_edit_dist": 1,
+          "crop_edit_dist": 2,
+          "delta_edits": 1
+        },
+        {
+          "id": "scan_app_KHG_vi_p025_l003",
+          "target": "17. CHI PHÍ PHẢI TRẢ NGẮN HẠN",
+          "page_pred": "17. CHI PHÍ PHẢI TRÀ NGẮN HẠN",
+          "crop_pred": "47. CHI PHÍ PHẢI TRÀ NGẮN HẠN",
+          "page_edit_dist": 1,
+          "crop_edit_dist": 2,
+          "delta_edits": 1
+        }
+      ]
+    },
+    "rapidocr": {
+      "total_target_chars": 4866,
+      "page_edit_errors": 547,
+      "crop_edit_errors": 635,
+      "net_extra_edit_errors": 88,
+      "page_cer": 0.1124,
+      "crop_cer": 0.1305,
+      "empty_crop_lines": 4,
+      "empty_page_lines": 0,
+      "attribution": {
+        "missed_detection_empty_crops": {
+          "extra_edits": 52,
+          "share_of_gap": 0.5909
+        },
+        "crop_edge_hallucination_bleed": {
+          "lines": 0,
+          "extra_edits": 0,
+          "share_of_gap": 0.0
+        },
+        "alignment_and_substitution_diff": {
+          "extra_edits": 36,
+          "share_of_gap": 0.4091
+        }
+      },
+      "top_diff_examples": [
+        {
+          "id": "scan_app_RAL_vi_p016_l031",
+          "target": "2.12. Thuê hoạt động",
+          "page_pred": "2.12. Thuê hot đng",
+          "crop_pred": "",
+          "page_edit_dist": 2,
+          "crop_edit_dist": 20,
+          "delta_edits": 18
+        },
+        {
+          "id": "scan_app_RAL_vi_p038_l033",
+          "target": "công nghiệp Quế Võ, xã Phương Liễu, huyện Quế Võ, tỉnh Bắc Ninh để sử dụng xây dựng nhà máy sản xuất phích nước,",
+          "page_pred": "công nghip Qu Võ, xã Phưong Liu, huyn Qu Vō, tinh Bc Ninh đ s dng xây dng nhà máy sàn xut phích nưc,",
+          "crop_pred": "công nghip Qu V, xă Phưong Liu, huyn Qu V, tinh Bc Ninh đ s dng xây dng nhà máy sàn xut phích nưc, đát thuê 1à 61",
+          "page_edit_dist": 16,
+          "crop_edit_dist": 33,
+          "delta_edits": 17
+        },
+        {
+          "id": "scan_app_KHG_vi_p009_l003",
+          "target": "MẪU SỐ B02 - DN/HN",
+          "page_pred": "MÃU SÓ B02 - DN/HN",
+          "crop_pred": "",
+          "page_edit_dist": 2,
+          "crop_edit_dist": 18,
+          "delta_edits": 16
+        },
+        {
+          "id": "scan_app_KHG_vi_p011_l033",
+          "target": "12 tháng.",
+          "page_pred": "12 tháng.",
+          "crop_pred": "",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 9,
+          "delta_edits": 9
+        },
+        {
+          "id": "scan_app_KHG_vi_p016_l028",
+          "target": "4.18. Thuế",
+          "page_pred": "4.18. Thuê",
+          "crop_pred": "",
+          "page_edit_dist": 1,
+          "crop_edit_dist": 10,
+          "delta_edits": 9
+        },
+        {
+          "id": "scan_app_RAL_vi_p015_l033",
+          "target": "khách nợ đã lâm vào tình trạng phá sản hoặc đang làm thủ tục giải thể, mất tích, bỏ trốn hoặc dự kiến mức tổn thất có thể",
+          "page_pred": "khách n đa lâm vào tinh trng phá sàn hoc đang làm th tc gii th, mt tích, bo trn hoc d kin mc tn tht có th",
+          "crop_pred": "khách n đa lam vào tinh trang phá sàn hoc đang làm th tuc gii th, mt tich, b trón hoc đ kin mc tn tht có th",
+          "page_edit_dist": 20,
+          "crop_edit_dist": 23,
+          "delta_edits": 3
+        },
+        {
+          "id": "scan_app_RAL_vi_p022_l000",
+          "target": "Công ty Cổ phần Bóng đèn Phích nước Rạng Đông",
+          "page_pred": "Công ty C phn Bóng đèn Phích nưóc Rng Đông",
+          "crop_pred": "Công gty C phn Bóng đèn Phích nuróc Rąng Đông",
+          "page_edit_dist": 4,
+          "crop_edit_dist": 7,
+          "delta_edits": 3
+        },
+        {
+          "id": "scan_app_KHG_vi_p011_l005",
+          "target": "Công ty Cổ phần Tập đoàn Khải Hoàn Land (trước đây là Công ty Cổ phần Bất động sản Khải",
+          "page_pred": "Công ty C phàn Tp đoàn Khi Hoàn Land (trưc đây là Công ty C phàn Bt đng sn Khi",
+          "crop_pred": "Công ty C phn Tp đoàn Khi Hoàn Land (trưc đay là Cōng ty C phàn Bt đng sán Khi",
+          "page_edit_dist": 11,
+          "crop_edit_dist": 13,
+          "delta_edits": 2
+        },
+        {
+          "id": "scan_app_KHG_vi_p011_l030",
+          "target": "Hoạt động chính của Công ty trong năm là tư vấn, môi giới và kinh doanh bất động sản.",
+          "page_pred": "Hot đng chinh ca Công ty trong năm là tư vn, môi gii và kinh doanh bát đng sån.",
+          "crop_pred": "Hot đng chinh ca Công ty trong năm là tu vn, môi gii và kinh doanh bát đng sn",
+          "page_edit_dist": 9,
+          "crop_edit_dist": 11,
+          "delta_edits": 2
+        },
+        {
+          "id": "scan_app_KHG_vi_p013_l026",
+          "target": "4.6. Hàng tồn kho",
+          "page_pred": "4.6. Hàng tồn kho",
+          "crop_pred": "L 4.6. Hàng tồn kho",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 2,
+          "delta_edits": 2
+        }
+      ]
+    },
+    "rapidocr+vietocr": {
+      "total_target_chars": 4866,
+      "page_edit_errors": 67,
+      "crop_edit_errors": 290,
+      "net_extra_edit_errors": 223,
+      "page_cer": 0.0138,
+      "crop_cer": 0.0596,
+      "empty_crop_lines": 4,
+      "empty_page_lines": 0,
+      "attribution": {
+        "missed_detection_empty_crops": {
+          "extra_edits": 55,
+          "share_of_gap": 0.2466
+        },
+        "crop_edge_hallucination_bleed": {
+          "lines": 16,
+          "extra_edits": 166,
+          "share_of_gap": 0.7444
+        },
+        "alignment_and_substitution_diff": {
+          "extra_edits": 2,
+          "share_of_gap": 0.009
+        }
+      },
+      "top_diff_examples": [
+        {
+          "id": "scan_app_RAL_vi_p016_l031",
+          "target": "2.12. Thuê hoạt động",
+          "page_pred": "2.12. Thuê hoạt động",
+          "crop_pred": "",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 20,
+          "delta_edits": 20
+        },
+        {
+          "id": "scan_app_KHG_vi_p009_l003",
+          "target": "MẪU SỐ B02 - DN/HN",
+          "page_pred": "MÃU SỐ B02 - DN/HN",
+          "crop_pred": "",
+          "page_edit_dist": 1,
+          "crop_edit_dist": 18,
+          "delta_edits": 17
+        },
+        {
+          "id": "scan_app_KHG_vi_p028_l002",
+          "target": "Các thuyết minh này là một bộ phận hợp thành và cần được đọc đồng thời với báo cáo tài chính kèm theo",
+          "page_pred": "Các thuyết minh này là một bộ phận hợp thành và cần được đọc đống thời với bảo cáo tài chính kèm theo",
+          "crop_pred": "Các thuật thuật Các thuyết minh này là một bộ phận họp thành và cần được đọc đồng thời với bảo cáo tải chính kèm theo",
+          "page_edit_dist": 2,
+          "crop_edit_dist": 19,
+          "delta_edits": 17
+        },
+        {
+          "id": "scan_app_RAL_vi_p038_l033",
+          "target": "công nghiệp Quế Võ, xã Phương Liễu, huyện Quế Võ, tỉnh Bắc Ninh để sử dụng xây dựng nhà máy sản xuất phích nước,",
+          "page_pred": "công nghiệp Quế Vớ, xã Phương Liễu, huyện Quế Vỡ, tỉnh Bắc Ninh để sử dụng xây dựng nhà máy sản xuất phích nước;",
+          "crop_pred": "công nghiệp Quê Vô, xã Phương Liễu, huyện Quê Võ, tỉnh Bắc Ninh để sử dụng xây dựng nhà máy sản xuất phích nước; đát thuâ 14 612",
+          "page_edit_dist": 3,
+          "crop_edit_dist": 20,
+          "delta_edits": 17
+        },
+        {
+          "id": "scan_app_RAL_vi_p016_l012",
+          "target": "Giá trị sau ghi nhận ban đầu",
+          "page_pred": "Giá trị sau ghi nhận ban đầu",
+          "crop_pred": "Giá lá trị sau 3 u ghi nhận la a ban c n đầu",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 16,
+          "delta_edits": 16
+        },
+        {
+          "id": "scan_app_KHG_vi_p006_l001",
+          "target": "Như trình bày tại Thuyết minh số 9.3 trên Bản thuyết minh báo cáo tài chính hợp nhất: Tại ngày",
+          "page_pred": "Như trình bày tại Thuyết minh số 9.3 trên Bản thuyết minh báo cáo tài chính hợp nhất: Tại ngày",
+          "crop_pred": "\"Thành thức Như trình bày tại Thuyết minh số 9,3 trên Bản thuyết minh báo cáo tài chính hợp nhất: Tại ngày\"",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 14,
+          "delta_edits": 14
+        },
+        {
+          "id": "scan_app_RAL_vi_p011_l011",
+          "target": "2. Điều chỉnh cho các khoản",
+          "page_pred": "2 Điều chỉnh cho các khoản",
+          "crop_pred": "2 Điều 0 a chính a cho t o các khoản tế",
+          "page_edit_dist": 1,
+          "crop_edit_dist": 15,
+          "delta_edits": 14
+        },
+        {
+          "id": "scan_app_RAL_vi_p022_l000",
+          "target": "Công ty Cổ phần Bóng đèn Phích nước Rạng Đông",
+          "page_pred": "Công ty Cổ phần Bóng đèn Phích nước Rạng Đông",
+          "crop_pred": "Công t Ng ty Cổ phần Bóng ở ng đèn Phích nước Rạng tế Đông",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 13,
+          "delta_edits": 13
+        },
+        {
+          "id": "scan_app_RAL_vi_p026_l000",
+          "target": "Công ty Cổ phần Bóng đèn Phích nước Rạng Đông",
+          "page_pred": "Công ty Cổ phần Bóng đèn Phích nước Rạng Đông",
+          "crop_pred": "Công ng ty Cổ phần Bóng ô ông đèn Phích nước Rạng Ây Đông",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 12,
+          "delta_edits": 12
+        },
+        {
+          "id": "scan_app_RAL_vi_p014_l035",
+          "target": "- Ước tính thuế thu nhập doanh nghiệp",
+          "page_pred": "- Ước tính thuế thu nhập doanh nghiệp",
+          "crop_pred": "- ước tính thuế thuế tế thu nhập c doanh nghiệp",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 11,
+          "delta_edits": 11
+        }
+      ]
+    },
+    "pp-ocrv5": {
+      "total_target_chars": 4866,
+      "page_edit_errors": 544,
+      "crop_edit_errors": 602,
+      "net_extra_edit_errors": 58,
+      "page_cer": 0.1118,
+      "crop_cer": 0.1237,
+      "empty_crop_lines": 0,
+      "empty_page_lines": 0,
+      "attribution": {
+        "missed_detection_empty_crops": {
+          "extra_edits": 0,
+          "share_of_gap": 0.0
+        },
+        "crop_edge_hallucination_bleed": {
+          "lines": 1,
+          "extra_edits": 45,
+          "share_of_gap": 0.7759
+        },
+        "alignment_and_substitution_diff": {
+          "extra_edits": 13,
+          "share_of_gap": 0.2241
+        }
+      },
+      "top_diff_examples": [
+        {
+          "id": "scan_app_RAL_vi_p038_l033",
+          "target": "công nghiệp Quế Võ, xã Phương Liễu, huyện Quế Võ, tỉnh Bắc Ninh để sử dụng xây dựng nhà máy sản xuất phích nước,",
+          "page_pred": "công nghip Qu V, xã Phuong Liu, huyn Qu V, tinh Bc Ninh đ s dng xây dng nhà máy sàn xut phích nuc,",
+          "crop_pred": "công nghip Qu V, xã Phuong Liu, huyn Qu V, tinh Bc Ninh đ s dng xây dng nhà máy sàn xut phích nuc, Tai Bac Ninn: Cong ty ky Cac nop dong thu 13",
+          "page_edit_dist": 19,
+          "crop_edit_dist": 64,
+          "delta_edits": 45
+        },
+        {
+          "id": "scan_app_RAL_vi_p025_l045",
+          "target": "IoT và hệ thống & giải pháp trong Hệ sinh thái LED 4.0 đáp ứng các lĩnh vực chiếu sáng indoor, chiếu sáng outdoor,",
+          "page_pred": "IoT và h thng & giài pháp trong H sinh thái LED 4.0 đáp ng các līnh vrc chiu sáng indoor, chiu sáng outdoor,",
+          "crop_pred": "42 IoT và h thng & giài pháp trong H sinh thái LED 4.0 đáp ng các līnh vc chiu s sáng indoor, chiu sáng outdoor,",
+          "page_edit_dist": 9,
+          "crop_edit_dist": 14,
+          "delta_edits": 5
+        },
+        {
+          "id": "scan_app_KHG_vi_p011_l030",
+          "target": "Hoạt động chính của Công ty trong năm là tư vấn, môi giới và kinh doanh bất động sản.",
+          "page_pred": "Hot đng chính ca Công ty trong năm là tư vn, môi gii và kinh doanh bát đng sn.",
+          "crop_pred": "Hot đng chính ca Công ty trong năm là tu vn, môi gii và kinh doanh bát đng sn",
+          "page_edit_dist": 8,
+          "crop_edit_dist": 10,
+          "delta_edits": 2
+        },
+        {
+          "id": "scan_app_KHG_vi_p013_l026",
+          "target": "4.6. Hàng tồn kho",
+          "page_pred": "4.6. Hàng tồn kho",
+          "crop_pred": "U 4.6. Hàng tồn kho",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 2,
+          "delta_edits": 2
+        },
+        {
+          "id": "scan_app_KHG_vi_p017_l034",
+          "target": "Công ty chưa trình bày các thuyết minh liên quan đến công cụ tài chính tại ngày kết thúc kỳ kế toán",
+          "page_pred": "Công ty chưra trình bày các thuyt minh liên quan đên công cu tài chính ti ngày kt thúc ký ké toán",
+          "crop_pred": "Công ty chura trinh bày các thuyt minh liên quan đên công cu tài chính ti ngày kt thúc ký ké toán",
+          "page_edit_dist": 8,
+          "crop_edit_dist": 10,
+          "delta_edits": 2
+        },
+        {
+          "id": "scan_app_RAL_vi_p023_l038",
+          "target": "- Guangxi Fungrich Imp and",
+          "page_pred": "- Guangxi Fungrich Imp and",
+          "crop_pred": "Guangxi Fungrich Imp and",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 2,
+          "delta_edits": 2
+        },
+        {
+          "id": "scan_app_KHG_vi_p006_l006",
+          "target": "đang được các đối tác triển khai, thực hiện với chủ đầu tư, chưa có kết quả hợp tác kinh doanh cuối cùng.",
+          "page_pred": "đang đưc các đói tác trin khai, thc hiên vói chǔ đu tu, chuưa có kt quà hp tác kinh doanh cui cùng.",
+          "crop_pred": "đang đuc các đői tác trin khai, thc hiên vói chù đu tu, chưra có kt quà hp tác kinh doanh cuôi cùng.",
+          "page_edit_dist": 14,
+          "crop_edit_dist": 15,
+          "delta_edits": 1
+        },
+        {
+          "id": "scan_app_KHG_vi_p009_l009",
+          "target": "2. Các khoản giảm trừ doanh thu 02 - 73.790.046.052",
+          "page_pred": "2. Các khoàn giàm trù doanh thu 02 8 73.790.046.052",
+          "crop_pred": "2. Các khon giàm trù doanh thu 02 73.790.046.052",
+          "page_edit_dist": 4,
+          "crop_edit_dist": 5,
+          "delta_edits": 1
+        },
+        {
+          "id": "scan_app_KHG_vi_p011_l005",
+          "target": "Công ty Cổ phần Tập đoàn Khải Hoàn Land (trước đây là Công ty Cổ phần Bất động sản Khải",
+          "page_pred": "Công ty C phn Tp đoàn Khài Hoàn Land (trưc đây là Công ty C phn Bát đng sán Khǎi",
+          "crop_pred": "Công ty C phn Tp đoàn Khài Hoàn Land (trưc đày là Công ty C phn Bát đng sán Khǎi",
+          "page_edit_dist": 11,
+          "crop_edit_dist": 12,
+          "delta_edits": 1
+        },
+        {
+          "id": "scan_app_KHG_vi_p011_l033",
+          "target": "12 tháng.",
+          "page_pred": "12 tháng.",
+          "crop_pred": "12 tháng",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 1,
+          "delta_edits": 1
+        }
+      ]
+    },
+    "pp-ocrv5+vietocr": {
+      "total_target_chars": 4866,
+      "page_edit_errors": 235,
+      "crop_edit_errors": 446,
+      "net_extra_edit_errors": 211,
+      "page_cer": 0.0483,
+      "crop_cer": 0.0917,
+      "empty_crop_lines": 0,
+      "empty_page_lines": 0,
+      "attribution": {
+        "missed_detection_empty_crops": {
+          "extra_edits": 0,
+          "share_of_gap": 0.0
+        },
+        "crop_edge_hallucination_bleed": {
+          "lines": 21,
+          "extra_edits": 267,
+          "share_of_gap": 1.2654
+        },
+        "alignment_and_substitution_diff": {
+          "extra_edits": -56,
+          "share_of_gap": -0.2654
+        }
+      },
+      "top_diff_examples": [
+        {
+          "id": "scan_app_RAL_vi_p038_l033",
+          "target": "công nghiệp Quế Võ, xã Phương Liễu, huyện Quế Võ, tỉnh Bắc Ninh để sử dụng xây dựng nhà máy sản xuất phích nước,",
+          "page_pred": "công nghiệp Quê Võ, xã Phương Liễu, huyện Quế Vỡ, tỉnh Bắc Ninh để sử dụng xây dựng nhà máy sản xuất phích nước;",
+          "crop_pred": "công nghiệp Quế Vớ, xã Phương Liễu, huyện Quế Vỡ, tỉnh Bắc Ninh đề sử dụng xây dựng nhà máy sản xuất phích nước; Trong Tai bac NInt Wong ly ky vav nop uong man 13",
+          "page_edit_dist": 3,
+          "crop_edit_dist": 54,
+          "delta_edits": 51
+        },
+        {
+          "id": "scan_app_KHG_vi_p016_l033",
+          "target": "khác (bao gồm cả lỗ mang sang, nếu có) và ngoài ra không bao gồm các chỉ tiêu không chịu thuế",
+          "page_pred": "khác (bao gồm cả lỗ mang sang, nếu có) và ngoài ra không bao gồm các chỉ tiêu không chịu thuế",
+          "crop_pred": "thác khác (bao gồm cả lỗ mang sang, nếu có) và nhà nó thì và ngoài ra không bao gồm các chỉ tiêu không chịu thuế thuật thế",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 29,
+          "delta_edits": 29
+        },
+        {
+          "id": "scan_app_RAL_vi_p015_l033",
+          "target": "khách nợ đã lâm vào tình trạng phá sản hoặc đang làm thủ tục giải thể, mất tích, bỏ trốn hoặc dự kiến mức tổn thất có thể",
+          "page_pred": "khách nợ đã lâm vào tình trạng phá sản hoặc đang làm thủ tục giải thế, mất tích, bỏ trốn hoặc dự kiến mức tồn thất có thể",
+          "crop_pred": "tháng khách nợ đã lâm vào tình trạng phá sản hoặc đang làm thủ tục giải thể, mất trong thành tích, bỏ trốn hoặc dự kiến mức tổn thất có thể thế năm",
+          "page_edit_dist": 2,
+          "crop_edit_dist": 26,
+          "delta_edits": 24
+        },
+        {
+          "id": "scan_app_KHG_vi_p014_l023",
+          "target": "Chi phí xây dựng cơ bản dở dang được ghi nhận theo giá gốc, phản ánh các chi phí liên quan trực",
+          "page_pred": "X Chi phí xây dựng cơ bản dở dang được ghi nhận theo giá gốc, phản ánh các chi phí liên quan trực",
+          "crop_pred": "Thuật Thiến Chi phí xây dựng cơ bản dờ dang được ghi nhận theo giá gốc, phản ánh các chi phí liên quan trực nhiều trị",
+          "page_edit_dist": 2,
+          "crop_edit_dist": 23,
+          "delta_edits": 21
+        },
+        {
+          "id": "scan_app_KHG_vi_p017_l009",
+          "target": "vay và phải thu, các khoản đầu tư nắm giữ đến ngày đáo hạn và tài sản tài chính sẵn sàng để bán.",
+          "page_pred": "vay và phải thu, các khoản đầu tư nằm giữ đến ngày đảo hạn và tài sản tài chính sẫn sàng để bán,",
+          "crop_pred": "và vay và phải thu, các khoản đầu tư nằm giữ đến ngày đảo hạn và tài sản tài chính sẫn sàng để bán... tháng thời trị",
+          "page_edit_dist": 4,
+          "crop_edit_dist": 23,
+          "delta_edits": 19
+        },
+        {
+          "id": "scan_app_KHG_vi_p030_l002",
+          "target": "Các thuyết minh này là một bộ phận hợp thành và cần được đọc đồng thời với báo cáo tài chính kèm theo",
+          "page_pred": "Các thuyết minh này là một bộ phận hợp thành và cần được đọc đồng thời với báo cáo tài chính kèm theo",
+          "crop_pred": "Các thuyết minh này là một bộ phận hợp thành và cần được đọc đồng thời với báo cáo tài chính kẻm theo theo thành thức",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 17,
+          "delta_edits": 17
+        },
+        {
+          "id": "scan_app_KHG_vi_p015_l034",
+          "target": "sản cố định, lãi vay được vốn hóa kể cả khi thời gian xây dựng từ 12 tháng trở xuống.",
+          "page_pred": "thuật sản cố định, lãi vay được vốn hóa kể cả khi thời gian xây dựng từ 12 tháng trở xuống.",
+          "crop_pred": "thành sản cố định, lãi vay được vốn hóa kể cả khi thời gian xây dựng từ 12 tháng trở xuống thức thế năm",
+          "page_edit_dist": 6,
+          "crop_edit_dist": 19,
+          "delta_edits": 13
+        },
+        {
+          "id": "scan_app_KHG_vi_p007_l025",
+          "target": "1. Phải thu về cho vay dài hạn 215 - 490.000.000.000",
+          "page_pred": "1. Phải thu về cho vay dài hạn 215 490.000.000.000",
+          "crop_pred": "1. Trong Phải thu về cho vay dài hạng thị 215 490.000.000.000",
+          "page_edit_dist": 2,
+          "crop_edit_dist": 13,
+          "delta_edits": 11
+        },
+        {
+          "id": "scan_app_KHG_vi_p011_l030",
+          "target": "Hoạt động chính của Công ty trong năm là tư vấn, môi giới và kinh doanh bất động sản.",
+          "page_pred": "Hoạt động chính của Công ty trong năm là tư vấn, môi giới và kinh doanh bất động sản.",
+          "crop_pred": "Hoạt động chính của Công ty trong năm là tư vấn, môi giới và kinh doanh bất động sản tháng thời",
+          "page_edit_dist": 0,
+          "crop_edit_dist": 11,
+          "delta_edits": 11
+        },
+        {
+          "id": "scan_app_KHG_vi_p018_l012",
+          "target": "7. PHẢI THU NGẮN HẠN CỦA KHÁCH HÀNG",
+          "page_pred": "7. PHẢI THU NGÁN HẠN CỦA KHÁCH HÀNG",
+          "crop_pred": "7. THEO PHẢI THU NGÁN HẠN CỦA KHÁCH HÀNG THÁI",
+          "page_edit_dist": 1,
+          "crop_edit_dist": 11,
+          "delta_edits": 10
+        }
+      ]
+    }
+  }
+}

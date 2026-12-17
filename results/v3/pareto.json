@@ -1,0 +1,204 @@
+{
+  "version": 2,
+  "split": "test",
+  "confidence": "without_confidence",
+  "points": [
+    {
+      "system": "local_only",
+      "label": "Chỉ cục bộ",
+      "source_system": "rule_sum_search",
+      "status": "scored",
+      "notes": {
+        "cases": 106,
+        "documents": 10,
+        "formula_coverage": 0.8269230769230769,
+        "error_detection": {
+          "precision": 0.14831460674157304,
+          "recall": 0.6875,
+          "f1": 0.24399260628465805
+        },
+        "false_positive_rate": 0.20588235294117646,
+        "unique_repair_accuracy": 0.2361111111111111,
+        "ambiguity_rate": 0.3194444444444444,
+        "suggestion_precision": 0.875,
+        "hallucination_rate": 0.125,
+        "hallucinated_changes": 3,
+        "llm_calls": 0,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cache_hits": 0,
+        "incurred_cost_usd": 0.0,
+        "estimated_cost_usd": 0.0,
+        "estimated_cost_usd_per_document": 0.0,
+        "wall_seconds": 0.15263630007393658,
+        "wall_seconds_per_case": 0.0014399650950371375,
+        "counts": {
+          "tp": 66,
+          "fp": 379,
+          "fn": 30,
+          "clean": 34,
+          "clean_flagged": 7,
+          "corrupted": 72,
+          "repaired_cases": 17,
+          "ambiguous_cases": 23,
+          "suggestions": 24,
+          "correct_suggestions": 21,
+          "hallucinated_changes": 3,
+          "ground_truth_relations": 208,
+          "recovered_relations": 172
+        }
+      }
+    },
+    {
+      "system": "api_only",
+      "label": "Chỉ API",
+      "source_system": "api_only",
+      "status": "scored",
+      "notes": {
+        "cases": 106,
+        "documents": 10,
+        "formula_coverage": null,
+        "error_detection": {
+          "precision": 0.1744186046511628,
+          "recall": 0.15625,
+          "f1": 0.16483516483516483
+        },
+        "false_positive_rate": 0.4117647058823529,
+        "unique_repair_accuracy": 0.05555555555555555,
+        "ambiguity_rate": 0.0,
+        "suggestion_precision": 0.13953488372093023,
+        "hallucination_rate": 0.8604651162790697,
+        "hallucinated_changes": 74,
+        "llm_calls": 105,
+        "prompt_tokens": 215070,
+        "completion_tokens": 3048,
+        "cache_hits": 1,
+        "incurred_cost_usd": 0.09090480000000001,
+        "estimated_cost_usd": 0.0921132,
+        "estimated_cost_usd_per_document": 0.00921132,
+        "wall_seconds": 370.99413379997713,
+        "wall_seconds_per_case": 3.4999446584903504,
+        "counts": {
+          "tp": 15,
+          "fp": 71,
+          "fn": 81,
+          "clean": 34,
+          "clean_flagged": 14,
+          "corrupted": 72,
+          "repaired_cases": 4,
+          "ambiguous_cases": 0,
+          "suggestions": 86,
+          "correct_suggestions": 12,
+          "hallucinated_changes": 74,
+          "ground_truth_relations": 208,
+          "recovered_relations": 0
+        }
+      }
+    },
+    {
+      "system": "cascade",
+      "label": "Kết hợp",
+      "source_system": "cascade_numeric",
+      "status": "scored",
+      "notes": {
+        "cases": 106,
+        "documents": 10,
+        "formula_coverage": 0.3076923076923077,
+        "error_detection": {
+          "precision": 0.15476190476190477,
+          "recall": 0.40625,
+          "f1": 0.22413793103448276
+        },
+        "false_positive_rate": 0.14705882352941177,
+        "unique_repair_accuracy": 0.08333333333333333,
+        "ambiguity_rate": 0.2361111111111111,
+        "suggestion_precision": 0.6923076923076923,
+        "hallucination_rate": 0.3076923076923077,
+        "hallucinated_changes": 4,
+        "llm_calls": 105,
+        "prompt_tokens": 74206,
+        "completion_tokens": 17462,
+        "cache_hits": 1,
+        "incurred_cost_usd": 0.05762160000000001,
+        "estimated_cost_usd": 0.0582092,
+        "estimated_cost_usd_per_document": 0.00582092,
+        "wall_seconds": 342.79795310040936,
+        "wall_seconds_per_case": 3.2339429537774467,
+        "counts": {
+          "tp": 39,
+          "fp": 213,
+          "fn": 57,
+          "clean": 34,
+          "clean_flagged": 5,
+          "corrupted": 72,
+          "repaired_cases": 6,
+          "ambiguous_cases": 17,
+          "suggestions": 13,
+          "correct_suggestions": 9,
+          "hallucinated_changes": 4,
+          "ground_truth_relations": 208,
+          "recovered_relations": 64
+        }
+      }
+    }
+  ],
+  "common_note_cases": 106,
+  "all_systems_scored": true,
+  "statements_local": {
+    "cases": 2660,
+    "equation_pass_rate": 0.9729,
+    "error_detection": {
+      "precision": 1.0,
+      "recall": 0.9921,
+      "f1": 0.996
+    },
+    "false_positive_rate": 0.0,
+    "localization_rate": 0.9825,
+    "unique_repair_accuracy": 0.5689,
+    "suggestion_precision": 0.9834,
+    "ambiguity_rate": 0.3675,
+    "by_kind": {
+      "clean": {
+        "n": 380,
+        "detected": 0,
+        "repaired": 0,
+        "ambiguous": 0
+      },
+      "single": {
+        "n": 1520,
+        "detected": 1502,
+        "repaired": 978,
+        "ambiguous": 466
+      },
+      "double": {
+        "n": 760,
+        "detected": 760,
+        "repaired": 319,
+        "ambiguous": 372
+      }
+    },
+    "counts": {
+      "clean": 380,
+      "clean_flagged": 0,
+      "corrupted": 2280,
+      "detected": 2262,
+      "localized": 2240,
+      "suggestions": 1985,
+      "correct_suggestions": 1952,
+      "repaired_cases": 1297,
+      "ambiguous_cases": 838,
+      "equations": 141960,
+      "equations_passed": 138116
+    }
+  },
+  "statements_note": "B01–B03 là kết quả riêng của bộ kiểm báo cáo chính (heldout và test gộp, chấm theo tài liệu); không gộp với B09 vì khác split và đơn vị chấm.",
+  "selection": "train (dev), 118 ca, results/v3/fintable_notes_train.json",
+  "protocol": "Các điểm dùng cùng ca B09 đã chấm. B01–B03 chạy cục bộ cho cục bộ và kết hợp. Hệ thống của mỗi điểm được chọn trên tập dev dựng từ train.",
+  "limitations": [
+    "Chưa có kết quả API thuần trên B01–B03; không suy diễn điểm gộp cho hệ thống này.",
+    "F1 B01–B03 có sẵn tính theo ca, F1 B09 tính theo ô; không gộp hai loại F1.",
+    "Chi phí mỗi tài liệu tính trên các ca lỗi giả lập của B09, không phải chi phí triển khai đo thật.",
+    "Chi phí và độ trễ đo lại từ cache không phải chi phí và độ trễ gọi API lần đầu.",
+    "Chi phí mỗi tài liệu là tổng chi phí các ca đã chấm chia số tài liệu nguồn."
+  ]
+}

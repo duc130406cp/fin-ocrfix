@@ -61,4 +61,12 @@ results/v3/**/predictions/
 results/v3/**/metrics/
 data/v3/pdf/
 data/v3/work/
+data/v3/ocr_pairs/
+data/v3/finetune/
+data/v3/fintable_notes/
+data/v3/fintable_notes_dev/
+results/v3/fintable_notes_train.json
+results/v3/fintable_notes_heldout.json
+results/v3/fintable_notes_test.json
+results/v3/fintable_notes_strata.json
 demo/.sessions/

@@ -318,6 +318,18 @@ def evaluate_crops(
     return preds, timings, unavailable
 
 
+def package_versions() -> dict[str, str | None]:
+    from importlib import metadata
+
+    versions = {}
+    for name in ("rapidocr", "onnxruntime", "vietocr", "pytesseract", "PyMuPDF", "Pillow"):
+        try:
+            versions[name] = metadata.version(name)
+        except metadata.PackageNotFoundError:
+            versions[name] = None
+    return versions
+
+
 def run_benchmark(
     labels_path: Path,
     *,
@@ -327,6 +339,7 @@ def run_benchmark(
     lang: str = "vi",
     data_root: Path = DATA_ROOT,
     verify_pixels: bool = False,
+    partial_dir: Path | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     rows = read_jsonl(labels_path)
     ids = {row["id"] for row in rows}
@@ -334,16 +347,41 @@ def run_benchmark(
     report: dict[str, Any] = {
         "dataset": labels_path.name,
         "dataset_sha256": hashlib.sha256(labels_path.read_bytes()).hexdigest(),
+        "crops_sha256": hashlib.sha256(crops_path.read_bytes()).hexdigest(),
         "n_lines": len(rows),
         "modes": {m: {} for m in modes},
         "discrepancy": {},
     }
     raw_preds: dict[str, dict[str, list[str]]] = {}
 
+    def checkpointed(mode: str, run) -> tuple[dict, dict, dict]:
+        """Run one engine at a time and keep each result on disk, so an interrupted run resumes."""
+        preds, times, unavailable = {}, {}, {}
+        for engine in engines:
+            key = {"dataset_sha256": report["dataset_sha256"], "crops_sha256": report["crops_sha256"],
+                   "lang": lang, "engine": engine, "mode": mode,
+                   "paddle_det": os.environ.get("FIN_PADDLE_DET", ""), "verify_pixels": verify_pixels,
+                   "packages": package_versions()}
+            path = partial_dir / f"{mode}-{engine.replace('+', '_')}.json" if partial_dir else None
+            part = json.loads(path.read_text(encoding="utf-8")) if path is not None and path.is_file() else None
+            if part is not None and part.get("key") != key:
+                raise RuntimeError(f"{path}: kết quả lưu dở có cấu hình khác, xóa file để chạy lại")
+            if part is None:
+                p, t, u = run((engine,))
+                part = {"preds": p, "times": t, "unavailable": u, "key": key}
+                if path is not None and not u:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    tmp = path.with_suffix(".tmp")
+                    tmp.write_text(json.dumps(part, ensure_ascii=False), encoding="utf-8")
+                    tmp.replace(path)
+            preds.update(part["preds"])
+            times.update(part["times"])
+            unavailable.update(part["unavailable"])
+        return preds, times, unavailable
+
     if "page" in modes:
-        p_preds, p_times, p_unavail = evaluate_pages(
-            rows, crops, engines, lang=lang, data_root=data_root, verify_pixels=verify_pixels
-        )
+        p_preds, p_times, p_unavail = checkpointed("page", lambda e: evaluate_pages(
+            rows, crops, e, lang=lang, data_root=data_root, verify_pixels=verify_pixels))
         raw_preds["page"] = p_preds
         for e in engines:
             if e in p_unavail:
@@ -353,7 +391,8 @@ def run_benchmark(
                                               "seconds_per_page": p_times[e]}
 
     if "crop" in modes:
-        c_preds, c_times, c_unavail = evaluate_crops(rows, engines, lang=lang, data_root=data_root)
+        c_preds, c_times, c_unavail = checkpointed("crop", lambda e: evaluate_crops(
+            rows, e, lang=lang, data_root=data_root))
         raw_preds["crop"] = c_preds
         for e in engines:
             if e in c_unavail:
@@ -446,6 +485,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--download", action="store_true")
     parser.add_argument("--verify-pixels", action="store_true")
     parser.add_argument("--allow-scan-eval", action="store_true")
+    parser.add_argument("--partial-dir", type=Path, default=None,
+                        help="lưu kết quả từng bộ OCR để chạy tiếp khi bị ngắt")
     args = parser.parse_args(argv)
 
     if args.labels.name.lower().startswith("scan_eval_") and not args.allow_scan_eval:
@@ -457,7 +498,7 @@ def main(argv: list[str] | None = None) -> int:
         download_scan_inputs(args.labels, crops_path=args.crops, modes=modes)
     report, pred_bundle = run_benchmark(
         args.labels, crops_path=args.crops, engines=engines, modes=modes, lang=args.lang,
-        verify_pixels=args.verify_pixels,
+        verify_pixels=args.verify_pixels, partial_dir=args.partial_dir,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

@@ -56,19 +56,27 @@ class LLMClient:
         digest = self.key(payload)
         path = self.cache_dir / digest[:2] / f"{digest}.json"
         if path.is_file():
+            cached = json.loads(path.read_text(encoding="utf-8"))
             self.usage["cache_hits"] += 1
-            return json.loads(path.read_text(encoding="utf-8"))["output"]
+            self.usage["cached_prompt_tokens"] = (self.usage.get("cached_prompt_tokens", 0)
+                                                  + (cached.get("prompt_tokens") or 0))
+            self.usage["cached_completion_tokens"] = (self.usage.get("cached_completion_tokens", 0)
+                                                      + (cached.get("completion_tokens") or 0))
+            return cached["output"]
         if self.offline or not self.api_key:
             raise LLMUnavailable("LLM chưa cấu hình hoặc đang chạy offline và chưa có cache cho yêu cầu này.")
-        from openai import OpenAI
+        import openai
 
-        client = OpenAI(api_key=self.api_key, base_url=self.base_url, timeout=60)
+        client = openai.OpenAI(api_key=self.api_key, base_url=self.base_url, timeout=60, max_retries=1)
         started = time.perf_counter()
-        response = client.chat.completions.create(
-            model=self.model, temperature=0,
-            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-            response_format={"type": "json_schema",
-                             "json_schema": {"name": name, "schema": schema, "strict": True}})
+        try:
+            response = client.chat.completions.create(
+                model=self.model, temperature=0,
+                messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+                response_format={"type": "json_schema",
+                                 "json_schema": {"name": name, "schema": schema, "strict": True}})
+        except (openai.APITimeoutError, openai.APIConnectionError) as exc:
+            raise LLMUnavailable(f"LLM không phản hồi: {type(exc).__name__}") from exc
         seconds = time.perf_counter() - started
         output = json.loads(response.choices[0].message.content)
         usage = response.usage

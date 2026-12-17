@@ -1,0 +1,46 @@
+{
+ "registered_at": "2026-12-17T17:49:41+07:00",
+ "registered_before": "mọi kết quả của mô hình fine-tune",
+ "base_model": {
+  "repo": "duc130406cp/fin-ocrfix-byt5-base",
+  "revision": "282611d524107289c4f109e41a1c601d79844c5c"
+ },
+ "data": {
+  "builder": "src/fin2/finetune_data.py",
+  "real_pairs": "data/v3/ocr_pairs/pairs.jsonl: trang số của BCTN split train, render 300 dpi, làm xấu như dữ liệu v2, OCR bằng pp-ocrv5+vietocr, gióng với lớp chữ PDF",
+  "selection": "15% tài liệu (theo hash doc_id) để chọn checkpoint, không huấn luyện",
+  "mix": "toàn bộ cặp thật của các tài liệu còn lại cộng một mẫu v2 train cùng số lượng (70% tiếng Việt, 30% tiếng Anh); mẫu v2 bỏ mọi dòng của công ty thuộc heldout hoặc test v3, của tài liệu chọn checkpoint và của các tập đánh giá v2",
+  "leakage_check": "không công ty hay tài liệu nào trùng với v2 val, valtrain, test-B, scan, cũng như các file chấm val_vi, val_en, grammar_val, scan_eval_vi và scan_app_vi; finetune_data.py từ chối cặp của các công ty này",
+  "note": "dữ liệu train v2 (và mô hình gốc) có chứa chữ của một số tài liệu nay thuộc heldout và test v3; các phép chấm v3 trên heldout và test không dùng ByT5, và mô hình fine-tune không học thêm dòng nào của các công ty này"
+ },
+ "training": {
+  "script": "src/train_seq2seq.py",
+  "lr": 0.0001,
+  "epochs": 4,
+  "batch_size": 32,
+  "grad_accum": 2,
+  "precision": "bf16",
+  "seed": 3,
+  "eval_every": 100,
+  "early_stopping_patience": 6,
+  "val": [
+   "data/v3/finetune/selection_pairs.jsonl",
+   "data/v2/val_vi.jsonl",
+   "data/v2/val_en.jsonl"
+  ],
+  "selection_metric": "CER trên val (mặc định của trình huấn luyện)"
+ },
+ "comparison": {
+  "before": "results/v3/byt5_decision_b.json (mô hình gốc)",
+  "after": "cùng script src/fin2/byt5_decision_b.py với DEMO_BYT5_BASE_PATH trỏ vào checkpoint mới",
+  "slices": [
+   "scan_app_vi_page_pp-ocrv5+vietocr (dev)",
+   "val_vi",
+   "val_en",
+   "grammar_val (tỷ lệ sửa nhầm câu đúng)"
+  ],
+  "adopt_if": "CER có bảo vệ giảm trên lát cắt quyết định, val_vi và val_en không tăng quá 0,2 điểm, tỷ lệ sửa câu đúng của grammar_val không tăng"
+ },
+ "compute": "Kaggle RTX PRO 6000, một tài khoản, notebook train offline",
+ "revised_at": "2026-12-17T18:15+07:00, trước mọi kết quả: thêm loại trừ công ty heldout/test v3 khỏi mẫu v2"
+}

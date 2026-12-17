@@ -304,9 +304,13 @@ def audit(document_id: str, tables: list[tuple[int, Table]], *, mode: str = "loc
     ledger = build_ledger(tables)
     convention = choose_b02_convention(ledger)
     induced = formula_instances(ledger, tables, formulas or {})
-    # An induced formula is kept only if it holds in at least one period column.
-    holds = {i.id.rsplit("-", 1)[0] for i in induced if i.passes(ledger.values)}
-    kept = [i for i in induced if i.id.rsplit("-", 1)[0] in holds]
+    # An induced formula spanning several period columns is kept only if it holds in at least one
+    # of them; a single-column formula has no such check and is kept so that its error can surface.
+    groups: dict[str, list[Instance]] = defaultdict(list)
+    for inst in induced:
+        groups[inst.id.rsplit("-", 1)[0]].append(inst)
+    kept = [i for group in groups.values()
+            if len(group) == 1 or any(g.passes(ledger.values) for g in group) for i in group]
     insts = instances(ledger, convention) + kept
     equations: list[Equation] = []
     status_by_cell: dict[str, set[str]] = defaultdict(set)
@@ -394,4 +398,4 @@ def audit(document_id: str, tables: list[tuple[int, Table]], *, mode: str = "loc
                                fail_count=sum(e.status == "fail" for e in equations)),
         equations=equations, highlights=highlights, findings=findings,
         llm_usage={"induced_formulas": len({i.id.rsplit("-", 1)[0] for i in induced}),
-                   "kept_formulas": len(holds)} if formulas else None)
+                   "kept_formulas": len({i.id.rsplit("-", 1)[0] for i in kept})} if formulas else None)

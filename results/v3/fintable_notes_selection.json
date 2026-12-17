@@ -1,0 +1,85 @@
+{
+ "selected_on": "train (dev), 118 ca, results/v3/fintable_notes_train.json",
+ "selected_at": "2026-12-17T16:52:21+07:00",
+ "git_head": "6306e56",
+ "systems": {
+  "local_only": "rule_sum_search",
+  "cascade": "cascade_numeric",
+  "api_only": "api_only",
+  "baselines": [
+   "rule_only",
+   "rule_total_heuristic"
+  ]
+ },
+ "reason": "rule_sum_search có recall và tỷ lệ sửa đúng cao nhất, không đề xuất sai; cascade_numeric là bậc LLM tốt nhất (F1 ngang cascade, sửa đúng oracle cao hơn); cascade_veto và cascade_hybrid không khác rule_sum_search hoặc cascade_numeric trên dev nên không chấm",
+ "dev_without_confidence": {
+  "rule_only": {
+   "unique_repair_accuracy": 0.0,
+   "false_positive_rate": 0.0,
+   "hallucination_rate": null,
+   "f1": 0.0
+  },
+  "rule_total_heuristic": {
+   "unique_repair_accuracy": 0.012345679012345678,
+   "false_positive_rate": 0.10810810810810811,
+   "hallucination_rate": 0.3333333333333333,
+   "f1": 0.12371134020618557
+  },
+  "rule_sum_search": {
+   "unique_repair_accuracy": 0.2222222222222222,
+   "false_positive_rate": 0.21621621621621623,
+   "hallucination_rate": 0.0,
+   "f1": 0.26833073322932915
+  },
+  "cascade": {
+   "unique_repair_accuracy": 0.09876543209876543,
+   "false_positive_rate": 0.08108108108108109,
+   "hallucination_rate": 0.45,
+   "f1": 0.23411371237458195
+  },
+  "cascade_verified": {
+   "unique_repair_accuracy": 0.09876543209876543,
+   "false_positive_rate": 0.1891891891891892,
+   "hallucination_rate": 0.42857142857142855,
+   "f1": 0.2222222222222222
+  },
+  "cascade_numeric": {
+   "unique_repair_accuracy": 0.08641975308641975,
+   "false_positive_rate": 0.24324324324324326,
+   "hallucination_rate": 0.46153846153846156,
+   "f1": 0.234192037470726
+  },
+  "cascade_hybrid": {
+   "unique_repair_accuracy": 0.08641975308641975,
+   "false_positive_rate": 0.24324324324324326,
+   "hallucination_rate": 0.46153846153846156,
+   "f1": 0.234192037470726
+  },
+  "api_only": {
+   "unique_repair_accuracy": 0.037037037037037035,
+   "false_positive_rate": 0.5675675675675675,
+   "hallucination_rate": 0.9368421052631579,
+   "f1": 0.13793103448275862
+  },
+  "cascade_veto": {
+   "unique_repair_accuracy": 0.2222222222222222,
+   "false_positive_rate": 0.21621621621621623,
+   "hallucination_rate": 0.0,
+   "f1": 0.26833073322932915
+  }
+ },
+ "exploratory_note": "Trước khi có tập dev, một số biến thể đã được chấm thử trên heldout với đáp án cũ; các số đó không dùng để chọn hệ thống và không được báo cáo như kết quả",
+ "split_roles": {
+  "dev": "train: chọn hệ thống và chỉnh luật",
+  "heldout": "đã chạy thử khi còn phát triển (đáp án cũ), nên chỉ là tập xác nhận phụ",
+  "test": "chưa dùng; tập xác nhận chính, chấm một lần với hệ thống đã chọn"
+ },
+ "limitations": [
+  "Đáp án quan hệ tổng được dựng bằng cùng phép dò tổng liền kề mà rule_sum_search dùng; recall của luật này trên bảng sạch là cận trên. results/v3/fintable_notes_strata.json báo thêm tập con lọc theo nhãn dòng tổng (Cộng, Tổng, Total); đây chưa phải kiểm định độc lập vì dòng thành phần không được gán nhãn riêng.",
+  "Công thức do LLM đề xuất bị bỏ nếu sai ở mọi cột; ca hai lỗi rơi vào hai cột của cùng một công thức có thể không được cảnh báo.",
+  "Ô thành phần trống được tính là 0, theo cách trình bày BCTC.",
+  "Phép dò tổng phân cấp chỉ cộng toàn bộ các dòng tổng con trước đó, chưa xét tổng của một phần cây.",
+  "Độ trễ đo từ cache không so được với độ trễ gọi API lần đầu; chỉ báo độ trễ của lượt gọi đầu.",
+  "Tỷ lệ cảnh báo sai gộp bảng có quan hệ tổng và bảng không có quan hệ; báo thêm theo từng nhóm."
+ ]
+}

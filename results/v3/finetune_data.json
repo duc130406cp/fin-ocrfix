@@ -1,0 +1,40 @@
+{
+ "pairs": 9083,
+ "train_documents": 34,
+ "selection_documents": [
+  "BSR_2024_BCTN_VI",
+  "MSN_2024_BCTN_VI",
+  "STK_2024_BCTN_VI",
+  "TCM_2024_BCTN_VI"
+ ],
+ "train_real_pairs": 8094,
+ "train_real_changed": 3455,
+ "selection_pairs": 989,
+ "selection_changed": 386,
+ "mix_rows": 16188,
+ "mix_by_origin": {
+  "v3": 8094,
+  "v2": 8094
+ },
+ "mix_by_lang": {
+  "vi": 13760,
+  "en": 2428
+ },
+ "v2_rows_excluded_by_company": {
+  "CTG": 12995,
+  "DBD": 4595,
+  "HCM": 6967,
+  "MSN": 9954,
+  "NLG": 5389,
+  "PET": 6601,
+  "PVI": 9347,
+  "STK": 8020,
+  "VJC": 6596,
+  "VNM": 7599
+ },
+ "files": {
+  "train_mix.jsonl": "da29f5d7c6047cfdd369cf8529337a6b3fc3044d9d9bd42190466f5dfd7ce2a7",
+  "selection_pairs.jsonl": "15b4ab0d323095faf9f4bef3a6c508d9da3394c6ae262dfe5dbf31de4c82a02a"
+ },
+ "pairs_sha256": "ad9fbd77eef86999e52266556d30eba43f0e1cbca77ce822c12a796dd611d95d"
+}

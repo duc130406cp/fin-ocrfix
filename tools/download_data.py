@@ -3,7 +3,9 @@
 Mặc định: tập đánh giá và dữ liệu phụ trợ trong data/ (hash ở data/files.sha256).
 --train: dữ liệu huấn luyện (hash ở data/v2/dataset_v2.lock.json).
 --predictions: dự đoán của lượt đánh giá chính thức (hash ở results/v2/evaluation.sha256).
---v3: dự đoán và chỉ số chi tiết của bản nâng cấp (hash ở results/v3/artifacts.sha256).
+--v3: dự đoán, chỉ số chi tiết và bảng thuyết minh của bản nâng cấp
+      (hash ở results/v3/artifacts.sha256 và data/v3/fintable_notes.sha256).
+--finetune: dữ liệu fine-tune ByT5 trên lỗi OCR thật (hash ở data/v3/finetune.sha256).
 --scan: ảnh dòng của tập scan thật vào FIN_OCRFIX_DATA (mặc định data/external; hash ở data/v2/scan_crops.jsonl).
 """
 
@@ -55,7 +57,12 @@ def prediction_files() -> list[tuple[str, Path, str]]:
 
 
 def v3_files() -> list[tuple[str, Path, str]]:
-    return manifest(ROOT / "results/v3/artifacts.sha256", "v3/", ROOT / "results/v3")
+    return (manifest(ROOT / "results/v3/artifacts.sha256", "v3/", ROOT / "results/v3")
+            + manifest(ROOT / "data/v3/fintable_notes.sha256", "v3/data/", ROOT / "data/v3"))
+
+
+def finetune_files() -> list[tuple[str, Path, str]]:
+    return manifest(ROOT / "data/v3/finetune.sha256", "v3/finetune/", ROOT / "data/v3/finetune")
 
 
 def scan_files() -> list[tuple[str, Path, str]]:
@@ -79,6 +86,7 @@ def main() -> int:
     parser.add_argument("--predictions", action="store_true", help="tải thêm dự đoán đã lưu")
     parser.add_argument("--scan", action="store_true", help="tải thêm ảnh dòng của tập scan thật")
     parser.add_argument("--v3", action="store_true", help="tải thêm dự đoán và chỉ số chi tiết của bản nâng cấp")
+    parser.add_argument("--finetune", action="store_true", help="tải thêm dữ liệu fine-tune ByT5")
     args = parser.parse_args()
     files = data_files()
     if args.train:
@@ -89,6 +97,8 @@ def main() -> int:
         files += scan_files()
     if args.v3:
         files += v3_files()
+    if args.finetune:
+        files += finetune_files()
     failed = []
     for remote, target, expected in files:
         if not fetch(remote, target, expected):
