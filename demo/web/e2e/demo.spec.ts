@@ -41,7 +41,7 @@ test("review filters, safe bulk decisions, server 409 focus and authoritative ex
       ? { json: { text: "Nội dung được máy chủ dựng lại", decisions: payload.decisions } }
       : { status: 409, json: { detail: { pending_number_edits: [number] } } })
   })
-  await page.goto("/")
+  await page.goto("/?mode=lab")
   await page.getByText(/Chọn mô hình \(/).click()
   await expect(page.getByRole("checkbox", { name: /Mô hình từ danh mục/ })).toBeChecked()
   await expect(page.getByRole("checkbox", { name: /Mẫu ngữ pháp/ })).toHaveCount(0)
@@ -91,7 +91,7 @@ test("whole-page correction retains reviewed batches when another batch fails", 
       results: [{ model: "catalog-model", name: "Mô hình từ danh mục", predictions, stats: null, error: null, seconds: 0,
         source: payload.text, prediction: predictions.join("\n"), review_edits: edits }] } })
   })
-  await page.goto("/")
+  await page.goto("/?mode=lab")
   const lines = Array.from({ length: 41 }, (_, index) => `${reviewReplay.lines[0]} ${index}`)
   await page.getByLabel("Văn bản OCR", { exact: true }).fill(lines.join("\n"))
   await page.getByRole("button", { name: "Chạy so sánh", exact: true }).click()
@@ -124,7 +124,7 @@ test("OCR shows word confidence, bypassed lines, engine version and selects the 
     expect(payload.line_boxes[0].words).toEqual([{ text: "100", conf: 42 }])
     return route.fulfill({ json: { mode: "live", lang: "vi", lines: payload.text.split("\n"), targets: null, results: [], warnings: [] } })
   })
-  await page.goto("/")
+  await page.goto("/?mode=lab")
   await page.getByLabel("Tải ảnh hoặc PDF").setInputFiles(path.resolve("../fixtures/report-vi.png"))
   await page.getByRole("button", { name: "Chạy OCR", exact: true }).click()
   await expect(page.getByText("Phiên bản Tesseract: 5.3.4")).toBeVisible()
@@ -139,7 +139,7 @@ test("offline replay is labelled and supports accept and reject without an API",
   await page.route("**/api/**", (route) => route.fulfill({
     status: 503, contentType: "application/json", body: JSON.stringify({ detail: "API đang tắt" }),
   }))
-  await page.goto("/")
+  await page.goto("/?mode=lab")
   await page.getByText("Ví dụ dev và phát lại kết quả", { exact: true }).click()
   await page.getByRole("button", { name: "Duyệt chỉnh sửa mẫu đã lưu" }).click()
   await expect(page.getByRole("status").filter({ hasText: "Phát lại kết quả đã lưu" })).toBeVisible()
@@ -156,7 +156,7 @@ test("offline replay is labelled and supports accept and reject without an API",
 
 test("replay works on a narrow screen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto("/")
+  await page.goto("/?mode=lab")
   await page.getByText("Ví dụ dev và phát lại kết quả", { exact: true }).click()
   await page.getByRole("button", { name: "Duyệt số trong mẫu phát lại" }).click()
   await expect(page.getByRole("heading", { name: "Bản soát" })).toBeVisible()
@@ -187,7 +187,7 @@ test("mismatched answers are rejected before inference", async ({ request }) => 
 
 test("actual Vietnamese model can be run from the browser", async ({ page }) => {
   test.skip(process.env.DEMO_LIVE_MODELS !== "1", "Enable when the checkpoint is installed.")
-  await page.goto("/")
+  await page.goto("/?mode=lab")
   await page.getByText(/Chọn mô hình \(/).click()
   await page.getByLabel("Văn bản OCR", { exact: true }).fill("Doanh thu thuan nam 2024 dat 100 ty dong.")
   await page.getByText("Đánh giá với đáp án chuẩn", { exact: true }).click()
@@ -206,7 +206,7 @@ test("actual Vietnamese model can be run from the browser", async ({ page }) => 
 for (const lang of ["en", "vi"]) {
   test(`image upload performs actual OCR (${lang})`, async ({ page }) => {
     test.skip(process.env.DEMO_LIVE_OCR !== "1", "Enable with Tesseract and language data installed.")
-    await page.goto(`/?lang=${lang}`)
+    await page.goto(`/?mode=lab&lang=${lang}`)
     await page.getByLabel("Tải ảnh hoặc PDF").setInputFiles(path.resolve(`../fixtures/report-${lang}.png`))
     await expect(page.getByRole("img", { name: /Tài liệu gốc/ })).toBeVisible()
     await page.getByRole("button", { name: "Chạy OCR", exact: true }).click()
@@ -229,7 +229,7 @@ for (const lang of ["en", "vi"]) {
 
 test("OCR engine can be chosen per language", async ({ page }) => {
   test.skip(process.env.DEMO_LIVE_OCR !== "1", "Requires actual OCR.")
-  await page.goto("/")
+  await page.goto("/?mode=lab")
   const select = page.getByLabel("Bộ OCR")
   await expect(select).toHaveValue("rapidocr+vietocr")
   await expect(select.locator("option")).toHaveText(["RapidOCR + VietOCR (mặc định)", "RapidOCR", "Tesseract"])
@@ -242,14 +242,14 @@ test("OCR engine can be chosen per language", async ({ page }) => {
     expect((await (await response).json()).engine).toBe(engine)
     await expect(page.getByLabel("Văn bản OCR", { exact: true })).toContainText(/Doanh thu/)
   }
-  await page.goto("/?lang=en")
+  await page.goto("/?mode=lab&lang=en")
   await expect(select).toHaveValue("rapidocr")
   await expect(select.locator("option")).toHaveCount(2)
 })
 
 test("PDF page navigation clears the previous region", async ({ page }) => {
   test.skip(mockOnly, "Requires the Python API.")
-  await page.goto("/")
+  await page.goto("/?mode=lab")
   await page.getByLabel("Tải ảnh hoặc PDF").setInputFiles(path.resolve("../fixtures/report-two-pages.pdf"))
   await expect(page.getByLabel("Trang tài liệu")).toHaveValue("1")
   const firstImage = await page.getByRole("img", { name: /Tài liệu gốc/ }).getAttribute("src")
@@ -283,7 +283,7 @@ test("long OCR pages remain visible and limit only the inference selection", asy
     return route.fulfill({ json: { text: line_boxes.map((line) => line.text).join("\n"), lines: 24, line_boxes,
       page: 1, page_count: 1, width: 1100, height: 180, lang: "en", sha256: "test", region: null } })
   })
-  await page.goto("/?lang=en")
+  await page.goto("/?mode=lab&lang=en")
   await page.getByLabel("Tải ảnh hoặc PDF").setInputFiles(path.resolve("../fixtures/report-en.png"))
   await page.getByRole("button", { name: "Chạy OCR", exact: true }).click()
   await expect(page.getByLabel("Văn bản OCR").getByRole("checkbox")).toHaveCount(24)
@@ -296,7 +296,7 @@ test("long OCR pages remain visible and limit only the inference selection", asy
 
 test("PDF OCR and correction export keep the selected line linked to its original coordinates", async ({ page }) => {
   test.skip(process.env.DEMO_LIVE_OCR !== "1", "Requires actual OCR.")
-  await page.goto("/?lang=en")
+  await page.goto("/?mode=lab&lang=en")
   await page.getByLabel("Tải ảnh hoặc PDF").setInputFiles(path.resolve("../fixtures/report-two-pages.pdf"))
   await page.getByRole("button", { name: "Chạy OCR", exact: true }).click()
   await expect(page.getByText(/Đã đọc 2 dòng từ trang/)).toBeVisible()
@@ -322,7 +322,7 @@ test("PDF OCR and correction export keep the selected line linked to its origina
 
 test("cropped PDF OCR keeps page coordinates and digital pages still run through OCR", async ({ page }) => {
   test.skip(process.env.DEMO_LIVE_OCR !== "1", "Requires actual OCR.")
-  await page.goto("/?lang=en")
+  await page.goto("/?mode=lab&lang=en")
   await page.getByLabel("Tải ảnh hoặc PDF").setInputFiles(path.resolve("../fixtures/report-two-pages.pdf"))
   await page.getByRole("button", { name: "Khoanh vùng", exact: true }).click()
   const box = (await page.getByTestId("document-canvas").boundingBox())!

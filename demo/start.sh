@@ -10,6 +10,7 @@ WEB="$ROOT/demo/web"
 API_PORT="${API_PORT:-8000}"
 WEB_PORT="${WEB_PORT:-3000}"
 PRELOAD="${PRELOAD-byt5-base}"
+if [ -z "${PYTHON:-}" ] && [ -x "$ROOT/.venv/bin/python" ]; then PYTHON="$ROOT/.venv/bin/python"; fi
 PYTHON="${PYTHON:-python3}"
 MODE=start
 [ "${1:-}" = "--dev" ] && MODE=dev

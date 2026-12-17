@@ -1,7 +1,7 @@
 "use client"
 
 import { diffChars } from "diff"
-import { useId, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { api, ApiError, type CorrectResponse, type Decision, type EditType, type ModelResult, type ReviewBatch } from "@/lib/api"
@@ -31,6 +31,8 @@ export function ReviewPanel({ data, model, onLine, disabled }: {
   const [error, setError] = useState<string | null>(null)
   const [blockers, setBlockers] = useState<{ key: string; batch: string; id: string; label: string }[]>([])
   const rowsRef = useRef(new Map<string, HTMLTableRowElement>())
+  const focusRef = useRef<string | null>(null)
+  const [focusTick, setFocusTick] = useState(0)
   const panelId = useId()
   const batches: ReviewBatch[] = model.review_batches ?? (model.source !== undefined && model.prediction !== undefined && model.review_edits
     ? [{ index: 0, line_start: 0, source: model.source, prediction: model.prediction, review_edits: model.review_edits }] : [])
@@ -51,13 +53,19 @@ export function ReviewPanel({ data, model, onLine, disabled }: {
     return position !== undefined && position >= 0 ? position + 1 : line + 1
   }
 
+  // Focus after the filters are cleared and the row is rendered.
+  useEffect(() => {
+    const row = focusRef.current ? rowsRef.current.get(focusRef.current) : undefined
+    if (!row) return
+    focusRef.current = null
+    row.scrollIntoView({ block: "center", behavior: "smooth" })
+    row.focus({ preventScroll: true })
+  }, [focusTick, type, pending])
   const focusRow = (key: string) => {
+    focusRef.current = key
     setType("all")
     setPending(false)
-    requestAnimationFrame(() => {
-      rowsRef.current.get(key)?.scrollIntoView({ block: "center", behavior: "smooth" })
-      rowsRef.current.get(key)?.focus({ preventScroll: true })
-    })
+    setFocusTick((tick) => tick + 1)
   }
   const decide = (batch: ReviewBatch, id: string, decision: Decision) => {
     setDecisions((previous) => ({ ...previous, [batchKey(batch)]: { ...previous[batchKey(batch)], [id]: decision } }))

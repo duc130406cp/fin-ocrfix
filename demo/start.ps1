@@ -17,11 +17,20 @@ param(
     [string]$Preload = "byt5-base",
     [int]$ApiPort = 8000,
     [int]$WebPort = 3000,
-    [string]$Python = "python"
+    [string]$Python = ""
 )
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
+if (-not $Python) {
+    $venvPython = Join-Path $RepoRoot ".venv\Scripts\python.exe"
+    $Python = if (Test-Path $venvPython) { $venvPython } else { "python" }
+}
+& $Python -c "import fastapi, uvicorn, multipart, pymupdf" 2>$null
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "$Python thiếu thư viện demo. Chạy: `"$Python`" -m pip install -r requirements.txt" -ForegroundColor Red
+    exit 1
+}
 $WebDir = Join-Path $PSScriptRoot "web"
 $LogDir = Join-Path $PSScriptRoot ".logs"
 New-Item -ItemType Directory -Path $LogDir -Force | Out-Null
@@ -64,8 +73,16 @@ $apiArgs = @("demo/api/app.py", "--port", "$ApiPort")
 if ($Preload) { $apiArgs += @("--preload", $Preload) }
 $webScript = if ($Dev) { "dev" } else { "start" }
 
-$api = $null; $web = $null
+$api = $null; $web = $null; $paddle = $null
 try {
+    $paddlePython = Join-Path $RepoRoot ".venv-paddle\Scripts\python.exe"
+    if ((Test-Path $paddlePython) -and -not (Test-PortBusy 8010)) {
+        Write-Host "Khởi động PaddleOCR worker ở http://127.0.0.1:8010 …"
+        $env:PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK = "True"
+        $paddle = Start-Process -FilePath $paddlePython -ArgumentList @("src/fin2/paddle_worker.py", "--port", "8010") `
+            -WorkingDirectory $RepoRoot -WindowStyle Hidden -PassThru `
+            -RedirectStandardOutput (Join-Path $LogDir "paddle.log") -RedirectStandardError (Join-Path $LogDir "paddle-error.log")
+    }
     Write-Host "Khởi động máy chủ mô hình ở http://127.0.0.1:$ApiPort …"
     $api = Start-Process -FilePath $Python -ArgumentList $apiArgs -WorkingDirectory $RepoRoot `
         -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $LogDir "api.log") `
@@ -104,5 +121,6 @@ try {
 finally {
     Stop-Tree $web
     Stop-Tree $api
+    Stop-Tree $paddle
     Write-Host "Đã tắt demo."
 }

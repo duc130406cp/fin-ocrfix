@@ -1,0 +1,1155 @@
+{
+ "document_id": "doc_72c75206a0169bc8",
+ "page": 1,
+ "kind": "digital",
+ "section": "B01",
+ "width": 1652,
+ "height": 2338,
+ "engine": "pdf-text",
+ "tables": [
+  {
+   "table_id": "p1-t1",
+   "section": "B01",
+   "unit": "VND",
+   "unit_scale": 1,
+   "thousands": ".",
+   "bbox": {
+    "x": 111.11111111111111,
+    "y": 300.90276930067273,
+    "width": 1444.4452921549478,
+    "height": 784.3500349256727
+   },
+   "columns": [
+    "Chỉ tiêu",
+    "Mã số",
+    "Thuyết minh",
+    "So cuoi nam",
+    "So dau nam"
+   ],
+   "column_roles": [
+    "label",
+    "code",
+    "note",
+    "current",
+    "prior"
+   ],
+   "rows": [
+    {
+     "row_index": 0,
+     "code": "100",
+     "label": "A. TAI SAN NGAN HAN",
+     "cells": [
+      {
+       "cell_id": "p1-t1-r0-c0",
+       "col_index": 0,
+       "text": "A. TAI SAN NGAN HAN",
+       "corrected_text": "A. TAI SAN NGAN HAN",
+       "numeric_value": null,
+       "bbox": {
+        "x": 111.11111111111111,
+        "y": 300.90276930067273,
+        "width": 266.72498914930554,
+        "height": 34.350013732910156
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r0-c1",
+       "col_index": 1,
+       "text": "100",
+       "corrected_text": "100",
+       "numeric_value": null,
+       "bbox": {
+        "x": 847.2222222222222,
+        "y": 300.90276930067273,
+        "width": 41.699981689453125,
+        "height": 34.350013732910156
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r0-c3",
+       "col_index": 3,
+       "text": "3.150.000.000",
+       "corrected_text": "3.150.000.000",
+       "numeric_value": 3150000000,
+       "bbox": {
+        "x": 1145.70558336046,
+        "y": 300.90276930067273,
+        "width": 159.85005696614581,
+        "height": 34.350013732910156
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r0-c4",
+       "col_index": 4,
+       "text": "2.400.000.000",
+       "corrected_text": "2.400.000.000",
+       "numeric_value": 2400000000,
+       "bbox": {
+        "x": 1395.70558336046,
+        "y": 300.90276930067273,
+        "width": 159.85081990559894,
+        "height": 34.350013732910156
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      }
+     ]
+    },
+    {
+     "row_index": 1,
+     "code": "110",
+     "label": "I. Tien va cac khoan tuong duong tien",
+     "cells": [
+      {
+       "cell_id": "p1-t1-r1-c0",
+       "col_index": 0,
+       "text": "I. Tien va cac khoan tuong duong tien",
+       "corrected_text": "I. Tien va cac khoan tuong duong tien",
+       "numeric_value": null,
+       "bbox": {
+        "x": 111.11111111111111,
+        "y": 350.90276930067273,
+        "width": 416.9248792860243,
+        "height": 34.34999254014758
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r1-c1",
+       "col_index": 1,
+       "text": "110",
+       "corrected_text": "110",
+       "numeric_value": null,
+       "bbox": {
+        "x": 847.2222222222222,
+        "y": 350.90276930067273,
+        "width": 41.699981689453125,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r1-c3",
+       "col_index": 3,
+       "text": "1.820.000.000",
+       "corrected_text": "1.320.000.000",
+       "numeric_value": 1320000000,
+       "bbox": {
+        "x": 1145.70558336046,
+        "y": 350.90276930067273,
+        "width": 159.85005696614581,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r1-c4",
+       "col_index": 4,
+       "text": "1.200.000.000",
+       "corrected_text": "1.200.000.000",
+       "numeric_value": 1200000000,
+       "bbox": {
+        "x": 1395.70558336046,
+        "y": 350.90276930067273,
+        "width": 159.85081990559894,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      }
+     ]
+    },
+    {
+     "row_index": 2,
+     "code": "111",
+     "label": "1. Tien",
+     "cells": [
+      {
+       "cell_id": "p1-t1-r2-c0",
+       "col_index": 0,
+       "text": "1. Tien",
+       "corrected_text": "1. Tien",
+       "numeric_value": null,
+       "bbox": {
+        "x": 111.11111111111111,
+        "y": 400.90276930067273,
+        "width": 76.4250013563368,
+        "height": 34.34999254014758
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r2-c1",
+       "col_index": 1,
+       "text": "111",
+       "corrected_text": "111",
+       "numeric_value": null,
+       "bbox": {
+        "x": 847.2222222222222,
+        "y": 400.90276930067273,
+        "width": 41.699981689453125,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r2-c3",
+       "col_index": 3,
+       "text": "820.000.000",
+       "corrected_text": "820.000.000",
+       "numeric_value": 820000000,
+       "bbox": {
+        "x": 1166.5555318196614,
+        "y": 400.90276930067273,
+        "width": 139.0000237358941,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r2-c4",
+       "col_index": 4,
+       "text": "700.000.000",
+       "corrected_text": "700.000.000",
+       "numeric_value": 700000000,
+       "bbox": {
+        "x": 1416.5555318196614,
+        "y": 400.90276930067273,
+        "width": 139.00070190429688,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      }
+     ]
+    },
+    {
+     "row_index": 3,
+     "code": "112",
+     "label": "2. Cac khoan tuong duong tien",
+     "cells": [
+      {
+       "cell_id": "p1-t1-r3-c0",
+       "col_index": 0,
+       "text": "2. Cac khoan tuong duong tien",
+       "corrected_text": "2. Cac khoan tuong duong tien",
+       "numeric_value": null,
+       "bbox": {
+        "x": 111.11111111111111,
+        "y": 450.90276930067273,
+        "width": 340.49992031521265,
+        "height": 34.34999254014758
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r3-c1",
+       "col_index": 1,
+       "text": "112",
+       "corrected_text": "112",
+       "numeric_value": null,
+       "bbox": {
+        "x": 847.2222222222222,
+        "y": 450.90276930067273,
+        "width": 41.699981689453125,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r3-c3",
+       "col_index": 3,
+       "text": "1.000.000.000",
+       "corrected_text": "1.000.000.000",
+       "numeric_value": 1000000000,
+       "bbox": {
+        "x": 1145.70558336046,
+        "y": 450.90276930067273,
+        "width": 159.85005696614581,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r3-c4",
+       "col_index": 4,
+       "text": "500.000.000",
+       "corrected_text": "500.000.000",
+       "numeric_value": 500000000,
+       "bbox": {
+        "x": 1416.5555318196614,
+        "y": 450.90276930067273,
+        "width": 139.00070190429688,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      }
+     ]
+    },
+    {
+     "row_index": 4,
+     "code": "120",
+     "label": "II. Dau tu tai chinh ngan han",
+     "cells": [
+      {
+       "cell_id": "p1-t1-r4-c0",
+       "col_index": 0,
+       "text": "II. Dau tu tai chinh ngan han",
+       "corrected_text": "II. Dau tu tai chinh ngan han",
+       "numeric_value": null,
+       "bbox": {
+        "x": 111.11111111111111,
+        "y": 500.90276930067273,
+        "width": 312.6999325222439,
+        "height": 34.34999254014758
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r4-c1",
+       "col_index": 1,
+       "text": "120",
+       "corrected_text": "120",
+       "numeric_value": null,
+       "bbox": {
+        "x": 847.2222222222222,
+        "y": 500.90276930067273,
+        "width": 41.699981689453125,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r4-c3",
+       "col_index": 3,
+       "text": "330.000.000",
+       "corrected_text": "330.000.000",
+       "numeric_value": 330000000,
+       "bbox": {
+        "x": 1166.5555318196614,
+        "y": 500.90276930067273,
+        "width": 139.0000237358941,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r4-c4",
+       "col_index": 4,
+       "text": "200.000.000",
+       "corrected_text": "200.000.000",
+       "numeric_value": 200000000,
+       "bbox": {
+        "x": 1416.5555318196614,
+        "y": 500.90276930067273,
+        "width": 139.00070190429688,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      }
+     ]
+    },
+    {
+     "row_index": 5,
+     "code": "121",
+     "label": "1. Chung khoan kinh doanh",
+     "cells": [
+      {
+       "cell_id": "p1-t1-r5-c0",
+       "col_index": 0,
+       "text": "1. Chung khoan kinh doanh",
+       "corrected_text": "1. Chung khoan kinh doanh",
+       "numeric_value": null,
+       "bbox": {
+        "x": 111.11111111111111,
+        "y": 550.9027693006727,
+        "width": 305.7499355740017,
+        "height": 34.34999254014758
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r5-c1",
+       "col_index": 1,
+       "text": "121",
+       "corrected_text": "121",
+       "numeric_value": null,
+       "bbox": {
+        "x": 847.2222222222222,
+        "y": 550.9027693006727,
+        "width": 41.699981689453125,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r5-c3",
+       "col_index": 3,
+       "text": "400.000.000",
+       "corrected_text": "400.000.000",
+       "numeric_value": 400000000,
+       "bbox": {
+        "x": 1166.5555318196614,
+        "y": 550.9027693006727,
+        "width": 139.0000237358941,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r5-c4",
+       "col_index": 4,
+       "text": "250.000.000",
+       "corrected_text": "250.000.000",
+       "numeric_value": 250000000,
+       "bbox": {
+        "x": 1416.5555318196614,
+        "y": 550.9027693006727,
+        "width": 139.00070190429688,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      }
+     ]
+    },
+    {
+     "row_index": 6,
+     "code": "122",
+     "label": "2. Du phong giam gia chung khoan kinh doanh",
+     "cells": [
+      {
+       "cell_id": "p1-t1-r6-c0",
+       "col_index": 0,
+       "text": "2. Du phong giam gia chung khoan kinh doanh",
+       "corrected_text": "2. Du phong giam gia chung khoan kinh doanh",
+       "numeric_value": null,
+       "bbox": {
+        "x": 111.11111111111111,
+        "y": 600.9027693006727,
+        "width": 516.974851820204,
+        "height": 34.34999254014758
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r6-c1",
+       "col_index": 1,
+       "text": "122",
+       "corrected_text": "122",
+       "numeric_value": null,
+       "bbox": {
+        "x": 847.2222222222222,
+        "y": 600.9027693006727,
+        "width": 41.699981689453125,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r6-c3",
+       "col_index": 3,
+       "text": "(70.000.000)",
+       "corrected_text": "(70.000.000)",
+       "numeric_value": -70000000,
+       "bbox": {
+        "x": 1163.8055589463975,
+        "y": 600.9027693006727,
+        "width": 141.75008138020831,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r6-c4",
+       "col_index": 4,
+       "text": "(50.000.000)",
+       "corrected_text": "(50.000.000)",
+       "numeric_value": -50000000,
+       "bbox": {
+        "x": 1413.8055589463975,
+        "y": 600.9027693006727,
+        "width": 141.75067477756076,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      }
+     ]
+    },
+    {
+     "row_index": 7,
+     "code": "130",
+     "label": "III. Cac khoan phai thu ngan han",
+     "cells": [
+      {
+       "cell_id": "p1-t1-r7-c0",
+       "col_index": 0,
+       "text": "III. Cac khoan phai thu ngan han",
+       "corrected_text": "III. Cac khoan phai thu ngan han",
+       "numeric_value": null,
+       "bbox": {
+        "x": 111.11111111111111,
+        "y": 650.9027693006727,
+        "width": 361.34986877441406,
+        "height": 34.34999254014758
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r7-c1",
+       "col_index": 1,
+       "text": "130",
+       "corrected_text": "130",
+       "numeric_value": null,
+       "bbox": {
+        "x": 847.2222222222222,
+        "y": 650.9027693006727,
+        "width": 41.699981689453125,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r7-c3",
+       "col_index": 3,
+       "text": "1.000.000.000",
+       "corrected_text": "1.000.000.000",
+       "numeric_value": 1000000000,
+       "bbox": {
+        "x": 1145.70558336046,
+        "y": 650.9027693006727,
+        "width": 159.85005696614581,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r7-c4",
+       "col_index": 4,
+       "text": "1.000.000.000",
+       "corrected_text": "1.000.000.000",
+       "numeric_value": 1000000000,
+       "bbox": {
+        "x": 1395.70558336046,
+        "y": 650.9027693006727,
+        "width": 159.85081990559894,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      }
+     ]
+    },
+    {
+     "row_index": 8,
+     "code": "200",
+     "label": "B. TAI SAN DAI HAN",
+     "cells": [
+      {
+       "cell_id": "p1-t1-r8-c0",
+       "col_index": 0,
+       "text": "B. TAI SAN DAI HAN",
+       "corrected_text": "B. TAI SAN DAI HAN",
+       "numeric_value": null,
+       "bbox": {
+        "x": 111.11111111111111,
+        "y": 700.9027693006727,
+        "width": 236.17496490478513,
+        "height": 34.35003492567273
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r8-c1",
+       "col_index": 1,
+       "text": "200",
+       "corrected_text": "200",
+       "numeric_value": null,
+       "bbox": {
+        "x": 847.2222222222222,
+        "y": 700.9027693006727,
+        "width": 41.699981689453125,
+        "height": 34.350034925672745
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r8-c3",
+       "col_index": 3,
+       "text": "1.850.000.000",
+       "corrected_text": "1.850.000.000",
+       "numeric_value": 1850000000,
+       "bbox": {
+        "x": 1145.70558336046,
+        "y": 700.9027693006727,
+        "width": 159.85005696614581,
+        "height": 34.350034925672745
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r8-c4",
+       "col_index": 4,
+       "text": "1.600.000.000",
+       "corrected_text": "1.600.000.000",
+       "numeric_value": 1600000000,
+       "bbox": {
+        "x": 1395.70558336046,
+        "y": 700.9027693006727,
+        "width": 159.85081990559894,
+        "height": 34.350034925672745
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      }
+     ]
+    },
+    {
+     "row_index": 9,
+     "code": "220",
+     "label": "I. Tai san co dinh",
+     "cells": [
+      {
+       "cell_id": "p1-t1-r9-c0",
+       "col_index": 0,
+       "text": "I. Tai san co dinh",
+       "corrected_text": "I. Tai san co dinh",
+       "numeric_value": null,
+       "bbox": {
+        "x": 111.11111111111111,
+        "y": 750.9028116861979,
+        "width": 190.37496778700083,
+        "height": 34.34999254014758
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r9-c1",
+       "col_index": 1,
+       "text": "220",
+       "corrected_text": "220",
+       "numeric_value": null,
+       "bbox": {
+        "x": 847.2222222222222,
+        "y": 750.9028116861979,
+        "width": 41.699981689453125,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r9-c3",
+       "col_index": 3,
+       "text": "1.850.000.000",
+       "corrected_text": "1.850.000.000",
+       "numeric_value": 1850000000,
+       "bbox": {
+        "x": 1145.70558336046,
+        "y": 750.9028116861979,
+        "width": 159.85005696614581,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r9-c4",
+       "col_index": 4,
+       "text": "1.600.000.000",
+       "corrected_text": "1.600.000.000",
+       "numeric_value": 1600000000,
+       "bbox": {
+        "x": 1395.70558336046,
+        "y": 750.9028116861979,
+        "width": 159.85081990559894,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      }
+     ]
+    },
+    {
+     "row_index": 10,
+     "code": "270",
+     "label": "TONG CONG TAI SAN",
+     "cells": [
+      {
+       "cell_id": "p1-t1-r10-c0",
+       "col_index": 0,
+       "text": "TONG CONG TAI SAN",
+       "corrected_text": "TONG CONG TAI SAN",
+       "numeric_value": null,
+       "bbox": {
+        "x": 111.11111111111111,
+        "y": 800.9028116861979,
+        "width": 258.37495591905383,
+        "height": 34.34999254014758
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r10-c1",
+       "col_index": 1,
+       "text": "270",
+       "corrected_text": "270",
+       "numeric_value": null,
+       "bbox": {
+        "x": 847.2222222222222,
+        "y": 800.9028116861979,
+        "width": 41.699981689453125,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r10-c3",
+       "col_index": 3,
+       "text": "5.000.000.000",
+       "corrected_text": "5.000.000.000",
+       "numeric_value": 5000000000,
+       "bbox": {
+        "x": 1145.70558336046,
+        "y": 800.9028116861979,
+        "width": 159.85005696614581,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r10-c4",
+       "col_index": 4,
+       "text": "4.000.000.000",
+       "corrected_text": "4.000.000.000",
+       "numeric_value": 4000000000,
+       "bbox": {
+        "x": 1395.70558336046,
+        "y": 800.9028116861979,
+        "width": 159.85081990559894,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      }
+     ]
+    },
+    {
+     "row_index": 11,
+     "code": "300",
+     "label": "C. NO PHAI TRA",
+     "cells": [
+      {
+       "cell_id": "p1-t1-r11-c0",
+       "col_index": 0,
+       "text": "C. NO PHAI TRA",
+       "corrected_text": "C. NO PHAI TRA",
+       "numeric_value": null,
+       "bbox": {
+        "x": 111.11111111111111,
+        "y": 850.9028116861979,
+        "width": 191.6999816894531,
+        "height": 34.34999254014758
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r11-c1",
+       "col_index": 1,
+       "text": "300",
+       "corrected_text": "300",
+       "numeric_value": null,
+       "bbox": {
+        "x": 847.2222222222222,
+        "y": 850.9028116861979,
+        "width": 41.699981689453125,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r11-c3",
+       "col_index": 3,
+       "text": "2.000.000.000",
+       "corrected_text": "2.000.000.000",
+       "numeric_value": 2000000000,
+       "bbox": {
+        "x": 1145.70558336046,
+        "y": 850.9028116861979,
+        "width": 159.85005696614581,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r11-c4",
+       "col_index": 4,
+       "text": "1.500.000.000",
+       "corrected_text": "1.500.000.000",
+       "numeric_value": 1500000000,
+       "bbox": {
+        "x": 1395.70558336046,
+        "y": 850.9028116861979,
+        "width": 159.85081990559894,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      }
+     ]
+    },
+    {
+     "row_index": 12,
+     "code": "310",
+     "label": "I. No ngan han",
+     "cells": [
+      {
+       "cell_id": "p1-t1-r12-c0",
+       "col_index": 0,
+       "text": "I. No ngan han",
+       "corrected_text": "I. No ngan han",
+       "numeric_value": null,
+       "bbox": {
+        "x": 111.11111111111111,
+        "y": 900.9028116861979,
+        "width": 163.9999601576063,
+        "height": 34.34999254014758
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r12-c1",
+       "col_index": 1,
+       "text": "310",
+       "corrected_text": "310",
+       "numeric_value": null,
+       "bbox": {
+        "x": 847.2222222222222,
+        "y": 900.9028116861979,
+        "width": 41.699981689453125,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r12-c3",
+       "col_index": 3,
+       "text": "2.000.000.000",
+       "corrected_text": "2.000.000.000",
+       "numeric_value": 2000000000,
+       "bbox": {
+        "x": 1145.70558336046,
+        "y": 900.9028116861979,
+        "width": 159.85005696614581,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r12-c4",
+       "col_index": 4,
+       "text": "1.500.000.000",
+       "corrected_text": "1.500.000.000",
+       "numeric_value": 1500000000,
+       "bbox": {
+        "x": 1395.70558336046,
+        "y": 900.9028116861979,
+        "width": 159.85081990559894,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      }
+     ]
+    },
+    {
+     "row_index": 13,
+     "code": "400",
+     "label": "D. VON CHU SO HUU",
+     "cells": [
+      {
+       "cell_id": "p1-t1-r13-c0",
+       "col_index": 0,
+       "text": "D. VON CHU SO HUU",
+       "corrected_text": "D. VON CHU SO HUU",
+       "numeric_value": null,
+       "bbox": {
+        "x": 111.11111111111111,
+        "y": 950.9028116861979,
+        "width": 251.39999389648435,
+        "height": 34.34999254014758
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r13-c1",
+       "col_index": 1,
+       "text": "400",
+       "corrected_text": "400",
+       "numeric_value": null,
+       "bbox": {
+        "x": 847.2222222222222,
+        "y": 950.9028116861979,
+        "width": 41.699981689453125,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r13-c3",
+       "col_index": 3,
+       "text": "3.000.000.000",
+       "corrected_text": "3.000.000.000",
+       "numeric_value": 3000000000,
+       "bbox": {
+        "x": 1145.70558336046,
+        "y": 950.9028116861979,
+        "width": 159.85005696614581,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r13-c4",
+       "col_index": 4,
+       "text": "2.500.000.000",
+       "corrected_text": "2.500.000.000",
+       "numeric_value": 2500000000,
+       "bbox": {
+        "x": 1395.70558336046,
+        "y": 950.9028116861979,
+        "width": 159.85081990559894,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      }
+     ]
+    },
+    {
+     "row_index": 14,
+     "code": "410",
+     "label": "I. Von chu so huu",
+     "cells": [
+      {
+       "cell_id": "p1-t1-r14-c0",
+       "col_index": 0,
+       "text": "I. Von chu so huu",
+       "corrected_text": "I. Von chu so huu",
+       "numeric_value": null,
+       "bbox": {
+        "x": 111.11111111111111,
+        "y": 1000.9028116861979,
+        "width": 194.574949476454,
+        "height": 34.34999254014758
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r14-c1",
+       "col_index": 1,
+       "text": "410",
+       "corrected_text": "410",
+       "numeric_value": null,
+       "bbox": {
+        "x": 847.2222222222222,
+        "y": 1000.9028116861979,
+        "width": 41.699981689453125,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r14-c3",
+       "col_index": 3,
+       "text": "3.000.000.000",
+       "corrected_text": "3.000.000.000",
+       "numeric_value": 3000000000,
+       "bbox": {
+        "x": 1145.70558336046,
+        "y": 1000.9028116861979,
+        "width": 159.85005696614581,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r14-c4",
+       "col_index": 4,
+       "text": "2.500.000.000",
+       "corrected_text": "2.500.000.000",
+       "numeric_value": 2500000000,
+       "bbox": {
+        "x": 1395.70558336046,
+        "y": 1000.9028116861979,
+        "width": 159.85081990559894,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      }
+     ]
+    },
+    {
+     "row_index": 15,
+     "code": "440",
+     "label": "TONG CONG NGUON VON",
+     "cells": [
+      {
+       "cell_id": "p1-t1-r15-c0",
+       "col_index": 0,
+       "text": "TONG CONG NGUON VON",
+       "corrected_text": "TONG CONG NGUON VON",
+       "numeric_value": null,
+       "bbox": {
+        "x": 111.11111111111111,
+        "y": 1050.902811686198,
+        "width": 315.29998779296875,
+        "height": 34.34999254014747
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r15-c1",
+       "col_index": 1,
+       "text": "440",
+       "corrected_text": "440",
+       "numeric_value": null,
+       "bbox": {
+        "x": 847.2222222222222,
+        "y": 1050.902811686198,
+        "width": 41.699981689453125,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r15-c3",
+       "col_index": 3,
+       "text": "5.000.000.000",
+       "corrected_text": "5.000.000.000",
+       "numeric_value": 5000000000,
+       "bbox": {
+        "x": 1145.70558336046,
+        "y": 1050.902811686198,
+        "width": 159.85005696614581,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      },
+      {
+       "cell_id": "p1-t1-r15-c4",
+       "col_index": 4,
+       "text": "4.000.000.000",
+       "corrected_text": "4.000.000.000",
+       "numeric_value": 4000000000,
+       "bbox": {
+        "x": 1395.70558336046,
+        "y": 1050.902811686198,
+        "width": 159.85081990559894,
+        "height": 34.34999254014757
+       },
+       "ocr_conf": null,
+       "source_engine": "pdf-text"
+      }
+     ]
+    }
+   ],
+   "builder": "digital"
+  }
+ ],
+ "prose_lines": [
+  {
+   "id": "p1-l0",
+   "text": "BANG CAN DOI KE TOAN Mau so B01-DN",
+   "corrected_text": "BANG CAN DOI KE TOAN Mau so B01-DN",
+   "bbox": {
+    "x": 111.11111111111111,
+    "y": 100.25000042385525,
+    "width": 1288.9361063639324,
+    "height": 49.725002712673614
+   },
+   "ocr_conf": null,
+   "edits": []
+  },
+  {
+   "id": "p1-l1",
+   "text": "Tai ngay 31 thang 12 nam 2024 - Don vi tinh: VND",
+   "corrected_text": "Tai ngay 31 thang 12 nam 2024 - Don vi tinh: VND",
+   "bbox": {
+    "x": 111.11111111111111,
+    "y": 162.01389100816513,
+    "width": 559.9998474121094,
+    "height": 34.35000313652887
+   },
+   "ocr_conf": null,
+   "edits": []
+  },
+  {
+   "id": "p1-l2",
+   "text": "Chi tieu Ma so So cuoi nam So dau nam",
+   "corrected_text": "Chi tieu Ma so So cuoi nam So dau nam",
+   "bbox": {
+    "x": 111.11111111111111,
+    "y": 251.0277854071723,
+    "width": 1444.4449530707464,
+    "height": 34.42499372694226
+   },
+   "ocr_conf": null,
+   "edits": []
+  }
+ ],
+ "seconds": 0.0
+}

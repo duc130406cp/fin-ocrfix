@@ -28,6 +28,10 @@ from document_ocr import (  # noqa: E402
     bypass_reasons, parse_region, recognize_lines, render_document,
 )
 from review import DEFAULT_CONFIG, apply_decisions, review_edits, split_edits  # noqa: E402
+from fastapi.responses import Response  # noqa: E402
+from fin2 import service as fin2_service  # noqa: E402
+from fin2.normalize import detect_separator, parse_number  # noqa: E402
+from fin2.sessions import MAX_BYTES as SESSION_MAX_BYTES, DocumentStore, SessionError  # noqa: E402
 
 log = logging.getLogger("fin-ocrfix.api")
 
@@ -440,6 +444,102 @@ def ocr(file: UploadFile = File(...), lang: Literal["vi", "en"] = Form("vi"),
         raise HTTPException(500, detail) from exc
     finally:
         _inference_lock.release()
+
+
+# FinOCRFix 2.0 workbench: upload once, then work by document_id.
+store = DocumentStore()
+
+
+def _session_call(fn, *args, **kwargs):
+    try:
+        return fn(*args, **kwargs)
+    except SessionError as exc:
+        raise HTTPException(exc.status, str(exc)) from exc
+
+
+class ParseRequest(BaseModel):
+    lang: Literal["vi", "en"] = "vi"
+    engine: Literal["auto", "pdf-text", "pp-ocrv5", "pp-ocrv5+vietocr", "rapidocr", "rapidocr+vietocr", "tesseract"] = "auto"
+    force: bool = False
+
+
+class AuditRequest(BaseModel):
+    mode: Literal["local", "hybrid"] = "local"
+    pages: list[int] | None = None
+    report_year: int | None = Field(None, ge=1990, le=2100)
+
+
+class CellEdit(BaseModel):
+    cell_id: str
+    text: str = Field(..., max_length=64)
+
+
+class CellEditRequest(BaseModel):
+    edits: list[CellEdit] = Field(..., min_length=1, max_length=200)
+    mode: Literal["local", "hybrid"] = "local"
+
+
+@app.post("/api/document/upload")
+def document_upload(file: UploadFile = File(...)) -> dict[str, Any]:
+    data = file.file.read(SESSION_MAX_BYTES + 1)
+    session = _session_call(store.create, data, file.filename or "Tài liệu")
+    store.prune()
+    return session.model_dump()
+
+
+@app.get("/api/document/{document_id}")
+def document_session(document_id: str) -> dict[str, Any]:
+    return _session_call(store.session, document_id).model_dump()
+
+
+@app.get("/api/document/{document_id}/page/{page}/{variant}")
+def document_page_image(document_id: str, page: int, variant: Literal["image", "thumb"]) -> Response:
+    data = _session_call(store.png, document_id, page, variant == "thumb")
+    return Response(data, media_type="image/png", headers={"Cache-Control": "private, max-age=3600"})
+
+
+@app.post("/api/document/{document_id}/page/{page}/parse")
+def document_parse(document_id: str, page: int, req: ParseRequest) -> dict[str, Any]:
+    if not _inference_lock.acquire(timeout=settings.queue_timeout):
+        raise HTTPException(503, "Máy chủ đang bận quá lâu. Thử lại sau ít phút.")
+    try:
+        return _session_call(fin2_service.parse_page, store, document_id, page, lang=req.lang,
+                             engine=req.engine, force=req.force).model_dump()
+    finally:
+        _inference_lock.release()
+
+
+@app.post("/api/document/{document_id}/audit")
+def document_audit(document_id: str, req: AuditRequest) -> dict[str, Any]:
+    return _session_call(fin2_service.run_audit, store, document_id, mode=req.mode, pages=req.pages,
+                         report_year=req.report_year).model_dump()
+
+
+@app.post("/api/document/{document_id}/cells")
+def document_cells(document_id: str, req: CellEditRequest) -> dict[str, Any]:
+    """Apply manual cell edits to the cached parse and re-run the audit (all arithmetic in Python)."""
+    edits = {edit.cell_id: edit.text for edit in req.edits}
+    applied = set()
+    for parse in _session_call(store.all_parses, document_id):
+        changed = False
+        for table in parse.tables:
+            for row in table.rows:
+                for cell in row.cells:
+                    if cell.cell_id in edits:
+                        text = edits[cell.cell_id].strip()
+                        parsed = parse_number(text, table.thousands or detect_separator([text]))
+                        if cell.col_index >= 3 and parsed is None and text:
+                            raise HTTPException(422, f"'{text}' không phải số hợp lệ cho ô {cell.cell_id}.")
+                        cell.corrected_text = text
+                        cell.numeric_value = parsed.value if parsed else None
+                        applied.add(cell.cell_id)
+                        changed = True
+        if changed:
+            store.save_parse(parse, parse.engine)
+    unknown = sorted(set(edits) - applied)
+    if unknown:
+        raise HTTPException(422, f"Không tìm thấy ô: {', '.join(unknown[:5])}")
+    return _session_call(fin2_service.run_audit, store, document_id, mode=req.mode).model_dump()
 
 
 def main(argv: list[str] | None = None) -> None:

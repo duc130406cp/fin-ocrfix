@@ -1,0 +1,28 @@
+{
+ "document_id": "doc_72c75206a0169bc8",
+ "name": "bctc-mini.pdf",
+ "kind": "pdf",
+ "page_count": 2,
+ "size_bytes": 24497,
+ "sha256": "72c75206a0169bc8787e97d28cbce2a466f74b06fb38bde2d0405b9b4c9debbd",
+ "pages": [
+  {
+   "page": 1,
+   "kind": "digital",
+   "detected_section": "B01",
+   "thumbnail_url": "/api/document/doc_72c75206a0169bc8/page/1/thumb",
+   "image_url": "/api/document/doc_72c75206a0169bc8/page/1/image",
+   "width": 1652,
+   "height": 2338
+  },
+  {
+   "page": 2,
+   "kind": "digital",
+   "detected_section": "B02",
+   "thumbnail_url": "/api/document/doc_72c75206a0169bc8/page/2/thumb",
+   "image_url": "/api/document/doc_72c75206a0169bc8/page/2/image",
+   "width": 1652,
+   "height": 2338
+  }
+ ]
+}

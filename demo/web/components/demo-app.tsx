@@ -116,8 +116,9 @@ export function DemoApp({ initialLang }: { initialLang: Lang }) {
 
   const loadDocument = async (source: File, page = 1) => {
     if (busy) return
-    if (source.size > (health?.limits.max_document_bytes ?? 20 * 1024 * 1024)) {
-      setError("Tài liệu lớn hơn 20 MB. Chọn tệp nhỏ hơn.")
+    const maxBytes = health?.limits.max_document_bytes ?? 100 * 1024 * 1024
+    if (source.size > maxBytes) {
+      setError(`Tài liệu lớn hơn ${Math.round(maxBytes / 2 ** 20)} MB. Chọn tệp nhỏ hơn.`)
       return
     }
     setTask("document")

@@ -1,0 +1,1458 @@
+{
+ "document_id": "doc_72c75206a0169bc8",
+ "mode": "local",
+ "audit_score": {
+  "passed": 26,
+  "total": 28,
+  "pass_rate": 0.9286,
+  "ambiguous_count": 0,
+  "fail_count": 2
+ },
+ "equations": [
+  {
+   "id": "eq-b01-100-current",
+   "page": 1,
+   "table_id": "p1-t1",
+   "column": "current",
+   "formula": "100 == 110 + 120 + 130 + 140 + 150",
+   "lhs": 3150000000,
+   "rhs": 2650000000,
+   "delta": 500000000,
+   "status": "fail",
+   "involved_cells": [
+    "p1-t1-r0-c3",
+    "p1-t1-r1-c3",
+    "p1-t1-r4-c3",
+    "p1-t1-r7-c3"
+   ],
+   "suggestion": {
+    "cell_id": "p1-t1-r1-c3",
+    "current_text": "1.320.000.000",
+    "proposed_value": 1820000000,
+    "proposed_text": "1.820.000.000",
+    "rule": "chữ số thứ 2 đọc nhầm 8->3",
+    "unique": true
+   },
+   "candidates": 1,
+   "reasoning_trace": "100 == 110 + 120 + 130 + 140 + 150 lệch +500.000.000. Ô p1-t1-r1-c3: chữ số thứ 2 đọc nhầm 8->3; đổi 1.320.000.000 -> 1.820.000.000 khôi phục mọi phương trình liên quan, là nghiệm duy nhất."
+  },
+  {
+   "id": "eq-b01-110-current",
+   "page": 1,
+   "table_id": "p1-t1",
+   "column": "current",
+   "formula": "110 == 111 + 112",
+   "lhs": 1320000000,
+   "rhs": 1820000000,
+   "delta": -500000000,
+   "status": "fail",
+   "involved_cells": [
+    "p1-t1-r1-c3",
+    "p1-t1-r2-c3",
+    "p1-t1-r3-c3"
+   ],
+   "suggestion": {
+    "cell_id": "p1-t1-r1-c3",
+    "current_text": "1.320.000.000",
+    "proposed_value": 1820000000,
+    "proposed_text": "1.820.000.000",
+    "rule": "chữ số thứ 2 đọc nhầm 8->3",
+    "unique": true
+   },
+   "candidates": 1,
+   "reasoning_trace": "110 == 111 + 112 lệch -500.000.000. Ô p1-t1-r1-c3: chữ số thứ 2 đọc nhầm 8->3; đổi 1.320.000.000 -> 1.820.000.000 khôi phục mọi phương trình liên quan, là nghiệm duy nhất."
+  },
+  {
+   "id": "eq-b01-120-current",
+   "page": 1,
+   "table_id": "p1-t1",
+   "column": "current",
+   "formula": "120 == 121 + 122 + 123",
+   "lhs": 330000000,
+   "rhs": 330000000,
+   "delta": 0,
+   "status": "pass",
+   "involved_cells": [
+    "p1-t1-r4-c3",
+    "p1-t1-r5-c3",
+    "p1-t1-r6-c3"
+   ],
+   "suggestion": null,
+   "candidates": 0,
+   "reasoning_trace": ""
+  },
+  {
+   "id": "eq-b01-200-current",
+   "page": 1,
+   "table_id": "p1-t1",
+   "column": "current",
+   "formula": "200 == 210 + 220 + 230 + 240 + 250 + 260",
+   "lhs": 1850000000,
+   "rhs": 1850000000,
+   "delta": 0,
+   "status": "pass",
+   "involved_cells": [
+    "p1-t1-r8-c3",
+    "p1-t1-r9-c3"
+   ],
+   "suggestion": null,
+   "candidates": 0,
+   "reasoning_trace": ""
+  },
+  {
+   "id": "eq-b01-270-current",
+   "page": 1,
+   "table_id": "p1-t1",
+   "column": "current",
+   "formula": "270 == 100 + 200",
+   "lhs": 5000000000,
+   "rhs": 5000000000,
+   "delta": 0,
+   "status": "pass",
+   "involved_cells": [
+    "p1-t1-r10-c3",
+    "p1-t1-r0-c3",
+    "p1-t1-r8-c3"
+   ],
+   "suggestion": null,
+   "candidates": 0,
+   "reasoning_trace": ""
+  },
+  {
+   "id": "eq-b01-400-current",
+   "page": 1,
+   "table_id": "p1-t1",
+   "column": "current",
+   "formula": "400 == 410 + 430",
+   "lhs": 3000000000,
+   "rhs": 3000000000,
+   "delta": 0,
+   "status": "pass",
+   "involved_cells": [
+    "p1-t1-r13-c3",
+    "p1-t1-r14-c3"
+   ],
+   "suggestion": null,
+   "candidates": 0,
+   "reasoning_trace": ""
+  },
+  {
+   "id": "eq-b01-440-current",
+   "page": 1,
+   "table_id": "p1-t1",
+   "column": "current",
+   "formula": "440 == 300 + 400",
+   "lhs": 5000000000,
+   "rhs": 5000000000,
+   "delta": 0,
+   "status": "pass",
+   "involved_cells": [
+    "p1-t1-r15-c3",
+    "p1-t1-r11-c3",
+    "p1-t1-r13-c3"
+   ],
+   "suggestion": null,
+   "candidates": 0,
+   "reasoning_trace": ""
+  },
+  {
+   "id": "eq-b01-270=440-current",
+   "page": 1,
+   "table_id": "p1-t1",
+   "column": "current",
+   "formula": "270 == 440",
+   "lhs": 5000000000,
+   "rhs": 5000000000,
+   "delta": 0,
+   "status": "pass",
+   "involved_cells": [
+    "p1-t1-r10-c3",
+    "p1-t1-r15-c3"
+   ],
+   "suggestion": null,
+   "candidates": 0,
+   "reasoning_trace": ""
+  },
+  {
+   "id": "eq-b01-100-prior",
+   "page": 1,
+   "table_id": "p1-t1",
+   "column": "prior",
+   "formula": "100 == 110 + 120 + 130 + 140 + 150",
+   "lhs": 2400000000,
+   "rhs": 2400000000,
+   "delta": 0,
+   "status": "pass",
+   "involved_cells": [
+    "p1-t1-r0-c4",
+    "p1-t1-r1-c4",
+    "p1-t1-r4-c4",
+    "p1-t1-r7-c4"
+   ],
+   "suggestion": null,
+   "candidates": 0,
+   "reasoning_trace": ""
+  },
+  {
+   "id": "eq-b01-110-prior",
+   "page": 1,
+   "table_id": "p1-t1",
+   "column": "prior",
+   "formula": "110 == 111 + 112",
+   "lhs": 1200000000,
+   "rhs": 1200000000,
+   "delta": 0,
+   "status": "pass",
+   "involved_cells": [
+    "p1-t1-r1-c4",
+    "p1-t1-r2-c4",
+    "p1-t1-r3-c4"
+   ],
+   "suggestion": null,
+   "candidates": 0,
+   "reasoning_trace": ""
+  },
+  {
+   "id": "eq-b01-120-prior",
+   "page": 1,
+   "table_id": "p1-t1",
+   "column": "prior",
+   "formula": "120 == 121 + 122 + 123",
+   "lhs": 200000000,
+   "rhs": 200000000,
+   "delta": 0,
+   "status": "pass",
+   "involved_cells": [
+    "p1-t1-r4-c4",
+    "p1-t1-r5-c4",
+    "p1-t1-r6-c4"
+   ],
+   "suggestion": null,
+   "candidates": 0,
+   "reasoning_trace": ""
+  },
+  {
+   "id": "eq-b01-200-prior",
+   "page": 1,
+   "table_id": "p1-t1",
+   "column": "prior",
+   "formula": "200 == 210 + 220 + 230 + 240 + 250 + 260",
+   "lhs": 1600000000,
+   "rhs": 1600000000,
+   "delta": 0,
+   "status": "pass",
+   "involved_cells": [
+    "p1-t1-r8-c4",
+    "p1-t1-r9-c4"
+   ],
+   "suggestion": null,
+   "candidates": 0,
+   "reasoning_trace": ""
+  },
+  {
+   "id": "eq-b01-270-prior",
+   "page": 1,
+   "table_id": "p1-t1",
+   "column": "prior",
+   "formula": "270 == 100 + 200",
+   "lhs": 4000000000,
+   "rhs": 4000000000,
+   "delta": 0,
+   "status": "pass",
+   "involved_cells": [
+    "p1-t1-r10-c4",
+    "p1-t1-r0-c4",
+    "p1-t1-r8-c4"
+   ],
+   "suggestion": null,
+   "candidates": 0,
+   "reasoning_trace": ""
+  },
+  {
+   "id": "eq-b01-400-prior",
+   "page": 1,
+   "table_id": "p1-t1",
+   "column": "prior",
+   "formula": "400 == 410 + 430",
+   "lhs": 2500000000,
+   "rhs": 2500000000,
+   "delta": 0,
+   "status": "pass",
+   "involved_cells": [
+    "p1-t1-r13-c4",
+    "p1-t1-r14-c4"
+   ],
+   "suggestion": null,
+   "candidates": 0,
+   "reasoning_trace": ""
+  },
+  {
+   "id": "eq-b01-440-prior",
+   "page": 1,
+   "table_id": "p1-t1",
+   "column": "prior",
+   "formula": "440 == 300 + 400",
+   "lhs": 4000000000,
+   "rhs": 4000000000,
+   "delta": 0,
+   "status": "pass",
+   "involved_cells": [
+    "p1-t1-r15-c4",
+    "p1-t1-r11-c4",
+    "p1-t1-r13-c4"
+   ],
+   "suggestion": null,
+   "candidates": 0,
+   "reasoning_trace": ""
+  },
+  {
+   "id": "eq-b01-270=440-prior",
+   "page": 1,
+   "table_id": "p1-t1",
+   "column": "prior",
+   "formula": "270 == 440",
+   "lhs": 4000000000,
+   "rhs": 4000000000,
+   "delta": 0,
+   "status": "pass",
+   "involved_cells": [
+    "p1-t1-r10-c4",
+    "p1-t1-r15-c4"
+   ],
+   "suggestion": null,
+   "candidates": 0,
+   "reasoning_trace": ""
+  },
+  {
+   "id": "eq-b02-10-current",
+   "page": 2,
+   "table_id": "p2-t1",
+   "column": "current",
+   "formula": "10 == 01 - 02",
+   "lhs": 8900000000,
+   "rhs": 8900000000,
+   "delta": 0,
+   "status": "pass",
+   "involved_cells": [
+    "p2-t1-r2-c3",
+    "p2-t1-r0-c3",
+    "p2-t1-r1-c3"
+   ],
+   "suggestion": null,
+   "candidates": 0,
+   "reasoning_trace": ""
+  },
+  {
+   "id": "eq-b02-20-current",
+   "page": 2,
+   "table_id": "p2-t1",
+   "column": "current",
+   "formula": "20 == 10 - 11",
+   "lhs": 2900000000,
+   "rhs": 2900000000,
+   "delta": 0,
+   "status": "pass",
+   "involved_cells": [
+    "p2-t1-r4-c3",
+    "p2-t1-r2-c3",
+    "p2-t1-r3-c3"
+   ],
+   "suggestion": null,
+   "candidates": 0,
+   "reasoning_trace": ""
+  },
+  {
+   "id": "eq-b02-30-current",
+   "page": 2,
+   "table_id": "p2-t1",
+   "column": "current",
+   "formula": "30 == 20 + 21 - 22 + 24 - 25 - 26",
+   "lhs": 2000000000,
+   "rhs": 2000000000,
+   "delta": 0,
+   "status": "pass",
+   "involved_cells": [
+    "p2-t1-r9-c3",
+    "p2-t1-r4-c3",
+    "p2-t1-r5-c3",
+    "p2-t1-r6-c3",
+    "p2-t1-r7-c3",
+    "p2-t1-r8-c3"
+   ],
+   "suggestion": null,
+   "candidates": 0,
+   "reasoning_trace": ""
+  },
+  {
+   "id": "eq-b02-40-current",
+   "page": 2,
+   "table_id": "p2-t1",
+   "column": "current",
+   "formula": "40 == 31 - 32",
+   "lhs": 20000000,
+   "rhs": 20000000,
+   "delta": 0,
+   "status": "pass",
+   "involved_cells": [
+    "p2-t1-r12-c3",
+    "p2-t1-r10-c3",
+    "p2-t1-r11-c3"
+   ],
+   "suggestion": null,
+   "candidates": 0,
+   "reasoning_trace": ""
+  },
+  {
+   "id": "eq-b02-50-current",
+   "page": 2,
+   "table_id": "p2-t1",
+   "column": "current",
+   "formula": "50 == 30 + 40",
+   "lhs": 2020000000,
+   "rhs": 2020000000,
+   "delta": 0,
+   "status": "pass",
+   "involved_cells": [
+    "p2-t1-r13-c3",
+    "p2-t1-r9-c3",
+    "p2-t1-r12-c3"
+   ],
+   "suggestion": null,
+   "candidates": 0,
+   "reasoning_trace": ""
+  },
+  {
+   "id": "eq-b02-60-current",
+   "page": 2,
+   "table_id": "p2-t1",
+   "column": "current",
+   "formula": "60 == 50 - 51 - 52",
+   "lhs": 1616000000,
+   "rhs": 1616000000,
+   "delta": 0,
+   "status": "pass",
+   "involved_cells": [
+    "p2-t1-r15-c3",
+    "p2-t1-r13-c3",
+    "p2-t1-r14-c3"
+   ],
+   "suggestion": null,
+   "candidates": 0,
+   "reasoning_trace": ""
+  },
+  {
+   "id": "eq-b02-10-prior",
+   "page": 2,
+   "table_id": "p2-t1",
+   "column": "prior",
+   "formula": "10 == 01 - 02",
+   "lhs": 7920000000,
+   "rhs": 7920000000,
+   "delta": 0,
+   "status": "pass",
+   "involved_cells": [
+    "p2-t1-r2-c4",
+    "p2-t1-r0-c4",
+    "p2-t1-r1-c4"
+   ],
+   "suggestion": null,
+   "candidates": 0,
+   "reasoning_trace": ""
+  },
+  {
+   "id": "eq-b02-20-prior",
+   "page": 2,
+   "table_id": "p2-t1",
+   "column": "prior",
+   "formula": "20 == 10 - 11",
+   "lhs": 2420000000,
+   "rhs": 2420000000,
+   "delta": 0,
+   "status": "pass",
+   "involved_cells": [
+    "p2-t1-r4-c4",
+    "p2-t1-r2-c4",
+    "p2-t1-r3-c4"
+   ],
+   "suggestion": null,
+   "candidates": 0,
+   "reasoning_trace": ""
+  },
+  {
+   "id": "eq-b02-30-prior",
+   "page": 2,
+   "table_id": "p2-t1",
+   "column": "prior",
+   "formula": "30 == 20 + 21 - 22 + 24 - 25 - 26",
+   "lhs": 1700000000,
+   "rhs": 1700000000,
+   "delta": 0,
+   "status": "pass",
+   "involved_cells": [
+    "p2-t1-r9-c4",
+    "p2-t1-r4-c4",
+    "p2-t1-r5-c4",
+    "p2-t1-r6-c4",
+    "p2-t1-r7-c4",
+    "p2-t1-r8-c4"
+   ],
+   "suggestion": null,
+   "candidates": 0,
+   "reasoning_trace": ""
+  },
+  {
+   "id": "eq-b02-40-prior",
+   "page": 2,
+   "table_id": "p2-t1",
+   "column": "prior",
+   "formula": "40 == 31 - 32",
+   "lhs": 20000000,
+   "rhs": 20000000,
+   "delta": 0,
+   "status": "pass",
+   "involved_cells": [
+    "p2-t1-r12-c4",
+    "p2-t1-r10-c4",
+    "p2-t1-r11-c4"
+   ],
+   "suggestion": null,
+   "candidates": 0,
+   "reasoning_trace": ""
+  },
+  {
+   "id": "eq-b02-50-prior",
+   "page": 2,
+   "table_id": "p2-t1",
+   "column": "prior",
+   "formula": "50 == 30 + 40",
+   "lhs": 1720000000,
+   "rhs": 1720000000,
+   "delta": 0,
+   "status": "pass",
+   "involved_cells": [
+    "p2-t1-r13-c4",
+    "p2-t1-r9-c4",
+    "p2-t1-r12-c4"
+   ],
+   "suggestion": null,
+   "candidates": 0,
+   "reasoning_trace": ""
+  },
+  {
+   "id": "eq-b02-60-prior",
+   "page": 2,
+   "table_id": "p2-t1",
+   "column": "prior",
+   "formula": "60 == 50 - 51 - 52",
+   "lhs": 1376000000,
+   "rhs": 1376000000,
+   "delta": 0,
+   "status": "pass",
+   "involved_cells": [
+    "p2-t1-r15-c4",
+    "p2-t1-r13-c4",
+    "p2-t1-r14-c4"
+   ],
+   "suggestion": null,
+   "candidates": 0,
+   "reasoning_trace": ""
+  }
+ ],
+ "highlights": [
+  {
+   "target_id": "p1-t1-r0-c3",
+   "page": 1,
+   "level": "error_red",
+   "bbox": {
+    "x": 1145.70558336046,
+    "y": 300.90276930067273,
+    "width": 159.85005696614581,
+    "height": 34.350013732910156
+   },
+   "equation_ids": [
+    "eq-b01-100-current",
+    "eq-b01-270-current"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r0-c4",
+   "page": 1,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1395.70558336046,
+    "y": 300.90276930067273,
+    "width": 159.85081990559894,
+    "height": 34.350013732910156
+   },
+   "equation_ids": [
+    "eq-b01-100-prior",
+    "eq-b01-270-prior"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r1-c3",
+   "page": 1,
+   "level": "error_red",
+   "bbox": {
+    "x": 1145.70558336046,
+    "y": 350.90276930067273,
+    "width": 159.85005696614581,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b01-100-current",
+    "eq-b01-110-current"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r1-c4",
+   "page": 1,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1395.70558336046,
+    "y": 350.90276930067273,
+    "width": 159.85081990559894,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b01-100-prior",
+    "eq-b01-110-prior"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r2-c3",
+   "page": 1,
+   "level": "error_red",
+   "bbox": {
+    "x": 1166.5555318196614,
+    "y": 400.90276930067273,
+    "width": 139.0000237358941,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b01-110-current"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r2-c4",
+   "page": 1,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1416.5555318196614,
+    "y": 400.90276930067273,
+    "width": 139.00070190429688,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b01-110-prior"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r3-c3",
+   "page": 1,
+   "level": "error_red",
+   "bbox": {
+    "x": 1145.70558336046,
+    "y": 450.90276930067273,
+    "width": 159.85005696614581,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b01-110-current"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r3-c4",
+   "page": 1,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1416.5555318196614,
+    "y": 450.90276930067273,
+    "width": 139.00070190429688,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b01-110-prior"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r4-c3",
+   "page": 1,
+   "level": "error_red",
+   "bbox": {
+    "x": 1166.5555318196614,
+    "y": 500.90276930067273,
+    "width": 139.0000237358941,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b01-100-current",
+    "eq-b01-120-current"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r4-c4",
+   "page": 1,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1416.5555318196614,
+    "y": 500.90276930067273,
+    "width": 139.00070190429688,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b01-100-prior",
+    "eq-b01-120-prior"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r5-c3",
+   "page": 1,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1166.5555318196614,
+    "y": 550.9027693006727,
+    "width": 139.0000237358941,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b01-120-current"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r5-c4",
+   "page": 1,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1416.5555318196614,
+    "y": 550.9027693006727,
+    "width": 139.00070190429688,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b01-120-prior"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r6-c3",
+   "page": 1,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1163.8055589463975,
+    "y": 600.9027693006727,
+    "width": 141.75008138020831,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b01-120-current"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r6-c4",
+   "page": 1,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1413.8055589463975,
+    "y": 600.9027693006727,
+    "width": 141.75067477756076,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b01-120-prior"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r7-c3",
+   "page": 1,
+   "level": "error_red",
+   "bbox": {
+    "x": 1145.70558336046,
+    "y": 650.9027693006727,
+    "width": 159.85005696614581,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b01-100-current"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r7-c4",
+   "page": 1,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1395.70558336046,
+    "y": 650.9027693006727,
+    "width": 159.85081990559894,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b01-100-prior"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r8-c3",
+   "page": 1,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1145.70558336046,
+    "y": 700.9027693006727,
+    "width": 159.85005696614581,
+    "height": 34.350034925672745
+   },
+   "equation_ids": [
+    "eq-b01-200-current",
+    "eq-b01-270-current"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r8-c4",
+   "page": 1,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1395.70558336046,
+    "y": 700.9027693006727,
+    "width": 159.85081990559894,
+    "height": 34.350034925672745
+   },
+   "equation_ids": [
+    "eq-b01-200-prior",
+    "eq-b01-270-prior"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r9-c3",
+   "page": 1,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1145.70558336046,
+    "y": 750.9028116861979,
+    "width": 159.85005696614581,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b01-200-current"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r9-c4",
+   "page": 1,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1395.70558336046,
+    "y": 750.9028116861979,
+    "width": 159.85081990559894,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b01-200-prior"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r10-c3",
+   "page": 1,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1145.70558336046,
+    "y": 800.9028116861979,
+    "width": 159.85005696614581,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b01-270-current",
+    "eq-b01-270=440-current"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r10-c4",
+   "page": 1,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1395.70558336046,
+    "y": 800.9028116861979,
+    "width": 159.85081990559894,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b01-270-prior",
+    "eq-b01-270=440-prior"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r11-c3",
+   "page": 1,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1145.70558336046,
+    "y": 850.9028116861979,
+    "width": 159.85005696614581,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b01-440-current"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r11-c4",
+   "page": 1,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1395.70558336046,
+    "y": 850.9028116861979,
+    "width": 159.85081990559894,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b01-440-prior"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r13-c3",
+   "page": 1,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1145.70558336046,
+    "y": 950.9028116861979,
+    "width": 159.85005696614581,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b01-400-current",
+    "eq-b01-440-current"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r13-c4",
+   "page": 1,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1395.70558336046,
+    "y": 950.9028116861979,
+    "width": 159.85081990559894,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b01-400-prior",
+    "eq-b01-440-prior"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r14-c3",
+   "page": 1,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1145.70558336046,
+    "y": 1000.9028116861979,
+    "width": 159.85005696614581,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b01-400-current"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r14-c4",
+   "page": 1,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1395.70558336046,
+    "y": 1000.9028116861979,
+    "width": 159.85081990559894,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b01-400-prior"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r15-c3",
+   "page": 1,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1145.70558336046,
+    "y": 1050.902811686198,
+    "width": 159.85005696614581,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b01-440-current",
+    "eq-b01-270=440-current"
+   ]
+  },
+  {
+   "target_id": "p1-t1-r15-c4",
+   "page": 1,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1395.70558336046,
+    "y": 1050.902811686198,
+    "width": 159.85081990559894,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b01-440-prior",
+    "eq-b01-270=440-prior"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r0-c3",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1145.70558336046,
+    "y": 300.90276930067273,
+    "width": 159.85005696614581,
+    "height": 34.350013732910156
+   },
+   "equation_ids": [
+    "eq-b02-10-current"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r0-c4",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1395.70558336046,
+    "y": 300.90276930067273,
+    "width": 159.85081990559894,
+    "height": 34.350013732910156
+   },
+   "equation_ids": [
+    "eq-b02-10-prior"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r1-c3",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1149.905565049913,
+    "y": 350.90276930067273,
+    "width": 155.6500752766927,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-10-current"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r1-c4",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1413.8055589463975,
+    "y": 350.90276930067273,
+    "width": 141.75067477756076,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-10-prior"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r2-c3",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1145.70558336046,
+    "y": 400.90276930067273,
+    "width": 159.85005696614581,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-10-current",
+    "eq-b02-20-current"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r2-c4",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1395.70558336046,
+    "y": 400.90276930067273,
+    "width": 159.85081990559894,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-10-prior",
+    "eq-b02-20-prior"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r3-c3",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1129.0555318196614,
+    "y": 450.90276930067273,
+    "width": 176.50010850694443,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-20-current"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r3-c4",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1379.0555318196614,
+    "y": 450.90276930067273,
+    "width": 176.50070190429688,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-20-prior"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r4-c3",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1145.70558336046,
+    "y": 500.90276930067273,
+    "width": 159.85005696614581,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-20-current",
+    "eq-b02-30-current"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r4-c4",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1395.70558336046,
+    "y": 500.90276930067273,
+    "width": 159.85081990559894,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-20-prior",
+    "eq-b02-30-prior"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r5-c3",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1166.5555318196614,
+    "y": 550.9027693006727,
+    "width": 139.0000237358941,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-30-current"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r5-c4",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1430.4555257161458,
+    "y": 550.9027693006727,
+    "width": 125.1007080078125,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-30-prior"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r6-c3",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1149.905565049913,
+    "y": 600.9027693006727,
+    "width": 155.6500752766927,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-30-current"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r6-c4",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1399.905565049913,
+    "y": 600.9027693006727,
+    "width": 155.65066867404514,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-30-prior"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r7-c3",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1149.905565049913,
+    "y": 650.9027693006727,
+    "width": 155.6500752766927,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-30-current"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r7-c4",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1399.905565049913,
+    "y": 650.9027693006727,
+    "width": 155.65066867404514,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-30-prior"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r8-c3",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1149.905565049913,
+    "y": 700.9027693006727,
+    "width": 155.6500752766927,
+    "height": 34.350034925672745
+   },
+   "equation_ids": [
+    "eq-b02-30-current"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r8-c4",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1399.905565049913,
+    "y": 700.9027693006727,
+    "width": 155.65066867404514,
+    "height": 34.350034925672745
+   },
+   "equation_ids": [
+    "eq-b02-30-prior"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r9-c3",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1145.70558336046,
+    "y": 750.9028116861979,
+    "width": 159.85005696614581,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-30-current",
+    "eq-b02-50-current"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r9-c4",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1395.70558336046,
+    "y": 750.9028116861979,
+    "width": 159.85081990559894,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-30-prior",
+    "eq-b02-50-prior"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r10-c3",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1180.4555257161458,
+    "y": 800.9028116861979,
+    "width": 125.10002983940971,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-40-current"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r10-c4",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1430.4555257161458,
+    "y": 800.9028116861979,
+    "width": 125.1007080078125,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-40-prior"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r11-c3",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1163.8055589463975,
+    "y": 850.9028116861979,
+    "width": 141.75008138020831,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-40-current"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r11-c4",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1413.8055589463975,
+    "y": 850.9028116861979,
+    "width": 141.75067477756076,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-40-prior"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r12-c3",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1180.4555257161458,
+    "y": 900.9028116861979,
+    "width": 125.10002983940971,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-40-current",
+    "eq-b02-50-current"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r12-c4",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1430.4555257161458,
+    "y": 900.9028116861979,
+    "width": 125.1007080078125,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-40-prior",
+    "eq-b02-50-prior"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r13-c3",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1145.70558336046,
+    "y": 950.9028116861979,
+    "width": 159.85005696614581,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-50-current",
+    "eq-b02-60-current"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r13-c4",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1395.70558336046,
+    "y": 950.9028116861979,
+    "width": 159.85081990559894,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-50-prior",
+    "eq-b02-60-prior"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r14-c3",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1149.905565049913,
+    "y": 1000.9028116861979,
+    "width": 155.6500752766927,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-60-current"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r14-c4",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1399.905565049913,
+    "y": 1000.9028116861979,
+    "width": 155.65066867404514,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-60-prior"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r15-c3",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1145.70558336046,
+    "y": 1050.902811686198,
+    "width": 159.85005696614581,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-60-current"
+   ]
+  },
+  {
+   "target_id": "p2-t1-r15-c4",
+   "page": 2,
+   "level": "ok_green",
+   "bbox": {
+    "x": 1395.70558336046,
+    "y": 1050.902811686198,
+    "width": 159.85081990559894,
+    "height": 34.34999254014757
+   },
+   "equation_ids": [
+    "eq-b02-60-prior"
+   ]
+  }
+ ],
+ "findings": [],
+ "explanation": null,
+ "llm_usage": null
+}

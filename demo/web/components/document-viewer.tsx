@@ -144,7 +144,7 @@ export function DocumentViewer(props: Props) {
           <p className="max-w-72 text-sm leading-relaxed text-ink-soft">
             Tải ảnh đoạn báo cáo hoặc PDF. Trang gốc sẽ nằm ở đây để đối chiếu từng dòng với OCR và bản sửa.
           </p>
-          <p className="text-xs text-ink-soft">Ảnh tối đa 8 MB · PDF tối đa 20 MB, 200 trang</p>
+          <p className="text-xs text-ink-soft">Ảnh tối đa 8 MB · PDF tối đa 100 MB, 500 trang</p>
         </div>
       )}
     </section>
