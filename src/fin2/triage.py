@@ -44,11 +44,29 @@ def is_contents(text: str) -> bool:
     return bool(CONTENTS.search(unicodedata.normalize("NFC", text)[:600]))
 
 
+TITLE_LEAD = {"báo", "cáo", "bảng", "mẫu", "số", "form", "consolidated", "separate", "interim", "condensed",
+              "audited", "unaudited", "the", "statement", "statements", "of"}
+
+
 def page_title(text: str) -> str:
-    """Earliest section title in the page header, codes not required (continuation pages carry few)."""
-    head = unicodedata.normalize("NFC", text)[:400]
-    found = [(m.start(), section) for section, pattern in SECTION_RULES if (m := pattern.search(head))]
-    return min(found)[1] if found else "other"
+    """Section of the first title line in the page header, codes not required (continuation pages carry few).
+
+    A title line is set in capitals or consists of the title alone; a sentence quoting a statement is not one.
+    """
+    lines = [re.sub(r"\([^)]*\)", "", line).strip()
+             for line in unicodedata.normalize("NFC", text)[:400].splitlines()]
+    for index, line in enumerate(lines):
+        for candidate in (line, f"{line} {lines[index + 1]}" if index + 1 < len(lines) else line):
+            letters = [c for c in candidate if c.isalpha()]
+            for section, pattern in SECTION_RULES:
+                match = pattern.search(candidate)
+                if not match:
+                    continue
+                lead = candidate[:match.start()].lower().split()
+                if sum(c.isupper() for c in letters) >= 0.8 * len(letters) \
+                        or len(candidate) <= 80 and set(lead) <= TITLE_LEAD:
+                    return section
+    return "other"
 
 
 def text_kind(text: str) -> str | None:

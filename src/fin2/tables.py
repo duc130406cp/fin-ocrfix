@@ -10,7 +10,7 @@ from .contracts import BBox, Cell, Row, Table
 from .normalize import (CODE_TOKEN, column_role, detect_separator, detect_unit, nfc, parse_number)
 
 AMOUNT = re.compile(r"^\(?[-‐‑‒–—−]?\d{1,3}(?:[.,\s]\d{3})*(?:[.,]\d+)?\)?$|^\(?\d+\)?$|^[-‐‑‒–—−]$")
-NEW_ITEM = re.compile(r"^(?:[IVX]+|[A-Za-z]|\d{1,2})[.)]\s|^(?:tổng|tong|cộng|cong|total)\b", re.I)
+NEW_ITEM = re.compile(r"^(?:[IVX]+|[A-Za-z]|\d{1,2})[.)](?:\s|$|(?=[^\W\d_]))|^(?:tổng|tong|cộng|cong|total)\b", re.I)
 NOTE = re.compile(r"^(?:[IVX]+\.)?\d{1,2}(?:\.\d{1,2})?[a-z]?$|^[IVX]+\.\d{1,2}$")
 
 

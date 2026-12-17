@@ -355,6 +355,8 @@ def test_wrapped_label_merge_stops_at_subtotals_items_and_gaps():
                     (860, None, "2. Khoản khác", None, "500.000", "400.000")]) == []
     assert amounts([(760, "110", "1. Tiền và các khoản", None, None, None),
                     (860, None, "tương đương tiền", None, "500.000", "400.000")]) == []
+    assert amounts([(814, "110", "1. Tiền và các khoản", None, None, None),
+                    (860, None, "a)Khoản khác", None, "500.000", "400.000")]) == []
     assert amounts([(770, "110", "1. Tiền và các khoản", None, None, None),
                     (816, None, "tương đương tiền và", None, None, None),
                     (862, None, "khoản khác", None, "500.000", "400.000")]) == [500000, 400000]
@@ -367,5 +369,16 @@ def test_contents_and_continuation_pages():
              (861, "70", "Tiền cuối năm", None, "801.000", "602.000")]
     continued = parse_statement(lines, "BÁO CÁO LƯU CHUYỂN TIỀN TỆ (tiếp theo)\nThuyết minh")
     assert {t.section for t in continued.tables} == {"B03"}
+    quoted = parse_statement(lines, "Các chỉ tiêu trên Báo cáo lưu chuyển tiền tệ được trình bày\nThuyết minh")
+    assert {t.section for t in quoted.tables} != {"B03"}
+    from fin2.triage import page_title
+
+    assert page_title("Xem Báo cáo lưu chuyển tiền tệ") == "other"
+    assert page_title("See cash flows for details") == "other"
+    assert page_title("STATEMENT OF CASH\nFLOWS (continued)") == "B03"
+    assert page_title("Consolidated statement of cash flows") == "B03"
+    assert page_title("Mẫu số B03-DN") == "B03"
+    assert page_title("Unaudited consolidated statement of cash flows") == "B03"
+    assert page_title("BÁO CÁO LƯU CHUYỂN TIỀN TỆ HỢP NHẤT (tiếp theo)") == "B03"
     contents = parse_statement(lines, "MỤC LỤC\nBÁO CÁO LƯU CHUYỂN TIỀN TỆ\n50\n60\n61\n70\n80")
     assert {t.section for t in contents.tables} == {"other"}
