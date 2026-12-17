@@ -1,0 +1,182 @@
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "demo/api"))
+
+from fin2 import llm  # noqa: E402
+from fin2.contracts import BBox, Cell, Row, Table  # noqa: E402
+from fin2.engine import audit, variants  # noqa: E402
+from fin2.normalize import column_role, detect_separator, detect_unit, format_number, parse_number  # noqa: E402
+from fin2.pipeline import statement_block  # noqa: E402
+from fin2.triage import detect_section, text_kind  # noqa: E402
+
+FIXTURE = ROOT / "demo/fixtures/bctc-mini.pdf"
+
+
+@pytest.mark.parametrize("text,sep,value", [
+    ("1.820.000.000", ".", 1_820_000_000),
+    ("(1.820.000.000)", ".", -1_820_000_000),
+    ("1,820,000", ",", 1_820_000),
+    ("-", ".", 0),
+    ("–1.234", ".", -1_234),
+    ("12,5", ".", 13),
+])
+def test_parse_number(text, sep, value):
+    assert parse_number(text, sep).value == value
+
+
+@pytest.mark.parametrize("text", ["1.25O.000", "12.34.567", "abc", ""])
+def test_parse_number_rejects_broken_amounts(text):
+    assert parse_number(text) is None
+
+
+def test_separator_unit_and_roles():
+    assert detect_separator(["1.234.567", "(9.876)", "12"]) == "."
+    assert detect_separator(["1,234,567", "9,876"]) == ","
+    assert detect_unit("Đơn vị tính: triệu đồng") == ("VND", 10**6)
+    assert detect_unit("VND million") == ("VND", 10**6)
+    assert format_number(-1234567) == "(1.234.567)"
+    assert column_role("Số cuối năm") == column_role("So cuoi nam") == "current"
+    assert column_role("Năm trước") == "prior"
+    assert column_role("Mã số") == "code"
+
+
+def test_section_needs_title_and_codes():
+    codes = "\n".join(["100", "110", "111", "112", "120"])
+    assert detect_section("BẢNG CÂN ĐỐI KẾ TOÁN\n" + codes) == "B01"
+    assert detect_section("BẢNG CÂN ĐỐI KẾ TOÁN được trình bày ở trang sau") == "other"
+    assert detect_section("Mẫu số B03-DN\n" + codes) == "B03"
+    assert detect_section("THUYẾT MINH BÁO CÁO TÀI CHÍNH") == "B09"
+    assert text_kind("Tæng tµi s¶n ng¾n h¹n cña c«ng ty " * 3) == "broken_font"
+    assert text_kind("Tổng tài sản ngắn hạn của công ty " * 3) is None
+
+
+def test_statement_block_keeps_longest_run():
+    assert statement_block([3, 91, 144, 145, 147, 149, 151, 160]) == [144, 145, 147, 149, 151]
+
+
+def table(rows, section="B01", scale=1):
+    out = []
+    for index, (code, current, prior) in enumerate(rows):
+        cells = [Cell(cell_id=f"t-r{index}-c1", col_index=1, text=code, corrected_text=code, source_engine="x")]
+        for col, value in ((3, current), (4, prior)):
+            if value is not None:
+                text = format_number(value)
+                cells.append(Cell(cell_id=f"t-r{index}-c{col}", col_index=col, text=text, corrected_text=text,
+                                  numeric_value=value, bbox=BBox(x=0, y=index, width=1, height=1),
+                                  source_engine="x"))
+        out.append(Row(row_index=index, code=code, cells=cells))
+    return Table(table_id="t", section=section, unit_scale=scale, columns=["", "", "", "Số cuối năm", "Số đầu năm"],
+                 column_roles=["label", "code", "note", "current", "prior"], rows=out)
+
+
+B01_ROWS = [("100", 300, 200), ("110", 180, 120), ("111", 80, 70), ("112", 100, 50), ("120", 120, 80),
+            ("270", 500, 400), ("200", 200, 200), ("300", 100, 100), ("400", 400, 300), ("440", 500, 400)]
+
+
+def test_engine_passes_balanced_sheet():
+    result = audit("d", [(1, table(B01_ROWS))])
+    assert result.audit_score.total > 0
+    assert result.audit_score.passed == result.audit_score.total
+
+
+def test_solver_unique_repair_and_three_equations():
+    rows = [("100", 3_150_000, None), ("110", 1_820_000, None), ("111", 820_000, None), ("112", 1_000_000, None),
+            ("120", 330_000, None), ("130", 1_000_000, None)]
+    rows[1] = ("110", 1_320_000, None)
+    result = audit("d", [(1, table(rows))])
+    bad = [e for e in result.equations if e.status != "pass"]
+    assert {e.id for e in bad} == {"eq-b01-100-current", "eq-b01-110-current"}
+    assert all(e.suggestion and e.suggestion.proposed_value == 1_820_000 for e in bad)
+    assert any(h.level == "error_red" for h in result.highlights)
+
+
+def test_solver_marks_ambiguous_instead_of_guessing():
+    rows = [("110", 1_000_000, None), ("111", 300_000, None), ("112", 200_000, None)]
+    (equation,) = audit("d", [(1, table(rows))]).equations
+    assert equation.status == "ambiguous" and equation.candidates == 2
+    assert equation.suggestion is None
+
+
+def test_low_confidence_breaks_ties():
+    tbl = table([("110", 1_820_000, None), ("111", 320_000, None), ("112", 1_000_000, None)])
+    for index, conf in enumerate((99.0, 35.0, 99.0)):
+        tbl.rows[index].cells[1].ocr_conf = conf
+    (equation,) = audit("d", [(1, tbl)]).equations
+    assert equation.suggestion is not None and equation.suggestion.cell_id == "t-r1-c3"
+    assert equation.suggestion.proposed_value == 820_000
+
+
+def test_variants_cover_ocr_error_families():
+    cell = Cell(cell_id="x", col_index=3, text="", corrected_text="", source_engine="x")
+    values = dict(variants(cell, 1_320))
+    assert 1_820 in values and -1_320 in values and 1_320_000 in values
+
+
+def test_b02_signed_convention_and_deferred_tax_sign():
+    rows = [("01", 1000, None), ("02", -100, None), ("10", 900, None), ("11", -500, None), ("20", 400, None),
+            ("30", 400, None), ("50", 400, None), ("51", -80, None), ("52", -5, None), ("60", 325, None)]
+    result = audit("d", [(1, table(rows, section="B02"))])
+    assert result.audit_score.passed == result.audit_score.total
+
+
+def test_llm_formulas_are_kept_only_when_python_confirms():
+    tbl = table([("a", 10, 20), ("b", 5, 7), ("c", 15, 27)], section="B09")
+    good = {"t": [{"total_row": 2, "terms": [{"row": 0, "sign": 1}, {"row": 1, "sign": 1}]}]}
+    wrong = {"t": [{"total_row": 0, "terms": [{"row": 1, "sign": 1}]}]}
+    assert audit("d", [(1, tbl)], formulas=good).audit_score.passed == 2
+    assert audit("d", [(1, tbl)], formulas=wrong).audit_score.total == 0
+
+
+def test_llm_cache_serves_offline(tmp_path):
+    client = llm.LLMClient(model="m", api_key="", cache_dir=tmp_path, offline=True)
+    payload = {"system": "s", "user": "u", "schema": {"type": "object"}, "temperature": 0}
+    digest = client.key(payload)
+    path = tmp_path / digest[:2] / f"{digest}.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps({"output": {"ok": True}}), encoding="utf-8")
+    assert client.complete_json("s", "u", {"type": "object"}, "n") == {"ok": True}
+    with pytest.raises(llm.LLMUnavailable):
+        client.complete_json("s", "other", {"type": "object"}, "n")
+
+
+def test_api_upload_parse_audit_and_edit(tmp_path, monkeypatch):
+    pytest.importorskip("pymupdf")
+    from fastapi.testclient import TestClient
+
+    import app as api
+    from fin2.sessions import DocumentStore
+
+    monkeypatch.setattr(api, "store", DocumentStore(tmp_path))
+    client = TestClient(api.app)
+    session = client.post("/api/document/upload", files={"file": ("bctc.pdf", FIXTURE.read_bytes())}).json()
+    doc = session["document_id"]
+    assert [p["detected_section"] for p in session["pages"]] == ["B01", "B02"]
+    assert client.get(f"/api/document/{doc}/page/1/thumb").headers["content-type"] == "image/png"
+    for page in (1, 2):
+        assert client.post(f"/api/document/{doc}/page/{page}/parse", json={}).status_code == 200
+    score = client.post(f"/api/document/{doc}/audit", json={}).json()["audit_score"]
+    assert score["passed"] == score["total"] == 28
+    parse = client.post(f"/api/document/{doc}/page/1/parse", json={}).json()
+    cell = next(c for r in parse["tables"][0]["rows"] if r["code"] == "110" for c in r["cells"] if c["col_index"] == 3)
+    edited = client.post(f"/api/document/{doc}/cells", json={"edits": [{"cell_id": cell["cell_id"],
+                                                                         "text": "1.320.000.000"}]}).json()
+    suggestions = {e["suggestion"]["proposed_text"] for e in edited["equations"] if e["suggestion"]}
+    assert suggestions == {"1.820.000.000"}
+    assert client.post(f"/api/document/{doc}/cells", json={"edits": [{"cell_id": cell["cell_id"],
+                                                                      "text": "abc"}]}).status_code == 422
+    assert client.get("/api/document/doc_missing").status_code == 404
+    assert client.post("/api/document/upload", files={"file": ("x.pdf", b"")}).status_code == 415
+
+
+def test_merge_numbers_keeps_paddle_digits_and_vietocr_letters():
+    from fin2.service import merge_numbers
+
+    assert merge_numbers("Thuyết minh số 9,3 tại ngày", "Thuyt minh s 9.3 ti ngày") == "Thuyết minh số 9.3 tại ngày"
+    assert merge_numbers("khoảng 217,86 tỷ đồng, Năm 1996", "khong 217,86 t đòng.") == "khoảng 217,86 tỷ đồng, Năm"
+    assert merge_numbers("Doanh thu thuần", "Doanh thu thun") == "Doanh thu thuần"
