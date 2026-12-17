@@ -70,4 +70,6 @@ results/v3/fintable_notes_heldout.json
 results/v3/fintable_notes_test.json
 results/v3/fintable_notes_strata.json
 results/v3/ocr_preds_scan_eval_vi.json
+results/v3/real_trial.json
+results/v3/local/
 demo/.sessions/

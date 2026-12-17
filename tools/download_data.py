@@ -3,7 +3,7 @@
 Mặc định: tập đánh giá và dữ liệu phụ trợ trong data/ (hash ở data/files.sha256).
 --train: dữ liệu huấn luyện (hash ở data/v2/dataset_v2.lock.json).
 --predictions: dự đoán của lượt đánh giá chính thức (hash ở results/v2/evaluation.sha256).
---v3: dự đoán, chỉ số chi tiết và bảng thuyết minh của bản nâng cấp
+--v3: dự đoán, chỉ số chi tiết, bảng thuyết minh và cache phản hồi API của bản nâng cấp
       (hash ở results/v3/artifacts.sha256 và data/v3/fintable_notes.sha256).
 --finetune: dữ liệu fine-tune ByT5 trên lỗi OCR thật (hash ở data/v3/finetune.sha256).
 --scan: ảnh dòng của tập scan thật vào FIN_OCRFIX_DATA (mặc định data/external; hash ở data/v2/scan_crops.jsonl).
@@ -17,6 +17,7 @@ import json
 import os
 import shutil
 import sys
+import tarfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -105,6 +106,11 @@ def main() -> int:
             failed.append(remote)
             print(f"SAI {target.as_posix()}")
     print(f"{len(files) - len(failed)}/{len(files)} tệp khớp SHA-256")
+    for remote, target, _ in files:
+        if target.suffix == ".tar" and remote not in failed:
+            options = {"filter": "data"} if hasattr(tarfile, "data_filter") else {}
+            with tarfile.open(target) as archive:
+                archive.extractall(target.parent, **options)
     return 1 if failed else 0
 
 

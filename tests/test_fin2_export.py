@@ -1,3 +1,5 @@
+import hashlib
+import http.client
 import io
 import re
 import sys
@@ -196,3 +198,30 @@ def test_export_api_cached_audit_and_local_fallback(audited_document, tmp_path, 
     assert store.cached_audit(session.document_id).mode == "local"
     for file, _, _ in formats:
         assert client.get(f"/api/document/doc_missing/{file}").status_code == 404
+
+
+def test_real_trial_fetches_pdfs_only_with_the_recorded_hash(tmp_path):
+    from fin2 import real_trial
+
+    data = b"%PDF-1.4 trial"
+    row = {"url": "https://example.invalid/a.pdf", "sha256": hashlib.sha256(data).hexdigest()}
+
+    class Response(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    with patch.object(real_trial.urllib.request, "urlopen", return_value=Response(data)):
+        assert real_trial.fetch_pdf(row, tmp_path / "ok.pdf")
+    assert (tmp_path / "ok.pdf").read_bytes() == data
+    with patch.object(real_trial.urllib.request, "urlopen", return_value=Response(b"other")):
+        assert not real_trial.fetch_pdf(row, tmp_path / "bad.pdf")
+    assert not (tmp_path / "bad.pdf").exists()
+    (tmp_path / "cut.pdf").write_bytes(data[:5])
+    for error in (OSError, ValueError, http.client.IncompleteRead(b"")):
+        with patch.object(real_trial.urllib.request, "urlopen", side_effect=error):
+            assert not real_trial.fetch_pdf(row, tmp_path / "down.pdf")
+            assert not real_trial.fetch_pdf(row, tmp_path / "cut.pdf")
+            assert real_trial.fetch_pdf(row, tmp_path / "ok.pdf")

@@ -7,10 +7,13 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
+import http.client
 import json
 import os
 import sys
 import time
+import urllib.request
 from collections import Counter
 from io import BytesIO
 from pathlib import Path
@@ -21,6 +24,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from openpyxl import load_workbook  # noqa: E402
 
 from fin2 import export, service  # noqa: E402
+from fin2.corpus import USER_AGENT  # noqa: E402
 from fin2.sessions import DocumentStore  # noqa: E402
 
 STATEMENTS = ("B01", "B02", "B03")
@@ -43,6 +47,24 @@ def pick_documents(sources: Path, count: int) -> list[dict]:
         if len(chosen) == count:
             break
     return chosen
+
+
+def fetch_pdf(row: dict, path: Path) -> bool:
+    """Download a missing PDF; keep it only if its SHA-256 matches the source table."""
+    if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == row["sha256"]:
+        return True
+    try:
+        request = urllib.request.Request(row["url"], headers={"User-Agent": USER_AGENT})
+        data = urllib.request.urlopen(request, timeout=180).read()
+    except (OSError, ValueError, http.client.HTTPException):
+        return False
+    if hashlib.sha256(data).hexdigest() != row["sha256"]:
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".part")
+    tmp.write_bytes(data)
+    tmp.replace(path)
+    return True
 
 
 def run_document(store: DocumentStore, row: dict, pdf: Path, out_dir: Path) -> dict:
@@ -90,7 +112,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--pdf_dir", type=Path, default=ROOT / "data/v3/pdf")
     parser.add_argument("--count", type=int, default=8)
     parser.add_argument("--exports", type=Path, required=True, help="Excel and HTML outputs, kept out of Git")
-    parser.add_argument("--out", type=Path, default=ROOT / "results/v3/real_trial.json")
+    parser.add_argument("--out", type=Path, default=ROOT / "results/v3/local/real_trial.json")
     args = parser.parse_args(argv)
     args.exports.mkdir(parents=True, exist_ok=True)
     model = os.environ.get("DEMO_BYT5_BASE_PATH") or "duc130406cp/fin-ocrfix-byt5-base"
@@ -105,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
         if row["doc_id"] in done:
             continue
         pdf = args.pdf_dir / f"{row['doc_id']}.pdf"
-        if not pdf.is_file():
+        if not fetch_pdf(row, pdf):
             missing.append(row["doc_id"])
             continue
         item = run_document(store, row, pdf, args.exports)
@@ -118,7 +140,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({k: item[k] for k in ("doc_id", "pages", "statement_pages", "equations",
                                                   "sum_formulas_in_excel", "seconds")}), flush=True)
     if missing:
-        print(f"thiếu PDF: {', '.join(missing)}", file=sys.stderr)
+        print(f"không tải được PDF hoặc sai SHA-256: {', '.join(missing)}", file=sys.stderr)
         return 1
     return 0
 
