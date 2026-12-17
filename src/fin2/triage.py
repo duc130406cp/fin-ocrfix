@@ -1,0 +1,65 @@
+"""Page triage: digital / scan / broken_font, and statement section B01/B02/B03/B09."""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+
+SECTION_RULES = (
+    ("B01", re.compile(r"\bB\s?0?1[a-z]?\s?[-/]\s?(DN|HN|TCTD|CTCK)|BẢNG\s+CÂN\s+ĐỐI\s+KẾ\s+TOÁN|"
+                       r"BALANCE\s+SHEET|STATEMENT\s+OF\s+FINANCIAL\s+POSITION", re.I)),
+    ("B02", re.compile(r"\bB\s?0?2[a-z]?\s?[-/]\s?(DN|HN|TCTD|CTCK)|BÁO\s+CÁO\s+KẾT\s+QUẢ\s+"
+                       r"(HOẠT\s+ĐỘNG\s+)?KINH\s+DOANH|INCOME\s+STATEMENT|STATEMENT\s+OF\s+"
+                       r"(COMPREHENSIVE\s+)?INCOME|PROFIT\s+OR\s+LOSS", re.I)),
+    ("B03", re.compile(r"\bB\s?0?3[a-z]?\s?[-/]\s?(DN|HN|TCTD|CTCK)|LƯU\s+CHUYỂN\s+TIỀN\s+TỆ|"
+                       r"CASH\s+FLOWS?", re.I)),
+    ("B09", re.compile(r"\bB\s?0?9[a-z]?\s?[-/]\s?(DN|HN|TCTD|CTCK)|THUYẾT\s+MINH\s+(CÁC\s+)?BÁO\s+CÁO|"
+                       r"NOTES\s+TO\s+THE", re.I)),
+)
+
+# Typical mojibake from TCVN3/VNI fonts rendered as Latin-1, and private-use glyphs.
+LEGACY_MARKS = re.compile("[¸µ¶·¹¼½¾ÆÇÐ×Þßæçðñ÷øþÿ\ue000-\uf8ff]")
+
+
+CODE_LINE = re.compile(r"^\s*\d{2,3}[a-z]?\s*$", re.M)
+
+
+def detect_section(text: str) -> str:
+    """Earliest statement title on the page; B01-B03 also need at least five code lines."""
+    text = unicodedata.normalize("NFC", text)
+    has_codes = len(CODE_LINE.findall(text)) >= 5
+    found = []
+    for section, pattern in SECTION_RULES:
+        match = pattern.search(text)
+        if match and (section == "B09" or has_codes):
+            found.append((match.start(), section))
+    return min(found)[1] if found else "other"
+
+
+def text_kind(text: str) -> str | None:
+    """'broken_font' if the text layer is unreadable, else None."""
+    letters = [c for c in text if c.isalpha()]
+    if len(letters) < 20:
+        return None
+    bad = len(LEGACY_MARKS.findall(text)) + text.count("�")
+    if bad / len(letters) > 0.03:
+        return "broken_font"
+    cid = len(re.findall(r"\(cid:\d+\)", text))
+    if cid > 5:
+        return "broken_font"
+    return None
+
+
+def classify_pdf_page(page) -> tuple[str, str]:
+    """Return (kind, section) for a PyMuPDF page."""
+    text = unicodedata.normalize("NFC", page.get_text())
+    area = abs(page.rect) or 1.0
+    covered = 0.0
+    for info in page.get_image_info():
+        x0, y0, x1, y1 = info["bbox"]
+        covered += max(0.0, x1 - x0) * max(0.0, y1 - y0)
+    letters = sum(c.isalpha() for c in text)
+    if letters < 40 or covered / area > 0.8:
+        return "scan", "other"
+    kind = text_kind(text) or "digital"
+    return kind, detect_section(text) if kind == "digital" else "other"
