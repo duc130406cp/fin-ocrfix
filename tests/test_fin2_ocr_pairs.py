@@ -2,8 +2,6 @@ import random
 import sys
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
@@ -92,7 +90,7 @@ def test_finetune_pairs_must_keep_the_same_digits():
     assert not same_numbers("l,l1", "111")
 
 
-def test_finetune_ingest_applies_the_registered_rule(tmp_path):
+def test_finetune_ingest_applies_the_registered_rule(tmp_path, monkeypatch):
     import copy
     import json
     import subprocess
@@ -101,9 +99,12 @@ def test_finetune_ingest_applies_the_registered_rule(tmp_path):
     from fin2 import finetune_ingest as fi
 
     config = json.loads(fi.CONFIG.read_text(encoding="utf-8"))
-    val_files = [fi.ROOT / name for name in config["training"]["val"]]
-    if not all(path.is_file() for path in [*val_files, fi.ROOT / "data/v3/finetune/train_mix.jsonl"]):
-        pytest.skip("cần dữ liệu fine-tune: python tools/download_data.py --finetune")
+    monkeypatch.setattr(fi, "DATA_ROOT", tmp_path)
+    val_files = [tmp_path / name for name in config["training"]["val"]]
+    for index, path in enumerate([*val_files, tmp_path / "data/v3/finetune/train_mix.jsonl"]):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("".join(json.dumps({"source": f"a{index}{k}", "target": "b"}) + "\n" for k in range(3 + index)),
+                        encoding="utf-8")
     base = json.loads(fi.BEFORE.read_text(encoding="utf-8"))
     tuned = copy.deepcopy(base)
     decision = base["summary"]["decision_slice"]
@@ -115,7 +116,7 @@ def test_finetune_ingest_applies_the_registered_rule(tmp_path):
         "training_manifest.json": {
             "train_data": {"files": [{"name": "train_mix.jsonl", "sha256": config["data"]["sha256"]["train_mix.jsonl"]}],
                            "fraction": None, "splits": None,
-                           "examples_before_filter": fi.count_lines(fi.ROOT / "data/v3/finetune/train_mix.jsonl")},
+                           "examples_before_filter": fi.count_lines(tmp_path / "data/v3/finetune/train_mix.jsonl")},
             "val_data": {"files": [{"name": path.name, "sha256": fi.sha256(path)} for path in val_files],
                          "records": sum(fi.count_lines(path) for path in val_files)},
             "args": {"limit_train": None, "limit_val": None},
@@ -138,6 +139,17 @@ def test_finetune_ingest_applies_the_registered_rule(tmp_path):
     fi.main([str(pack("good.zip", files)), "--out", str(out)])
     result = json.loads(out.read_text(encoding="utf-8"))
     assert result["adopted"] and result["base_reproduces_before"]
+
+    drifted = copy.deepcopy(base)
+    drifted["slices"]["val_vi"]["byt5_guarded"]["cer"] += 0.004
+    files["byt5_decision_b_base.json"] = drifted
+    tuned["slices"]["val_vi"]["byt5_guarded"]["cer"] += 0.003
+    fi.main([str(pack("drift.zip", files)), "--out", str(out)])
+    result = json.loads(out.read_text(encoding="utf-8"))
+    assert not result["adopted"] and not result["base_reproduces_before"]
+    assert result["same_hardware_comparison"]["val_vi_within_tolerance"]
+    files["byt5_decision_b_base.json"] = base
+    tuned["slices"]["val_vi"]["byt5_guarded"]["cer"] = base["slices"]["val_vi"]["byt5_guarded"]["cer"]
 
     tuned["slices"]["val_vi"]["byt5_guarded"]["cer"] = round(base["slices"]["val_vi"]["byt5_guarded"]["cer"] + 0.002, 4)
     vi, en = (tuned["slices"][name]["byt5_guarded"] for name in fi.CLEAN)

@@ -7,8 +7,9 @@ import time
 
 from .contracts import BBox, PageParseResult, ProseLine, Table
 from .normalize import fold
+from .rules import RULES
 from .tables import Word, build_tables, group_lines, segments
-from .triage import detect_section
+from .triage import detect_section, is_contents, page_title
 
 # Matched on text folded to lowercase without diacritics; OCR often drops Vietnamese marks.
 B03_HINT = re.compile(r"l\w{0,2}u\s*chu\w{0,2}n\s*ti\w{0,2}n|cash\s*flows?")
@@ -18,8 +19,25 @@ B03_CODES = {"03", "04", "05", "06", "07", "08", "09", "12", "13", "14", "15", "
 B02_CODES = {"25", "26", "51", "52", "62"}
 
 
+STATEMENT_CODES = {section: {code for rule in rules for code in (rule.total, *(c for _, c in rule.terms))}
+                   for section, rules in RULES.items()}
+MIN_STATEMENT_CODES = 5
+
+
 def infer_section(table: Table, hint: str) -> str:
-    """Section from the table's own codes and labels; the page title only breaks ties."""
+    """Section from the table's own codes and labels; the page title only breaks ties.
+
+    Off a statement page (notes, table of contents, prose) a table becomes a statement only when it carries
+    at least five codes of that statement's VAS equations, so stray numbers in sentences do not count.
+    """
+    section = _infer_section(table, hint)
+    if hint in STATEMENT_CODES or section not in STATEMENT_CODES:
+        return section
+    codes = {row.code for row in table.rows if row.code}
+    return section if len(codes & STATEMENT_CODES[section]) >= MIN_STATEMENT_CODES else hint
+
+
+def _infer_section(table: Table, hint: str) -> str:
     codes = [row.code for row in table.rows if row.code]
     labels = fold(" ".join(row.label for row in table.rows))
     if sum(len(c.rstrip("ab")) == 3 for c in codes) * 2 > len(codes):
@@ -46,12 +64,15 @@ def parse_words(document_id: str, page_number: int, words: list[Word], *, width:
     text = page_text if page_text is not None else "\n".join(
         " ".join(w.text for w in line) for line in group_lines(words))
     hint = detect_section(text)
+    title = page_title(text)
+    section_hint = title if hint not in STATEMENT_CODES and title in STATEMENT_CODES else hint
+    contents = is_contents(text)
     tables = [t for t in build_tables(words, table_prefix=f"p{page_number}", section=hint,
                                       page_width=width, engine=engine, builder=builder,
                                       header_text=text[:1500])
               if any(row.code for row in t.rows) or (hint == "B09" and len(t.rows) >= 3)]
     for table in tables:
-        table.section = infer_section(table, hint)
+        table.section = "other" if contents else infer_section(table, section_hint)
     prose = []
     for index, line in enumerate(group_lines(words)):
         if any(t.bbox and t.bbox.y <= line[0].cy <= t.bbox.y + t.bbox.height

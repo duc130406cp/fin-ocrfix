@@ -11,10 +11,12 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+DATA_ROOT = ROOT
 CONFIG = ROOT / "results/v3/finetune_byt5_config.json"
 BEFORE = ROOT / "results/v3/byt5_decision_b.json"
 VAL_TOLERANCE = 0.002
 CLEAN = ("grammar_val_clean_vi", "grammar_val_clean_en")
+COMPARED = ("val_vi", "val_en", *CLEAN, "grammar_val_err_vi", "grammar_val_err_en")
 REQUIRED = ("byt5_decision_b_base.json", "byt5_decision_b_finetuned.json", "training_manifest.json",
             "prep_manifest.json", "finetune_byt5_config.json", "timing.json")
 
@@ -37,7 +39,7 @@ def provenance(files: dict[str, dict], config: dict) -> dict:
     trained = {row["name"]: row["sha256"] for row in train["files"]}
     expected = config["data"]["sha256"]
     recipe, training = manifest["recipe"], config["training"]
-    val_files = [ROOT / name for name in training["val"]]
+    val_files = [DATA_ROOT / name for name in training["val"]]
     return {
         "commit": commit,
         "commit_in_history": known,
@@ -45,7 +47,8 @@ def provenance(files: dict[str, dict], config: dict) -> dict:
         "train_data_matches": trained.get("train_mix.jsonl") == expected["train_mix.jsonl"],
         "full_train_set": train["fraction"] is None and train["splits"] is None
         and manifest["args"].get("limit_train") is None
-        and train["examples_before_filter"] == count_lines(ROOT / "data/v3/finetune/train_mix.jsonl"),
+        and manifest["args"].get("max_source") is None and manifest["args"].get("max_target") is None
+        and train["examples_before_filter"] == count_lines(DATA_ROOT / "data/v3/finetune/train_mix.jsonl"),
         "val_data_matches": [(row["name"], row["sha256"]) for row in val["files"]]
         == [(path.name, sha256(path)) for path in val_files]
         and val["records"] == sum(count_lines(path) for path in val_files)
@@ -88,9 +91,7 @@ def decide(base: dict, tuned: dict) -> dict:
            for name in ("val_vi", "val_en")},
         "grammar_val_clean_not_more_edits": edits_after * n_before <= edits_before * n_after,
     }
-    rows = {name: {"base": guarded(base, name), "finetuned": guarded(tuned, name)}
-            for name in (decision, "val_vi", "val_en", "grammar_val_clean_vi", "grammar_val_clean_en",
-                         "grammar_val_err_vi", "grammar_val_err_en")}
+    rows = {name: {"base": guarded(base, name), "finetuned": guarded(tuned, name)} for name in (decision, *COMPARED)}
     return {"checks": checks, "adopted": all(checks.values()), "slices": rows}
 
 
@@ -112,7 +113,8 @@ def main(argv: list[str] | None = None) -> int:
         "config": "results/v3/finetune_byt5_config.json",
         "before": "results/v3/byt5_decision_b.json",
         "provenance": origin,
-        "base_reproduces_before": base["summary"] == before["summary"],
+        "base_reproduces_before": all(guarded(base, name) == guarded(before, name)
+                                      for name in (before["summary"]["decision_slice"], *COMPARED)),
         "same_hardware_comparison": decide(base, tuned)["checks"],
         "timing_minutes": files["timing.json"],
         "selection": files["training_manifest.json"]["selection"],

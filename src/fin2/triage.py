@@ -22,17 +22,32 @@ LEGACY_MARKS = re.compile("[¸µ¶·¹¼½¾ÆÇÐ×Þßæçðñ÷øþÿ\ue000-\
 
 
 CODE_LINE = re.compile(r"^\s*\d{2,3}[a-z]?\s*$", re.M)
+CONTENTS = re.compile(r"\bM[ỤU]C\s+L[ỤU]C\b|\bTABLE\s+OF\s+CONTENTS\b|^\s*CONTENTS\s*$", re.I | re.M)
 
 
 def detect_section(text: str) -> str:
-    """Earliest statement title on the page; B01-B03 also need at least five code lines."""
+    """Earliest statement title on the page; B01-B03 also need at least five code lines. A table of contents
+    lists every title, so it is never a statement page."""
     text = unicodedata.normalize("NFC", text)
+    if is_contents(text):
+        return "other"
     has_codes = len(CODE_LINE.findall(text)) >= 5
     found = []
     for section, pattern in SECTION_RULES:
         match = pattern.search(text)
         if match and (section == "B09" or has_codes):
             found.append((match.start(), section))
+    return min(found)[1] if found else "other"
+
+
+def is_contents(text: str) -> bool:
+    return bool(CONTENTS.search(unicodedata.normalize("NFC", text)[:600]))
+
+
+def page_title(text: str) -> str:
+    """Earliest section title in the page header, codes not required (continuation pages carry few)."""
+    head = unicodedata.normalize("NFC", text)[:400]
+    found = [(m.start(), section) for section, pattern in SECTION_RULES if (m := pattern.search(head))]
     return min(found)[1] if found else "other"
 
 

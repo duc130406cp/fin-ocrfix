@@ -10,6 +10,7 @@ from .contracts import BBox, Cell, Row, Table
 from .normalize import (CODE_TOKEN, column_role, detect_separator, detect_unit, nfc, parse_number)
 
 AMOUNT = re.compile(r"^\(?[-‐‑‒–—−]?\d{1,3}(?:[.,\s]\d{3})*(?:[.,]\d+)?\)?$|^\(?\d+\)?$|^[-‐‑‒–—−]$")
+NEW_ITEM = re.compile(r"^(?:[IVX]+|[A-Za-z]|\d{1,2})[.)]\s|^(?:tổng|tong|cộng|cong|total)\b", re.I)
 NOTE = re.compile(r"^(?:[IVX]+\.)?\d{1,2}(?:\.\d{1,2})?[a-z]?$|^[IVX]+\.\d{1,2}$")
 
 
@@ -185,9 +186,12 @@ def build_table(words: list[Word], *, table_id: str, section: str, gap: float,
     columns = ["Chỉ tiêu", "Mã số", "Thuyết minh"] + [f"Cột {i + 1}" for i in range(len(value_ranges))]
     roles: list[str | None] = ["label", "code", "note"] + [None] * len(value_ranges)
 
-    rows: list[Row] = []
+    height = statistics.median(w.height for w in words)
+    specs: list[dict] = []
     first_row_y = None
+    open_row = None  # coded row still waiting for its amounts on the next physical line
     for line in lines:
+        below = open_row is not None and min(w.y for w in line) - open_row["bottom"] < 1.5 * height
         label_parts, code, note, values = [], None, None, {}
         for seg in line:
             center = seg.x + seg.width / 2
@@ -200,7 +204,13 @@ def build_table(words: list[Word], *, table_id: str, section: str, gap: float,
                 note = seg
             elif not values and not AMOUNT.match(seg.text):
                 label_parts.append(seg)
+        label_text = " ".join(seg.text for seg in label_parts)
+        continues = below and code is None and not NEW_ITEM.match(label_text)
         if code is None and not values:
+            if continues and label_parts:
+                open_row.update(label=open_row["label"] + label_parts, bottom=max(w.bottom for w in line))
+                continue
+            open_row = None
             if first_row_y is None:
                 for seg in line:
                     role = column_role(seg.text)
@@ -209,24 +219,34 @@ def build_table(words: list[Word], *, table_id: str, section: str, gap: float,
                         columns[3 + k], roles[3 + k] = nfc(seg.text), role
             continue
         if code is None and code_range is not None:
+            if continues:
+                # Wrapped label: the amounts sit on the last line of the label, which carries no code.
+                open_row.update(label=open_row["label"] + label_parts, note=open_row["note"] or note,
+                                values=values, bottom=max(w.bottom for w in line))
+            open_row = None
             continue
         if code is None and len(values) == 1 and sum(len(s.text.split()) for s in label_parts) > 12:
             continue
         if first_row_y is None:
             first_row_y = line[0].y
-        index = len(rows)
+        specs.append({"label": label_parts, "code": code, "note": note, "values": values,
+                      "bottom": max(w.bottom for w in line)})
+        open_row = specs[-1] if code is not None and not values else None
+    rows: list[Row] = []
+    for index, spec in enumerate(specs):
         cells = []
-        if label_parts:
-            cells.append(_cell(table_id, index, 0, merge(label_parts), engine, None))
-        if code:
-            cells.append(_cell(table_id, index, 1, code, engine, None))
-        if note:
-            cells.append(_cell(table_id, index, 2, note, engine, None))
-        for k, seg in sorted(values.items()):
+        if spec["label"]:
+            cells.append(_cell(table_id, index, 0, merge(spec["label"]), engine, None))
+        if spec["code"]:
+            cells.append(_cell(table_id, index, 1, spec["code"], engine, None))
+        if spec["note"]:
+            cells.append(_cell(table_id, index, 2, spec["note"], engine, None))
+        for k, seg in sorted(spec["values"].items()):
             parsed = parse_number(seg.text, thousands)
             cells.append(_cell(table_id, index, 3 + k, seg, engine, parsed.value if parsed else None))
+        code = spec["code"]
         rows.append(Row(row_index=index, code=code.text.lower() if code else None,
-                        label=" ".join(s.text for s in label_parts), cells=cells))
+                        label=" ".join(s.text for s in spec["label"]), cells=cells))
     if not rows:
         return None
     used = [c.bbox for row in rows for c in row.cells if c.bbox]

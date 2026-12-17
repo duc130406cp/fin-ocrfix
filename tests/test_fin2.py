@@ -52,6 +52,28 @@ def test_section_needs_title_and_codes():
     assert detect_section("BẢNG CÂN ĐỐI KẾ TOÁN được trình bày ở trang sau") == "other"
     assert detect_section("Mẫu số B03-DN\n" + codes) == "B03"
     assert detect_section("THUYẾT MINH BÁO CÁO TÀI CHÍNH") == "B09"
+    assert detect_section("MỤC LỤC\nBẢNG CÂN ĐỐI KẾ TOÁN\n" + codes) == "other"
+
+
+def test_stray_codes_on_note_pages_do_not_make_a_statement():
+    from fin2.contracts import Row, Table
+    from fin2.pipeline import infer_section
+
+    def table(codes, labels=None):
+        labels = labels or ["dòng"] * len(codes)
+        return Table(table_id="t", section="other", columns=["Chỉ tiêu", "Mã số"], column_roles=["label", "code"],
+                     rows=[Row(row_index=i, code=c, label=label, cells=[]) for i, (c, label) in
+                           enumerate(zip(codes, labels))])
+
+    prose = table(["30", "570", "42", "68"])
+    assert infer_section(prose, "B09") == "B09"
+    assert infer_section(prose, "B02") == "B02"
+    balance = table(["100", "110", "111", "112", "120", "130", "131"])
+    assert infer_section(balance, "B09") == "B01"
+    assert infer_section(table(["411", "411a", "411b", "412", "413"]), "B09") == "B01"
+    contents = table(["01", "04", "09", "11"], ["Thông tin chung", "Báo cáo kiểm toán", "Báo cáo kết quả",
+                                                "Báo cáo lưu chuyển tiền tệ"])
+    assert infer_section(contents, "other") == "other"
     assert text_kind("Tæng tµi s¶n ng¾n h¹n cña c«ng ty " * 3) == "broken_font"
     assert text_kind("Tổng tài sản ngắn hạn của công ty " * 3) is None
 
@@ -273,3 +295,77 @@ def test_ocr_eval_resumes_from_per_engine_checkpoints(tmp_path, monkeypatch):
     assert first == second
     assert sorted(p.name for p in (tmp_path / "partial").iterdir()) == ["crop-rapidocr.json",
                                                                        "crop-tesseract.json"]
+
+
+def statement_words(lines):
+    from fin2.tables import Word
+
+    words = []
+    for y, code, label, note, current, prior in lines:
+        if code:
+            words.append(Word(code, 362, y - 20, 90, 40, None))
+        x = 500
+        for token in label.split():
+            words.append(Word(token, x, y - 20, 20 * len(token), 40, None))
+            x += 20 * len(token) + 25
+        for text, right in ((note, 1320), (current, 1772), (prior, 2186)):
+            if text:
+                words.append(Word(text, right - 18 * len(text), y - 20, 18 * len(text), 40, None))
+    return words
+
+
+def parse_statement(lines, page_text="BẢNG CÂN ĐỐI KẾ TOÁN\n100\n110\n111\n112\n120"):
+    from fin2.pipeline import parse_words
+
+    return parse_words("doc", 7, statement_words(lines), width=2480, height=3508, kind="scan", engine="ocr",
+                       builder="borderless", page_text=page_text)
+
+
+def test_wrapped_label_keeps_the_amounts_of_its_second_line():
+    from fin2.engine import audit as run_audit
+
+    lines = [
+        (717, "100", "A. TÀI SẢN NGẮN HẠN", None, "1.406.664.056.957", "1.450.368.646.470"),
+        (814, "110", "1. Tiền và các khoản", None, None, None),
+        (860, None, "tương đương tiền", "5", "1.406.664.056.957", "1.450.368.646.470"),
+        (910, "111", "1. Tiền", None, "172.694.601.477", "186.908.731.279"),
+        (958, "112", "2. Các khoản tương đương tiền", None, "1.233.969.455.480", "1.263.459.915.191"),
+    ]
+    result = parse_statement(lines)
+    rows = {row.code: row for row in result.tables[0].rows}
+    assert rows["110"].label == "1. Tiền và các khoản tương đương tiền"
+    assert [c.numeric_value for c in rows["110"].cells if c.numeric_value] == [1406664056957, 1450368646470]
+    report = run_audit("doc", [(7, result.tables[0])])
+    assert {e.id: e.status for e in report.equations}["eq-b01-110-current"] == "pass"
+
+
+
+def test_wrapped_label_merge_stops_at_subtotals_items_and_gaps():
+    base = [(717, "100", "A. TÀI SẢN NGẮN HẠN", None, "500.000", "400.000"),
+            (910, "111", "1. Tiền", None, "300.000", "200.000"),
+            (958, "112", "2. Các khoản tương đương tiền", None, "200.000", "200.000")]
+
+    def amounts(extra):
+        rows = {row.code: row for row in parse_statement(sorted(base + extra)).tables[0].rows}
+        return [c.numeric_value for c in rows["110"].cells if c.numeric_value]
+
+    assert amounts([(814, "110", "1. Tiền và các khoản", None, None, None),
+                    (860, None, "Tổng cộng", None, "500.000", "400.000")]) == []
+    assert amounts([(814, "110", "1. Tiền và các khoản", None, None, None),
+                    (860, None, "2. Khoản khác", None, "500.000", "400.000")]) == []
+    assert amounts([(760, "110", "1. Tiền và các khoản", None, None, None),
+                    (860, None, "tương đương tiền", None, "500.000", "400.000")]) == []
+    assert amounts([(770, "110", "1. Tiền và các khoản", None, None, None),
+                    (816, None, "tương đương tiền và", None, None, None),
+                    (862, None, "khoản khác", None, "500.000", "400.000")]) == [500000, 400000]
+
+
+def test_contents_and_continuation_pages():
+    lines = [(717, "50", "Lưu chuyển tiền thuần trong năm", None, "500.000", "400.000"),
+             (765, "60", "Tiền đầu năm", None, "300.000", "200.000"),
+             (813, "61", "Ảnh hưởng tỷ giá", None, "1.000", "2.000"),
+             (861, "70", "Tiền cuối năm", None, "801.000", "602.000")]
+    continued = parse_statement(lines, "BÁO CÁO LƯU CHUYỂN TIỀN TỆ (tiếp theo)\nThuyết minh")
+    assert {t.section for t in continued.tables} == {"B03"}
+    contents = parse_statement(lines, "MỤC LỤC\nBÁO CÁO LƯU CHUYỂN TIỀN TỆ\n50\n60\n61\n70\n80")
+    assert {t.section for t in contents.tables} == {"other"}
