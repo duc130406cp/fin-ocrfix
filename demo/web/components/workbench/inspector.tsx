@@ -261,6 +261,9 @@ function TextView({ parse }: { parse: PageParseResult | null }) {
           className={`rounded border p-2 text-sm ${i === index ? "border-blue-pencil" : "border-rule"} ${decisions[line.id] === "accept" ? "bg-audit/10" : decisions[line.id] === "reject" ? "bg-pencil/10" : ""}`}
         >
           <p>{line.corrected_text}</p>
+          {line.corrected_text !== line.text && (
+            <p className="text-[11px] text-ink-soft line-through">OCR: {line.text}</p>
+          )}
           <p className="text-[11px] text-ink-soft">
             {line.id}{line.ocr_conf !== null ? ` · OCR ${line.ocr_conf.toFixed(0)}%` : " · lớp chữ PDF"}
           </p>

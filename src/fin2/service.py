@@ -127,10 +127,13 @@ def ocr_words(image: Image.Image, lang: str, engine: str) -> list[Word]:
 
 
 def parse_page(store: DocumentStore, document_id: str, page: int, *, lang: str = "vi",
-               engine: str = "auto", force: bool = False) -> PageParseResult:
+               engine: str = "auto", force: bool = False, post_ocr: bool = False) -> PageParseResult:
+    """Parse one page; with post_ocr, uncertain OCR lines go through ByT5-base and the number guard."""
     info = store.page_info(document_id, page)
     use_text = info.kind == "digital" and engine in ("auto", "pdf-text")
     key = "pdf-text" if use_text else (engine if engine != "auto" else default_engine(lang))
+    if post_ocr and not use_text:
+        key = f"{key}+byt5"
     if not force and (cached := store.cached_parse(document_id, page, key)):
         return cached
     started = time.perf_counter()
@@ -142,12 +145,18 @@ def parse_page(store: DocumentStore, document_id: str, page: int, *, lang: str =
                                      width=info.width, height=info.height, kind=info.kind, engine="pdf-text",
                                      builder="digital", page_text=pdf_page.get_text(), started=started)
         else:
-            if key not in OCR_ENGINES:
-                raise SessionError(f"Bộ OCR không hỗ trợ: {key}")
+            ocr_key = key.removesuffix("+byt5")
+            if ocr_key not in OCR_ENGINES:
+                raise SessionError(f"Bộ OCR không hỗ trợ: {ocr_key}")
             image = store.render(document_id, page)
-            words = ocr_words(image, lang, key)
+            words = ocr_words(image, lang, ocr_key)
             result = parse_words(document_id, page, words, width=image.width, height=image.height,
                                  kind=info.kind, engine=key, builder="borderless", started=started)
+            if post_ocr:
+                from . import postocr
+
+                result = postocr.apply(result, lang)
+                result.seconds = round(time.perf_counter() - started, 3)
     store.save_parse(result, key)
     return result
 

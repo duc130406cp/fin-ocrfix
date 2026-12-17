@@ -180,3 +180,41 @@ def test_merge_numbers_keeps_paddle_digits_and_vietocr_letters():
     assert merge_numbers("Thuyết minh số 9,3 tại ngày", "Thuyt minh s 9.3 ti ngày") == "Thuyết minh số 9.3 tại ngày"
     assert merge_numbers("khoảng 217,86 tỷ đồng, Năm 1996", "khong 217,86 t đòng.") == "khoảng 217,86 tỷ đồng, Năm"
     assert merge_numbers("Doanh thu thuần", "Doanh thu thun") == "Doanh thu thuần"
+
+
+def test_ocr_eval_explain_discrepancy_and_scan_eval_guard(tmp_path):
+    from fin2.ocr_eval import explain_discrepancy, main, score_predictions
+
+    rows = [
+        {"id": "a", "target": "Tổng tài sản 100", "ocr": "Tông tai san 100", "has_number": True},
+        {"id": "b", "target": "MẪU SỐ B02 - DN", "ocr": "MAU SO B02 - DN", "has_number": True},
+    ]
+    page_preds = ["Tổng tài sản 100", "MẪU SỐ B02 - DN"]
+    crop_preds = ["Xã Tổng tài sản 100", ""]
+    disc = explain_discrepancy(rows, page_preds, crop_preds)
+    assert disc["empty_crop_lines"] == 1
+    assert disc["empty_page_lines"] == 0
+    assert disc["attribution"]["missed_detection_empty_crops"]["extra_edits"] == len("MẪU SỐ B02 - DN")
+    assert disc["attribution"]["crop_edge_hallucination_bleed"]["lines"] == 1
+    scored = score_predictions(page_preds, rows, "vi")
+    assert scored["cer"] == 0.0 and scored["num_acc_token"] == 1.0 and scored["num_acc_line"] == 1.0
+    with pytest.raises(SystemExit):
+        main(["--labels", str(tmp_path / "scan_eval_vi.jsonl")])
+
+
+def test_byt5_decision_b_evaluate_slice_preserves_numbers():
+    from fin2.byt5_decision_b import evaluate_slice
+
+    def fake_runner(model, sources, lang, save_scores=False):
+        return ["Tổng tài sản năm 2024 là 999 tỷ đồng", "Giữ nguyên dòng sạch"]
+
+    res = evaluate_slice(
+        "dev",
+        ["Tông tai san năm 2O24 là 100 tỷ đồng", "Giữ nguyên dòng sạch"],
+        ["Tổng tài sản năm 2024 là 100 tỷ đồng", "Giữ nguyên dòng sạch"],
+        "vi",
+        batch_runner=fake_runner,
+    )
+    assert res["byt5_guarded"]["value_change_introduced"] == 0
+    assert res["byt5_guarded"]["cer"] < res["ocr"]["cer"]
+    assert res["byt5_guarded"]["changed_rate"] == 0.5

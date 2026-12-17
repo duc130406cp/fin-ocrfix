@@ -30,6 +30,7 @@ from document_ocr import (  # noqa: E402
 from review import DEFAULT_CONFIG, apply_decisions, review_edits, split_edits  # noqa: E402
 from fastapi.responses import Response  # noqa: E402
 from fin2 import service as fin2_service  # noqa: E402
+from fin2.export import build_report_html, build_report_pdf, build_workbook  # noqa: E402
 from fin2.normalize import detect_separator, parse_number  # noqa: E402
 from fin2.sessions import MAX_BYTES as SESSION_MAX_BYTES, DocumentStore, SessionError  # noqa: E402
 
@@ -461,6 +462,7 @@ class ParseRequest(BaseModel):
     lang: Literal["vi", "en"] = "vi"
     engine: Literal["auto", "pdf-text", "pp-ocrv5", "pp-ocrv5+vietocr", "rapidocr", "rapidocr+vietocr", "tesseract"] = "auto"
     force: bool = False
+    post_ocr: bool = True
 
 
 class AuditRequest(BaseModel):
@@ -504,7 +506,7 @@ def document_parse(document_id: str, page: int, req: ParseRequest) -> dict[str, 
         raise HTTPException(503, "Máy chủ đang bận quá lâu. Thử lại sau ít phút.")
     try:
         return _session_call(fin2_service.parse_page, store, document_id, page, lang=req.lang,
-                             engine=req.engine, force=req.force).model_dump()
+                             engine=req.engine, force=req.force, post_ocr=req.post_ocr).model_dump()
     finally:
         _inference_lock.release()
 
@@ -540,6 +542,41 @@ def document_cells(document_id: str, req: CellEditRequest) -> dict[str, Any]:
     if unknown:
         raise HTTPException(422, f"Không tìm thấy ô: {', '.join(unknown[:5])}")
     return _session_call(fin2_service.run_audit, store, document_id, mode=req.mode).model_dump()
+
+
+def _document_export(document_id: str, format: Literal["xlsx", "html", "pdf"]) -> Response:
+    session = store.session(document_id)
+    parses = store.all_parses(document_id)
+    audit = store.cached_audit(document_id)
+    if audit is None:
+        audit = fin2_service.run_audit(store, document_id, mode="local")
+    if format == "xlsx":
+        content = build_workbook(parses, audit)
+        media_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    else:
+        html = build_report_html(parses, audit, session.name)
+        content = html if format == "html" else build_report_pdf(html)
+        media_type = "text/html" if format == "html" else "application/pdf"
+    safe_id = "".join(c for c in document_id if c.isascii() and (c.isalnum() or c in "_-"))[:64]
+    filename = f"{safe_id}-{'export' if format == 'xlsx' else 'report'}.{format}"
+    return Response(content, media_type=media_type,
+                    headers={"Content-Disposition": f'attachment; filename="{filename}"',
+                             "Cache-Control": "no-store"})
+
+
+@app.get("/api/document/{document_id}/export.xlsx")
+def document_export_xlsx(document_id: str) -> Response:
+    return _session_call(_document_export, document_id, "xlsx")
+
+
+@app.get("/api/document/{document_id}/report.html")
+def document_report_html(document_id: str) -> Response:
+    return _session_call(_document_export, document_id, "html")
+
+
+@app.get("/api/document/{document_id}/report.pdf")
+def document_report_pdf(document_id: str) -> Response:
+    return _session_call(_document_export, document_id, "pdf")
 
 
 def main(argv: list[str] | None = None) -> None:

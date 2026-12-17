@@ -35,8 +35,10 @@ async function forward(request: Request, path: string[]) {
   try {
     const upstream = await fetch(`${API_URL}/api/${path.join("/")}${new URL(request.url).search}`, init)
     const out = new Headers({ "content-type": upstream.headers.get("content-type") ?? "application/json" })
-    const cache = upstream.headers.get("cache-control")
-    if (cache) out.set("cache-control", cache)
+    for (const name of ["cache-control", "content-disposition"]) {
+      const value = upstream.headers.get(name)
+      if (value) out.set(name, value)
+    }
     return new Response(upstream.body, { status: upstream.status, headers: out })
   } catch (error) {
     const name = (error as Error)?.name

@@ -1,0 +1,16 @@
+{
+  "vi": {
+    "min_count": 5,
+    "min_share": 0.8,
+    "max_ngram": 3,
+    "levenshtein": true,
+    "min_len_edit": 3
+  },
+  "en": {
+    "min_count": 2,
+    "min_share": 0.6,
+    "max_ngram": 3,
+    "levenshtein": true,
+    "min_len_edit": 3
+  }
+}

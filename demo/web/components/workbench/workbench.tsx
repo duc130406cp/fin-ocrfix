@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { ApiError } from "@/lib/api"
+import { Button } from "@/components/ui/button"
+import { ApiError, downloadFile } from "@/lib/api"
 import {
   fin2, parsePageRange, statementRange, type AuditResult, type DocumentSession, type Equation, type Highlight, type Mode,
   type PageParseResult,
@@ -121,6 +122,19 @@ export function Workbench({ lang }: { lang: "vi" | "en" }) {
     setFocused(new Set([h.target_id, ...cells]))
   }
 
+  const download = async (file: "export.xlsx" | "report.html" | "report.pdf") => {
+    if (!session) return
+    setBusy(true)
+    setError(null)
+    try {
+      await downloadFile(`/api/document/${session.document_id}/${file}`, `${session.document_id}-${file}`)
+    } catch (e) {
+      setError(message(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <div className="grid h-[calc(100vh-3rem)] grid-cols-[260px_minmax(0,1fr)_minmax(380px,34%)]">
       <PageSidebar
@@ -153,14 +167,29 @@ export function Workbench({ lang }: { lang: "vi" | "en" }) {
         )}
         <DocumentCanvas page={page} highlights={highlights} focused={focused} onSelect={selectHighlight} />
       </div>
-      <Inspector
-        parse={parses[current] ?? null}
-        audit={audit}
-        focused={focused}
-        busy={busy}
-        onEdit={edit}
-        onFocusEquation={focusEquation}
-      />
+      <div className="flex min-h-0 flex-col">
+        <div className="flex flex-wrap gap-2 border-b border-l border-rule bg-sheet p-2" role="group" aria-label="Xuất tài liệu">
+          {([
+            ["export.xlsx", "Xuất Excel"],
+            ["report.html", "Báo cáo HTML"],
+            ["report.pdf", "Báo cáo PDF"],
+          ] as const).map(([file, label]) => (
+            <Button key={file} size="sm" variant="outline" disabled={busy || !session || !Object.keys(parses).length} onClick={() => download(file)}>
+              {label}
+            </Button>
+          ))}
+        </div>
+        <div className="min-h-0 flex-1">
+          <Inspector
+            parse={parses[current] ?? null}
+            audit={audit}
+            focused={focused}
+            busy={busy}
+            onEdit={edit}
+            onFocusEquation={focusEquation}
+          />
+        </div>
+      </div>
     </div>
   )
 }

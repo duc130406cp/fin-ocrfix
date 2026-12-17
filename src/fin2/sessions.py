@@ -180,6 +180,10 @@ class DocumentStore:
     def save_audit(self, result: AuditResult) -> None:
         (self.path(result.document_id) / "audit.json").write_text(result.model_dump_json(), encoding="utf-8")
 
+    def cached_audit(self, document_id: str) -> AuditResult | None:
+        path = self.path(document_id) / "audit.json"
+        return AuditResult.model_validate_json(path.read_text(encoding="utf-8")) if path.is_file() else None
+
     def touch(self, document_id: str) -> None:
         os.utime(self.path(document_id) / "session.json", (time.time(), time.time()))
 

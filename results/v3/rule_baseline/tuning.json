@@ -1,0 +1,436 @@
+{
+  "vi": {
+    "lang": "vi",
+    "val": "data\\v2\\val_vi.jsonl",
+    "n": 800,
+    "cer_source": 0.10254,
+    "best": {
+      "config": {
+        "min_count": 5,
+        "min_share": 0.8,
+        "max_ngram": 3,
+        "levenshtein": true,
+        "min_len_edit": 3
+      },
+      "cer": 0.08201,
+      "worse_rate": 0.0437
+    },
+    "trials": [
+      {
+        "config": {
+          "min_count": 2,
+          "min_share": 0.6,
+          "max_ngram": 3,
+          "levenshtein": false,
+          "min_len_edit": 3
+        },
+        "cer": 0.0971,
+        "worse_rate": 0.105
+      },
+      {
+        "config": {
+          "min_count": 2,
+          "min_share": 0.6,
+          "max_ngram": 3,
+          "levenshtein": true,
+          "min_len_edit": 3
+        },
+        "cer": 0.08435,
+        "worse_rate": 0.075
+      },
+      {
+        "config": {
+          "min_count": 2,
+          "min_share": 0.6,
+          "max_ngram": 3,
+          "levenshtein": true,
+          "min_len_edit": 5
+        },
+        "cer": 0.09602,
+        "worse_rate": 0.1013
+      },
+      {
+        "config": {
+          "min_count": 2,
+          "min_share": 0.8,
+          "max_ngram": 3,
+          "levenshtein": false,
+          "min_len_edit": 3
+        },
+        "cer": 0.09661,
+        "worse_rate": 0.0788
+      },
+      {
+        "config": {
+          "min_count": 2,
+          "min_share": 0.8,
+          "max_ngram": 3,
+          "levenshtein": true,
+          "min_len_edit": 3
+        },
+        "cer": 0.08365,
+        "worse_rate": 0.0587
+      },
+      {
+        "config": {
+          "min_count": 2,
+          "min_share": 0.8,
+          "max_ngram": 3,
+          "levenshtein": true,
+          "min_len_edit": 5
+        },
+        "cer": 0.09555,
+        "worse_rate": 0.08
+      },
+      {
+        "config": {
+          "min_count": 3,
+          "min_share": 0.6,
+          "max_ngram": 3,
+          "levenshtein": false,
+          "min_len_edit": 3
+        },
+        "cer": 0.09663,
+        "worse_rate": 0.0925
+      },
+      {
+        "config": {
+          "min_count": 3,
+          "min_share": 0.6,
+          "max_ngram": 3,
+          "levenshtein": true,
+          "min_len_edit": 3
+        },
+        "cer": 0.08355,
+        "worse_rate": 0.0712
+      },
+      {
+        "config": {
+          "min_count": 3,
+          "min_share": 0.6,
+          "max_ngram": 3,
+          "levenshtein": true,
+          "min_len_edit": 5
+        },
+        "cer": 0.09554,
+        "worse_rate": 0.0887
+      },
+      {
+        "config": {
+          "min_count": 3,
+          "min_share": 0.8,
+          "max_ngram": 3,
+          "levenshtein": false,
+          "min_len_edit": 3
+        },
+        "cer": 0.09607,
+        "worse_rate": 0.0625
+      },
+      {
+        "config": {
+          "min_count": 3,
+          "min_share": 0.8,
+          "max_ngram": 3,
+          "levenshtein": true,
+          "min_len_edit": 3
+        },
+        "cer": 0.08277,
+        "worse_rate": 0.0525
+      },
+      {
+        "config": {
+          "min_count": 3,
+          "min_share": 0.8,
+          "max_ngram": 3,
+          "levenshtein": true,
+          "min_len_edit": 5
+        },
+        "cer": 0.09499,
+        "worse_rate": 0.0625
+      },
+      {
+        "config": {
+          "min_count": 5,
+          "min_share": 0.6,
+          "max_ngram": 3,
+          "levenshtein": false,
+          "min_len_edit": 3
+        },
+        "cer": 0.0963,
+        "worse_rate": 0.0788
+      },
+      {
+        "config": {
+          "min_count": 5,
+          "min_share": 0.6,
+          "max_ngram": 3,
+          "levenshtein": true,
+          "min_len_edit": 3
+        },
+        "cer": 0.08285,
+        "worse_rate": 0.0575
+      },
+      {
+        "config": {
+          "min_count": 5,
+          "min_share": 0.6,
+          "max_ngram": 3,
+          "levenshtein": true,
+          "min_len_edit": 5
+        },
+        "cer": 0.09518,
+        "worse_rate": 0.0725
+      },
+      {
+        "config": {
+          "min_count": 5,
+          "min_share": 0.8,
+          "max_ngram": 3,
+          "levenshtein": false,
+          "min_len_edit": 3
+        },
+        "cer": 0.09574,
+        "worse_rate": 0.0475
+      },
+      {
+        "config": {
+          "min_count": 5,
+          "min_share": 0.8,
+          "max_ngram": 3,
+          "levenshtein": true,
+          "min_len_edit": 3
+        },
+        "cer": 0.08201,
+        "worse_rate": 0.0437
+      },
+      {
+        "config": {
+          "min_count": 5,
+          "min_share": 0.8,
+          "max_ngram": 3,
+          "levenshtein": true,
+          "min_len_edit": 5
+        },
+        "cer": 0.09463,
+        "worse_rate": 0.0488
+      }
+    ]
+  },
+  "en": {
+    "lang": "en",
+    "val": "data\\v2\\val_en.jsonl",
+    "n": 400,
+    "cer_source": 0.03219,
+    "best": {
+      "config": {
+        "min_count": 2,
+        "min_share": 0.6,
+        "max_ngram": 3,
+        "levenshtein": true,
+        "min_len_edit": 3
+      },
+      "cer": 0.02917,
+      "worse_rate": 0.0475
+    },
+    "trials": [
+      {
+        "config": {
+          "min_count": 2,
+          "min_share": 0.6,
+          "max_ngram": 3,
+          "levenshtein": false,
+          "min_len_edit": 3
+        },
+        "cer": 0.03139,
+        "worse_rate": 0.0
+      },
+      {
+        "config": {
+          "min_count": 2,
+          "min_share": 0.6,
+          "max_ngram": 3,
+          "levenshtein": true,
+          "min_len_edit": 3
+        },
+        "cer": 0.02917,
+        "worse_rate": 0.0475
+      },
+      {
+        "config": {
+          "min_count": 2,
+          "min_share": 0.6,
+          "max_ngram": 3,
+          "levenshtein": true,
+          "min_len_edit": 5
+        },
+        "cer": 0.02957,
+        "worse_rate": 0.015
+      },
+      {
+        "config": {
+          "min_count": 2,
+          "min_share": 0.8,
+          "max_ngram": 3,
+          "levenshtein": false,
+          "min_len_edit": 3
+        },
+        "cer": 0.03139,
+        "worse_rate": 0.0
+      },
+      {
+        "config": {
+          "min_count": 2,
+          "min_share": 0.8,
+          "max_ngram": 3,
+          "levenshtein": true,
+          "min_len_edit": 3
+        },
+        "cer": 0.02917,
+        "worse_rate": 0.0475
+      },
+      {
+        "config": {
+          "min_count": 2,
+          "min_share": 0.8,
+          "max_ngram": 3,
+          "levenshtein": true,
+          "min_len_edit": 5
+        },
+        "cer": 0.02957,
+        "worse_rate": 0.015
+      },
+      {
+        "config": {
+          "min_count": 3,
+          "min_share": 0.6,
+          "max_ngram": 3,
+          "levenshtein": false,
+          "min_len_edit": 3
+        },
+        "cer": 0.03139,
+        "worse_rate": 0.0
+      },
+      {
+        "config": {
+          "min_count": 3,
+          "min_share": 0.6,
+          "max_ngram": 3,
+          "levenshtein": true,
+          "min_len_edit": 3
+        },
+        "cer": 0.02917,
+        "worse_rate": 0.0475
+      },
+      {
+        "config": {
+          "min_count": 3,
+          "min_share": 0.6,
+          "max_ngram": 3,
+          "levenshtein": true,
+          "min_len_edit": 5
+        },
+        "cer": 0.02957,
+        "worse_rate": 0.015
+      },
+      {
+        "config": {
+          "min_count": 3,
+          "min_share": 0.8,
+          "max_ngram": 3,
+          "levenshtein": false,
+          "min_len_edit": 3
+        },
+        "cer": 0.03139,
+        "worse_rate": 0.0
+      },
+      {
+        "config": {
+          "min_count": 3,
+          "min_share": 0.8,
+          "max_ngram": 3,
+          "levenshtein": true,
+          "min_len_edit": 3
+        },
+        "cer": 0.02917,
+        "worse_rate": 0.0475
+      },
+      {
+        "config": {
+          "min_count": 3,
+          "min_share": 0.8,
+          "max_ngram": 3,
+          "levenshtein": true,
+          "min_len_edit": 5
+        },
+        "cer": 0.02957,
+        "worse_rate": 0.015
+      },
+      {
+        "config": {
+          "min_count": 5,
+          "min_share": 0.6,
+          "max_ngram": 3,
+          "levenshtein": false,
+          "min_len_edit": 3
+        },
+        "cer": 0.03139,
+        "worse_rate": 0.0
+      },
+      {
+        "config": {
+          "min_count": 5,
+          "min_share": 0.6,
+          "max_ngram": 3,
+          "levenshtein": true,
+          "min_len_edit": 3
+        },
+        "cer": 0.02917,
+        "worse_rate": 0.0475
+      },
+      {
+        "config": {
+          "min_count": 5,
+          "min_share": 0.6,
+          "max_ngram": 3,
+          "levenshtein": true,
+          "min_len_edit": 5
+        },
+        "cer": 0.02957,
+        "worse_rate": 0.015
+      },
+      {
+        "config": {
+          "min_count": 5,
+          "min_share": 0.8,
+          "max_ngram": 3,
+          "levenshtein": false,
+          "min_len_edit": 3
+        },
+        "cer": 0.03139,
+        "worse_rate": 0.0
+      },
+      {
+        "config": {
+          "min_count": 5,
+          "min_share": 0.8,
+          "max_ngram": 3,
+          "levenshtein": true,
+          "min_len_edit": 3
+        },
+        "cer": 0.02917,
+        "worse_rate": 0.0475
+      },
+      {
+        "config": {
+          "min_count": 5,
+          "min_share": 0.8,
+          "max_ngram": 3,
+          "levenshtein": true,
+          "min_len_edit": 5
+        },
+        "cer": 0.02957,
+        "worse_rate": 0.015
+      }
+    ]
+  }
+}

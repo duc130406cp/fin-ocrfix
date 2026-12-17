@@ -3,6 +3,7 @@
 Mặc định: tập đánh giá và dữ liệu phụ trợ trong data/ (hash ở data/files.sha256).
 --train: dữ liệu huấn luyện (hash ở data/v2/dataset_v2.lock.json).
 --predictions: dự đoán của lượt đánh giá chính thức (hash ở results/v2/evaluation.sha256).
+--v3: dự đoán và chỉ số chi tiết của bản nâng cấp (hash ở results/v3/artifacts.sha256).
 --scan: ảnh dòng của tập scan thật vào FIN_OCRFIX_DATA (mặc định data/external; hash ở data/v2/scan_crops.jsonl).
 """
 
@@ -53,6 +54,10 @@ def prediction_files() -> list[tuple[str, Path, str]]:
     return manifest(ROOT / "results/v2/evaluation.sha256", "evaluation/", ROOT / "results/v2/evaluation")
 
 
+def v3_files() -> list[tuple[str, Path, str]]:
+    return manifest(ROOT / "results/v3/artifacts.sha256", "v3/", ROOT / "results/v3")
+
+
 def scan_files() -> list[tuple[str, Path, str]]:
     rows = [json.loads(line) for line in (ROOT / "data/v2/scan_crops.jsonl").read_text(encoding="utf-8").splitlines()]
     return [("external/" + row["crop_path"], DATA_ROOT / row["crop_path"], row["crop_png_sha256"]) for row in rows]
@@ -73,6 +78,7 @@ def main() -> int:
     parser.add_argument("--train", action="store_true", help="tải thêm dữ liệu huấn luyện")
     parser.add_argument("--predictions", action="store_true", help="tải thêm dự đoán đã lưu")
     parser.add_argument("--scan", action="store_true", help="tải thêm ảnh dòng của tập scan thật")
+    parser.add_argument("--v3", action="store_true", help="tải thêm dự đoán và chỉ số chi tiết của bản nâng cấp")
     args = parser.parse_args()
     files = data_files()
     if args.train:
@@ -81,6 +87,8 @@ def main() -> int:
         files += prediction_files()
     if args.scan:
         files += scan_files()
+    if args.v3:
+        files += v3_files()
     failed = []
     for remote, target, expected in files:
         if not fetch(remote, target, expected):

@@ -57,6 +57,8 @@ data/external/
 .env
 .venv-paddle/
 results/v3/cache/
+results/v3/**/predictions/
+results/v3/**/metrics/
 data/v3/pdf/
 data/v3/work/
 demo/.sessions/
