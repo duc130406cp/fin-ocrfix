@@ -18,9 +18,9 @@ from PIL import Image, ImageFilter, ImageOps
 from metrics import normalize_text
 import ocr_engines
 
-MAX_DOCUMENT_BYTES = 20 * 1024 * 1024
+MAX_DOCUMENT_BYTES = 100 * 1024 * 1024
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
-MAX_PAGES = 200
+MAX_PAGES = 500
 MAX_PIXELS = 12_000_000
 
 
@@ -54,13 +54,17 @@ class DocumentPage:
         }
 
 
+def is_pdf(data: bytes) -> bool:
+    return b"%PDF-" in data[:1024]
+
+
 def render_document(data: bytes, page: int = 1) -> DocumentPage:
     if len(data) > MAX_DOCUMENT_BYTES:
-        raise DocumentError("Tài liệu lớn hơn 20 MB. Chọn tệp nhỏ hơn.", 413)
+        raise DocumentError(f"Tài liệu lớn hơn {MAX_DOCUMENT_BYTES // 2**20} MB. Chọn tệp nhỏ hơn.", 413)
     if not data:
         raise DocumentError("Tệp tải lên rỗng.", 415)
     digest = sha256(data).hexdigest()
-    if data.lstrip().startswith(b"%PDF-"):
+    if is_pdf(data):
         import pymupdf
 
         try:
