@@ -165,7 +165,7 @@ Chế độ cũ nằm ở **Lab Mode** (`/?mode=lab`).
 | Bảng thuyết minh B09, 106 ca (test) | luật tìm tổng: recall 68,8%, sửa đúng 23,6%, sửa sai 12,5%; gpt-4.1-mini đơn thuần: sửa đúng 5,6%, sửa sai 86% |
 | OCR trên 180 dòng scan độc lập | PP-OCRv5 + VietOCR có lỗi dấu thấp nhất (2,4%); khác biệt CER giữa các bộ không có ý nghĩa thống kê |
 | Fine-tune ByT5-base trên 7.850 cặp lỗi OCR thật (11 phút trên RTX PRO 6000), có lớp bảo vệ, 80 dòng scan dùng để phát triển | CER sau OCR 4,83%; mô hình gốc 4,62%, mô hình fine-tune 4,40%; dòng bị sửa sai giảm từ 12,5% xuống 3,8%; còn 1 dòng bị đổi số ở cả hai |
-| 8 BCTC scan thật (409 trang, split train) | 529 phương trình đạt, 42 sai, 3 mơ hồ; mỗi file Excel giữ 44-59 công thức `=SUM`; 7-12 giây mỗi trang trên GPU T4 |
+| 8 BCTC scan thật (409 trang, split train) | 529 phương trình đạt, 42 sai, 3 mơ hồ; mỗi file Excel giữ 44-59 công thức `=SUM`; 7-12 giây mỗi trang trên GPU T4, ByT5 sửa 247 dòng văn bản |
 
 Biểu đồ đánh đổi chất lượng và chi phí: [results/v3/figures/pareto.png](results/v3/figures/pareto.png).
 
