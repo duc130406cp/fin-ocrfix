@@ -473,45 +473,169 @@
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.34\textwidth}
       \begin{itemize}\setlength{\itemsep}{2.2mm}
-        \item Xây dựng với FastAPI + Next.js, tích hợp RapidOCR và VietOCR.
+        \item FastAPI + Next.js; hai chế độ: Workbench và so sánh mô hình (Lab Mode).
         \item Tự áp dụng khi độ tin cậy mô hình $\ge 0{,}98$ và OCR $< 60$.
-        \item Tự động chặn xuất tệp nếu còn chỉnh sửa số chưa duyệt.
+        \item Chặn xuất tệp nếu còn chỉnh sửa số chưa duyệt.
       \end{itemize}
     \end{column}
     \begin{column}{0.63\textwidth}
       \centering
-      \includegraphics[width=\linewidth]{app_review.png}
+      \includegraphics[width=\linewidth]{workbench_table.png}
     \end{column}
   \end{columns}
 \end{frame}
 
 % ==============================================================================
-% 15. KẾT LUẬN
+% MỞ RỘNG: SỐ HOÁ VÀ KIỂM TRA BCTC
 % ==============================================================================
 \renewcommand{\sectionindex}{12}
-\begin{frame}{Kết luận, hạn chế và hướng phát triển}
+\begin{frame}{Mở rộng: số hoá và kiểm tra tính hợp lệ BCTC}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.36\textwidth}
+      \begin{enumerate}\setlength{\itemsep}{1.6mm}\small
+        \item OCR: PP-OCRv5 tìm dòng, VietOCR đọc chữ tiếng Việt.
+        \item Dựng bảng B01, B02, B03, B09 theo mã chỉ tiêu.
+        \item ByT5 chỉ sửa dòng chữ, không chạm ô số.
+        \item Kiểm tra phương trình kế toán VAS, đề xuất sửa duy nhất.
+        \item Xuất Excel có =SUM, báo cáo kiểm tra HTML và PDF.
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.61\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{workbench_check.png}
+    \end{column}
+  \end{columns}
+  \takeaway{Câu hỏi mới: số liệu sau OCR có hợp lệ không, và Transformer đóng góp gì so với luật và LLM qua API?}
+\end{frame}
+
+\renewcommand{\sectionindex}{13}
+\begin{frame}{So với hậu xử lý bằng luật}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.55\textwidth}
+      {\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{5pt}\resizebox{\linewidth}{!}{%
+      \begin{tabular}{@{}llccc@{}}
+        \toprule
+        \textbf{Tập} & \textbf{Mức} & \textbf{OCR} & \textbf{Luật} & \textbf{ByT5}\\
+        \midrule
+        \multirow{4}{*}{Kiểm tra} & VI nặng & 11,51 & 9,56 & \textbf{5,45}\\
+         & VI nhẹ & 1,31 & 0,97 & \textbf{0,25}\\
+         & EN nặng & 9,19 & 8,40 & \textbf{5,01}\\
+         & EN nhẹ & 0,26 & 0,33 & \textbf{0,17}\\
+        \midrule
+        \multirow{4}{*}{\shortstack[l]{Kiểm tra\\bổ sung}} & VI nặng & 12,43 & 10,44 & \textbf{6,40}\\
+         & VI nhẹ & 2,20 & 1,41 & \textbf{0,41}\\
+         & EN nặng & 8,50 & 7,56 & \textbf{3,66}\\
+         & EN nhẹ & 0,13 & 0,18 & \textbf{0,09}\\
+        \bottomrule
+      \end{tabular}}}
+      \par\vspace{1mm}{\scriptsize\color{Muted}CER (\%), ByT5-base có bảo vệ, seed 3.}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \begin{itemize}\setlength{\itemsep}{2.2mm}\small
+        \item Luật: chuẩn hoá Unicode, sửa O/0, l/1 trong số, từ điển học từ dữ liệu huấn luyện.
+        \item Luật giảm khoảng 2 điểm CER ở VI nặng; ByT5 giảm khoảng 6 điểm.
+        \item EN nhẹ: luật còn làm tăng lỗi.
+        \item Dòng bị làm xấu ở VI nặng: luật 4,5\%, ByT5 1,1\%.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\renewcommand{\sectionindex}{14}
+\begin{frame}{Kiểm tra số liệu: luật kế toán, kết hợp hay LLM}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
-      \begin{block}{Kết luận}
-        \begin{itemize}\setlength{\itemsep}{2mm}
-          \item ByT5-base vượt trội Qwen3.5-0.8B trên mọi hạng mục đánh giá.
-          \item Lỗi dấu VI nặng giảm từ 11,60\% còn 2,57\%; bảo toàn 100\% số liệu.
-          \item DSC không cải thiện đáng kể; mô hình có sẵn chưa an toàn nếu không fine-tune.
+      \textbf{\small B01-B03: 38 BCTC heldout và kiểm tra}\par\vspace{1mm}
+      {\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{4pt}\resizebox{\linewidth}{!}{%
+      \begin{tabular}{@{}lccc@{}}
+        \toprule
+        \textbf{Hệ thống} & \textbf{Recall} & \textbf{Báo nhầm} & \textbf{Sửa đúng}\\
+        \midrule
+        OCR gốc, lớp bảo vệ & 0 & 0 & 0\\
+        Kiểm tra ký hiệu & \textbf{99,2} & \textbf{0} & 56,9\\
+        \quad + độ tin cậy giả định & 99,2 & 0 & 89,4\\
+        \bottomrule
+      \end{tabular}}}
+      \par\vspace{1mm}{\scriptsize\color{Muted}2.280 ca lỗi, 380 ca sạch (\%). 89,4\% là cận trên.}
+      \vspace{2mm}
+      \takeaway{Ràng buộc kế toán bắt gần hết số bị đọc sai mà không báo nhầm bảng đúng nào.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{\small B09 thuyết minh: 106 ca của 10 BCTC}\par\vspace{1mm}
+      {\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{4pt}\resizebox{\linewidth}{!}{%
+      \begin{tabular}{@{}lccc@{}}
+        \toprule
+        \textbf{Hệ thống} & \textbf{Sửa đúng} & \textbf{Đề xuất sai} & \textbf{USD/tài liệu}\\
+        \midrule
+        Luật & \textbf{23,6} & \textbf{12,5} & \textbf{0}\\
+        Luật + gpt-4.1-mini & 8,3 & 30,8 & 0,006\\
+        Chỉ gpt-4.1-mini & 5,6 & 86,0 & 0,009\\
+        \bottomrule
+      \end{tabular}}}
+      \vspace{2mm}
+      \takeaway{Luật tốt hơn LLM cả về chất lượng lẫn chi phí; LLM chỉ là tuỳ chọn Hybrid AI.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\renewcommand{\sectionindex}{15}
+\begin{frame}{Fine-tune trên lỗi OCR thật và thử 8 BCTC scan}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Fine-tune ByT5-base}
+        \begin{itemize}\setlength{\itemsep}{1.4mm}\small
+          \item 7.850 cặp lỗi OCR thật từ 34 BCTC huấn luyện, thêm 7.850 cặp cũ.
+          \item 10,9 phút trên RTX PRO 6000, cấu hình ghi trước.
+          \item CER có bảo vệ: 4,62\% $\to$ 4,40\%.
+          \item Dòng bị làm xấu: 12,5\% $\to$ 3,75\%.
+          \item Tập xác thực cũ giữ nguyên, câu đúng bị sửa 81 $\to$ 60/700.
         \end{itemize}
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{block}{Hạn chế}
-        \begin{itemize}\setlength{\itemsep}{1.5mm}
-          \item Tập scan thật quy mô còn nhỏ; chưa fine-tune LLM cỡ 2B--4B.
-          \item Xử lý từng dòng độc lập và chưa đạt tiêu chí sửa thừa C6.
+      \begin{block}{8 BCTC scan năm 2024, 409 trang}
+        \begin{itemize}\setlength{\itemsep}{1.4mm}\small
+          \item Lượt đầu: 474 khớp, 56 lệch; lỗi chính ở bộ dựng bảng.
+          \item Sau khi sửa: 529 khớp, 42 lệch, 3 mơ hồ (92,2\%).
+          \item 7-12 giây mỗi trang trên GPU T4.
+          \item Mỗi tệp Excel có 44-59 công thức =SUM.
         \end{itemize}
       \end{block}
-      \vspace{2mm}
+    \end{column}
+  \end{columns}
+  \takeaway{OCR trên 4 công ty scan: PP-OCRv5 + VietOCR có lỗi dấu thấp nhất (2,39\%); khác biệt CER với RapidOCR + VietOCR chưa có ý nghĩa ($p = 0{,}375$).}
+\end{frame}
+
+% ==============================================================================
+% 15. KẾT LUẬN
+% ==============================================================================
+\renewcommand{\sectionindex}{16}
+\begin{frame}{Kết luận, hạn chế và hướng phát triển}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      \begin{block}{Kết luận}
+        \begin{itemize}\setlength{\itemsep}{1.2mm}\small
+          \item ByT5-base vượt Qwen3.5-0.8B ở mọi hạng mục.
+          \item Lỗi dấu VI nặng 11,60\% $\to$ 2,57\%; không đổi sai giá trị số nào.
+          \item DSC không cải thiện rõ; mô hình chưa fine-tune chưa an toàn.
+          \item ByT5 sửa chữ tốt hơn luật khoảng ba lần; luật kế toán kiểm tra số tốt hơn LLM.
+          \item 92,2\% phương trình khớp trên 8 BCTC scan thật.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{block}{Hạn chế}
+        \begin{itemize}\setlength{\itemsep}{0.8mm}\small
+          \item Scan thật còn ít; chưa đạt tiêu chí C6.
+          \item Nhiễu nặng: OCR chỉ tìm 41,8\% ô số; B09 còn báo nhầm nhiều.
+        \end{itemize}
+      \end{block}
+      \vspace{1mm}
       \begin{block}{Hướng phát triển}
-        \begin{itemize}\setlength{\itemsep}{1.5mm}
-          \item Mở rộng tập ảnh scan thật và thử fine-tune LLM cỡ lớn hơn.
-          \item Bổ sung dữ liệu đối chứng ngữ pháp và ngữ cảnh bảng biểu.
+        \begin{itemize}\setlength{\itemsep}{0.8mm}\small
+          \item Thêm scan có nhãn, bảng hai cột.
+          \item Dùng độ tin cậy OCR thật khi chọn cách sửa.
+          \item Đối chứng ngữ pháp, ngữ cảnh nhiều dòng.
         \end{itemize}
       \end{block}
     \end{column}
