@@ -85,7 +85,7 @@ fin-ocrfix/
 └── README.md
 ```
 
-Mô hình và dữ liệu trên Hugging Face: [ByT5-base](https://huggingface.co/duc130406cp/fin-ocrfix-byt5-base), [Qwen3.5-0.8B](https://huggingface.co/duc130406cp/fin-ocrfix-qwen3.5-0.8b), [dữ liệu và dự đoán](https://huggingface.co/datasets/duc130406cp/fin-ocrfix-data).
+Mô hình và dữ liệu trên Hugging Face: [ByT5-base](https://huggingface.co/duc130406cp/fin-ocrfix-byt5-base), [ByT5-base lỗi OCR thật](https://huggingface.co/duc130406cp/fin-ocrfix-byt5-base-ocr), [Qwen3.5-0.8B](https://huggingface.co/duc130406cp/fin-ocrfix-qwen3.5-0.8b), [dữ liệu và dự đoán](https://huggingface.co/datasets/duc130406cp/fin-ocrfix-data).
 
 ## Hướng dẫn cài đặt
 
@@ -151,7 +151,7 @@ Có thể dùng thử bằng [notebooks/demo.ipynb](notebooks/demo.ipynb) mà kh
 Trang mặc định là **Workbench**: tải PDF/ảnh một lần, chọn trang, bấm **Phân tích BCTC**. Luồng xử lý:
 
 1. **OCR**: PP-OCRv5 tìm dòng và đọc số, VietOCR đọc lại chữ tiếng Việt; số của PP-OCRv5 chỉ thay số của VietOCR khi hai bộ khớp vị trí.
-2. **Sửa lỗi chọn lọc**: ByT5-base chỉ sửa dòng văn bản và ô chữ có độ tin cậy OCR thấp; ô số liệu không đi qua mô hình, lớp bảo vệ chặn phần lớn thay đổi số trong văn bản.
+2. **Sửa lỗi chọn lọc**: ByT5-base fine-tune thêm trên lỗi OCR thật chỉ sửa dòng văn bản và ô chữ có độ tin cậy OCR thấp; ô số liệu không đi qua mô hình, lớp bảo vệ chặn phần lớn thay đổi số trong văn bản.
 3. **Kiểm tra kế toán**: bảng B01/B02/B03 được kiểm tra cộng dọc, cân đối và đối chiếu chéo theo VAS (Thông tư 200); ô lệch tô đỏ, đề xuất sửa chỉ hiện khi có nghiệm duy nhất. Bấm đúp một số để sửa, phương trình được tính lại ngay.
 4. **Xuất**: Excel giữ công thức `=SUM` và Audit Report HTML liệt kê từng phương trình lệch.
 
@@ -164,7 +164,7 @@ Chế độ cũ nằm ở **Lab Mode** (`/?mode=lab`).
 | Kiểm tra B01-B03 trên 38 BCTC heldout và test: 2.280 ca chèn lỗi, 380 ca sạch | phát hiện lỗi recall 99,2%, precision 1,0, không báo nhầm ca sạch; đề xuất đúng nghiệm duy nhất 56,9%, lên 89,4% khi biết ô có độ tin cậy thấp (độ tin cậy giả lập, là cận trên) |
 | Bảng thuyết minh B09, 106 ca (test) | luật tìm tổng: recall 68,8%, sửa đúng 23,6%, sửa sai 12,5%; gpt-4.1-mini đơn thuần: sửa đúng 5,6%, sửa sai 86% |
 | OCR trên 180 dòng scan độc lập | PP-OCRv5 + VietOCR có lỗi dấu thấp nhất (2,4%); khác biệt CER giữa các bộ không có ý nghĩa thống kê |
-| ByT5-base có lớp bảo vệ, 80 dòng scan dùng để phát triển | CER 4,83% xuống 4,62%; còn 1 dòng bị đổi số |
+| Fine-tune ByT5-base trên 7.850 cặp lỗi OCR thật (11 phút trên RTX PRO 6000), có lớp bảo vệ, 80 dòng scan dùng để phát triển | CER sau OCR 4,83%; mô hình gốc 4,62%, mô hình fine-tune 4,40%; dòng bị sửa sai giảm từ 12,5% xuống 3,8%; còn 1 dòng bị đổi số ở cả hai |
 | 8 BCTC scan thật (409 trang, split train) | 529 phương trình đạt, 42 sai, 3 mơ hồ; mỗi file Excel giữ 44-59 công thức `=SUM`; 7-12 giây mỗi trang trên GPU T4 |
 
 Biểu đồ đánh đổi chất lượng và chi phí: [results/v3/figures/pareto.png](results/v3/figures/pareto.png).

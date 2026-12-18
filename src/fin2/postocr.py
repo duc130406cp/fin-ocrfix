@@ -13,7 +13,7 @@ from .contracts import PageParseResult
 
 ROOT = Path(__file__).resolve().parents[2]
 GUARD_PATH = ROOT / "results/v2/guards/a0.json"
-MODEL_LABEL = "byt5-base"
+MODEL_LABEL = "byt5-base-ocr"
 CONF_THRESHOLD = 90.0
 NUMERIC = re.compile(r"^[\d\s.,()%/+\-–—]+$")
 WORD = re.compile(r"[^\W\d_]{2,}")
@@ -47,7 +47,7 @@ def needs_correction(text: str, conf: float | None, lang: str, threshold: float 
 
 
 def correct_texts(texts: Sequence[str], lang: str, runner: Runner | None = None) -> list[str]:
-    """ByT5-base output passed through guard-v2, so numbers and unsupported rewrites revert to the source."""
+    """ByT5-base (fine-tuned on real OCR errors) output passed through guard-v2, so numbers and unsupported rewrites revert to the source."""
     import guardrails
 
     if not texts:

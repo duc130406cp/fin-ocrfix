@@ -8,6 +8,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 HUB_BYT5_BASE = "duc130406cp/fin-ocrfix-byt5-base"
+HUB_BYT5_OCR = "duc130406cp/fin-ocrfix-byt5-base-ocr"
 HUB_QWEN = "duc130406cp/fin-ocrfix-qwen3.5-0.8b"
 
 
@@ -115,6 +116,11 @@ MODEL_CATALOG = {
         "byt5-base", "byt5", checkpoint_path("DEMO_BYT5_BASE_PATH", "byt5-base", HUB_BYT5_BASE),
         "t5", load_byt5, run_vi, "ByT5-base", prefix="ocr {lang}: ", max_input_length=320,
         note="Do nhóm fine-tune; tải về khi chạy lần đầu.",
+    ),
+    "byt5-base-ocr": _entry(
+        "byt5-base-ocr", "byt5", checkpoint_path("DEMO_BYT5_OCR_PATH", "byt5-base-ocr", HUB_BYT5_OCR),
+        "t5", load_byt5, run_vi, "ByT5-base (lỗi OCR thật)", prefix="ocr {lang}: ", max_input_length=320,
+        note="ByT5-base fine-tune thêm trên lỗi OCR của BCTC scan; Workbench dùng mô hình này.",
     ),
     "qwen-0.8b": _entry(
         "qwen-0.8b", "qwen", checkpoint_path("DEMO_QWEN_PATH", "qwen-0.8b", HUB_QWEN),

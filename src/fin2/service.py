@@ -12,6 +12,7 @@ from PIL import Image
 from .contracts import AuditResult, PageParseResult
 from .engine import audit, prose_findings
 from .pipeline import parse_words, pdf_words
+from .postocr import MODEL_LABEL as POST_OCR_MODEL
 from .sessions import RENDER_DPI, DocumentStore, SessionError
 from .tables import Word
 
@@ -215,7 +216,7 @@ def parse_page(store: DocumentStore, document_id: str, page: int, *, lang: str =
     use_text = info.kind == "digital" and engine in ("auto", "pdf-text")
     key = "pdf-text" if use_text else (engine if engine != "auto" else default_engine(lang))
     if post_ocr and not use_text:
-        key = f"{key}+byt5"
+        key = f"{key}+{POST_OCR_MODEL}"
     if not force and (cached := store.cached_parse(document_id, page, key)):
         return cached
     started = time.perf_counter()
@@ -227,7 +228,7 @@ def parse_page(store: DocumentStore, document_id: str, page: int, *, lang: str =
                                      width=info.width, height=info.height, kind=info.kind, engine="pdf-text",
                                      builder="digital", page_text=pdf_page.get_text(), started=started)
         else:
-            ocr_key = key.removesuffix("+byt5")
+            ocr_key = key.removesuffix(f"+{POST_OCR_MODEL}")
             if ocr_key not in OCR_ENGINES:
                 raise SessionError(f"Bộ OCR không hỗ trợ: {ocr_key}")
             image = store.render(document_id, page)

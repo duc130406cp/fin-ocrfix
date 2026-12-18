@@ -1,6 +1,8 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
@@ -59,3 +61,27 @@ def test_apply_without_targets_does_not_load_model():
                  [Cell(cell_id="c0", col_index=0, text="Tiền", corrected_text="Tiền", ocr_conf=99.0,
                        source_engine="pp-ocrv5")])
     assert postocr.apply(page, "vi", runner=runner).prose_lines[0].corrected_text == "Báo cáo đã được kiểm toán"
+
+
+
+def test_post_ocr_parses_are_cached_per_model(tmp_path):
+    import pymupdf
+
+    from fin2 import postocr, service
+    from fin2.sessions import DocumentStore, SessionError
+
+    store = DocumentStore(tmp_path)
+    source = pymupdf.open()
+    source.new_page()
+    session = store.create(source.tobytes(), "scan.pdf")
+    source.close()
+    keys = []
+
+    def cached(document_id, page, key):
+        keys.append(key)
+        raise SessionError("stop")
+
+    store.cached_parse = cached
+    with pytest.raises(SessionError):
+        service.parse_page(store, session.document_id, 1, engine="rapidocr", post_ocr=True)
+    assert keys == [f"rapidocr+{postocr.MODEL_LABEL}"] and postocr.MODEL_LABEL == "byt5-base-ocr"

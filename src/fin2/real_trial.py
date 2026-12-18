@@ -115,7 +115,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=ROOT / "results/v3/local/real_trial.json")
     args = parser.parse_args(argv)
     args.exports.mkdir(parents=True, exist_ok=True)
-    model = os.environ.get("DEMO_BYT5_BASE_PATH") or "duc130406cp/fin-ocrfix-byt5-base"
+    model = os.environ.get("DEMO_BYT5_OCR_PATH") or "duc130406cp/fin-ocrfix-byt5-base-ocr"
     report = json.loads(args.out.read_text(encoding="utf-8")) if args.out.is_file() else {"documents": []}
     if report.get("byt5_model", model) != model:
         raise SystemExit(f"{args.out} được chạy với mô hình khác; dùng --out khác và thư mục phiên mới")

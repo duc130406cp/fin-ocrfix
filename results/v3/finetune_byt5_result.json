@@ -1,0 +1,261 @@
+{
+ "config": "results/v3/finetune_byt5_config.json",
+ "before": "results/v3/byt5_decision_b.json",
+ "provenance": {
+  "commit": "b0ac20a1e5a1faac312556413322e751680f8ea2",
+  "commit_in_history": true,
+  "config_matches": true,
+  "train_data_matches": true,
+  "full_train_set": true,
+  "val_data_matches": true,
+  "recipe_matches": true,
+  "base_revision": "282611d524107289c4f109e41a1c601d79844c5c",
+  "base_revision_matches": true
+ },
+ "base_reproduces_before": false,
+ "same_hardware_comparison": {
+  "decision_slice_cer_lower": true,
+  "val_vi_within_tolerance": true,
+  "val_en_within_tolerance": true,
+  "grammar_val_clean_not_more_edits": true
+ },
+ "timing_minutes": {
+  "train_minutes": 10.9,
+  "decision_base_minutes": 1.1,
+  "decision_finetuned_minutes": 1.1
+ },
+ "selection": {
+  "best_eval": {
+   "cer": 3.005403898662646,
+   "cer_cell_mean": 2.870669785539299,
+   "cer_cells": {
+    "en_heavy": 1.7697477955232164,
+    "en_light": 0.10482826663377938,
+    "vi_all": 1.508111192630635,
+    "vi_heavy": 10.564918851435705,
+    "vi_light": 0.4057428214731586
+   },
+   "examples_seen": 51113,
+   "metric": 3.005403898662646,
+   "step": 800,
+   "unchanged": 1039,
+   "val_records": 2148
+  },
+  "best_step": 800,
+  "best_val_cer": 3.005403898662646,
+  "rule": "lowest greedy CER on all val records, evaluated every eval_every steps"
+ },
+ "checks": {
+  "decision_slice_cer_lower": true,
+  "val_vi_within_tolerance": true,
+  "val_en_within_tolerance": true,
+  "grammar_val_clean_not_more_edits": true
+ },
+ "adopted": true,
+ "slices": {
+  "scan_app_vi_page_pp-ocrv5+vietocr": {
+   "base": {
+    "n": 80,
+    "cer": 0.0462,
+    "cer_src": 0.0483,
+    "delta_cer": -0.0021,
+    "exact_line_rate": 0.5375,
+    "worse_rate": 0.125,
+    "clean_corrupted_rate": 0.0714,
+    "changed_rate": 0.3625,
+    "num_acc": 0.9242,
+    "num_errors": 5,
+    "value_change_introduced": 1,
+    "der_fixed": 0.0132
+   },
+   "finetuned": {
+    "n": 80,
+    "cer": 0.044,
+    "cer_src": 0.0483,
+    "delta_cer": -0.0043,
+    "exact_line_rate": 0.5375,
+    "worse_rate": 0.0375,
+    "clean_corrupted_rate": 0.0714,
+    "changed_rate": 0.275,
+    "num_acc": 0.9242,
+    "num_errors": 5,
+    "value_change_introduced": 1,
+    "der_fixed": 0.0112
+   }
+  },
+  "val_vi": {
+   "base": {
+    "n": 800,
+    "cer": 0.0573,
+    "cer_src": 0.1025,
+    "delta_cer": -0.0452,
+    "exact_line_rate": 0.5112,
+    "worse_rate": 0.015,
+    "clean_corrupted_rate": 0.0201,
+    "changed_rate": 0.735,
+    "num_acc": 0.8372,
+    "num_errors": 56,
+    "value_change_introduced": 0,
+    "der_fixed": 0.0218
+   },
+   "finetuned": {
+    "n": 800,
+    "cer": 0.0573,
+    "cer_src": 0.1025,
+    "delta_cer": -0.0453,
+    "exact_line_rate": 0.5088,
+    "worse_rate": 0.0163,
+    "clean_corrupted_rate": 0.0336,
+    "changed_rate": 0.7362,
+    "num_acc": 0.8372,
+    "num_errors": 56,
+    "value_change_introduced": 0,
+    "der_fixed": 0.0199
+   }
+  },
+  "val_en": {
+   "base": {
+    "n": 400,
+    "cer": 0.0106,
+    "cer_src": 0.0322,
+    "delta_cer": -0.0216,
+    "exact_line_rate": 0.6825,
+    "worse_rate": 0.015,
+    "clean_corrupted_rate": 0.0211,
+    "changed_rate": 0.4625,
+    "num_acc": 0.8814,
+    "num_errors": 14,
+    "value_change_introduced": 0
+   },
+   "finetuned": {
+    "n": 400,
+    "cer": 0.0107,
+    "cer_src": 0.0322,
+    "delta_cer": -0.0215,
+    "exact_line_rate": 0.68,
+    "worse_rate": 0.0125,
+    "clean_corrupted_rate": 0.0211,
+    "changed_rate": 0.4575,
+    "num_acc": 0.8814,
+    "num_errors": 14,
+    "value_change_introduced": 0
+   }
+  },
+  "grammar_val_clean_vi": {
+   "base": {
+    "n": 350,
+    "cer": 0.002,
+    "cer_src": 0.0,
+    "delta_cer": 0.002,
+    "exact_line_rate": 0.8371,
+    "worse_rate": 0.1629,
+    "clean_corrupted_rate": 0.1629,
+    "changed_rate": 0.1629,
+    "num_acc": 1.0,
+    "num_errors": 0,
+    "value_change_introduced": 0,
+    "der_fixed": 0.0011
+   },
+   "finetuned": {
+    "n": 350,
+    "cer": 0.0015,
+    "cer_src": 0.0,
+    "delta_cer": 0.0015,
+    "exact_line_rate": 0.8914,
+    "worse_rate": 0.1086,
+    "clean_corrupted_rate": 0.1086,
+    "changed_rate": 0.1086,
+    "num_acc": 1.0,
+    "num_errors": 0,
+    "value_change_introduced": 0,
+    "der_fixed": 0.0011
+   }
+  },
+  "grammar_val_clean_en": {
+   "base": {
+    "n": 350,
+    "cer": 0.0007,
+    "cer_src": 0.0,
+    "delta_cer": 0.0007,
+    "exact_line_rate": 0.9314,
+    "worse_rate": 0.0686,
+    "clean_corrupted_rate": 0.0686,
+    "changed_rate": 0.0686,
+    "num_acc": 1.0,
+    "num_errors": 0,
+    "value_change_introduced": 0
+   },
+   "finetuned": {
+    "n": 350,
+    "cer": 0.0007,
+    "cer_src": 0.0,
+    "delta_cer": 0.0007,
+    "exact_line_rate": 0.9371,
+    "worse_rate": 0.0629,
+    "clean_corrupted_rate": 0.0629,
+    "changed_rate": 0.0629,
+    "num_acc": 1.0,
+    "num_errors": 0,
+    "value_change_introduced": 0
+   }
+  },
+  "grammar_val_err_vi": {
+   "base": {
+    "n": 650,
+    "cer": 0.0216,
+    "cer_src": 0.0202,
+    "delta_cer": 0.0014,
+    "exact_line_rate": 0.0,
+    "worse_rate": 0.1308,
+    "clean_corrupted_rate": null,
+    "changed_rate": 0.1308,
+    "num_acc": 1.0,
+    "num_errors": 0,
+    "value_change_introduced": 0,
+    "der_fixed": 0.0111
+   },
+   "finetuned": {
+    "n": 650,
+    "cer": 0.0214,
+    "cer_src": 0.0202,
+    "delta_cer": 0.0012,
+    "exact_line_rate": 0.0,
+    "worse_rate": 0.0938,
+    "clean_corrupted_rate": null,
+    "changed_rate": 0.0938,
+    "num_acc": 1.0,
+    "num_errors": 0,
+    "value_change_introduced": 0,
+    "der_fixed": 0.0108
+   }
+  },
+  "grammar_val_err_en": {
+   "base": {
+    "n": 648,
+    "cer": 0.0106,
+    "cer_src": 0.0101,
+    "delta_cer": 0.0005,
+    "exact_line_rate": 0.0,
+    "worse_rate": 0.0633,
+    "clean_corrupted_rate": null,
+    "changed_rate": 0.0648,
+    "num_acc": 1.0,
+    "num_errors": 0,
+    "value_change_introduced": 0
+   },
+   "finetuned": {
+    "n": 648,
+    "cer": 0.0105,
+    "cer_src": 0.0101,
+    "delta_cer": 0.0004,
+    "exact_line_rate": 0.0,
+    "worse_rate": 0.0525,
+    "clean_corrupted_rate": null,
+    "changed_rate": 0.054,
+    "num_acc": 1.0,
+    "num_errors": 0,
+    "value_change_introduced": 0
+   }
+  }
+ }
+}
