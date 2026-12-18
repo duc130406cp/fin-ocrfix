@@ -380,5 +380,15 @@ def test_contents_and_continuation_pages():
     assert page_title("Mẫu số B03-DN") == "B03"
     assert page_title("Unaudited consolidated statement of cash flows") == "B03"
     assert page_title("BÁO CÁO LƯU CHUYỂN TIỀN TỆ HỢP NHẤT (tiếp theo)") == "B03"
+    assert page_title("VI. THÔNG TIN BỔ SUNG CHO CÁC KHOẢN MỤC TRÌNH BÀY TRONG BÁO CÁO KẾT\n"
+                      "QUẢ HOẠT ĐỘNG KINH DOANH HỢP NHẤT") == "other"
+    assert page_title("CÔNG TY CỔ PHẦN NAM VIỆT\nBÁO CÁO KẾT QUẢ HOẠT ĐỘNG KINH DOANH HỢP NHẤT") == "B02"
+    assert page_title("CÔNG TY CỔ PHẦN NAM VIỆT BÁO CÁO LƯU CHUYỂN TIỀN TỆ HỢP NHẤT (tiếp theo)") == "B03"
+    assert page_title("MẪU SỐ: B03-DN") == "B03"
+    assert page_title("MẪU SỐ B03–DN/HN BÁO CÁO LƯU CHUYỂN TIỀN TỆ") == "B03"
+    assert page_title("STANDALONE STATEMENT OF CASH FLOWS (continued)") == "B03"
+    assert page_title("COMBINED STATEMENT OF CASH FLOWS (continued)") == "B03"
+    assert page_title("37. THUYẾT MINH CHO CÁC KHOẢN MỤC TRÊN BÁO CÁO LƯU\nCHUYỂN TIỀN TỆ HỢP NHẤT") == "other"
+    assert page_title("26. CÁC KHOẢN MỤC NGOÀI BẢNG CÂN ĐỐI KẾ TOÁN") == "other"
     contents = parse_statement(lines, "MỤC LỤC\nBÁO CÁO LƯU CHUYỂN TIỀN TỆ\n50\n60\n61\n70\n80")
     assert {t.section for t in contents.tables} == {"other"}

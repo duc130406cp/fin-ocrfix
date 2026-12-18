@@ -44,14 +44,19 @@ def is_contents(text: str) -> bool:
     return bool(CONTENTS.search(unicodedata.normalize("NFC", text)[:600]))
 
 
+FORM_CODE = re.compile(r"[a-z]\s?\d{2}[a-z0-9/.–—-]*|[-–—:]")
+HEADING = re.compile(r"(?:[ivxlc]+|\d{1,2}|[a-z])[.)]")
+NOTE_WORDS = {"thuyết", "minh", "bổ", "sung", "khoản", "mục", "trong", "trên", "cho", "notes", "to", "in", "on"}
 TITLE_LEAD = {"báo", "cáo", "bảng", "mẫu", "số", "form", "consolidated", "separate", "interim", "condensed",
-              "audited", "unaudited", "the", "statement", "statements", "of"}
+              "audited", "unaudited", "standalone", "combined", "the", "statement", "statements", "of"}
 
 
 def page_title(text: str) -> str:
     """Section of the first title line in the page header, codes not required (continuation pages carry few).
 
-    A title line is set in capitals or consists of the title alone; a sentence quoting a statement is not one.
+    Before the statement name a short title line has only title words or form codes; a line in capitals may
+    also carry the company name, but not a numbered note heading or note wording. Sentences quoting a statement
+    are not titles.
     """
     lines = [re.sub(r"\([^)]*\)", "", line).strip()
              for line in unicodedata.normalize("NFC", text)[:400].splitlines()]
@@ -62,9 +67,12 @@ def page_title(text: str) -> str:
                 match = pattern.search(candidate)
                 if not match:
                     continue
-                lead = candidate[:match.start()].lower().split()
-                if sum(c.isupper() for c in letters) >= 0.8 * len(letters) \
-                        or len(candidate) <= 80 and set(lead) <= TITLE_LEAD:
+                words = [word.strip(":,;") for word in candidate[:match.start()].lower().split()]
+                lead = [word for word in words if word and word not in TITLE_LEAD and not FORM_CODE.fullmatch(word)]
+                if not lead and len(candidate) <= 80:
+                    return section
+                capitals = sum(c.isupper() for c in letters) >= 0.8 * len(letters)
+                if capitals and not (words and HEADING.fullmatch(words[0])) and not NOTE_WORDS & set(words):
                     return section
     return "other"
 
