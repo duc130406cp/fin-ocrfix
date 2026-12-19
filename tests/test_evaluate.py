@@ -1,5 +1,3 @@
-"""Unit tests cho src/evaluate.py: chấm predictions, ghi metrics/*.json và summary.csv."""
-
 from __future__ import annotations
 
 import contextlib

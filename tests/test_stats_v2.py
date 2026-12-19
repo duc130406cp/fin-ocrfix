@@ -1,5 +1,3 @@
-"""Unit tests cho src/stats_v2.py: phân phối, hoán vị dấu theo cụm, CR1, tỷ lệ, seed, bootstrap."""
-
 from __future__ import annotations
 
 import itertools

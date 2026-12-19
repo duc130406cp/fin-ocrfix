@@ -1,40 +1,5 @@
 #!/usr/bin/env python3
-"""v2 · Dữ liệu huấn luyện chế độ ngữ pháp (kế hoạch v2 mục 5.6, lọc rò rỉ theo mục 4.4).
-
-Thành phần:
-- Tổng hợp: câu văn xuôi của doanh nghiệp train (data/v2/sources_train.csv) dựng lại từ dòng của
-  bộ trích v2 (FIN_OCRFIX_DATA/v2/extract, chỉ dòng có gate null; trang bị cổng lệch lớp văn bản
-  của train_base bị bỏ). Dòng liền nhau cùng cột được nối thành đoạn như fingram_pool, đoạn được
-  tách câu bằng biểu thức chính quy đơn giản, giữ câu 5–60 từ đạt bộ lọc câu của fingram_pool, bắt
-  đầu bằng chữ hoa và kết thúc bằng dấu chấm, chấm hỏi hoặc chấm than. Mỗi câu có lỗi nhận đúng
-  một chỉnh sửa từ fingram_build.rule_edits (cùng bộ luật với tầng rule của FinGram; luật không
-  chạm số, đơn vị, tên riêng, viết tắt, thuật ngữ); khoảng 35% cặp giữ nguyên. Câu gần trùng trong
-  train (fuzz.ratio ≥ 90) giữ tối đa 3 bản mỗi cụm.
-- VI: bmd1905/vi-error-correction-2.0 (MIT) từ Hugging Face, bỏ cặp chỉ khác dấu câu hoặc chữ
-  hoa và cặp đổi số, mỗi câu đích giữ một biến thể, tối đa 30.000 cặp với seed 20261214.
-- EN: W&I+LOCNESS v2.1 train (ABC.train, chỉ phần W&I) và FCE v2.1 train của BEA-2019, đổi M2
-  thành cặp câu đã bỏ tách token; tập dev của W&I không bao giờ được đọc. Giấy phép không cho phân
-  phối lại, nên file train nằm ngoài repo.
-- Lọc rò rỉ (mục 4.4): nguồn và đích của mọi cặp, cả câu tổng hợp lẫn nguồn công khai, qua đúng
-  các luật của decontam.py (theo dòng: exact, digits, ratio ≥ 85, token_set ≥ 95 với tỷ lệ độ dài
-  ≥ 0,8, partial ≥ 95 với đích từ 30 ký tự; nội dung chứa: window8, contained_short; đích đại diện
-  của scan: proxy_ratio, proxy_partial, proxy_window5). Câu tổng hợp được xét thêm luật nội dung
-  chứa trên văn bản nối liền của cả đoạn, câu bị gắn cờ như dòng của trang. Tập đích: test và dev
-  v1, val, test-B, FinGram pool và nhãn FinGram nếu đã có, đích và chuỗi OCR của scan, văn bản
-  dòng lân cận của các tập theo dòng. Hai luật chặt hơn giữ từ bản đầu: chung một 8-gram token
-  (dòng đích nối với dòng trên và dưới) và fuzz.ratio ≥ 90 trên chuỗi chưa bỏ dấu câu.
-- Chữ ghép U+FB00–FB06 của lớp văn bản PDF được đổi thành chữ thường ngay khi đọc dòng.
-- Val: chỉ câu tổng hợp từ doanh nghiệp val (data/v2/sources_val.csv).
-
-Định dạng bản ghi như train_common.load_examples đọc với --mode gec: id, lang, mode "gec", split,
-source, target (chưa có tiền tố; tiền tố `gec vi: `/`gec en: ` và placeholder số do train_common
-thêm), cùng origin, doc_id và error (loại, luật, vị trí ký tự trên nguồn và đích). Cặp vượt 320
-byte ByT5 sau khi định dạng bị bỏ.
-
-Đầu ra: grammar_train.jsonl (GR-S2S, khoảng 70 nghìn) và grammar_train_llm.jsonl (GR-LLM, khoảng
-60 nghìn, tập con phân tầng theo ngôn ngữ và nguồn) dưới FIN_OCRFIX_DATA/v2/grammar;
-data/v2/grammar_val.jsonl; data/v2/grammar_meta.json (nguồn, giấy phép, số lượng, seed, sha256).
-"""
+# v2 · Dữ liệu huấn luyện chế độ ngữ pháp (kế hoạch v2 mục 5.6, lọc rò rỉ theo mục 4.4)
 
 from __future__ import annotations
 
@@ -127,12 +92,12 @@ def rank(*parts: Any) -> str:
 
 
 def near_key(text: str) -> str:
-    """Khóa so gần trùng: NFC, casefold, gộp khoảng trắng."""
+    # Khóa so gần trùng: NFC, casefold, gộp khoảng trắng
     return fp.norm_key(text)
 
 
 def ngram_tokens(text: str) -> list[str]:
-    """Token của phép so 8-gram: NFC, casefold, bỏ dấu câu, chữ số thành 0."""
+    # Token của phép so 8-gram: NFC, casefold, bỏ dấu câu, chữ số thành 0
     return [DIGIT.sub("0", token) for token in WORD.findall(near_key(text).replace("_", " "))]
 
 
@@ -176,7 +141,7 @@ def text_layer_pages(doc_id: str, base_dir: Path = BASE_DIR) -> set[int]:
 
 def document_lines(doc_id: str, extract_dir: Path = EXTRACT_DIR,
                    base_dir: Path = BASE_DIR) -> list[dict]:
-    """Dòng còn giữ của bộ trích, chữ ghép đã đổi thành chữ thường."""
+    # Dòng còn giữ của bộ trích, chữ ghép đã đổi thành chữ thường
     blocked = text_layer_pages(doc_id, base_dir)
     rows = fp.read_jsonl(Path(extract_dir) / f"{doc_id}.lines.jsonl")
     return [dict(row, target=dc.fold_ligatures(row["target"])) for row in rows
@@ -184,8 +149,7 @@ def document_lines(doc_id: str, extract_dir: Path = EXTRACT_DIR,
 
 
 def paragraphs(lines: Sequence[dict], lang: str) -> list[str]:
-    """Dòng liền nhau cùng trang và cột, khoảng cách dọc nhỏ, không có dấu đầu dòng mới; đoạn bắt
-    đầu bằng chữ thường được nối vào đoạn trước chưa có dấu kết câu (câu vắt cột hoặc vắt trang)."""
+    # Dòng liền nhau cùng trang và cột, khoảng cách dọc nhỏ, không có dấu đầu dòng mới; đoạn bắt
     vocabulary: Counter[str] = Counter()
     for line in lines:
         vocabulary.update(fp.word_key(token) for token in line["target"].split())
@@ -212,7 +176,7 @@ def paragraphs(lines: Sequence[dict], lang: str) -> list[str]:
 
 
 def split_sentences(text: str) -> list[str]:
-    """Tách sau dấu kết câu theo sau là khoảng trắng và chữ hoa; bỏ qua viết tắt và chữ cái đơn."""
+    # Tách sau dấu kết câu theo sau là khoảng trắng và chữ hoa; bỏ qua viết tắt và chữ cái đơn
     pieces, start = [], 0
     for match in SENTENCE_END.finditer(text):
         following = text[match.end():match.end() + 2].lstrip("\"“‘([")
@@ -248,7 +212,7 @@ def read_sources(path: Path) -> list[dict[str, str]]:
 def company_sentences(sources: Sequence[dict[str, str]], split: str,
                       extract_dir: Path = EXTRACT_DIR, base_dir: Path = BASE_DIR,
                       dropped: Counter | None = None) -> list[dict]:
-    """Câu văn xuôi khác nhau (sau chuẩn hóa) theo ngôn ngữ, giữ bản đầu theo thứ tự tài liệu."""
+    # Câu văn xuôi khác nhau (sau chuẩn hóa) theo ngôn ngữ, giữ bản đầu theo thứ tự tài liệu
     rows, seen = [], set()
     for source in sorted(sources, key=lambda row: row["doc_id"]):
         doc_id, lang = source["doc_id"], source["lang"]
@@ -282,7 +246,7 @@ def _length_window(lengths: Sequence[int], low: float, high: float) -> tuple[int
 
 
 def _ratio_bounds(length: int, threshold: float) -> tuple[float, float]:
-    """Độ dài đối tác để fuzz.ratio có thể đạt ngưỡng: |a − b| ≤ (1 − t)(a + b)."""
+    # Độ dài đối tác để fuzz.ratio có thể đạt ngưỡng: |a − b| ≤ (1 − t)(a + b)
     share = 1 - threshold / 100
     return length * (1 - share) / (1 + share), length * (1 + share) / (1 - share)
 
@@ -290,7 +254,7 @@ def _ratio_bounds(length: int, threshold: float) -> tuple[float, float]:
 def near_duplicate_pairs(queries: Sequence[str], choices: Sequence[str],
                          threshold: float = NEAR_DUP, block: int = 2048
                          ) -> Iterator[tuple[int, int]]:
-    """Mọi cặp (chỉ số truy vấn, chỉ số lựa chọn) có fuzz.ratio ≥ ngưỡng trên khóa đã chuẩn hóa."""
+    # Mọi cặp (chỉ số truy vấn, chỉ số lựa chọn) có fuzz.ratio ≥ ngưỡng trên khóa đã chuẩn hóa
     import numpy as np
     from rapidfuzz import fuzz, process
 
@@ -314,8 +278,7 @@ def near_duplicate_pairs(queries: Sequence[str], choices: Sequence[str],
 
 def cap_clusters(texts: Sequence[str], cap: int = CLUSTER_CAP,
                  threshold: float = NEAR_DUP) -> list[bool]:
-    """Giữ tối đa `cap` câu trong mỗi cụm gần trùng; duyệt theo thứ tự đầu vào, một câu bị bỏ khi
-    đã có `cap` câu được giữ gần trùng với nó."""
+    # Giữ tối đa `cap` câu trong mỗi cụm gần trùng, theo thứ tự đầu vào
     keys = [near_key(text) for text in texts]
     neighbours: dict[int, list[int]] = defaultdict(list)
     for left, right in near_duplicate_pairs(keys, keys, threshold):
@@ -359,7 +322,7 @@ def target_fields(path: Path) -> list[str]:
 
 
 def row_lang(path: Path, row: dict) -> str:
-    """Ngôn ngữ của một hàng đích: trường lang, tiền tố id (vi_, en_) hoặc hậu tố tên tệp."""
+    # Ngôn ngữ của một hàng đích: trường lang, tiền tố id (vi_, en_) hoặc hậu tố tên tệp
     for value in (row.get("lang"), str(row.get("id") or "").split("_", 1)[0],
                   path.stem.rsplit("_", 1)[-1], path.stem.split("_", 1)[0]):
         if value in LANGS:
@@ -368,7 +331,7 @@ def row_lang(path: Path, row: dict) -> str:
 
 
 def eval_texts(files: Iterable[Path]) -> tuple[list[str], list[str]]:
-    """(câu và dòng đích, chuỗi nối dòng trên + đích + dòng dưới cho 8-gram vắt dòng)."""
+    # (câu và dòng đích, chuỗi nối dòng trên + đích + dòng dưới cho 8-gram vắt dòng)
     texts: dict[str, None] = {}
     targets: dict[str, str] = {}
     neighbours: dict[str, tuple[str, str]] = {}
@@ -388,8 +351,7 @@ def eval_texts(files: Iterable[Path]) -> tuple[list[str], list[str]]:
 
 
 def target_items(files: Iterable[Path]) -> list[dict]:
-    """Mục đích theo dạng decontam.target_items: mọi trường văn bản đích là đích chuẩn, chuỗi OCR
-    của ảnh cắt scan (ocr_proxy) là đích đại diện."""
+    # Mục đích theo dạng decontam.target_items: mọi trường văn bản đích là đích chuẩn, chuỗi OCR
     items = []
     for path in files:
         for row in fp.read_jsonl(path):
@@ -405,7 +367,7 @@ def target_items(files: Iterable[Path]) -> list[dict]:
 
 @dataclass
 class EvalIndex:
-    """Tập đích của lọc rò rỉ: luật mục 4.4 qua decontam.py và hai luật chặt hơn của bản đầu."""
+    # Tập đích của lọc rò rỉ: luật mục 4.4 qua decontam.py và hai luật chặt hơn của bản đầu
 
     keys: list[str]
     grams: set[tuple[str, ...]]
@@ -430,14 +392,13 @@ class EvalIndex:
                 for lang, groups in self.groups.items()}
 
     def contained(self, lines: Sequence[str], lang: str) -> dict[int, tuple[str, int]]:
-        """Luật nội dung chứa của decontam trên văn bản nối liền của các dòng (hoặc các câu của
-        một đoạn); dòng bị gắn cờ theo đúng quy tắc của dòng trang: chỉ số -> (luật, gid)."""
+        # Áp luật chứa nội dung của decontam lên văn bản nối liền của các dòng
         page = dc.page_text("", lang, "", {"page": 0, "lines": [{"text": t} for t in lines]})
         regions = dc.containment_regions(page, *self.windows[lang])
         return dc.flag_page_lines(page, regions) if regions else {}
 
     def plan_rules(self, texts: Iterable[str], lang: str) -> dict[str, dict[str, int]]:
-        """Luật theo dòng và nội dung chứa trên chính chuỗi cho từng chuỗi; có bộ nhớ."""
+        # Luật theo dòng và nội dung chứa trên chính chuỗi cho từng chuỗi; có bộ nhớ
         memo = self.memo.setdefault(lang, {})
         todo = sorted(set(texts) - set(memo))
         if todo:
@@ -453,8 +414,7 @@ class EvalIndex:
 
     def filter(self, rows: Sequence[dict], fields: Sequence[str] = ("source", "target"),
                dropped: Counter | None = None, label: str = "") -> list[dict]:
-        """Bỏ hàng có trường nào bị luật mục 4.4 loại (hàng có đoạn: thêm nội dung chứa trên cả
-        đoạn), chung 8-gram hoặc gần trùng với tập đích; đếm theo luật đầu tiên."""
+        # Bỏ hàng có trường nào bị luật mục 4.4 loại (hàng có đoạn: thêm nội dung chứa trên cả
         bad: dict[int, str] = {}
         for lang in LANGS:
             mine = [i for i, row in enumerate(rows) if row["lang"] == lang]
@@ -516,7 +476,7 @@ def synthetic_pair(sentence: dict, edit: fb.Edit | None, split: str) -> dict:
 
 
 def valid_edits(sentence: dict, terms: Sequence[str]) -> list[fb.Edit]:
-    """Luật của fingram_build áp được, cặp vừa giới hạn byte, số và thuật ngữ không đổi."""
+    # Luật của fingram_build áp được, cặp vừa giới hạn byte, số và thuật ngữ không đổi
     result = []
     for edit in fb.rule_edits(sentence["text"], sentence["lang"], terms):
         source = fb.apply_edit(sentence["text"], edit)
@@ -530,7 +490,7 @@ def synthetic_pairs(sentences: Sequence[dict], split: str, seed: int, *,
                     count: int | None = None, per_sentence: int = 1,
                     unchanged: float = UNCHANGED_SHARE,
                     terms: dict[str, Sequence[str]] | None = None) -> list[dict]:
-    """Sinh cặp lỗi và cặp giữ nguyên theo ngôn ngữ, ưu tiên luật hiếm và giới hạn số cặp mỗi câu."""
+    # Sinh cặp lỗi và cặp giữ nguyên theo ngôn ngữ, ưu tiên luật hiếm và giới hạn số cặp mỗi câu
     pairs: list[dict] = []
     for lang in LANGS:
         lang_terms = (terms or {}).get(lang)
@@ -566,7 +526,7 @@ def term_counts(text: str, terms: Sequence[str]) -> Counter[str]:
 
 
 def check_pair(pair: dict, terms: Sequence[str]) -> bool:
-    """Số và thuật ngữ của nguồn và đích giống hệt."""
+    # Số và thuật ngữ của nguồn và đích giống hệt
     source, target = pair["source"], pair["target"]
     return (digits_of(source) == digits_of(target)
             and term_counts(source, terms) == term_counts(target, terms))
@@ -582,7 +542,7 @@ def bmd_path(revision: str = BMD["revision"]) -> Path:
 
 
 def external_reason(source: str, target: str, lang: str, punct_case: bool = False) -> str | None:
-    """Lý do loại một cặp nguồn ngoài; punct_case=False bỏ cặp chỉ khác dấu câu hoặc chữ hoa."""
+    # Lý do loại một cặp nguồn ngoài; punct_case=False bỏ cặp chỉ khác dấu câu hoặc chữ hoa
     if not MIN_WORDS <= word_count(target) <= MAX_WORDS:
         return "length"
     if not punct_case and source != target and punct_case_key(source) == punct_case_key(target):
@@ -596,7 +556,7 @@ def external_reason(source: str, target: str, lang: str, punct_case: bool = Fals
 
 def bmd_candidates(path: Path, seed: int, dropped: Counter,
                    unchanged: float = UNCHANGED_SHARE) -> list[dict]:
-    """Chọn một cặp cho mỗi đích bằng thứ hạng SHA-256, với tỷ lệ giữ nguyên cố định."""
+    # Chọn một cặp cho mỗi đích bằng thứ hạng SHA-256, với tỷ lệ giữ nguyên cố định
     csv.field_size_limit(2**31 - 1)
     changed: dict[str, tuple[str, str]] = {}
     copies: set[str] = set()
@@ -657,7 +617,7 @@ def bea_m2(name: str, download_dir: Path = DOWNLOAD_DIR) -> Path:
 
 
 def read_m2(path: Path) -> Iterator[tuple[list[str], list[tuple[int, int, str]]]]:
-    """(token nguồn, chỉnh sửa của người chú thích 0) cho mỗi khối M2; bỏ noop."""
+    # (token nguồn, chỉnh sửa của người chú thích 0) cho mỗi khối M2; bỏ noop
     tokens: list[str] | None = None
     edits: list[tuple[int, int, str]] = []
     with Path(path).open(encoding="utf-8") as stream:
@@ -697,7 +657,7 @@ DETOK_RULES = (
 
 
 def detokenize(tokens: Sequence[str]) -> str:
-    """Bỏ tách token kiểu spaCy của M2 BEA-2019 về văn bản thường."""
+    # Bỏ tách token kiểu spaCy của M2 BEA-2019 về văn bản thường
     text = " ".join(tokens)
     for pattern, replacement in DETOK_RULES:
         text = pattern.sub(replacement, text)
@@ -728,8 +688,7 @@ PLAN_RULE_KEYS = ("version", "normalization", "line", "containment", "scan_proxy
 
 def first_clean(pool: Sequence[dict], want: int, index: EvalIndex, dropped: Counter,
                 decontaminated: Counter, label: str) -> tuple[list[dict], int]:
-    """(want hàng đầu của pool qua lọc rò rỉ và bỏ trùng, số hàng đã duyệt). Duyệt theo khối từ
-    đầu pool đến khi đủ; lọc theo từng hàng nên kết quả không phụ thuộc cỡ khối."""
+    # (want hàng đầu của pool qua lọc rò rỉ và bỏ trùng, số hàng đã duyệt)
     kept: list[dict] = []
     start = 0
     while len(kept) < want and start < len(pool):
@@ -754,8 +713,7 @@ def dedupe(rows: Iterable[dict], dropped: Counter, label: str) -> list[dict]:
 
 def allocate_language(synthetic: Sequence[dict], external: Sequence[dict], total: int,
                       share: float, external_max: int | None = None) -> list[dict]:
-    """Tổng hợp chiếm tối đa `share` của phần ngôn ngữ, nguồn ngoài lấp phần còn lại (không quá
-    external_max), thiếu đâu bù bằng nguồn kia."""
+    # Tổng hợp chiếm tối đa `share` của phần ngôn ngữ, nguồn ngoài lấp phần còn lại (không quá
     limit = len(external) if external_max is None else min(len(external), external_max)
     syn = min(len(synthetic), round(total * share))
     ext = min(limit, total - syn)
@@ -764,7 +722,7 @@ def allocate_language(synthetic: Sequence[dict], external: Sequence[dict], total
 
 
 def ordered_synthetic(rows: Sequence[dict], seed: int) -> list[dict]:
-    """Giữ đúng tỷ lệ giữ nguyên khi cắt bớt: xen kẽ theo thứ hạng trong mỗi loại."""
+    # Giữ đúng tỷ lệ giữ nguyên khi cắt bớt: xen kẽ theo thứ hạng trong mỗi loại
     errors = sorted((r for r in rows if r["error"]), key=lambda r: rank(seed, "order", r["id"]))
     copies = sorted((r for r in rows if not r["error"]), key=lambda r: rank(seed, "order", r["id"]))
     total = len(errors) + len(copies)
@@ -780,7 +738,7 @@ def ordered_synthetic(rows: Sequence[dict], seed: int) -> list[dict]:
 
 
 def llm_subset(rows: Sequence[dict], total: int, seed: int) -> list[dict]:
-    """Tập con phân tầng theo (ngôn ngữ, nguồn), cỡ mỗi tầng tỷ lệ với tầng, chọn theo thứ hạng."""
+    # Tập con phân tầng theo (ngôn ngữ, nguồn), cỡ mỗi tầng tỷ lệ với tầng, chọn theo thứ hạng
     if total >= len(rows):
         return list(rows)
     groups: dict[tuple[str, str], list[dict]] = defaultdict(list)
@@ -795,7 +753,7 @@ def llm_subset(rows: Sequence[dict], total: int, seed: int) -> list[dict]:
 
 
 def proportional(total: int, capacity: dict[Any, int]) -> dict[Any, int]:
-    """Chia total tỷ lệ với sức chứa, phần dư lớn nhất (hòa thì theo thứ tự khóa)."""
+    # Chia total tỷ lệ với sức chứa, phần dư lớn nhất (hòa thì theo thứ tự khóa)
     whole = sum(capacity.values())
     exact = {key: total * size / whole for key, size in capacity.items()}
     sizes = {key: int(value) for key, value in exact.items()}
@@ -967,7 +925,7 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description='v2 · Dữ liệu huấn luyện chế độ ngữ pháp (kế hoạch v2 mục 5.6, lọc rò rỉ theo mục 4.4)')
     parser.add_argument("--seed", type=int, default=SEED)
     parser.add_argument("--total", type=int, default=TOTAL)
     parser.add_argument("--llm_total", type=int, default=LLM_TOTAL)

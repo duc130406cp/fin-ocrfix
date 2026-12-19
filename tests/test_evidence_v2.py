@@ -1,5 +1,3 @@
-"""Evidence dùng dữ liệu giả nhỏ, không truy cập gold test của kho mã."""
-
 import dataclasses
 import difflib
 import hashlib

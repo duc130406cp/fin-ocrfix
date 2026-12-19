@@ -1,4 +1,4 @@
-"""Tích chập ngắn động (DSC, Sieberling et al., arXiv:2606.03825) cho encoder seq2seq và Gated DeltaNet."""
+# Tích chập ngắn động (DSC, Sieberling et al., arXiv:2606.03825) cho encoder seq2seq và Gated DeltaNet
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ _ATTACHMENT_ATTR = "_dsc_attachment"
 
 
 def conv_offsets(window: int, causal: bool) -> tuple[int, ...]:
-    """Độ lệch của từng nhánh: nhân quả (0, −1, …, −(W−1)); đối xứng (−⌊W/2⌋, …, W−1−⌊W/2⌋)."""
+    # Độ lệch của từng nhánh: nhân quả (0, −1, …, −(W−1)); đối xứng (−⌊W/2⌋, …, W−1−⌊W/2⌋)
     if window < 1:
         raise ValueError("window phải ≥ 1")
     if causal:
@@ -40,7 +40,7 @@ def conv_offsets(window: int, causal: bool) -> tuple[int, ...]:
 
 
 def _shift(x: torch.Tensor, offset: int) -> torch.Tensor:
-    """x[:, t + offset] theo trục thời gian (trục 1), ngoài biên là 0."""
+    # x[:, t + offset] theo trục thời gian (trục 1), ngoài biên là 0
     if offset == 0:
         return x
     length = x.shape[1]
@@ -50,7 +50,7 @@ def _shift(x: torch.Tensor, offset: int) -> torch.Tensor:
 
 
 class DynamicShortConv(nn.Module):
-    """Tính tích chập theo kênh với bộ lọc sinh từ trạng thái ẩn, hỗ trợ mặt nạ và ngữ cảnh đã lưu."""
+    # Tính tích chập theo kênh với bộ lọc sinh từ trạng thái ẩn, hỗ trợ mặt nạ và ngữ cảnh đã lưu
 
     def __init__(
         self,
@@ -162,7 +162,7 @@ class DynamicShortConv(nn.Module):
             stats[key] = stats[key] + value if key in stats else value.clone()
 
     def summary(self) -> dict[str, float | None]:
-        """Đo tỷ lệ chuẩn đầu ra tích chập, phần động và phương sai bộ lọc trên các lô đã ghi."""
+        # Đo tỷ lệ chuẩn đầu ra tích chập, phần động và phương sai bộ lọc trên các lô đã ghi
         stats = self.stats or {}
         positions = float(stats.get("positions", 0.0))
         result: dict[str, float | None] = {
@@ -190,7 +190,7 @@ class DynamicShortConv(nn.Module):
 
 
 class _MaskSource:
-    """Mặt nạ 2D của lần gọi encoder gần nhất, dùng chung cho mọi phép chiếu được bọc."""
+    # Mặt nạ 2D của lần gọi encoder gần nhất, dùng chung cho mọi phép chiếu được bọc
 
     def __init__(self) -> None:
         self.mask: torch.Tensor | None = None
@@ -211,7 +211,7 @@ class _MaskCapture:
 
 
 class ConvProjection(nn.Module):
-    """Bọc phép chiếu Q/K/V: y = L(h); trả về y + conv(y; h)."""
+    # Bọc phép chiếu Q/K/V: y = L(h); trả về y + conv(y; h)
 
     def __init__(self, linear: nn.Linear, conv: DynamicShortConv, source: _MaskSource) -> None:
         super().__init__()
@@ -228,7 +228,7 @@ class ConvProjection(nn.Module):
 
 
 class ExtraFeedForward(nn.Module):
-    """Thêm đơn vị vào MLP của T5 (A1-mlp): chiếu vào N(0; 0,02²), chiếu ra khởi tạo 0."""
+    # Thêm đơn vị vào MLP của T5 (A1-mlp): chiếu vào N(0; 0,02²), chiếu ra khởi tạo 0
 
     def __init__(
         self,
@@ -261,7 +261,7 @@ class ExtraFeedForward(nn.Module):
 
 
 class GatedDeltaNetConv(nn.Module):
-    """Thay conv1d của Gated DeltaNet bằng DSC, giữ kernel tĩnh trong conv.S."""
+    # Thay conv1d của Gated DeltaNet bằng DSC, giữ kernel tĩnh trong conv.S
 
     def __init__(self, original: nn.Conv1d, conv: DynamicShortConv) -> None:
         super().__init__()
@@ -284,7 +284,7 @@ class GatedDeltaNetConv(nn.Module):
         state_idx: int = 0,
         **kwargs: object,
     ) -> torch.Tensor:
-        """Cùng chữ ký với causal_conv1d_forward của transformers; hidden_states [B, C, T]."""
+        # Cùng chữ ký với causal_conv1d_forward của transformers; hidden_states [B, C, T]
         if conv1d is not self:
             raise RuntimeError("causal_conv1d_forward được gọi với conv1d của lớp khác")
         h = self.generator_input
@@ -346,7 +346,7 @@ def attachment(model: nn.Module) -> Attachment | None:
 
 
 def describe(model: nn.Module) -> dict[str, object]:
-    """Thông tin nhánh để ghi provenance."""
+    # Thông tin nhánh để ghi provenance
     info = attachment(model)
     return {"arm": "none"} if info is None else asdict(info)
 
@@ -378,7 +378,7 @@ def _qkv_parameters(config: object, arm: str, window: int, rank: int) -> int:
 
 
 def mlp_units_per_layer(config: object, window: int = ENCODER_WINDOW, rank: int = DEFAULT_RANK) -> int:
-    """Số đơn vị MLP thêm mỗi lớp encoder để A1-mlp gần nhất với số tham số của A2."""
+    # Số đơn vị MLP thêm mỗi lớp encoder để A1-mlp gần nhất với số tham số của A2
     gap = _qkv_parameters(config, "A2", window, rank) - _qkv_parameters(config, "A1", window, rank)
     per_unit = config.d_model * (3 if config.is_gated_act else 2)
     return max(1, round(gap / (config.num_layers * per_unit)))
@@ -391,8 +391,7 @@ def _qwen_text_config(config: object) -> object:
 def expected_added_parameters(
     config: object, arm: str, *, window: int | None = None, rank: int = DEFAULT_RANK
 ) -> int:
-    """Số tham số mới tính từ config, không cần dựng mô hình. Với B2, S thay kernel tĩnh có sẵn nên
-    không tính (khớp con số 7,37 triệu của Qwen3.5-0.8B trong mục 5.5)."""
+    # Số tham số mới tính từ config, không cần dựng mô hình
     if arm == "A0":
         return 0
     if arm in BYT5_ARMS:
@@ -422,7 +421,7 @@ def attach_byt5(
     rank: int = DEFAULT_RANK,
     seed: int = 0,
 ) -> Attachment:
-    """Gắn DSC vào Q/K/V của mọi lớp encoder sau khi mô hình đã ở đúng thiết bị và dtype."""
+    # Gắn DSC vào Q/K/V của mọi lớp encoder sau khi mô hình đã ở đúng thiết bị và dtype
     if arm not in BYT5_ARMS:
         raise ValueError(f"nhánh ByT5 phải thuộc {BYT5_ARMS}")
     if attachment(model) is not None:
@@ -474,7 +473,7 @@ def _is_gated_deltanet(module: nn.Module) -> bool:
 
 
 def attach_qwen_gdn(model: nn.Module, *, rank: int = DEFAULT_RANK, seed: int = 0) -> Attachment:
-    """Thay tích chập tĩnh của Gated DeltaNet bằng DSC nhân quả với tham số fp32."""
+    # Thay tích chập tĩnh của Gated DeltaNet bằng DSC nhân quả với tham số fp32
     if attachment(model) is not None:
         raise RuntimeError("mô hình đã được gắn DSC; gọi detach() trước")
     layers = [m for m in model.modules() if _is_gated_deltanet(m)]
@@ -533,8 +532,7 @@ def attach(model: nn.Module, arm: str, **options: int) -> Attachment:
 
 
 def detach(model: nn.Module) -> None:
-    """Gỡ mọi module đã gắn, trả lại đúng module gốc (với B2 là kernel tĩnh ban đầu, không phải S đã
-    huấn luyện)."""
+    # Gỡ mọi module đã gắn, trả lại đúng module gốc (với B2 là kernel tĩnh ban đầu, không phải S đã
     for module in list(model.modules()):
         hooks = module._forward_pre_hooks
         stale = [key for key, hook in hooks.items() if isinstance(hook, _MaskCapture)]
@@ -561,12 +559,12 @@ def _own_parameters(model: nn.Module) -> Iterator[tuple[str, nn.Module, nn.Param
 
 
 def dsc_parameters(model: nn.Module) -> list[nn.Parameter]:
-    """Tham số của các module đã gắn (A, U, S và đơn vị MLP thêm)."""
+    # Tham số của các module đã gắn (A, U, S và đơn vị MLP thêm)
     return [param for _, _, param in _own_parameters(model)]
 
 
 def added_parameters(model: nn.Module) -> int:
-    """Số tham số mới so với mô hình gốc; S thay kernel tĩnh của Gated DeltaNet không được tính."""
+    # Số tham số mới so với mô hình gốc; S thay kernel tĩnh của Gated DeltaNet không được tính
     total = sum(param.numel() for param in dsc_parameters(model))
     for module in model.modules():
         if isinstance(module, GatedDeltaNetConv):
@@ -575,12 +573,12 @@ def added_parameters(model: nn.Module) -> int:
 
 
 def dsc_state_dict(model: nn.Module) -> dict[str, torch.Tensor]:
-    """Chỉ trọng số của các module đã gắn, để lưu cùng adapter LoRA."""
+    # Chỉ trọng số của các module đã gắn, để lưu cùng adapter LoRA
     return {name: param.detach().clone() for name, _, param in _own_parameters(model)}
 
 
 def load_dsc_state_dict(model: nn.Module, state: dict[str, torch.Tensor]) -> None:
-    """Nạp lại trọng số từ dsc_state_dict vào mô hình đã gắn cùng nhánh."""
+    # Nạp lại trọng số từ dsc_state_dict vào mô hình đã gắn cùng nhánh
     own = {name: param for name, _, param in _own_parameters(model)}
     missing = sorted(set(own) - set(state))
     unexpected = sorted(set(state) - set(own))
@@ -592,8 +590,7 @@ def load_dsc_state_dict(model: nn.Module, state: dict[str, torch.Tensor]) -> Non
 
 
 def gdn_conv_parameters(model: nn.Module) -> list[nn.Parameter]:
-    """Kernel tích chập của các lớp Gated DeltaNet (conv1d.weight, hoặc S khi đã gắn B2), dùng để
-    đóng băng (B0) hoặc huấn luyện (B1) tích chập và để đặt weight decay 0 cho S."""
+    # Kernel tích chập của các lớp Gated DeltaNet (conv1d.weight, hoặc S khi đã gắn B2)
     params = []
     for module in model.modules():
         if _is_gated_deltanet(module):
@@ -603,7 +600,7 @@ def gdn_conv_parameters(model: nn.Module) -> list[nn.Parameter]:
 
 
 def weight_growth(model: nn.Module) -> dict[str, dict[str, float | None]]:
-    """‖U‖/‖W_q‖ và ‖S‖/‖W_q‖ cho từng phép chiếu Q/K/V có DSC (kiểm thử 200 bước ở mục 5.5)."""
+    # ‖U‖/‖W_q‖ và ‖S‖/‖W_q‖ cho từng phép chiếu Q/K/V có DSC (kiểm thử 200 bước ở mục 5.5)
     rows: dict[str, dict[str, float | None]] = {}
     for name, module in model.named_modules():
         query = getattr(module, "q", None)
@@ -621,7 +618,7 @@ def weight_growth(model: nn.Module) -> dict[str, dict[str, float | None]]:
 
 @contextmanager
 def recording_statistics(model: nn.Module) -> Iterator[dict[str, dict[str, float | None]]]:
-    """Ghi chẩn đoán trong khối with; dict trả về được điền khi ra khỏi khối, khoá là tên module."""
+    # Ghi chẩn đoán trong khối with; dict trả về được điền khi ra khỏi khối, khoá là tên module
     convs = {name: m for name, m in model.named_modules() if isinstance(m, DynamicShortConv)}
     for conv in convs.values():
         conv.stats = {}

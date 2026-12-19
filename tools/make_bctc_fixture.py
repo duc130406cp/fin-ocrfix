@@ -1,4 +1,4 @@
-"""Write demo/fixtures/bctc-mini.pdf (B01/B02, every VAS equation holds) and contract mocks in demo/fixtures/v3/."""
+# Write demo/fixtures/bctc-mini.pdf (B01/B02
 
 from __future__ import annotations
 
@@ -71,7 +71,7 @@ def draw(page: pymupdf.Page, title: str, form: str, headers: tuple[str, str], ro
 
 
 def write_mocks(pdf: Path) -> None:
-    """Contract mocks (DocumentSession, PageParseResult, AuditResult) produced by the real API."""
+    # Contract mocks (DocumentSession, PageParseResult, AuditResult) produced by the real API
     import json
     import sys
     import tempfile

@@ -1,8 +1,4 @@
-"""Selective Flash LLM layer: OpenAI-compatible client, temperature 0, SHA-256 disk cache.
-
-The LLM never does arithmetic. It returns JSON (formula trees, prose-to-cell links, explanations)
-and every number is checked in Python.
-"""
+# Selective Flash LLM layer: OpenAI-compatible client, temperature 0, SHA-256 disk cache
 
 from __future__ import annotations
 

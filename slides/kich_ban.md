@@ -1,14 +1,14 @@
-# FinOCRFix · Kịch bản thuyết trình hai người
+# FinOCRFix · Kịch bản thuyết trình ba người
 
 Thời lượng dự kiến **15 phút**, chưa tính hỏi đáp. Dùng số trang ở góc dưới bên phải của [main.pdf](main.pdf). Số ở góc trên bên trái là số mục và có thể lặp lại. Phần *in nghiêng* là hướng dẫn thao tác.
 
 | Người trình bày | Trang PDF | Thời gian | Nội dung |
 |---|---|---|---|
-| Người 1 | 1–8 | 0:00–6:00 | Từ một dòng báo cáo bị đọc sai đến kết quả so sánh ByT5 và Qwen |
-| Người 2 | 9–14 | 6:00–11:10 | Lỗi dấu, số liệu, hai thử nghiệm mở rộng và duyệt trên ứng dụng |
-| Người 3 | 15–20 | 11:10–15:00 | Số hoá và kiểm tra BCTC, so sánh với luật và LLM, kết luận |
+| Người 1 | 1–9 | 0:00–6:40 | Từ một dòng báo cáo bị đọc sai đến kết quả so sánh ByT5, Qwen và luật |
+| Người 2 | 10–15 | 6:40–11:20 | Lỗi dấu, số liệu, thử nghiệm DSC và ngữ pháp, demo ứng dụng |
+| Người 3 | 16–20 | 11:20–15:00 | Số hoá và kiểm tra BCTC, phương trình kế toán so với LLM, kết luận |
 
-**Trước giờ trình bày** — Người 1 mở PDF toàn màn hình. Người 2 chạy `./demo/start.sh` trên Linux hoặc `.\demo\start.ps1` trên Windows từ thư mục gốc, mở [ứng dụng](http://localhost:3000) và thử trước câu ở trang 14. Giữ sẵn cửa sổ ứng dụng để chuyển sang khi demo.
+**Trước giờ trình bày** — Người 1 mở PDF toàn màn hình. Người 2 chạy `./demo/start.sh` trên Linux hoặc `.\demo\start.ps1` trên Windows từ thư mục gốc, mở [ứng dụng](http://localhost:3000) và thử trước các bước ở trang 15. Giữ sẵn cửa sổ ứng dụng để chuyển sang khi demo.
 
 ## Người 1 · Từ lỗi OCR đến kết quả so sánh
 
@@ -74,7 +74,15 @@ Nhóm chọn cấu hình trên tập xác thực. Khi kiểm định, các dòng
 
 Sang biểu đồ bên phải, với bản quét tiếng Việt, ByT5 vẫn giảm tỷ lệ lỗi từ 2,59% xuống 1,39%. Tuy nhiên, số tài liệu quét còn ít, đặc biệt là ở tiếng Anh.
 
-### Trang 8 · 5:05–6:00 · Kiểm định và mô hình chưa tinh chỉnh
+### Trang 8 · 5:05–5:50 · So với hậu xử lý bằng luật
+
+*Chỉ hàng VI nặng, rồi chỉ dòng kết luận ở cuối trang.*
+
+Câu hỏi đặt ra là nếu chỉ dùng luật thì có đủ không. Nhóm em làm một hệ thống thuần luật: chuẩn hoá Unicode, sửa chữ O thành số 0 trong số, và thay từ theo từ điển học từ chính dữ liệu huấn luyện. Ở tiếng Việt nhiễu nặng, luật giảm lỗi ký tự khoảng 2 điểm, ByT5 giảm khoảng 6 điểm, tức gấp khoảng ba lần. Ở tiếng Anh nhiễu nhẹ, luật còn làm lỗi tăng lên.
+
+Nhóm em kiểm định ghép cặp theo từng tài liệu, giống cách làm với các giả thuyết chính. Lấy trung bình ba seed, ByT5 thấp hơn luật ở mọi tài liệu kiểm tra, giá trị p sau hiệu chỉnh Holm không quá 6,1 nhân 10 mũ âm 5. Đây là câu trả lời cho câu hỏi mô hình có đóng góp thật so với luật hay không.
+
+### Trang 9 · 5:50–6:40 · Kiểm định và mô hình chưa tinh chỉnh
 
 *Chỉ hàng H5, H6 bên trái rồi chuyển sang cột tiếng Việt nhiễu nhẹ bên phải.*
 
@@ -86,17 +94,16 @@ Bên phải là kết quả của các mô hình có sẵn. Nhóm dùng một t�
 
 ## Người 2 · Những lỗi sửa được và những chỗ cần người duyệt
 
-### Trang 9 · 6:00–6:50 · Khôi phục dấu tiếng Việt
+### Trang 10 · 6:40–7:25 · Khôi phục dấu tiếng Việt
 
 *Chỉ biểu đồ cột trước, sau đó chuyển sang đường màu xanh bên phải.*
 
-Em xin bắt đầu với dấu tiếng Việt. Chẳng hạn, chỉ cần thiếu dấu nặng, “lợi nhuận” sẽ thành “lợi nhuân”. Ở biểu đồ bên trái, với ảnh nhiễu nặng, ByT5-base đưa tỷ lệ âm tiết sai dấu từ 11,60% xuống 2,57%.
+Em xin bắt đầu với dấu tiếng Việt. Chẳng hạn, chỉ cần thiếu dấu nặng, “lợi nhuận” sẽ thành “lợi nhuân”. Với ảnh nhiễu nặng, ByT5-base đưa tỷ lệ âm tiết sai dấu từ 11,60% xuống 2,57%.
 
 Có một điểm khá thú vị ở Qwen. Trước khi lọc, tỷ lệ sai dấu chỉ là 1,67%. Nhưng Qwen thường viết lại nhiều chỗ trong cùng một câu. Khi bộ lọc chặn cả đề xuất, những dấu được sửa đúng cũng bị bỏ theo. Vì thế tỷ lệ sai dấu sau lọc tăng lên 8,54%.
 
-Bên phải là thử nghiệm riêng với ByT5-small. Khi tăng dữ liệu huấn luyện từ 250 nghìn lên một triệu âm tiết, tỷ lệ dòng đúng hoàn toàn tăng từ khoảng 56% lên 76%.
 
-### Trang 10 · 6:50–7:45 · Bảo toàn số liệu và thuật ngữ
+### Trang 11 · 7:25–8:15 · Bảo toàn số liệu và thuật ngữ
 
 *Chỉ cột VI nặng. Đọc nhóm hàng “Hỏng số” trước, rồi quay lên NumAcc.*
 
@@ -106,7 +113,7 @@ Hai chỉ số này trả lời hai câu hỏi khác nhau. Với những số OC
 
 Trước khi lọc, tỷ lệ số đúng đạt 79,42%, nhưng mô hình cũng sửa sai 0,80% số vốn đúng. Đó là lý do nhóm vẫn để người dùng đối chiếu số liệu. Còn với thuật ngữ tài chính, tỷ lệ khôi phục đúng tăng từ 46,78% lên 79,44%.
 
-### Trang 11 · 7:45–8:20 · Tích chập động ngắn
+### Trang 12 · 8:15–8:45 · Tích chập động ngắn
 
 *Chỉ hai cột tích chập tĩnh và DSC trong nhóm tiếng Việt.*
 
@@ -114,7 +121,7 @@ Nhiều lỗi OCR chỉ nằm ở vài ký tự cạnh nhau. Nhóm muốn biết
 
 Nhóm thử trên ByT5-small. Hai cột cần so sánh ở đây là tích chập tĩnh và tích chập động, gọi tắt là DSC. Với tiếng Việt nhiễu nặng, chênh lệch trung bình chỉ khoảng 0,07 điểm phần trăm. Giá trị p là 0,35 nên nhóm chưa có đủ bằng chứng để kết luận DSC tốt hơn tích chập tĩnh.
 
-### Trang 12 · 8:20–9:00 · Sửa lỗi ngữ pháp trên FinGram
+### Trang 13 · 8:45–9:20 · Sửa lỗi ngữ pháp
 
 *Biểu đồ tiếng Anh ở bên trái, tiếng Việt ở bên phải. Điểm F0.5 càng cao càng tốt.*
 
@@ -122,7 +129,7 @@ Nếu bản gốc đã sai ngữ pháp và máy đọc đúng từng chữ, ta c
 
 Nhóm chấm được 390 câu, gồm 200 câu tiếng Việt và 190 câu tiếng Anh. Ở tiếng Anh, ByT5-base đã tinh chỉnh đạt khoảng 0,59 điểm F0.5. Ở tiếng Việt, Qwen bản 2B đứng đầu với gần 0,50 điểm, nhưng lại sửa nhầm 14% số câu vốn đúng. Rủi ro này ảnh hưởng trực tiếp đến cách nhóm thiết kế ứng dụng.
 
-### Trang 13 · 9:00–9:45 · Tiêu chí triển khai
+### Trang 14 · 9:20–10:00 · Tiêu chí triển khai
 
 *Chỉ hàng C6 và hai tỷ lệ 15,4% và 28,9%.*
 
@@ -132,31 +139,27 @@ ByT5 vẫn thay đổi trung bình 15,4% số dòng, còn Qwen thay đổi 28,9%
 
 Vì vậy, nhóm tách phần sửa ngữ pháp khỏi phần sửa OCR. Với số liệu, đơn vị và từ viết tắt, ứng dụng cũng dành quyền quyết định cho người dùng. Em xin minh họa ngay trên màn hình.
 
-### Trang 14 · 9:45–11:10 · Demo ứng dụng web
+### Trang 15 · 10:00–11:20 · Demo ứng dụng web
 
-**9:45–10:05** — *Chuyển sang ứng dụng. Chọn tiếng Việt, chế độ sửa OCR và ByT5-base. Dán câu bên dưới vào ô “Văn bản OCR”, rồi bấm “Chạy so sánh”.*
+*Trước buổi bảo vệ chạy `python tools/setup.py` (phải in dòng “Sẵn sàng chạy demo.”), rồi mở ứng dụng bằng `demo/start.ps1`.*
 
-> Doanh thu thuan nam 2024 dat 100 ty dong.
+**9:45–10:05** — *Chuyển sang ứng dụng. Tải ảnh `demo/fixtures/report-vi.png`. Ở thanh bên trái chọn Tiếng Việt, bộ OCR “Tự động”, mô hình “ByT5-base (fine-tune)”, rồi bấm “Phân tích BCTC”.*
 
-Đây là một câu bị mất dấu. Khi xem kết quả, em sẽ kiểm tra riêng hai phần, những chữ được thêm dấu và hai con số 2024, 100.
+Ứng dụng nhận ảnh hoặc PDF. Ở bước OCR, PP-OCRv5 tìm dòng và đọc số, VietOCR đọc lại chữ tiếng Việt. Dòng ghi trên đầu bảng cho biết bộ OCR và mô hình đã dùng.
 
-**10:05–10:35** — *Chỉ một đề xuất thực tế. Đọc từ trước và sau khi sửa, sau đó bấm chấp nhận hoặc từ chối để minh họa phần văn bản cuối thay đổi ra sao.*
+**10:05–10:35** — *Mở tab “Rà soát chữ”. Chỉ một dòng, đọc chữ trước và sau khi sửa, bấm A để xác nhận.*
 
-Ví dụ, nếu mô hình đề xuất đổi “dat” thành “đạt”, em có thể đối chiếu với câu gốc rồi chấp nhận. Sau đó em vẫn cần đọc lại cả câu để xem còn từ nào thiếu dấu mà mô hình bỏ sót hay không.
+Dòng mô hình đã sửa đứng đầu danh sách; ký tự mô hình thêm tô tím, ký tự OCR đọc sai gạch đỏ. Bấm vào dòng thì trang gốc cuộn tới đúng chỗ đó, và trên ảnh trang các chỗ mô hình sửa có khung tím. Mô hình chỉ sửa dòng có độ tin cậy OCR thấp hoặc dòng tiếng Việt mất hết dấu; ô chỉ chứa số không đi qua mô hình.
 
-**10:35–10:55** — *Kiểm tra các đề xuất liên quan đến số. Nếu còn đề xuất đang chờ duyệt, thử “Xuất văn bản cuối” để minh họa cảnh báo. Nếu không có, chỉ vào hai con số và giải thích quy tắc.*
+**10:35–11:10** — *Đổi mô hình sửa chữ sang “Không sửa”, bấm “Phân tích BCTC” lại để so với kết quả có ByT5.*
 
-Khi dán văn bản như thế này, ứng dụng không có điểm tin cậy từ ảnh OCR. Với tài liệu ảnh, ứng dụng có thể tự nhận một số sửa đổi khi mô hình đủ tin cậy và OCR lại thiếu chắc chắn. Riêng các thay đổi liên quan đến số, người dùng phải duyệt trước khi xuất tệp.
+Với “Không sửa”, mô hình không chạy, ta thấy đúng chữ OCR đọc ra và khung tím biến mất. OCR đã lưu nên đổi mô hình chỉ mất vài giây. Dù chọn mô hình nào, các con số 2024, 100 và 15 vẫn giữ nguyên.
 
-**10:55–11:10** — *Quay về trang 14, chỉ vùng ảnh gốc bên trái và danh sách đề xuất bên phải.*
-
-Ở chế độ xem bản quét, em có thể tìm lại đúng dòng trên ảnh để kiểm tra số tiền. Đây là bước cần thiết khi bản OCR ban đầu đã sai.
-
-**Dự phòng** — *Nếu chờ quá 15 giây, mở “Ví dụ dev và phát lại kết quả” → “Duyệt chỉnh sửa mẫu đã lưu”. Nói rõ “Em xin dùng kết quả đã lưu để minh họa thao tác duyệt.” Nếu giao diện không mở được, dùng ảnh ở trang 14.*
+**Dự phòng** — *Nếu ứng dụng không mở được hoặc chờ quá 15 giây, dùng ảnh ở trang 15.*
 
 ## Người 3 · Số hoá và kiểm tra BCTC
 
-### Trang 15 · 11:10–11:50 · Quy trình số hoá
+### Trang 16 · 11:20–12:00 · Quy trình số hoá
 
 *Chỉ lần lượt năm bước bên trái, rồi chỉ ô đỏ và nút đề xuất trong ảnh bên phải.*
 
@@ -164,29 +167,23 @@ Sửa từng dòng chữ vẫn chưa trả lời câu hỏi người dùng cần
 
 Khi một phương trình lệch, ô liên quan được tô đỏ. Nếu chỉ có đúng một cách sửa làm mọi phương trình khớp lại, ứng dụng đề xuất cách sửa đó để người dùng bấm áp dụng.
 
-### Trang 16 · 11:50–12:35 · So với hậu xử lý bằng luật
-
-*Chỉ hàng VI nặng của hai tập.*
-
-Câu hỏi đặt ra là nếu chỉ dùng luật thì có đủ không. Nhóm em làm một hệ thống thuần luật: chuẩn hoá Unicode, sửa chữ O thành số 0 trong số, và thay từ theo từ điển học từ chính dữ liệu huấn luyện. Ở tiếng Việt nhiễu nặng, luật giảm lỗi ký tự khoảng 2 điểm, ByT5 giảm khoảng 6 điểm, tức gấp khoảng ba lần. Ở tiếng Anh nhiễu nhẹ, luật còn làm lỗi tăng lên.
-
-### Trang 17 · 12:35–13:25 · Kiểm tra số liệu
+### Trang 17 · 12:00–12:50 · Phát hiện số đọc sai
 
 *Chỉ dòng "Kiểm tra ký hiệu" ở bảng trái, rồi chỉ dòng "Luật" ở bảng phải.*
 
-Với số liệu thì ngược lại, luật lại là lựa chọn tốt nhất. Trên 38 báo cáo chưa dùng để huấn luyện, nhóm em làm sai một hoặc hai ô số. Bộ kiểm tra phương trình bắt được 99,2% ca lỗi và không báo nhầm bảng đúng nào. Con số 89,4% là khi biết trước ô nào máy đọc kém tin cậy, nên đó là cận trên.
+Ở phần chữ, luật thua ByT5. Với số liệu thì ngược lại, luật kế toán lại là lựa chọn tốt nhất. Trên bảng lấy từ PDF số của 38 báo cáo chưa dùng để huấn luyện, nhóm em làm sai một hoặc hai ô số. Bộ kiểm tra phương trình bắt được 99,2% ca lỗi và không báo nhầm bảng đúng nào. Con số 89,4% là khi biết trước ô nào máy đọc kém tin cậy, nên đó là cận trên. Với ảnh nhiễu nặng, OCR đọc mất nhiều ô hơn nên tỷ lệ bắt được còn 59,6%.
 
 Với bảng thuyết minh không có mã chỉ tiêu, nhóm em so luật với gpt-4.1-mini. Luật sửa đúng nhiều nhất và không tốn tiền; gpt-4.1-mini vừa tốn tiền vừa đề xuất sai tới 86%. Vì vậy ứng dụng để Transformer sửa chữ và để luật kế toán kiểm tra số.
 
-### Trang 18 · 13:25–14:10 · Fine-tune trên lỗi OCR thật và thử 8 BCTC
+### Trang 18 · 12:50–13:40 · Fine-tune theo bộ OCR triển khai và thử 8 BCTC
 
 *Chỉ dòng "Dòng bị làm xấu" bên trái, rồi chỉ "529 khớp" bên phải.*
 
-ByT5 ban đầu học trên lỗi giả lập, nên với lỗi của bộ OCR thật nó làm xấu 12,5% số dòng. Nhóm em fine-tune thêm trên lỗi OCR thật trong khoảng 11 phút, tỷ lệ này giảm còn 3,75% mà kết quả cũ gần như giữ nguyên.
+ByT5 ban đầu học trên lỗi giả lập, nên với lỗi của bộ OCR dùng trong ứng dụng nó làm xấu 12,5% số dòng. Nhóm em cho mô hình đã fine-tune học tiếp trên lỗi của PP-OCRv5 + VietOCR, đọc từ ảnh trang có thêm nhiễu, tỷ lệ này giảm còn 3,75% mà kết quả cũ gần như giữ nguyên.
 
-Chạy thử trên 8 báo cáo scan thật, lượt đầu có 56 phương trình lệch. Nhóm em xem từng trang và thấy lỗi chính nằm ở bước dựng bảng, khi nhãn bị xuống dòng thì số bị bỏ. Sau khi sửa, 529 trên 574 phương trình khớp, tức 92,2%.
+Chạy thử trên 8 báo cáo scan thật thuộc tập huấn luyện, lượt đầu còn nhiều phương trình lệch. Nhóm em xem từng trang và thấy lỗi chính nằm ở bước dựng bảng, khi nhãn bị xuống dòng thì số bị bỏ. Sau khi sửa, 529 trên 574 phương trình khớp, tức 92,2%.
 
-### Trang 19 · 14:10–14:50 · Kết luận, hạn chế và hướng phát triển
+### Trang 19 · 13:40–14:40 · Kết luận, hạn chế và hướng phát triển
 
 Quay lại ví dụ đầu bài, nếu OCR đọc năm 2023 thành 4023, ta vẫn cần bản gốc để xác nhận. Một dòng riêng lẻ đôi khi không đủ thông tin để mô hình sửa đúng.
 
@@ -194,7 +191,7 @@ Nhóm em chọn ByT5-base vì khi ảnh nhiễu nặng, mô hình giảm khoản
 
 Tiếp theo, nhóm muốn thử thêm nhiều bản quét, tận dụng thông tin từ các ô bên cạnh trong bảng và bổ sung ví dụ để mô hình học khi nào nên giữ nguyên câu.
 
-### Trang 20 · 14:50–15:00 · Kết thúc
+### Trang 20 · 14:40–15:00 · Kết thúc
 
 Cảm ơn thầy và các bạn đã lắng nghe! Nhóm em xin nhận câu hỏi và góp ý của thầy cùng các bạn.
 
@@ -206,14 +203,14 @@ Cảm ơn thầy và các bạn đã lắng nghe! Nhóm em xin nhận câu hỏi
 
 | Câu hỏi | Gợi ý trả lời |
 |---|---|
-| Vì sao trang 3 ghi 400 câu FinGram còn nhóm nói 390? | Bảng quy mô trên slide ghi 400. Hai tệp kiểm tra trong dự án có 200 câu Việt và 190 câu Anh. Kết quả trình bày dựa trên 390 câu đã chấm. Chưa có căn cứ để kết luận vì sao chênh 10 câu. |
-| Vì sao lấy 11,92 trừ 5,88 lại khác 6,02 ở H1? | Trang 7 tính CER gộp theo ký tự. H1 ở trang 8 lấy trung bình chênh lệch theo từng tài liệu. Báo cáo dài có trọng số khác nhau trong hai cách tính. |
-| “Bảo toàn 100%” ở trang 15 nghĩa là gì? | Trên các tập đã thử, ByT5 sau lọc không làm hỏng số OCR đã đọc đúng. Độ chính xác của toàn bộ số còn phụ thuộc lỗi OCR ban đầu. |
+| Vì sao lấy 11,92 trừ 5,88 lại khác 6,02 ở H1? | Trang 7 tính CER gộp theo ký tự. H1 ở trang 9 lấy trung bình chênh lệch theo từng tài liệu. Báo cáo dài có trọng số khác nhau trong hai cách tính. |
+| “0 số bị đổi sai” ở trang 11 nghĩa là gì? | Trên tập kiểm tra, ByT5 sau lọc không đổi sai số nào OCR đã đọc đúng. Độ chính xác của toàn bộ số còn phụ thuộc lỗi OCR ban đầu. Trên 80 dòng OCR thật của tập phát triển có 1 dòng đổi giá trị; trong ứng dụng, ô số không đi qua mô hình. |
+| ByT5 hơn luật có ý nghĩa thống kê không? | Có. Kiểm định đổi dấu ghép cặp theo tài liệu, như các giả thuyết H1-H9, trên năm phép so (CER VI/EN nặng và nhẹ, lỗi dấu VI nặng). Mọi phép so đều bác bỏ H0, p sau Holm không quá 6,1·10⁻⁵. Đây là phân tích bổ sung, không thuộc chín giả thuyết ghi trước. |
 | DSC được so với mô hình nào? | Kiểm định D1 so sánh DSC với tích chập tĩnh trên ByT5-small qua 6 cặp chạy. Khoảng tin cậy 95% từ −0,43 đến +0,31 điểm phần trăm, bao gồm 0. |
 | Vì sao dùng F0.5 cho ngữ pháp? | Thước đo này ưu tiên độ chính xác của các đề xuất. Trong báo cáo tài chính, sửa nhầm câu đúng có thể làm thay đổi ý của tác giả. |
 | C6 xét tỷ lệ trung bình hay cận trên? | Bảng hiển thị tỷ lệ trung bình. Quyết định đạt yêu cầu xét cận trên so với ngưỡng 5%. Cận trên của ByT5 là 22,0% và của Qwen là 38,5%. |
-| Khi nào ứng dụng tự nhận một đề xuất? | Đề xuất phải qua bộ lọc, nằm ngoài nhóm bắt buộc duyệt, có điểm mô hình từ 0,98 và đủ điểm OCR cho vùng sửa, với điểm OCR thấp nhất dưới 60. Tesseract tạo dữ liệu thí nghiệm. Chế độ so sánh mô hình dùng RapidOCR kết hợp VietOCR; Workbench dùng PP-OCRv5 kết hợp VietOCR. |
-| Vì sao không chỉ dùng luật? | Trang 16: với chữ, luật học từ cùng dữ liệu chỉ giảm khoảng một phần ba mức ByT5 giảm. Trang 17: với số, nhóm dùng chính luật kế toán vì nó tốt hơn LLM. Hai phần bổ sung cho nhau. |
+| Ứng dụng dùng bộ OCR nào? | Mặc định PP-OCRv5 tìm dòng và đọc số, VietOCR đọc chữ tiếng Việt; thiếu PaddleOCR thì dùng RapidOCR kết hợp VietOCR và hiện cảnh báo. Người dùng chọn được bộ OCR khác trên thanh bên trái. Tesseract chỉ dùng để tạo dữ liệu thí nghiệm. |
+| Vì sao không chỉ dùng luật? | Trang 8: với chữ, luật học từ cùng dữ liệu chỉ giảm khoảng một phần ba mức ByT5 giảm. Trang 17: với số, nhóm dùng chính luật kế toán vì nó tốt hơn LLM. Hai phần bổ sung cho nhau. |
 | Vì sao chọn PP-OCRv5 + VietOCR khi RapidOCR + VietOCR có CER thấp hơn? | Bộ OCR được chốt trên tập phát triển ở chế độ cắt dòng, nơi PP-OCRv5 + VietOCR đọc đúng số 90,5% so với 76,2%. Trên tập xác nhận 4 công ty, khác biệt CER không có ý nghĩa (p = 0,375) và PP-OCRv5 + VietOCR có lỗi dấu thấp nhất. |
 | 89,4% sửa đúng có dùng được ngay không? | Không. Đó là cận trên khi giả định ô sai có độ tin cậy thấp. Không dùng độ tin cậy, tỷ lệ là 56,9%; các ca còn lại ứng dụng để người dùng chọn. |
 | Tập chọn checkpoint fine-tune có độc lập với heldout không? | Dữ liệu huấn luyện không có công ty heldout hay kiểm tra. Tập xác thực cũ dùng để chọn checkpoint có 4 công ty thuộc heldout mới; kết quả kiểm tra kế toán trên heldout không dùng ByT5 nên không bị ảnh hưởng. |
@@ -223,5 +220,5 @@ Cảm ơn thầy và các bạn đã lắng nghe! Nhóm em xin nhận câu hỏi
 - Trang 2–6 dùng [nguồn slide](main.tex), [quy trình đánh giá](../docs/eval_protocol_v2.md) và [quy tắc bảo vệ](../src/guardrails.py).
 - Trang 7–10 dùng [kết quả chính](../results/v2/analysis/main_comparison.csv), [bản quét](../results/v2/analysis/scan_results.csv), [lỗi dấu](../results/v2/analysis/diacritics.csv), [đường học](../results/v2/analysis/rq3b_learning_curve.csv) và [số liệu, thuật ngữ](../results/v2/analysis/numbers_terms.csv).
 - Trang 8 và 11–13 dùng [kiểm định](../results/v2/analysis/hypothesis_results.csv), [FinGram](../results/v2/analysis/grammar_fingram.csv) và tập kiểm tra [tiếng Việt](../data/v2/fingram_test_vi.jsonl), [tiếng Anh](../data/v2/fingram_test_en.jsonl).
-- Trang 14 dùng [quy trình duyệt](../src/review.py), [các ngưỡng](../src/review_config.json) và [kiểm thử giao diện](../demo/web/e2e/demo.spec.ts).
+- Trang 14 dùng [sửa lỗi chọn lọc](../src/fin2/postocr.py), [chọn bộ OCR](../src/fin2/service.py) và [kiểm thử giao diện](../demo/web/e2e/workbench.spec.ts).
 - Trang 15–18 dùng [đường cơ sở luật](../results/v3/rule_baseline), [kiểm tra B01-B03](../results/v3/fintable_check_A.json), [bảng thuyết minh](../results/v3/fintable_notes_test.json), [so sánh OCR](../results/v3/ocr_compare_scan_eval_vi.json) và [kết quả fine-tune](../results/v3/finetune_byt5_result.json).

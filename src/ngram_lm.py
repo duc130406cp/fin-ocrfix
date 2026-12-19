@@ -1,4 +1,4 @@
-"""Mô hình ngôn ngữ âm tiết modified Kneser–Ney, dùng log10 và lưu số đếm bằng JSON."""
+# Mô hình ngôn ngữ âm tiết modified Kneser–Ney, dùng log10 và lưu số đếm bằng JSON
 
 from __future__ import annotations
 
@@ -22,12 +22,12 @@ State = tuple[str, ...]
 
 
 def tokenize(text: str) -> list[str]:
-    """Chuẩn hóa NFC, viết thường; tách chữ, dãy chữ số và từng dấu câu."""
+    # Chuẩn hóa NFC, viết thường; tách chữ, dãy chữ số và từng dấu câu
     return TOKEN_RE.findall(unicodedata.normalize("NFC", text).lower())
 
 
 def write_json(path: str | Path, data: Any) -> None:
-    """Ghi đúng đường dẫn được yêu cầu, kiểm tra vùng v1 nếu nằm trong repo."""
+    # Ghi đúng đường dẫn được yêu cầu, kiểm tra vùng v1 nếu nằm trong repo
     output = Path(path).resolve()
     if output.is_relative_to(ROOT):
         assert_v2_path(output)
@@ -48,7 +48,7 @@ class LanguageModel(Protocol):
 
 
 class NgramLM:
-    """Xây mô hình Kneser–Ney cải biên với discount ước lượng từ số đếm, dùng 0.75 khi thiếu dữ liệu."""
+    # Xây mô hình Kneser–Ney cải biên với discount ước lượng từ số đếm, dùng 0.75 khi thiếu dữ liệu
 
     def __init__(self, order: int = 3) -> None:
         if order not in (3, 4):
@@ -121,7 +121,7 @@ class NgramLM:
         return token if token in self.vocabulary or token == BOS else UNK
 
     def probability(self, token: str, context: Sequence[str] = ()) -> float:
-        """P(token | context), chuẩn hóa trên vocabulary (gồm EOS và UNK, trừ BOS)."""
+        # P(token | context), chuẩn hóa trên vocabulary (gồm EOS và UNK, trừ BOS)
         if not self.vocabulary:
             raise ValueError("LM is not trained")
         word = self._word(token)
@@ -195,7 +195,7 @@ class NgramLM:
 
 
 class KenLMLanguageModel:
-    """Bộ nối KenLM tùy chọn, dùng cùng dạng trạng thái với LM Python."""
+    # Bộ nối KenLM tùy chọn, dùng cùng dạng trạng thái với LM Python
 
     def __init__(self, path: str | Path) -> None:
         import kenlm
@@ -233,7 +233,7 @@ class KenLMLanguageModel:
 
 
 def load_lm(path: str | Path | None, fallback: NgramLM) -> LanguageModel:
-    """Dùng ARPA/binary khi có KenLM; nếu thiếu module, dùng LM Python đã huấn luyện."""
+    # Dùng ARPA/binary khi có KenLM; nếu thiếu module, dùng LM Python đã huấn luyện
     if path is None:
         return fallback
     try:

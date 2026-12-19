@@ -1,4 +1,4 @@
-"""Dấu vân tay chạy, kiểm tra resume, giao thức v2 và nhật ký truy cập test."""
+# Dấu vân tay chạy, kiểm tra resume, giao thức v2 và nhật ký truy cập test
 
 from __future__ import annotations
 
@@ -60,7 +60,7 @@ def fingerprint(config: Mapping[str, Any]) -> str:
 
 
 def validate_run_name(name: str | None, option: str = "--run_name") -> str | None:
-    """Tên chạy chỉ gồm a-z, 0-9, '.', '+', '-' để tên file {model}_{lang}_{noise} tách được."""
+    # Tên chạy chỉ gồm a-z, 0-9, '.', '+', '-' để tên file {model}_{lang}_{noise} tách được
     if name is not None and not RUN_NAME_RE.fullmatch(name):
         raise ValueError(f"{option} không hợp lệ: {name!r} (chỉ dùng a-z, 0-9, '.', '+', '-').")
     return name
@@ -77,7 +77,7 @@ def _is_checkpoint_file(relative: Path) -> bool:
 
 
 def checkpoint_files(path: Path) -> dict[str, str]:
-    """SHA-256 byte thô của trọng số, config, tokenizer, adapter trong thư mục checkpoint."""
+    # SHA-256 byte thô của trọng số, config, tokenizer, adapter trong thư mục checkpoint
     root = Path(path)
     if not root.is_dir():
         raise NotADirectoryError(f"Không phải thư mục checkpoint: {root}")
@@ -108,7 +108,7 @@ def read_training_manifest(path: str | Path | None) -> dict[str, Any] | None:
 
 
 def model_identity(model_id: str, adapter: str | Path | None = None) -> dict[str, Any]:
-    """Định danh nội dung cho checkpoint cục bộ và adapter; repo trên Hub dùng revision."""
+    # Định danh nội dung cho checkpoint cục bộ và adapter; repo trên Hub dùng revision
     identity: dict[str, Any] = {}
     if is_local_checkpoint(model_id):
         identity["checkpoint_sha256"] = checkpoint_fingerprint(Path(model_id))
@@ -238,7 +238,7 @@ def importable(module: str) -> bool:
 
 
 def model_kernel_backend(model: Any) -> dict[str, Any]:
-    """Backend thật của lớp Gated DeltaNet trong mô hình đã nạp."""
+    # Backend thật của lớp Gated DeltaNet trong mô hình đã nạp
     if not hasattr(model, "modules"):
         return {"model_kernel_backend": None}
     layers = sum(type(module).__name__.endswith("GatedDeltaNet") for module in model.modules())
@@ -260,7 +260,8 @@ def model_kernel_backend(model: Any) -> dict[str, Any]:
 
 
 class ProtocolMismatch(RuntimeError):
-    """Giao thức v2 trên đĩa không khớp hash đã đăng ký hoặc chưa được đẩy lên remote."""
+    # Giao thức v2 trên đĩa không khớp hash đã đăng ký hoặc chưa được đẩy lên remote
+    ...
 
 
 def _git(repo: Path, *args: str) -> str:
@@ -273,7 +274,7 @@ def _git(repo: Path, *args: str) -> str:
 
 
 def archived_source(repo: Path) -> dict[str, Any]:
-    """source_manifest.json của cây mã không có .git; rỗng nếu là bản clone hoặc không có file."""
+    # source_manifest.json của cây mã không có .git; rỗng nếu là bản clone hoặc không có file
     path = Path(repo) / SOURCE_MANIFEST
     if (Path(repo) / ".git").exists() or not path.is_file():
         return {}
@@ -281,8 +282,7 @@ def archived_source(repo: Path) -> dict[str, Any]:
 
 
 def verify_archived_protocol(repo: Path, source: Mapping[str, Any], actual: str) -> dict[str, str]:
-    """Bản xuất không có git: giao thức và file hash phải đúng byte đã ghi lúc xuất (thay cho
-    kiểm tra thay đổi chưa commit), và commit của giao thức đã có trên remote lúc xuất."""
+    # Bản xuất không có git: giao thức và file hash phải đúng byte đã ghi lúc xuất
     files = source.get("files", {})
     for name in (PROTOCOL_FILE, PROTOCOL_HASH_FILE):
         if files.get(name) != stream_hash(Path(repo) / name):
@@ -297,7 +297,7 @@ def verify_archived_protocol(repo: Path, source: Mapping[str, Any], actual: str)
 
 
 def verify_protocol(repo: Path | None = None) -> dict[str, str]:
-    """Kiểm tra hash và trạng thái commit của giao thức trước khi truy cập test."""
+    # Kiểm tra hash và trạng thái commit của giao thức trước khi truy cập test
     repo = Path(repo or PROTOCOL_REPO)
     protocol = repo / PROTOCOL_FILE
     hash_path = repo / PROTOCOL_HASH_FILE
@@ -330,7 +330,7 @@ def verify_protocol(repo: Path | None = None) -> dict[str, str]:
 
 
 def log_test_access(event: Mapping[str, Any], path: Path | None = None) -> None:
-    """Ghi thêm một dòng JSON vào nhật ký truy cập test, cùng định dạng với evaluate_v2."""
+    # Ghi thêm một dòng JSON vào nhật ký truy cập test, cùng định dạng với evaluate_v2
     path = Path(path or TEST_ACCESS_LOG)
     path.parent.mkdir(parents=True, exist_ok=True)
     record = {

@@ -1,8 +1,4 @@
-"""Baseline ngữ pháp zero-shot: dev trước, FinGram test và L1 chỉ với --official_test.
-
-Dự đoán dev ở dev/predictions; dự đoán test chỉ nằm trong sealed/*.tar.gz sau khi
-chạy xong. Mở gói ở G7 rồi chấm bằng evaluate_v2 và gec_eval.
-"""
+# Baseline ngữ pháp zero-shot: dev trước, FinGram test và L1 chỉ với --official_test
 
 from __future__ import annotations
 
@@ -50,7 +46,7 @@ BASELINES = {
 
 
 def read_sources(path: Path, lang: str) -> list[dict[str, str]]:
-    """Loại mọi nhãn ngay khi đọc; hàm sinh chỉ nhận source."""
+    # Loại mọi nhãn ngay khi đọc; hàm sinh chỉ nhận source
     rows, ids = [], set()
     with path.open(encoding="utf-8") as stream:
         for number, line in enumerate(stream, 1):
@@ -209,7 +205,7 @@ def infer_split(spec: Baseline, split: str, args: argparse.Namespace, revision: 
 
 
 def seal(spec: Baseline, args: argparse.Namespace, work: Path) -> Path:
-    """Gói test và dev, ghi SHA-256 rồi xóa bản test rời."""
+    # Gói test và dev, ghi SHA-256 rồi xóa bản test rời
     work_root = (args.out_dir / "sealed_work").resolve()
     if (work.is_symlink() or work.resolve().parent != work_root
             or work.name != spec.run):
@@ -237,7 +233,7 @@ def seal(spec: Baseline, args: argparse.Namespace, work: Path) -> Path:
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description='Baseline ngữ pháp zero-shot: dev trước, FinGram test và L1 chỉ với --official_test')
     parser.add_argument("--baseline", nargs="+", choices=tuple(BASELINES), default=list(BASELINES))
     parser.add_argument("--data_dir", type=Path, default=DATA_V2)
     parser.add_argument("--out_dir", type=Path, default=DEFAULT_OUT)

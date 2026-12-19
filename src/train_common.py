@@ -1,5 +1,3 @@
-"""Đọc dữ liệu, định dạng đầu vào và cung cấp vòng huấn luyện, checkpoint cùng manifest cho seq2seq và LLM."""
-
 from __future__ import annotations
 
 import hashlib
@@ -115,7 +113,7 @@ class Example:
 
 
 def context_text(value: Any) -> str | None:
-    """Trường prev/next của datagen_v2 là {"source": chuỗi OCR, ...} hoặc None; chuỗi cũng được nhận."""
+    # Trường prev/next của datagen_v2 là {"source": chuỗi OCR, ...} hoặc None; chuỗi cũng được nhận
     if value is None:
         return None
     if isinstance(value, dict):
@@ -147,21 +145,20 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
 
 
 def refuse_test_file(path: Path) -> None:
-    """Huấn luyện và chọn checkpoint không bao giờ đọc test v1, test-B, scan hay file phụ của chúng."""
+    # Huấn luyện và chọn checkpoint không bao giờ đọc test v1, test-B, scan hay file phụ của chúng
     if TEST_FILE_RE.search(Path(path).stem):
         raise ValueError(f"{path}: file test/scan không được dùng khi huấn luyện hay chọn checkpoint")
 
 
 def refuse_selection_file(path: Path) -> None:
-    """File dùng để chọn checkpoint chỉ là val: không test/scan, không dev v1 (cùng tài liệu với test),
-    không val-train (mục 4.1, 5.8)."""
+    # File chọn checkpoint phải là val, không được là test, scan hay dev v1
     refuse_test_file(path)
     if SELECTION_REFUSED_RE.search(Path(path).stem):
         raise ValueError(f"{path}: dev v1 và val-train không được dùng để chọn checkpoint")
 
 
 def parse_data_spec(spec: str | Path) -> tuple[Path, str | None]:
-    """`đường_dẫn@chế_độ` đặt chế độ mặc định cho các dòng không có trường mode."""
+    # `đường_dẫn@chế_độ` đặt chế độ mặc định cho các dòng không có trường mode
     text = str(spec)
     path, _, mode = text.rpartition("@")
     if path and mode in MODES:
@@ -182,7 +179,7 @@ def load_examples(
     role: str = "train",
     skipped: Counter[str] | None = None,
 ) -> list[Example]:
-    """Đọc JSONL thành ví dụ theo chế độ và ngôn ngữ, ghép ngữ cảnh và lọc các tập được phép."""
+    # Đọc JSONL thành ví dụ theo chế độ và ngôn ngữ, ghép ngữ cảnh và lọc các tập được phép
     if role not in ROLES:
         raise ValueError(f"Vai trò không hợp lệ: {role}")
     examples: list[Example] = []
@@ -236,8 +233,7 @@ def load_examples(
 
 
 def val_mode_for(train_mode: str) -> str:
-    """Chế độ mặc định của bản ghi val: dia khi huấn luyện strip→restore (RQ3b, val là đích val bỏ
-    dấu, mục 5.7), còn lại là OCR (mọi mô hình kể cả GR-S2S được chọn trên val chế độ OCR)."""
+    # Chế độ mặc định của bản ghi val: dia khi huấn luyện strip→restore (RQ3b, val là đích val bỏ
     return DIA if train_mode == DIA else OCR
 
 
@@ -254,7 +250,7 @@ def curve_info(specs: Sequence[str | Path] | None, examples: Sequence[Example] |
 
 
 def load_context(path: Path | None) -> dict[str, dict[str, Any]] | None:
-    """File phụ ngữ cảnh ({id, prev, next}) của val, như data/v2/val_context.jsonl."""
+    # File phụ ngữ cảnh ({id, prev, next}) của val, như data/v2/val_context.jsonl
     if path is None:
         return None
     refuse_selection_file(path)
@@ -271,8 +267,7 @@ def examples_fingerprint(examples: Sequence[Example]) -> str:
 
 
 def fraction_subset(examples: Sequence[Example], fraction: float) -> list[Example]:
-    """Tập con cố định theo id: giữ ví dụ khi SHA-256 của id rơi vào phần đầu `fraction` của khoảng
-    băm. Không phụ thuộc seed hay thứ tự file, nên các nhánh so cặp (A1, A2) thấy cùng tập con."""
+    # Tập con cố định theo id: giữ ví dụ khi SHA-256 của id rơi vào phần đầu `fraction` của khoảng
     if not 0 < fraction <= 1:
         raise ValueError("fraction phải thuộc (0; 1]")
     limit = fraction * 2**32
@@ -286,7 +281,7 @@ def id_rank(example: Example) -> str:
 
 def mode_quota(examples: Sequence[Example], share: Mapping[str, float],
                total: int) -> list[Example]:
-    """Lấy đủ total ví dụ theo tỷ lệ chế độ, xếp bằng SHA-256 của id và lặp lại nhóm khi thiếu."""
+    # Lấy đủ total ví dụ theo tỷ lệ chế độ, xếp bằng SHA-256 của id và lặp lại nhóm khi thiếu
     if not share or any(not 0 < value < 1 for value in share.values()) or sum(share.values()) >= 1:
         raise ValueError("tỷ lệ mỗi chế độ phải thuộc (0; 1) và tổng nhỏ hơn 1")
     quotas = {mode: round(total * value) for mode, value in share.items()}
@@ -314,7 +309,7 @@ def composition(examples: Sequence[Example]) -> dict[str, int]:
 
 
 def mode_prefix(mode: str, lang: str) -> str:
-    """Tiền tố seq2seq, 8 byte: 'ocr vi: '. Runner dùng `--prefix "ocr {lang}: "` cho cùng chuỗi."""
+    # Tiền tố seq2seq, 8 byte: 'ocr vi: '
     if mode not in MODES:
         raise ValueError(f"Chế độ không hợp lệ: {mode}")
     return f"{mode} {lang}: "
@@ -325,7 +320,7 @@ def runner_prefix(mode: str) -> str:
 
 
 def number_placeholders(source: str) -> dict[str, str]:
-    """Ánh xạ giá trị số -> placeholder theo thứ tự xuất hiện trong nguồn; chỉ đọc nguồn."""
+    # Ánh xạ giá trị số -> placeholder theo thứ tự xuất hiện trong nguồn; chỉ đọc nguồn
     mapping: dict[str, str] = {}
     for match in PLACEHOLDER_RE.finditer(source):
         value = match.group(0)
@@ -335,19 +330,18 @@ def number_placeholders(source: str) -> dict[str, str]:
 
 
 def apply_placeholders(text: str, mapping: dict[str, str]) -> str:
-    """Thay số có trong ánh xạ; số không có trong ánh xạ (chỉ xuất hiện ở đích) giữ nguyên."""
+    # Thay số có trong ánh xạ; số không có trong ánh xạ (chỉ xuất hiện ở đích) giữ nguyên
     return PLACEHOLDER_RE.sub(lambda m: mapping.get(m.group(0), m.group(0)), text)
 
 
 def restore_placeholders(text: str, mapping: dict[str, str]) -> str:
-    """Trả placeholder về giá trị; placeholder lạ (mô hình sinh thừa) giữ nguyên để guard và đánh giá
-    thấy được."""
+    # Trả placeholder về giá trị; placeholder lạ (mô hình sinh thừa) giữ nguyên để guard và đánh giá
     reverse = {token: value for value, token in mapping.items()}
     return PLACEHOLDER_TOKEN_RE.sub(lambda m: reverse.get(m.group(0), m.group(0)), text)
 
 
 def clip_bytes(text: str, limit: int, *, from_end: bool) -> str:
-    """Giữ tối đa `limit` byte UTF-8 đầu (hoặc cuối) mà không cắt giữa một ký tự."""
+    # Giữ tối đa `limit` byte UTF-8 đầu (hoặc cuối) mà không cắt giữa một ký tự
     data = text.encode("utf-8")
     if len(data) <= limit:
         return text
@@ -382,7 +376,7 @@ def _model_line(example: Example) -> tuple[str, str, dict[str, str]]:
 def format_seq2seq(
     example: Example, *, context: bool = False, prefix: bool = True
 ) -> Formatted:
-    """Đầu vào seq2seq: NFC(tiền tố + dòng), cùng chuỗi với format_input của run_seq2seq_vi."""
+    # Đầu vào seq2seq: NFC(tiền tố + dòng), cùng chuỗi với format_input của run_seq2seq_vi
     line, target, mapping = _model_line(example)
     if context:
         line = line_with_context(line, example.prev, example.next)
@@ -393,12 +387,12 @@ def format_seq2seq(
 
 
 def llm_template(mode: str, lang: str) -> str:
-    """Prompt file cho run_llm: lệnh ngắn cố định có thẻ ngôn ngữ, rồi dòng nguồn."""
+    # Prompt file cho run_llm: lệnh ngắn cố định có thẻ ngôn ngữ, rồi dòng nguồn
     return LLM_INSTRUCTIONS[mode].format(lang=lang) + "\n{source}"
 
 
 def format_llm(example: Example, *, context: bool = False) -> tuple[str, Formatted]:
-    """(template, nội dung thay vào {source}) cho run_llm.chat_training_example."""
+    # (template, nội dung thay vào {source}) cho run_llm.chat_training_example
     line, target, mapping = _model_line(example)
     if context:
         line = line_with_context(line, example.prev, example.next)
@@ -406,8 +400,7 @@ def format_llm(example: Example, *, context: bool = False) -> tuple[str, Formatt
 
 
 def mbart_protect(text: str) -> str:
-    """mBART-50 (SentencePiece, NFKC) đổi '…' thành '...' và gộp khoảng trắng kép; ánh xạ trước khi
-    tách từ và đảo lại sau khi giải mã để khứ hồi không mất ký tự."""
+    # mBART-50 đổi '…' thành '...' và gộp khoảng trắng kép, nên ánh xạ trước khi mã hoá
     return text.replace("…", MBART_ELLIPSIS).replace("  ", f" {MBART_DOUBLE_SPACE} ")
 
 
@@ -422,8 +415,7 @@ def mbart_restore(text: str) -> str:
 def length_grouped_batches(
     lengths: Sequence[int], batch_size: int, rng: random.Random, megabatch: int = MEGABATCH_FACTOR
 ) -> list[list[int]]:
-    """Như LengthGroupedSampler: xáo, chia khối batch_size × megabatch, sắp giảm dần theo độ dài
-    trong khối rồi cắt lô; lô dài nhất đưa lên đầu để lỗi hết bộ nhớ xảy ra ngay."""
+    # Như LengthGroupedSampler: xáo, chia khối batch_size × megabatch, sắp giảm dần theo độ dài
     order = list(range(len(lengths)))
     rng.shuffle(order)
     block = batch_size * megabatch
@@ -438,7 +430,7 @@ def length_grouped_batches(
 
 
 class BatchStream:
-    """Dòng micro-batch vô hạn qua các epoch; thứ tự chỉ phụ thuộc (seed, epoch), lưu và nạp được."""
+    # Dòng micro-batch vô hạn qua các epoch; thứ tự chỉ phụ thuộc (seed, epoch), lưu và nạp được
 
     def __init__(
         self, lengths: Sequence[int], batch_size: int, seed: int, *, group_by_length: bool = True
@@ -501,7 +493,7 @@ def total_steps(
     epochs: float | None = None,
     max_examples: int | None = None,
 ) -> tuple[int, int]:
-    """(số bước, số ví dụ dự kiến). Ngân sách theo ví dụ (mục 5.8) hoặc theo epoch có trần (RQ3b)."""
+    # (số bước, số ví dụ dự kiến)
     if (budget_examples is None) == (epochs is None):
         raise ValueError("Chọn đúng một trong budget_examples và epochs")
     examples = budget_examples if budget_examples is not None else math.ceil(epochs * n_examples)
@@ -517,8 +509,7 @@ def total_steps(
 
 def lr_multiplier(step: int, steps: int, warmup_fraction: float = WARMUP_FRACTION,
                   final_fraction: float = FINAL_LR_FRACTION) -> float:
-    """Hệ số learning rate cho bước thứ `step` (đếm từ 0): warmup tuyến tính rồi giảm tuyến tính về
-    final_fraction ở bước cuối."""
+    # Hệ số learning rate cho bước thứ `step` (đếm từ 0): warmup tuyến tính rồi giảm tuyến tính về
     warmup = max(1, round(warmup_fraction * steps))
     if step < warmup:
         return (step + 1) / warmup
@@ -547,8 +538,7 @@ def make_optimizer(
     weight_decay: float,
     no_decay_params: Iterable[Any] = (),
 ):
-    """AdamW (weight decay trừ bias, norm và kernel tích chập S) hoặc Adafactor của nhánh A với
-    scale_parameter=False, relative_step=False, warmup_init=False (mục 5.5)."""
+    # AdamW, không weight decay cho bias, norm và kernel tích chập S; hoặc Adafactor
     import torch
 
     params = [(n, p) for n, p in named_params if p.requires_grad]
@@ -574,8 +564,7 @@ def make_optimizer(
 
 
 def optimizer_state_dtypes(optimizer: Any) -> list[str]:
-    """Kiểu số của mọi tensor số thực trong trạng thái bộ tối ưu (mục 9.3: fp32 kể cả khi bf16
-    autocast); rỗng khi chưa có bước nào."""
+    # Kiểu số của mọi tensor số thực trong trạng thái bộ tối ưu (mục 9.3: fp32 kể cả khi bf16
     import torch
 
     found = {
@@ -587,7 +576,7 @@ def optimizer_state_dtypes(optimizer: Any) -> list[str]:
 
 
 def resolve_precision(precision: str) -> str:
-    """Chọn bf16 khi GPU hỗ trợ, còn lại dùng fp32 để tránh NaN của họ T5 ở fp16."""
+    # Chọn bf16 khi GPU hỗ trợ, còn lại dùng fp32 để tránh NaN của họ T5 ở fp16
     import torch
 
     if precision in ("bf16", "fp32"):
@@ -600,7 +589,7 @@ def resolve_precision(precision: str) -> str:
 
 
 def resolve_device_precision(precision: str, device: Any) -> str:
-    """Như resolve_precision cho CUDA; trên CPU 'auto' là fp32 và bf16 chỉ khi yêu cầu tường minh."""
+    # Như resolve_precision cho CUDA; trên CPU 'auto' là fp32 và bf16 chỉ khi yêu cầu tường minh
     import torch
 
     if torch.device(device).type != "cuda":
@@ -651,7 +640,7 @@ def set_seed(seed: int, deterministic: bool = True) -> None:
 
 
 def prepare_determinism() -> None:
-    """Phải gọi trước khi CUDA khởi tạo để cuBLAS cho kết quả lặp lại được."""
+    # Phải gọi trước khi CUDA khởi tạo để cuBLAS cho kết quả lặp lại được
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
 
 
@@ -684,7 +673,7 @@ def set_rng_state(state: dict[str, Any]) -> None:
 
 
 def check_output_dir(path: Path) -> Path:
-    """Đầu ra huấn luyện chỉ nằm dưới results/v2 hoặc ngoài repo."""
+    # Đầu ra huấn luyện chỉ nằm dưới results/v2 hoặc ngoài repo
     resolved = Path(path).resolve()
     assert_v2_path(resolved)
     inside_repo = resolved == ROOT or ROOT in resolved.parents
@@ -704,7 +693,7 @@ def write_json(path: Path, data: Any) -> None:
 
 
 def replace_dir(source: Path, destination: Path) -> None:
-    """Đổi tên source thành destination; bản cũ được đổi sang .old trước rồi mới xóa."""
+    # Đổi tên source thành destination; bản cũ được đổi sang .old trước rồi mới xóa
     old = destination.with_name(destination.name + ".old")
     if old.exists():
         shutil.rmtree(old)
@@ -726,7 +715,7 @@ def fresh_dir(path: Path) -> Path:
 
 
 def _wrapper_renames(model: Any) -> list[tuple[str, str]]:
-    """Tiền tố tham số của module đã bọc bởi DSC -> tiền tố gốc (bỏ .linear / .dense)."""
+    # Tiền tố tham số của module đã bọc bởi DSC -> tiền tố gốc (bỏ .linear / .dense)
     import dsc
 
     renames = []
@@ -740,8 +729,7 @@ def _wrapper_renames(model: Any) -> list[tuple[str, str]]:
 
 
 def split_dsc_state(model: Any) -> tuple[dict[str, Any], dict[str, Any]]:
-    """(trọng số gốc với tên như mô hình chưa gắn, trọng số DSC). Mô hình không gắn DSC trả về
-    (state_dict, {})."""
+    # (trọng số gốc với tên như mô hình chưa gắn, trọng số DSC)
     import dsc
 
     state = model.state_dict()
@@ -767,7 +755,7 @@ def cast_state(state: dict[str, Any], dtype: Any) -> dict[str, Any]:
 
 
 def save_dsc(model: Any, directory: Path, state: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Ghi dsc_config.json (nhánh, W, R, seed) và dsc.safetensors (fp32) vào directory."""
+    # Ghi dsc_config.json (nhánh, W, R, seed) và dsc.safetensors (fp32) vào directory
     import dsc
     from safetensors.torch import save_file
 
@@ -793,7 +781,7 @@ def read_dsc_config(path: str | Path | None) -> dict[str, Any] | None:
 
 
 def attach_saved_dsc(model: Any, checkpoint: str | Path | None) -> dict[str, Any] | None:
-    """Gắn lại nhánh DSC đã lưu cạnh checkpoint (A0–A2, A1-mlp, B2) và nạp trọng số của nó."""
+    # Gắn lại nhánh DSC đã lưu cạnh checkpoint (A0–A2, A1-mlp, B2) và nạp trọng số của nó
     config = read_dsc_config(checkpoint)
     if config is None:
         return None
@@ -817,8 +805,7 @@ def attach_saved_dsc(model: Any, checkpoint: str | Path | None) -> dict[str, Any
 
 
 def load_extra_weights(model: Any, checkpoint: str | Path) -> list[str]:
-    """Nạp kernel tích chập đã huấn luyện (B1, B3, trained_extra.safetensors) vào mô hình nền trước
-    khi gắn LoRA; trả về tên tham số đã nạp, rỗng khi checkpoint không có file đó."""
+    # Nạp kernel tích chập đã huấn luyện (B1, B3, trained_extra.safetensors) vào mô hình nền trước
     import torch
     from safetensors.torch import load_file
 
@@ -930,7 +917,7 @@ def _promote_best(work: WorkDirs) -> None:
 
 
 def _reconcile_best(work: WorkDirs, best_step: int | None) -> None:
-    """Sau khi nạp trạng thái: giữ best.pending chỉ khi nó đúng là checkpoint tốt nhất đã ghi."""
+    # Sau khi nạp trạng thái: giữ best.pending chỉ khi nó đúng là checkpoint tốt nhất đã ghi
     if not work.pending.exists():
         return
     info_path = work.pending / BEST_INFO
@@ -961,8 +948,7 @@ def train_loop(
     resume: bool = False,
     printer: Callable[[str], None] = print,
 ) -> LoopResult:
-    """Vòng huấn luyện chung. loss_fn trả về tổng loss (không chia) của một micro-batch;
-    evaluate trả về dict có khóa 'metric' (càng thấp càng tốt, ở đây là CER val)."""
+    # Vòng huấn luyện chung
     import torch
 
     if config.state_every and config.eval_every % config.state_every:
@@ -1109,7 +1095,7 @@ def train_loop(
 def cer_summary(
     examples: Sequence[Example], predictions: Sequence[str]
 ) -> dict[str, Any]:
-    """CER gộp trên mọi bản ghi val (chỉ số chọn checkpoint) và CER theo ô ngôn ngữ × nhiễu."""
+    # CER gộp trên mọi bản ghi val (chỉ số chọn checkpoint) và CER theo ô ngôn ngữ × nhiễu
     from metrics import corpus_cer
 
     if len(examples) != len(predictions):
@@ -1145,7 +1131,7 @@ def check_padding(
     precision: str,
     device: Any,
 ) -> dict[str, Any]:
-    """So loss của lô với từng ví dụ chạy riêng và dừng nếu token đệm ảnh hưởng quá ngưỡng."""
+    # So loss của lô với từng ví dụ chạy riêng và dừng nếu token đệm ảnh hưởng quá ngưỡng
     import torch
 
     if len(lengths) < 2:
@@ -1179,7 +1165,7 @@ def check_padding(
 
 
 def loss_batches(lengths: Sequence[int], batch_size: int) -> list[list[int]]:
-    """Lô cố định theo độ dài giảm dần cho loss theo dõi (không phụ thuộc seed)."""
+    # Lô cố định theo độ dài giảm dần cho loss theo dõi (không phụ thuộc seed)
     order = eval_order(lengths)
     return [order[k : k + batch_size] for k in range(0, len(order), batch_size)]
 
@@ -1191,7 +1177,7 @@ def mean_loss(
     count_targets: Callable[[dict[str, Any]], int],
     batches: Sequence[list[int]],
 ) -> dict[str, Any]:
-    """Loss trung bình theo token nhãn trên val-train; chỉ để vẽ đường loss, không dùng để chọn."""
+    # Loss trung bình theo token nhãn trên val-train; chỉ để vẽ đường loss, không dùng để chọn
     import torch
 
     total, tokens = 0.0, 0
@@ -1204,7 +1190,7 @@ def mean_loss(
 
 
 def run_key(**parts: Any) -> str:
-    """Khóa của một lần chạy (dữ liệu, công thức, seed) để từ chối tiếp tục từ trạng thái của lần khác."""
+    # Khóa của một lần chạy (dữ liệu, công thức, seed) để từ chối tiếp tục từ trạng thái của lần khác
     from provenance import fingerprint
 
     return fingerprint(parts)
@@ -1337,7 +1323,7 @@ def build_manifest(
 
 
 def finalize_output(best_dir: Path, output_dir: Path, manifest: dict[str, Any]) -> None:
-    """Chép trọng số tốt nhất sang output_dir (thay nội dung cũ) và ghi manifest cạnh nó."""
+    # Chép trọng số tốt nhất sang output_dir (thay nội dung cũ) và ghi manifest cạnh nó
     if not best_dir.is_dir():
         raise FileNotFoundError(f"Chưa có checkpoint tốt nhất ở {best_dir}")
     temporary = output_dir.with_name(output_dir.name + ".tmp")

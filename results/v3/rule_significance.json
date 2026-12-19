@@ -1,0 +1,141 @@
+{
+  "alpha": 0.04,
+  "correction": "Holm trên 5 kiểm định",
+  "method": "kiểm định hoán vị dấu ghép cặp theo tài liệu, hiệu số không trọng số; âm nghĩa là ByT5 thấp hơn luật",
+  "splits": [
+    "test_v1",
+    "test_b"
+  ],
+  "tests": [
+    {
+      "id": "R1",
+      "metric": "cer",
+      "cell": "vi/heavy",
+      "systems": [
+        "S2S-B:guard (3 seed)",
+        "RULE:guard"
+      ],
+      "alternative": "less",
+      "cluster": "document",
+      "n_clusters": 18,
+      "effect_pp": -4.079,
+      "p": 3.814697265625e-06,
+      "seed_effects_pp": [
+        -4.056,
+        -4.096,
+        -4.087
+      ],
+      "robust_across_seeds": true,
+      "split_effects_pp": {
+        "test_v1": -4.153,
+        "test_b": -3.988
+      },
+      "p_holm": 1.9073486328125e-05,
+      "decision": "reject H0"
+    },
+    {
+      "id": "R2",
+      "metric": "cer",
+      "cell": "en/heavy",
+      "systems": [
+        "S2S-B:guard (3 seed)",
+        "RULE:guard"
+      ],
+      "alternative": "less",
+      "cluster": "document",
+      "n_clusters": 15,
+      "effect_pp": -3.585,
+      "p": 3.0517578125e-05,
+      "seed_effects_pp": [
+        -3.617,
+        -3.592,
+        -3.545
+      ],
+      "robust_across_seeds": true,
+      "split_effects_pp": {
+        "test_v1": -3.444,
+        "test_b": -3.867
+      },
+      "p_holm": 6.103515625e-05,
+      "decision": "reject H0"
+    },
+    {
+      "id": "R3",
+      "metric": "cer",
+      "cell": "vi/light",
+      "systems": [
+        "S2S-B:guard (3 seed)",
+        "RULE:guard"
+      ],
+      "alternative": "less",
+      "cluster": "document",
+      "n_clusters": 18,
+      "effect_pp": -0.793,
+      "p": 3.814697265625e-06,
+      "seed_effects_pp": [
+        -0.792,
+        -0.795,
+        -0.793
+      ],
+      "robust_across_seeds": true,
+      "split_effects_pp": {
+        "test_v1": -0.712,
+        "test_b": -0.895
+      },
+      "p_holm": 1.9073486328125e-05,
+      "decision": "reject H0"
+    },
+    {
+      "id": "R4",
+      "metric": "cer",
+      "cell": "en/light",
+      "systems": [
+        "S2S-B:guard (3 seed)",
+        "RULE:guard"
+      ],
+      "alternative": "less",
+      "cluster": "document",
+      "n_clusters": 15,
+      "effect_pp": -0.122,
+      "p": 3.0517578125e-05,
+      "seed_effects_pp": [
+        -0.116,
+        -0.122,
+        -0.128
+      ],
+      "robust_across_seeds": true,
+      "split_effects_pp": {
+        "test_v1": -0.144,
+        "test_b": -0.079
+      },
+      "p_holm": 6.103515625e-05,
+      "decision": "reject H0"
+    },
+    {
+      "id": "R5",
+      "metric": "der_fixed",
+      "cell": "vi/heavy",
+      "systems": [
+        "S2S-B:guard (3 seed)",
+        "RULE:guard"
+      ],
+      "alternative": "less",
+      "cluster": "document",
+      "n_clusters": 18,
+      "effect_pp": -4.091,
+      "p": 3.814697265625e-06,
+      "seed_effects_pp": [
+        -3.991,
+        -4.189,
+        -4.092
+      ],
+      "robust_across_seeds": true,
+      "split_effects_pp": {
+        "test_v1": -4.073,
+        "test_b": -4.112
+      },
+      "p_holm": 1.9073486328125e-05,
+      "decision": "reject H0"
+    }
+  ]
+}

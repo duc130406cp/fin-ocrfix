@@ -1,4 +1,4 @@
-"""Làm sạch đầu ra mô hình và trả về nguồn khi đầu ra vi phạm các kiểm tra định dạng hoặc độ dài."""
+# Làm sạch đầu ra mô hình và trả về nguồn khi đầu ra vi phạm các kiểm tra định dạng hoặc độ dài
 
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ class PostResult:
 
 
 def local_alignment(a: str, b: str) -> tuple[float, int, int, int, int] | None:
-    """Smith-Waterman với gap affine (Gotoh): trả về (điểm, a_start, a_end, b_start, b_end)."""
+    # Smith-Waterman với gap affine (Gotoh): trả về (điểm, a_start, a_end, b_start, b_end)
     n, m = len(a), len(b)
     if not n or not m:
         return None
@@ -116,7 +116,7 @@ def _count_nonspace(text: str) -> int:
 
 
 def trim_overgeneration(source: str, output: str, config: PostprocessConfig = DEFAULT_CONFIG) -> str:
-    """Cắt phần đầu ra không căn được với nguồn, giữ biên đủ rộng để tránh mất sửa hợp lệ."""
+    # Cắt phần đầu ra không căn được với nguồn, giữ biên đủ rộng để tránh mất sửa hợp lệ
     s_pos, s_chars = _nonspace(source)
     o_pos, o_chars = _nonspace(output)
     if not s_chars or not o_chars or s_chars == o_chars:
@@ -162,7 +162,7 @@ def _first_line(text: str) -> str:
 
 
 def is_prompt_leak(source: str, output: str, markers: Iterable[str]) -> bool:
-    """Đầu ra chứa một dấu hiệu prompt (không phân biệt hoa thường) mà nguồn không chứa."""
+    # Đầu ra chứa một dấu hiệu prompt (không phân biệt hoa thường) mà nguồn không chứa
     src, out = source.casefold(), output.casefold()
     return any(
         key and key in out and key not in src
@@ -171,7 +171,7 @@ def is_prompt_leak(source: str, output: str, markers: Iterable[str]) -> bool:
 
 
 def has_repetition(source: str, text: str, n: int, min_count: int) -> bool:
-    """Có n-gram từ lặp ít nhất min_count lần và nhiều hơn số lần nó có trong nguồn."""
+    # Có n-gram từ lặp ít nhất min_count lần và nhiều hơn số lần nó có trong nguồn
 
     def grams(tokens: list[str]) -> Counter[tuple[str, ...]]:
         return Counter(zip(*(tokens[k:] for k in range(n))))
@@ -197,7 +197,7 @@ def clean_output(
     prompt_texts: tuple[str, ...] = (),
     config: PostprocessConfig | None = None,
 ) -> PostResult:
-    """Hậu xử lý một dòng đầu ra; text luôn ở dạng NFC, đã bỏ khoảng trắng hai đầu."""
+    # Hậu xử lý một dòng đầu ra; text luôn ở dạng NFC, đã bỏ khoảng trắng hai đầu
     if lang not in LANGS:
         raise ValueError(f"lang phải thuộc {LANGS}, nhận {lang!r}")
     config = config or DEFAULT_CONFIG
@@ -236,13 +236,13 @@ def clean_outputs(
     prompt_texts: tuple[str, ...] = (),
     config: PostprocessConfig | None = None,
 ) -> list[PostResult]:
-    """clean_output cho từng cặp (nguồn, đầu ra)."""
+    # clean_output cho từng cặp (nguồn, đầu ra)
     if len(sources) != len(outputs):
         raise ValueError(f"sources có {len(sources)} dòng, outputs có {len(outputs)} dòng")
     return [clean_output(s, o, lang, prompt_texts, config) for s, o in zip(sources, outputs)]
 
 
 def flag_counts(results: Iterable[PostResult]) -> dict[str, int]:
-    """Số dòng mang từng cờ, theo thứ tự FLAGS."""
+    # Số dòng mang từng cờ, theo thứ tự FLAGS
     counts = Counter(flag for result in results for flag in set(result.flags))
     return {flag: counts[flag] for flag in FLAGS if counts[flag]}

@@ -1,27 +1,5 @@
 #!/usr/bin/env python3
-"""v2 · Chấm chế độ ngữ pháp trên FinGram (kế hoạch v2 mục 5.6 "Chỉ số", eval_protocol_v2 mục 5).
-
-- EN: ERRANT F0.5 (errant 3.0.2, spaCy en_core_web_sm), sửa theo vùng (start, end, chuỗi sửa) như
-  errant_compare mặc định: bỏ noop và UNK; nhiều đáp án thì chọn đáp án cho F0.5 cộng dồn cao nhất
-  ở từng câu (hòa: nhiều TP hơn, rồi ít FP hơn, rồi ít FN hơn).
-- VI: bộ chấm M2 (MaxMatch, NUS M2 scorer 3.2) trên âm tiết và dấu câu theo fingram_build.tokenize;
-  chỉnh sửa vàng tách từ đáp án như fingram_build.m2_block; tối đa 2 từ không đổi trong một chỉnh
-  sửa gộp; nhiều đáp án thì chọn theo luật của M2 scorer.
-- Phát hiện: P/R/F0.5 theo vùng (start, end) như errant_compare -ds (EN trên chỉnh sửa ERRANT, VI
-  trên chỉnh sửa tách bằng difflib) và theo câu (câu có lỗi được đổi hay không).
-- GLEU (Napoles và cộng sự 2016, như jfleg/eval/gleu.py): 4-gram, nhiều đáp án thì lấy trung bình
-  của 500 lượt chọn ngẫu nhiên có seed một đáp án mỗi câu.
-- Tỷ lệ báo động sai: tỷ lệ câu đúng (mọi đáp án trùng nguồn) mà đầu ra khác nguồn sau NFC và gộp
-  khoảng trắng.
-- Bộ đo lẫn chế độ: L3 đếm thêm chữ hoa đầu câu, thêm dấu câu cuối, mất mẩu ở đầu hoặc cuối (chỉ khi
-  không đáp án nào có thay đổi đó); L4 đếm câu có số mà đầu ra làm mất hoặc nhân đôi số (sau khi
-  trả placeholder `<Nk>` về giá trị) và câu còn placeholder lạ.
-
-Dòng lệnh: chấm file dự đoán JSONL (id cộng một trong prediction, output, hypothesis) với
-data/v2/fingram_{split}_{lang}.jsonl; in JSON, ghi thêm --out nếu có. Gold test (--split test, hoặc
-bất kỳ --gold nào mà evaluate_v2.test_gold_identity nhận là file test) chỉ chấm với --official_test,
-qua cùng kiểm tra giao thức và nhật ký truy cập test với evaluate_v2 (giao thức mục 12).
-"""
+# v2 · Chấm chế độ ngữ pháp trên FinGram (kế hoạch v2 mục 5.6 "Chỉ số", eval_protocol_v2 mục 5)
 
 from __future__ import annotations
 
@@ -85,7 +63,7 @@ def tokens(text: str) -> list[str]:
 
 
 def prf(tp: float, fp: float, fn: float, beta: float = BETA) -> tuple[float, float, float]:
-    """P, R, F theo errant_compare: không có FP thì P = 1, không có FN thì R = 1."""
+    # P, R, F theo errant_compare: không có FP thì P = 1, không có FN thì R = 1
     p = tp / (tp + fp) if fp else 1.0
     r = tp / (tp + fn) if fn else 1.0
     f = (1 + beta**2) * p * r / (beta**2 * p + r) if p + r else 0.0
@@ -100,7 +78,7 @@ def score_dict(tp: float, fp: float, fn: float, beta: float = BETA) -> dict[str,
 
 def best_reference(local: Sequence[tuple[int, int, int]], total: tuple[int, int, int],
                    beta: float = BETA) -> int:
-    """Chỉ số đáp án như errant_compare: F cộng dồn cao nhất, hòa thì TP, FP, FN của câu."""
+    # Chỉ số đáp án như errant_compare: F cộng dồn cao nhất, hòa thì TP, FP, FN của câu
     best, best_key = 0, None
     for index, (tp, fp, fn) in enumerate(local):
         f = prf(tp + total[0], fp + total[1], fn + total[2], beta)[2]
@@ -112,7 +90,7 @@ def best_reference(local: Sequence[tuple[int, int, int]], total: tuple[int, int,
 
 def cumulative(per_item: Sequence[Sequence[tuple[set, set]]], beta: float = BETA
                ) -> tuple[int, int, int]:
-    """per_item: mỗi câu là danh sách (tập chỉnh sửa giả thuyết, tập chỉnh sửa vàng) theo đáp án."""
+    # per_item: mỗi câu là danh sách (tập chỉnh sửa giả thuyết, tập chỉnh sửa vàng) theo đáp án
     total = (0, 0, 0)
     for options in per_item:
         local = [(len(h & g), len(h - g), len(g - h)) for h, g in options]
@@ -130,7 +108,7 @@ Edge = tuple[Node, Node]
 
 def gold_edits(source_tokens: Sequence[str], reference_tokens: Sequence[str]
                ) -> list[tuple[int, int, str, list[str]]]:
-    """Chỉnh sửa vàng của một đáp án, cùng cách tách với fingram_build.m2_block."""
+    # Chỉnh sửa vàng của một đáp án, cùng cách tách với fingram_build.m2_block
     matcher = difflib.SequenceMatcher(None, list(source_tokens), list(reference_tokens),
                                       autojunk=False)
     return [(i1, i2, " ".join(source_tokens[i1:i2]), [" ".join(reference_tokens[j1:j2])])
@@ -172,7 +150,7 @@ def _backpointers(src: Sequence[str], hyp: Sequence[str], sub_cost: int
 
 def _graph(back: dict[Node, list[tuple[Node, M2Edit]]], end: Node
            ) -> tuple[list[Node], list[Edge], dict[Edge, M2Edit]]:
-    """Lưới chỉnh sửa: duyệt theo chiều rộng ngược từ góc cuối qua mọi con trỏ tối ưu."""
+    # Lưới chỉnh sửa: duyệt theo chiều rộng ngược từ góc cuối qua mọi con trỏ tối ưu
     nodes: list[Node] = []
     seen: set[Node] = set()
     edges: list[Edge] = []
@@ -195,7 +173,7 @@ def _graph(back: dict[Node, list[tuple[Node, M2Edit]]], end: Node
 
 
 def merge_m2_edits(first: M2Edit, second: M2Edit) -> M2Edit:
-    """Gộp hai chỉnh sửa liền nhau thành một (cạnh bắc cầu của MaxMatch)."""
+    # Gộp hai chỉnh sửa liền nhau thành một (cạnh bắc cầu của MaxMatch)
     kind1, start, _, orig1, cor1, same1 = first
     kind2, _, end, orig2, cor2, same2 = second
     unchanged = same1 + same2
@@ -225,8 +203,7 @@ def merge_m2_edits(first: M2Edit, second: M2Edit) -> M2Edit:
 
 def hypothesis_lattice(src: Sequence[str], hyp: Sequence[str], max_unchanged: int = MAX_UNCHANGED
                        ) -> tuple[list[Node], list[Edge], dict[Edge, float], dict[Edge, M2Edit]]:
-    """Hợp hai lưới Levenshtein (chi phí thay 1 và 2), thêm cạnh bắc cầu chứa tối đa
-    max_unchanged từ không đổi, rồi bỏ cạnh bắc cầu chỉ gồm từ không đổi."""
+    # Hợp hai lưới Levenshtein (chi phí thay 1 và 2), thêm cạnh bắc cầu chứa tối đa
     end = (len(src), len(hyp))
     nodes1, edges1, edits1 = _graph(_backpointers(src, hyp, 1), end)
     nodes2, edges2, edits2 = _graph(_backpointers(src, hyp, 2), end)
@@ -272,8 +249,7 @@ def _matches(edit: M2Edit, gold: tuple[int, int, str, list[str]]) -> bool:
 
 def _weights(edges: Sequence[Edge], dist: dict[Edge, float], edits: dict[Edge, M2Edit],
              golds: Sequence[tuple[int, int, str, list[str]]]) -> dict[Edge, float]:
-    """Cạnh khớp chỉnh sửa vàng nhận trọng số −|E|, cạnh sửa khác cộng epsilon; với chèn cùng vị
-    trí, ghép lần lượt từ hai đầu như M2 scorer 3.2 để không ghép một chỉnh sửa vàng hai lần."""
+    # Cạnh khớp chỉnh sửa vàng nhận trọng số −|E|, cạnh sửa khác cộng epsilon; với chèn cùng vị
     epsilon = 0.001
     weights = dict(dist)
     by_span: dict[tuple[int, int], list[Edge]] = {}
@@ -336,7 +312,7 @@ def _weights(edges: Sequence[Edge], dist: dict[Edge, float], edits: dict[Edge, M
 
 def _best_sequence(nodes: Sequence[Node], edges: Sequence[Edge], weights: dict[Edge, float],
                    edits: dict[Edge, M2Edit]) -> list[tuple[int, int, str, str]]:
-    """Đường ngắn nhất từ (0, 0) bằng Bellman-Ford theo thứ tự cạnh; chỉnh sửa theo thứ tự ngược."""
+    # Đường ngắn nhất từ (0, 0) bằng Bellman-Ford theo thứ tự cạnh; chỉnh sửa theo thứ tự ngược
     distance = {node: math.inf for node in nodes}
     distance[(0, 0)] = 0
     path: dict[Node, Node] = {}
@@ -383,7 +359,7 @@ def _m2_f(correct: float, proposed: float, gold: float, beta: float) -> float:
 
 def m2_sentence(src: Sequence[str], hyp: Sequence[str], gold_sets: Sequence[Sequence],
                 max_unchanged: int = MAX_UNCHANGED) -> list[tuple[int, int, int]]:
-    """(đúng, đề xuất, vàng) của câu cho từng đáp án."""
+    # (đúng, đề xuất, vàng) của câu cho từng đáp án
     nodes, edges, dist, edits = hypothesis_lattice(src, hyp, max_unchanged)
     result = []
     for golds in gold_sets:
@@ -394,7 +370,7 @@ def m2_sentence(src: Sequence[str], hyp: Sequence[str], gold_sets: Sequence[Sequ
 
 def m2_score(items: Sequence[Item], beta: float = BETA, max_unchanged: int = MAX_UNCHANGED
              ) -> dict[str, float]:
-    """M2 F0.5 trên token fingram_build.tokenize; mỗi đáp án là một người chú thích."""
+    # M2 F0.5 trên token fingram_build.tokenize; mỗi đáp án là một người chú thích
     correct = proposed = gold = 0
     for item in items:
         src = tokens(item.source)
@@ -445,7 +421,7 @@ def errant_score(items: Sequence[Item], annotator: Any, beta: float = BETA) -> d
 
 
 def span_detection(items: Sequence[Item], beta: float = BETA) -> dict[str, Any]:
-    """Phát hiện theo vùng trên token, chỉnh sửa tách bằng difflib."""
+    # Phát hiện theo vùng trên token, chỉnh sửa tách bằng difflib
     per_item = []
     for item in items:
         src = tokens(item.source)
@@ -532,7 +508,7 @@ def added_final_punct(source: str, output: str) -> bool:
 
 
 def truncation(source: str, output: str) -> tuple[bool, bool]:
-    """(mất mẩu đầu, mất mẩu cuối): token đầu hoặc cuối của nguồn bị xóa khỏi đầu ra."""
+    # (mất mẩu đầu, mất mẩu cuối): token đầu hoặc cuối của nguồn bị xóa khỏi đầu ra
     src = [t.casefold() for t in tokens(source)]
     out = [t.casefold() for t in tokens(output)]
     ops = [op for op in difflib.SequenceMatcher(None, src, out, autojunk=False).get_opcodes()
@@ -545,7 +521,7 @@ def truncation(source: str, output: str) -> tuple[bool, bool]:
 
 
 def leakage_l3(items: Sequence[Item]) -> dict[str, Any]:
-    """Thay đổi kiểu câu áp lên dòng rời; không tính khi một đáp án có cùng thay đổi."""
+    # Thay đổi kiểu câu áp lên dòng rời; không tính khi một đáp án có cùng thay đổi
     counts: Counter[str] = Counter()
     checks: dict[str, Callable[[str, str], bool]] = {
         "added_capitalisation": added_capital,
@@ -694,7 +670,7 @@ def gold_file(split: str, lang: str, data_dir: Path = DATA_V2) -> Path:
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description='v2 · Chấm chế độ ngữ pháp trên FinGram (kế hoạch v2 mục 5.6 "Chỉ số", eval_protocol_v2 mục 5)')
     parser.add_argument("--pred", type=Path, required=True, help="JSONL dự đoán: id, prediction.")
     parser.add_argument("--split", choices=("test", "dev"), default="dev")
     parser.add_argument("--lang", choices=("vi", "en"), required=True)
@@ -712,8 +688,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
 
 def gate_test_access(args: argparse.Namespace, gold: Path) -> dict[str, str] | None:
-    """Cùng luật với evaluate_v2: gold test nhận theo danh tính file, cần --official_test, giao
-    thức đã đăng ký và một dòng nhật ký truy cập test; trả về thông tin giao thức hoặc None."""
+    # Cùng luật với evaluate_v2: gold test nhận theo danh tính file, cần --official_test, giao
     identity = ev.test_gold_identity(gold)
     touches_test = args.split == "test" or identity is not None
     if touches_test and not args.official_test:

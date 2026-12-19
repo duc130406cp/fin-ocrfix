@@ -1,5 +1,3 @@
-"""Unit tests cho src/scan_set.py: ánh xạ trang, tầng trang, loại dòng, ghép đích, thủ tục chọn dòng."""
-
 from __future__ import annotations
 
 import json

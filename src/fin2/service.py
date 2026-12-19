@@ -1,4 +1,4 @@
-"""Orchestration for the workbench: parse pages, run the audit, optional Hybrid AI layer."""
+# Orchestration for the workbench: parse pages, run the audit, optional Hybrid AI layer
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from .contracts import AuditResult, PageParseResult
 from .engine import audit, prose_findings
 from .pipeline import parse_words, pdf_words
 from .postocr import MODEL_LABEL as POST_OCR_MODEL
+from .postocr import MODELS as POST_OCR_MODELS
 from .sessions import RENDER_DPI, DocumentStore, SessionError
 from .tables import Word
 
@@ -50,11 +51,7 @@ NUMBER_TOKEN = re.compile(r"\(?[-–]?\d[\d.,]*%?\)?")
 
 
 def align_numbers(ours: list[str], theirs: list[str], max_run: int = 3) -> list[int | tuple[int, int] | None]:
-    """Order-preserving alignment with the most exact digit matches.
-
-    A VietOCR number may match a run of up to max_run consecutive Paddle tokens (Paddle often splits 31 into
-    3 1). Returns, per VietOCR number, the Paddle index, a (start, end) run, or None when unmatched.
-    """
+    # Order-preserving alignment with the most exact digit matches
     key = [re.sub(r"\D", "", t) for t in ours]
     digits = [re.sub(r"\D", "", t) for t in theirs]
     n, m = len(ours), len(theirs)
@@ -85,13 +82,7 @@ def align_numbers(ours: list[str], theirs: list[str], max_run: int = 3) -> list[
 
 def choose_numbers(vietocr: str, ours: list[re.Match], theirs: list[str],
                    their_words: list[int] | None = None) -> list[str]:
-    """Paddle's reading for each VietOCR number where the two readings correspond, VietOCR's own otherwise.
-
-    Between two matched anchors, leftover numbers pair up by position when both sides have the same count
-    (Paddle corrects a misread digit). Before the first or after the last anchor they pair up only when the
-    numbers are near-identical and sit at about the same word distance from that anchor (from the line start
-    when nothing matched). A number only VietOCR saw is kept.
-    """
+    # Paddle's reading for each VietOCR number where the two readings correspond, VietOCR's own otherwise
     aligned = align_numbers([m.group() for m in ours], theirs)
     chosen = [theirs[link] if isinstance(link, int) else ours[k].group() for k, link in enumerate(aligned)]
     anchors = [-1] + [k for k, link in enumerate(aligned) if link is not None] + [len(ours)]
@@ -128,7 +119,7 @@ def _word_index(text: str, position: int) -> int:
 
 
 def _near(a: str, b: str) -> bool:
-    """Same digit count and at most one differing digit: a misread, not a different number."""
+    # Same digit count and at most one differing digit: a misread, not a different number
     x, y = re.sub(r"\D", "", a), re.sub(r"\D", "", b)
     return len(x) == len(y) and sum(c != d for c, d in zip(x, y)) <= 1
 
@@ -142,7 +133,7 @@ def _paddle_end(link: int | tuple[int, int]) -> int:
 
 
 def merge_numbers(vietocr: str, paddle: str) -> str:
-    """VietOCR letters with PP-OCRv5 numbers, Paddle being the authority on digits (see choose_numbers)."""
+    # VietOCR letters with PP-OCRv5 numbers, Paddle being the authority on digits (see choose_numbers)
     ours = list(NUMBER_TOKEN.finditer(vietocr))
     found = list(NUMBER_TOKEN.finditer(paddle))
     if not ours:
@@ -159,7 +150,7 @@ def merge_numbers(vietocr: str, paddle: str) -> str:
 
 
 def route_vietocr(image: Image.Image, words: list[dict]) -> list[tuple[tuple, str]]:
-    """Numeric boxes keep the PP-OCRv5 reading; text boxes are re-read by VietOCR, numbers stay Paddle's."""
+    # Numeric boxes keep the PP-OCRv5 reading; text boxes are re-read by VietOCR, numbers stay Paddle's
     import ocr_engines
 
     boxes = [(w["x"], w["y"], w["width"], w["height"]) for w in words]
@@ -175,7 +166,7 @@ def route_vietocr(image: Image.Image, words: list[dict]) -> list[tuple[tuple, st
 
 
 def split_line(text: str, box: dict) -> list[Word]:
-    """Split a line-level OCR box into word boxes by character position."""
+    # Split a line-level OCR box into word boxes by character position
     size = max(1, len(text))
     words = []
     for match in re.finditer(r"\S+", text):
@@ -185,9 +176,96 @@ def split_line(text: str, box: dict) -> list[Word]:
     return words
 
 
+NUMERIC = re.compile(r"[\d.,()%–-]+")
+
+
+def digits(text: str) -> str:
+    return re.sub(r"\D", "", text)
+
+
+def reread(image: Image.Image, lang: str, x0: float, y0: float, x1: float, y1: float) -> list[dict]:
+    crop = image.crop((max(0, int(x0)), max(0, int(y0)), min(image.width, int(x1)), min(image.height, int(y1))))
+    return paddle_raw(crop, lang, orientation=False)
+
+
+def trim_overlaps(image: Image.Image, lang: str, texts: list[str], raw: list[dict]) -> list[tuple[str, dict]]:
+    # A number box that overlaps the number on its left may repeat its last digits; trim only if a re-read agrees
+    out = [(t, dict(w)) for t, w in zip(texts, raw)]
+
+    def same_line(a: dict, b: dict) -> bool:
+        return abs((a["y"] + a["height"] / 2) - (b["y"] + b["height"] / 2)) < min(a["height"], b["height"]) / 2
+
+    for b, (right, rbox) in enumerate(out):
+        if not NUMERIC.fullmatch(right):
+            continue
+        lefts = [w for i, (t, w) in enumerate(out)
+                 if i != b and w["x"] < rbox["x"] and same_line(w, rbox) and NUMERIC.fullmatch(t)]
+        if not lefts:
+            continue
+        lbox = max(lefts, key=lambda w: w["x"] + w["width"])
+        left = next(t for t, w in out if w is lbox)
+        overlap = lbox["x"] + lbox["width"] - rbox["x"]
+        if overlap <= 0:
+            continue
+        k = round(overlap / (rbox["width"] / max(1, len(right))))
+        if 1 <= k <= 3 and k < len(right) and left.endswith(right[:k]):
+            rest = right[k:].lstrip(".,")
+            if not (rest and rest[0].isdigit()):
+                continue
+            again = reread(image, lang, rbox["x"] + overlap, rbox["y"] - 2, rbox["x"] + rbox["width"],
+                           rbox["y"] + rbox["height"] + 2)
+            if digits(" ".join(w["text"] for w in again)) == digits(rest):
+                rbox["x"] += overlap
+                rbox["width"] -= overlap
+                out[b] = (rest, rbox)
+    return out
+
+
+CODE = re.compile(r"\d{1,3}")
+
+
+def split_tall_boxes(image: Image.Image, lang: str, raw: list[dict]) -> list[dict]:
+    # A code column read as one tall box loses its rows; read it again one text line at a time
+    if not raw:
+        return raw
+    heights = sorted(w["height"] for w in raw)
+    line = heights[len(heights) // 2]
+    out = []
+    for box in raw:
+        compact = box["text"].replace(" ", "")
+        if box["height"] < 2.5 * line or not compact.isdigit():
+            out.append(box)
+            continue
+        right = box["x"] + box["width"]
+        rows: list[list[dict]] = []
+        for w in sorted(raw, key=lambda w: w["y"]):
+            mid = w["y"] + w["height"] / 2
+            if (w is box or not right <= w["x"] <= right + 0.4 * image.width or w["height"] > 1.5 * line
+                    or not box["y"] <= mid <= box["y"] + box["height"]):
+                continue
+            if rows and abs(rows[-1][0]["y"] + rows[-1][0]["height"] / 2 - mid) < line / 2:
+                rows[-1].append(w)
+            else:
+                rows.append([w])
+        pieces = []
+        for row in rows:
+            top = min(w["y"] for w in row)
+            bottom = max(w["y"] + w["height"] for w in row)
+            found = reread(image, lang, box["x"] - 6, top - 3, right + 6, bottom + 3)
+            text = "".join(w["text"] for w in found).replace(" ", "")
+            pieces.append({**box, "text": text, "y": top, "height": bottom - top,
+                           "conf": min((w["conf"] for w in found), default=0.0)})
+        # Keep the split only if every row reads as a code, codes ascend, and no digits are lost
+        codes = [int(p["text"]) if CODE.fullmatch(p["text"]) else None for p in pieces]
+        ok = (len(pieces) >= 2 and None not in codes and codes == sorted(set(codes))
+              and len("".join(p["text"] for p in pieces)) >= len(compact))
+        out.extend(pieces if ok else [box])
+    return out
+
+
 def ocr_words(image: Image.Image, lang: str, engine: str) -> list[Word]:
     if engine in ("pp-ocrv5", "pp-ocrv5+vietocr"):
-        raw = paddle_raw(image, lang)
+        raw = split_tall_boxes(image, lang, paddle_raw(image, lang))
         texts = [w["text"] for w in raw]
         if engine == "pp-ocrv5+vietocr" and lang == "vi":
             import ocr_engines
@@ -196,7 +274,7 @@ def ocr_words(image: Image.Image, lang: str, engine: str) -> list[Word]:
                 texts = [text for _, text in route_vietocr(image, raw)]
             except ocr_engines.EngineUnavailable as exc:
                 raise SessionError(str(exc), 503) from exc
-        return [word for t, w in zip(texts, raw) for word in split_line(t, w)]
+        return [word for t, w in trim_overlaps(image, lang, texts, raw) for word in split_line(t, w)]
     import ocr_engines
     from document_ocr import DocumentPage, recognize_lines
 
@@ -210,14 +288,17 @@ def ocr_words(image: Image.Image, lang: str, engine: str) -> list[Word]:
 
 
 def parse_page(store: DocumentStore, document_id: str, page: int, *, lang: str = "vi",
-               engine: str = "auto", force: bool = False, post_ocr: bool = False) -> PageParseResult:
-    """Parse one page; with post_ocr, uncertain OCR lines go through ByT5-base and the number guard."""
+               engine: str = "auto", force: bool = False, post_ocr: bool = False,
+               model: str = POST_OCR_MODEL) -> PageParseResult:
+    # With post_ocr, uncertain OCR lines go through the correction model and the number guard
     info = store.page_info(document_id, page)
     use_text = info.kind == "digital" and engine in ("auto", "pdf-text")
     key = "pdf-text" if use_text else (engine if engine != "auto" else default_engine(lang))
+    if post_ocr and model not in POST_OCR_MODELS:
+        raise SessionError(f"Mô hình sửa chữ không hỗ trợ: {model}")
     if post_ocr and not use_text:
-        key = f"{key}+{POST_OCR_MODEL}"
-    if not force and (cached := store.cached_parse(document_id, page, key)):
+        key = f"{key}+{model}"
+    if not force and (cached := store.cached_parse(document_id, page, f"{lang}.{key}")):
         return cached
     started = time.perf_counter()
     with store.lock(document_id):
@@ -228,35 +309,39 @@ def parse_page(store: DocumentStore, document_id: str, page: int, *, lang: str =
                                      width=info.width, height=info.height, kind=info.kind, engine="pdf-text",
                                      builder="digital", page_text=pdf_page.get_text(), started=started)
         else:
-            ocr_key = key.removesuffix(f"+{POST_OCR_MODEL}")
+            ocr_key = key.removesuffix(f"+{model}")
             if ocr_key not in OCR_ENGINES:
                 raise SessionError(f"Bộ OCR không hỗ trợ: {ocr_key}")
-            image = store.render(document_id, page)
-            words = ocr_words(image, lang, ocr_key)
-            result = parse_words(document_id, page, words, width=image.width, height=image.height,
-                                 kind=info.kind, engine=key, builder="borderless", started=started)
+            # OCR is cached on its own so switching the correction model does not OCR the page again
+            result = None if force else store.cached_ocr(document_id, page, f"{lang}.{ocr_key}")
+            if result is None:
+                image = store.render(document_id, page)
+                words = ocr_words(image, lang, ocr_key)
+                result = parse_words(document_id, page, words, width=image.width, height=image.height,
+                                     kind=info.kind, engine=ocr_key, builder="borderless", started=started)
+                store.save_ocr(result, f"{lang}.{ocr_key}")
             if post_ocr:
                 from . import postocr
 
-                result = postocr.apply(result, lang)
+                result = postocr.apply(result.model_copy(deep=True), lang, model=model)
+                result.engine = key
                 result.seconds = round(time.perf_counter() - started, 3)
-    store.save_parse(result, key)
+    store.save_parse(result, f"{lang}.{key}")
     return result
 
 
 def default_engine(lang: str = "vi") -> str:
-    """Day-2 decision (a): Vietnamese text by VietOCR, every number by PP-OCRv5 (results/v3/ocr_bench_*)."""
+    # Vietnamese text by VietOCR, numbers by PP-OCRv5 (results/v3/ocr_bench_*)
     import ocr_engines
 
-    if not paddle_available():
-        return "rapidocr"
+    paddle = paddle_available()
     if lang != "vi":
-        return "pp-ocrv5"
+        return "pp-ocrv5" if paddle else "rapidocr"
     try:
-        ocr_engines.vietocr_weights()
-    except ocr_engines.EngineUnavailable:
-        return "pp-ocrv5"
-    return "pp-ocrv5+vietocr"
+        ocr_engines.vietocr_weights(download=True)
+    except ocr_engines.EngineUnavailable as exc:
+        raise SessionError(f"Thiếu VietOCR cho tiếng Việt: {exc}", 503) from exc
+    return "pp-ocrv5+vietocr" if paddle else "rapidocr+vietocr"
 
 
 def run_audit(store: DocumentStore, document_id: str, *, mode: str = "local",

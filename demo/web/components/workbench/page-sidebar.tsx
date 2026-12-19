@@ -1,9 +1,9 @@
 "use client"
 
-import { useRef, useState, type DragEvent } from "react"
+import { useEffect, useRef, useState, type DragEvent } from "react"
 
 import { Button } from "@/components/ui/button"
-import type { DocumentSession, Mode } from "@/lib/fin2"
+import { CORRECTION_MODELS, OCR_ENGINES, type DocumentSession, type Mode, type ParseOptions } from "@/lib/fin2"
 
 const ACCEPT = ".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff"
 
@@ -13,17 +13,26 @@ interface Props {
   selected: Set<number>
   range: string
   mode: Mode
+  options: ParseOptions
   busy: boolean
+  status: Record<number, "done" | "wait">
   onFile: (file: File) => void
   onPage: (page: number) => void
   onRange: (range: string) => void
   onMode: (mode: Mode) => void
+  onOptions: (options: ParseOptions) => void
   onAnalyze: () => void
 }
 
 export function PageSidebar(props: Props) {
-  const { session, current, selected, range, mode, busy } = props
+  const { session, current, selected, range, mode, options, busy } = props
+  const engines = OCR_ENGINES.filter((e) => e.langs.includes(options.lang))
+  const select = "mt-1 w-full rounded border border-input bg-white px-2 py-1 text-sm"
   const input = useRef<HTMLInputElement>(null)
+  const list = useRef<HTMLOListElement>(null)
+  useEffect(() => {
+    list.current?.querySelector(`[data-page="${current}"]`)?.scrollIntoView({ block: "nearest" })
+  }, [current])
   const [over, setOver] = useState(false)
 
   const onDrop = (event: DragEvent) => {
@@ -62,12 +71,53 @@ export function PageSidebar(props: Props) {
           </div>
           <label className="text-xs">
             <span className="text-ink-soft">Trang cần phân tích</span>
-            <input
-              value={range}
-              onChange={(e) => props.onRange(e.target.value)}
-              placeholder="vd: 6-10, 12"
-              className="mt-1 w-full rounded border border-input bg-white px-2 py-1 text-sm"
-            />
+            <span className="mt-1 flex gap-1">
+              <input
+                value={range}
+                onChange={(e) => props.onRange(e.target.value)}
+                placeholder="6-10, 12"
+                className="w-full rounded border border-input bg-white px-2 py-1 text-sm"
+              />
+              <Button size="sm" variant="outline" disabled={busy} onClick={() => props.onRange(`1-${session.page_count}`)}>Tất cả</Button>
+            </span>
+          </label>
+          <label className="text-xs">
+            <span className="text-ink-soft">Ngôn ngữ</span>
+            <select
+              value={options.lang}
+              disabled={busy}
+              onChange={(e) => {
+                const lang = e.target.value as ParseOptions["lang"]
+                const engine = OCR_ENGINES.find((x) => x.id === options.engine)?.langs.includes(lang) ? options.engine : "auto"
+                props.onOptions({ ...options, lang, engine })
+              }}
+              className={select}
+            >
+              <option value="vi">Tiếng Việt</option>
+              <option value="en">Tiếng Anh</option>
+            </select>
+          </label>
+          <label className="text-xs">
+            <span className="text-ink-soft">Bộ OCR</span>
+            <select
+              value={options.engine}
+              disabled={busy}
+              onChange={(e) => props.onOptions({ ...options, engine: e.target.value as ParseOptions["engine"] })}
+              className={select}
+            >
+              {engines.map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}
+            </select>
+          </label>
+          <label className="text-xs">
+            <span className="text-ink-soft">Mô hình sửa chữ</span>
+            <select
+              value={options.model}
+              disabled={busy}
+              onChange={(e) => props.onOptions({ ...options, model: e.target.value as ParseOptions["model"] })}
+              className={select}
+            >
+              {CORRECTION_MODELS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+            </select>
           </label>
           <div className="flex rounded-md border border-rule text-xs" role="radiogroup" aria-label="Chế độ">
             {(["local", "hybrid"] as const).map((m) => (
@@ -84,9 +134,9 @@ export function PageSidebar(props: Props) {
             ))}
           </div>
           <Button disabled={busy || selected.size === 0} onClick={props.onAnalyze}>Phân tích BCTC</Button>
-          <ol className="-mx-1 flex-1 space-y-2 overflow-y-auto px-1" aria-label="Các trang">
+          <ol ref={list} className="-mx-1 flex-1 space-y-2 overflow-y-auto px-1" aria-label="Các trang">
             {session.pages.map((p) => (
-              <li key={p.page}>
+              <li key={p.page} data-page={p.page}>
                 <button
                   type="button"
                   onClick={() => props.onPage(p.page)}
@@ -100,7 +150,9 @@ export function PageSidebar(props: Props) {
                     {p.detected_section !== "other" && (
                       <span className="w-fit rounded bg-ink/80 px-1 text-[10px] text-sheet">{p.detected_section}</span>
                     )}
-                    {selected.has(p.page) && <span className="text-[10px] text-blue-pencil">đã chọn</span>}
+                    {props.status[p.page] === "done" ? <span className="text-[10px] text-audit">đã xong</span>
+                      : props.status[p.page] === "wait" ? <span className="text-[10px] text-ink-soft">đang chờ</span>
+                      : selected.has(p.page) && <span className="text-[10px] text-blue-pencil">đã chọn</span>}
                   </span>
                 </button>
               </li>

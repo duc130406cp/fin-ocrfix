@@ -1,16 +1,4 @@
-"""Các baseline phục hồi dấu dựa trên phương pháp Pham, Tran, Nguyen (2013).
-
-PB-Pham dùng cụm đơn điệu tối đa bốn âm tiết, xác suất dịch hai chiều và LM
-3/4-gram. +Dict gán xác suất 1 cho mục từ điển (không phải ràng buộc cứng).
-LM-viAccent dùng Viterbi chính xác; OCR thêm thưởng giữ nguyên dạng nguồn.
-Đây là triển khai dựa trên phương pháp, không phải tái hiện Moses của bài.
-
-API: PhamPB.train(lines, order=3, dictionary=[("loi nhuan", "lợi nhuận")]);
-model.decode(line, system="pb"/"lm"/"ocr"); model.tune(dev_pairs, system="ocr").
-CLI: python src/pham_pb.py {train,tune,decode,eval} --help. Dữ liệu JSONL dùng
-target để train, source/target để tune/eval; decode nhận text hoặc source JSONL.
-Mọi đầu ra đều cần đường dẫn tường minh; model JSON chứa cả LM dự phòng.
-"""
+# Các baseline phục hồi dấu dựa trên phương pháp Pham, Tran, Nguyen (2013)
 
 from __future__ import annotations
 
@@ -93,7 +81,7 @@ class _Hypothesis:
 
 
 class PhamPB:
-    """Bảng cụm từ, lưới ứng viên và giải mã dùng chung một LM âm tiết."""
+    # Bảng cụm từ, lưới ứng viên và giải mã dùng chung một LM âm tiết
 
     def __init__(
         self,
@@ -180,7 +168,7 @@ class PhamPB:
         return model
 
     def add_dictionary(self, entries: Iterable[tuple[str, str]]) -> None:
-        """Thêm ứng viên từ điển với hai xác suất dịch bằng 1, giữ nguyên số đếm train."""
+        # Thêm ứng viên từ điển với hai xác suất dịch bằng 1, giữ nguyên số đếm train
         for stripped, accented in entries:
             source, target = tuple(tokenize(stripped)), tuple(tokenize(accented))
             if not 1 <= len(source) <= self.max_phrase:
@@ -230,7 +218,7 @@ class PhamPB:
             yield 1, Phrase((source[start],), 0.0, 0.0)
 
     def decode(self, text: str, system: str = "pb", use_dictionary: bool = True) -> str:
-        """Stacks theo vị trí, gộp theo trạng thái LM; LM-only không cắt beam."""
+        # Stacks theo vị trí, gộp theo trạng thái LM; LM-only không cắt beam
         if system not in SYSTEMS:
             raise ValueError(f"system must be one of {SYSTEMS}")
         source = tokenize(text)
@@ -285,7 +273,7 @@ class PhamPB:
         seed: int = 13,
         use_dictionary: bool = True,
     ) -> dict[str, Any]:
-        """Leo đồi tọa độ: tái giải mã tại mỗi điểm lưới, EM rồi accuracy âm tiết."""
+        # Leo đồi tọa độ: tái giải mã tại mỗi điểm lưới, EM rồi accuracy âm tiết
         if system not in ("pb", "ocr") or passes < 1 or not grid:
             raise ValueError("tuning requires pb/ocr, positive passes and a nonempty grid")
         if not all(math.isfinite(value) for value in grid):
@@ -376,13 +364,13 @@ def _syllables(text: str) -> list[str]:
 
 
 def line_exact_match(predictions: Sequence[str], targets: Sequence[str]) -> float:
-    """Tỷ lệ dòng bằng nhau sau NFC; giữ khác biệt hoa/thường và khoảng trắng."""
+    # Tỷ lệ dòng bằng nhau sau NFC; giữ khác biệt hoa/thường và khoảng trắng
     _check_lines(predictions, targets)
     return sum(_nfc(p) == _nfc(t) for p, t in zip(predictions, targets)) / len(targets) if targets else 0.0
 
 
 def syllable_accuracy(predictions: Sequence[str], targets: Sequence[str]) -> float:
-    """Accuracy theo vị trí; âm tiết thêm/thiếu đều tính sai."""
+    # Accuracy theo vị trí; âm tiết thêm/thiếu đều tính sai
     _check_lines(predictions, targets)
     correct = total = 0
     for pred, target in zip(predictions, targets):
@@ -395,7 +383,7 @@ def syllable_accuracy(predictions: Sequence[str], targets: Sequence[str]) -> flo
 def ambiguous_syllable_accuracy(
     predictions: Sequence[str], targets: Sequence[str], candidates: Mapping[str, Iterable[str]],
 ) -> float:
-    """Chỉ chấm chữ gốc có nhiều hơn một dạng có dấu trong train, không tính Dict."""
+    # Chỉ chấm chữ gốc có nhiều hơn một dạng có dấu trong train, không tính Dict
     _check_lines(predictions, targets)
     ambiguous = {base for base, forms in candidates.items() if len(set(forms)) > 1}
     correct = total = 0
@@ -408,7 +396,7 @@ def ambiguous_syllable_accuracy(
 
 
 def changed_base_letter_rate(predictions: Sequence[str], sources: Sequence[str]) -> float:
-    """Tỷ lệ âm tiết đổi chữ gốc (không tính hoa/thường), kể cả thêm/thiếu."""
+    # Tỷ lệ âm tiết đổi chữ gốc (không tính hoa/thường), kể cả thêm/thiếu
     _check_lines(predictions, sources)
     changed = total = 0
     for pred, source in zip(predictions, sources):
@@ -419,7 +407,7 @@ def changed_base_letter_rate(predictions: Sequence[str], sources: Sequence[str])
 
 
 def corpus_bleu(predictions: Sequence[str], targets: Sequence[str]) -> float:
-    """Tính corpus BLEU-4 một tham chiếu, không smoothing, với trọng số bằng nhau cho bốn bậc."""
+    # Tính corpus BLEU-4 một tham chiếu, không smoothing, với trọng số bằng nhau cho bốn bậc
     _check_lines(predictions, targets)
     matches, totals = [0] * 4, [0] * 4
     predicted_length = reference_length = 0
@@ -499,7 +487,7 @@ def _dev_pairs(path: str | Path, system: str) -> list[tuple[str, str]]:
 
 
 def _dictionary(path: str | Path) -> list[tuple[str, str]]:
-    """Từ điển JSONL {source,target} hoặc TSV stripped<TAB>accented."""
+    # Từ điển JSONL {source,target} hoặc TSV stripped<TAB>accented
     if Path(path).suffix.lower() in (".jsonl", ".json"):
         return [(_field(row, "source"), _field(row, "target")) for row in _records(path)]
     with Path(path).open(encoding="utf-8-sig") as stream:
@@ -521,7 +509,7 @@ def _output(path: str | Path) -> Path:
 
 
 def main(argv: Sequence[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='Các baseline phục hồi dấu dựa trên phương pháp Pham, Tran, Nguyen (2013)')
     sub = parser.add_subparsers(dest="command", required=True)
     train = sub.add_parser("train", help="train from target text/JSONL")
     train.add_argument("--input", required=True)

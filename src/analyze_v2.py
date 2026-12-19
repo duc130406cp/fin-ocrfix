@@ -1,14 +1,4 @@
-"""Build G7 tables, figures and protocol tests from saved v2 scores.
-
-Evaluator JSON is authoritative; summary.csv contains rounded percentages and is
-not used for inference. No predictions are generated or rescored here. Optional
-``analysis_inputs.json`` supplies frozen selections and evidence absent from the
-evaluator: ``main``, ``gram``, ``baselines`` (language to system), ``g2_cut``,
-``grammar_validated`` and ``d1_pairs``. Grammar reports may additionally provide
-``sentence_scores``: id, origin, validated, correct, changed, tp, fp, fn. These
-are sufficient statistics from the language's official scorer, not OCR edits.
-Without that evidence the affected tests remain unavailable or exploratory.
-"""
+# Build G7 tables, figures and protocol tests from saved v2 scores
 
 from __future__ import annotations
 
@@ -103,7 +93,8 @@ NOTES = [
 
 
 class Unavailable(ValueError):
-    """Required evidence is missing or incompatible."""
+    # Required evidence is missing or incompatible
+    ...
 
 
 @dataclass(frozen=True)
@@ -119,7 +110,7 @@ class Score:
 
 
 def system_identity(name: str, split: str = "") -> tuple[str, int]:
-    """Remove split and seed suffixes from evaluator run names."""
+    # Remove split and seed suffixes from evaluator run names
     text = name.strip().lower().replace("_", "-")
     for suffix in sorted({split.replace("_", "-"), "test-v1", "test-b", "testb",
                           "test", "rq3b-test", "val", "scan", "scan-app",
@@ -165,7 +156,7 @@ def write_json(path: Path, value: Any) -> None:
 
 
 def read_inputs(directory: Path) -> tuple[list[Score], list[dict], dict, list[str]]:
-    """Read evaluator and gec_eval JSON without relying on filenames for cells."""
+    # Read evaluator and gec_eval JSON without relying on filenames for cells
     scores, grammar, warnings = [], [], []
     metadata: dict[str, Any] = {}
     seen: set[tuple] = set()
@@ -217,7 +208,7 @@ def document_values(block: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
 
 
 def with_ocr_scores(scores: Sequence[Score]) -> list[Score]:
-    """Recover the unchanged OCR baseline from saved source counts."""
+    # Recover the unchanged OCR baseline from saved source counts
     result = list(scores)
     cells: dict[tuple, list[Score]] = defaultdict(list)
     for score in scores:
@@ -255,7 +246,7 @@ def with_ocr_scores(scores: Sequence[Score]) -> list[Score]:
 
 
 class Study:
-    """Align seeds and document counts before statistical comparisons."""
+    # Align seeds and document counts before statistical comparisons
 
     def __init__(self, scores: Sequence[Score]) -> None:
         self.scores = list(scores)
@@ -516,7 +507,7 @@ def h_tests(study: Study, main: str | None) -> list[dict]:
 
 
 def apply_holm(tests: list[dict], alpha: float) -> None:
-    """Keep unavailable members in the pre-registered family."""
+    # Keep unavailable members in the pre-registered family
     adjusted = st.holm_adjust([t["p"] if t["p"] is not None else 1.0 for t in tests])
     for test, p in zip(tests, adjusted):
         if test["p"] is not None:
@@ -684,7 +675,7 @@ def grammar_identity(report: dict) -> tuple[str, str, str]:
 
 
 def grammar_f05(counts: np.ndarray) -> float:
-    """Match gec_eval.prf without importing training or language-model libraries."""
+    # Match gec_eval.prf without importing training or language-model libraries
     tp, fp, fn = (float(v) for v in counts)
     p = tp / (tp + fp) if fp else 1.0
     r = tp / (tp + fn) if fn else 1.0
@@ -838,7 +829,7 @@ def describe_metric(study: Study, rows: dict, metric: str) -> dict[str, Any]:
 
 
 def mean_scalar(records: Sequence[Score], metric: str) -> float:
-    """Average seed scores within a cell; never average rates across unequal splits."""
+    # Average seed scores within a cell; never average rates across unequal splits
     values = []
     for score in records:
         value = score.block.get(metric) if metric == "wer" else score.block["metrics"].get(metric)
@@ -956,7 +947,7 @@ def auxiliary_tables(study: Study, tests: list[dict]) -> dict[str, list[dict]]:
 
 
 def write_table(directory: Path, name: str, rows: Sequence[dict]) -> None:
-    """Write matching CSV and Markdown with stable column order and full precision."""
+    # Write matching CSV and Markdown with stable column order and full precision
     columns = list(dict.fromkeys(key for row in rows for key in row))
 
     def cell(value: Any) -> str:
@@ -979,7 +970,7 @@ def write_table(directory: Path, name: str, rows: Sequence[dict]) -> None:
 
 
 def make_figures(directory: Path, tables: Mapping[str, list[dict]]) -> None:
-    """Plot cell panels with grayscale lines and explicit unavailable panels."""
+    # Plot cell panels with grayscale lines and explicit unavailable panels
     import matplotlib
 
     matplotlib.use("Agg")
@@ -1071,7 +1062,7 @@ def make_figures(directory: Path, tables: Mapping[str, list[dict]]) -> None:
 
 
 def analyze(metrics_dir: Path, out: Path) -> dict[str, Any]:
-    """Run the sealed analysis without changing input scores."""
+    # Run the sealed analysis without changing input scores
     metrics_dir, out = Path(metrics_dir).resolve(), Path(out).resolve()
     assert_v2_path(out)
     if out == metrics_dir or metrics_dir.is_relative_to(out):
@@ -1106,7 +1097,7 @@ def analyze(metrics_dir: Path, out: Path) -> dict[str, Any]:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description='Build G7 tables, figures and protocol tests from saved v2 scores')
     parser.add_argument("--metrics_dir", type=Path, default=RESULTS_V2 / "metrics")
     parser.add_argument("--out", type=Path, default=RESULTS_V2 / "analysis")
     args = parser.parse_args(argv)

@@ -1,5 +1,3 @@
-"""Unit tests cho src/v2paths.py: chặn ghi vào đường dẫn v1."""
-
 from __future__ import annotations
 
 import os

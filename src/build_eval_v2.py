@@ -1,23 +1,5 @@
 #!/usr/bin/env python3
-"""v2 · Tập val và test-B bằng pipeline v1 nguyên trạng (kế hoạch v2 mục 4.1, giao thức mục 2).
-
-Công thức của test v1: seed 42, --stratified (cân bằng tài liệu), 100 dòng gốc VI mỗi tài liệu
-(20% có số) và 50 dòng gốc EN mỗi tài liệu, hai mức nhiễu light và heavy. Val và test-B không có
-phần dev nên --dev_lines 0; với 0 dòng dev, sample_and_split lấy đủ hạn ngạch từng tài liệu từ toàn
-bộ ứng viên của tài liệu đó.
-
-Lệnh con:
-- build: gọi build_dataset.main với đúng tham số trên cho data/v2/sources_{set}.csv, ghi vào
-  FIN_OCRFIX_DATA/v2/build_{set} (build_dataset từ chối ghi đè) cùng build_provenance.json. Chạy
-  trong container datagen (Gate 0 đã qua với cùng phiên bản OCR).
-- collect: kiểm hash đầu ra với dataset.meta.json, tham số dựng, sha256 PDF và hạn ngạch từng tài
-  liệu; chép nguyên byte {lang}_test.jsonl thành data/v2/{set}_{lang}.jsonl, line_manifest.jsonl
-  thành data/v2/{set}_line_manifest.jsonl, dataset.meta.json thành data/v2/{set}_build_meta.json;
-  ghi data/v2/{set}_stats.json (số bản ghi và CER của source theo ô, theo tài liệu). Chạy trên máy
-  có jiwer; không cần Tesseract.
-
-Ảnh dòng nằm trong FIN_OCRFIX_DATA/v2/build_{set}/lines/r1, hash PNG ghi trong line manifest.
-"""
+# v2 · Tập val và test-B bằng pipeline v1 nguyên trạng (kế hoạch v2 mục 4.1, giao thức mục 2)
 
 from __future__ import annotations
 
@@ -76,7 +58,7 @@ def base_line_counts(rows: Sequence[dict[str, str]]) -> dict[str, int]:
 
 def build_argv(rows: Sequence[dict[str, str]], sources: Path, pdf_dir: Path, out: Path,
                workers: int) -> list[str]:
-    """Tham số build_dataset của công thức test v1 cho một danh sách nguồn không có dev."""
+    # Tham số build_dataset của công thức test v1 cho một danh sách nguồn không có dev
     counts = base_line_counts(rows)
     return ["--pdf_dir", str(pdf_dir), "--sources", str(sources), "--out", str(out),
             "--seed", str(SEED), "--vi_lines", str(counts["vi"]), "--en_lines", str(counts["en"]),
@@ -84,7 +66,7 @@ def build_argv(rows: Sequence[dict[str, str]], sources: Path, pdf_dir: Path, out
 
 
 def script_sha256(path: Path) -> dict[str, str]:
-    """Hash thô và hash sau khi đổi CRLF thành LF (dạng của tests/test_frozen_inputs.py)."""
+    # Hash thô và hash sau khi đổi CRLF thành LF (dạng của tests/test_frozen_inputs.py)
     raw = Path(path).read_bytes()
     return {"raw": hashlib.sha256(raw).hexdigest(),
             "lf": hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()}
@@ -126,7 +108,7 @@ def command_build(args: argparse.Namespace) -> int:
 
 
 def check_text(path: Path) -> None:
-    """File chép vào repo phải là UTF-8, LF và NFC."""
+    # File chép vào repo phải là UTF-8, LF và NFC
     raw = path.read_bytes()
     if b"\r" in raw:
         raise ValueError(f"{path}: có CR")
@@ -136,7 +118,7 @@ def check_text(path: Path) -> None:
 
 
 def check_build(build_dir: Path, rows: Sequence[dict[str, str]], meta: dict) -> None:
-    """Đầu ra khớp hash trong meta và đúng công thức test v1 cho danh sách nguồn."""
+    # Đầu ra khớp hash trong meta và đúng công thức test v1 cho danh sách nguồn
     for name in BUILD_OUTPUTS:
         if bd.file_sha256(build_dir / name) != meta["output_sha256"].get(name):
             raise ValueError(f"{build_dir / name}: sha256 khác dataset.meta.json")
@@ -157,7 +139,7 @@ def check_build(build_dir: Path, rows: Sequence[dict[str, str]], meta: dict) -> 
 
 
 def check_quota(records: Sequence[dict], rows: Sequence[dict[str, str]]) -> None:
-    """Mỗi tài liệu đúng 100 dòng gốc VI (20 có số) hoặc 50 dòng gốc EN, đủ hai mức nhiễu."""
+    # Mỗi tài liệu đúng 100 dòng gốc VI (20 có số) hoặc 50 dòng gốc EN, đủ hai mức nhiễu
     noises: dict[str, set[str]] = defaultdict(set)
     docs: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
     for record in records:
@@ -198,7 +180,7 @@ def cell_stats(records: Sequence[dict]) -> dict[str, Any]:
 
 
 def dataset_stats(records: Sequence[dict]) -> dict[str, Any]:
-    """Số bản ghi và CER corpus của source theo ô (lang, noise) và theo (tài liệu, noise)."""
+    # Số bản ghi và CER corpus của source theo ô (lang, noise) và theo (tài liệu, noise)
     cells: dict[str, list[dict]] = defaultdict(list)
     docs: dict[str, list[dict]] = defaultdict(list)
     for record in records:
@@ -265,7 +247,7 @@ def command_collect(args: argparse.Namespace) -> int:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__,
+    parser = argparse.ArgumentParser(description='v2 · Tập val và test-B bằng pipeline v1 nguyên trạng (kế hoạch v2 mục 4.1, giao thức mục 2)',
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
     build = sub.add_parser("build", help="Dựng tập bằng build_dataset với công thức test v1.")

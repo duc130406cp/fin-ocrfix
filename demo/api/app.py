@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""API FastAPI phục vụ OCR, sửa lỗi và duyệt chỉnh sửa cho giao diện demo Next.js."""
+# API FastAPI phục vụ OCR, sửa lỗi và duyệt chỉnh sửa cho giao diện demo Next.js
 
 from __future__ import annotations
 
@@ -75,7 +75,7 @@ def _is_oom(exc: BaseException) -> bool:
 
 
 def _run_one(model: str, lines: list[str], lang: str) -> list[str]:
-    """Chạy một mô hình; nếu tràn VRAM thì giải phóng toàn bộ cache và thử lại một lần."""
+    # Chạy một mô hình; nếu tràn VRAM thì giải phóng toàn bộ cache và thử lại một lần
     try:
         return core.run_model_on_lines(model, lines, lang=lang, dtype=settings.dtype, save_scores=True)
     except Exception as exc:  # noqa: BLE001
@@ -128,6 +128,22 @@ def _runtime_info() -> dict[str, Any]:
     return info
 
 
+def _warm_ocr() -> None:
+    # Nạp sẵn PP-OCRv5 và VietOCR để trang đầu tiên không phải chờ
+    if not fin2_service.paddle_available():
+        return
+    from PIL import Image, ImageDraw
+
+    image = Image.new("RGB", (640, 80), "white")
+    ImageDraw.Draw(image).text((20, 30), "Doanh thu thuan 2024", fill="black")
+    try:
+        t0 = time.time()
+        fin2_service.ocr_words(image, "vi", "pp-ocrv5+vietocr")
+        log.info("Đã nạp sẵn bộ OCR (%.1fs)", time.time() - t0)
+    except Exception as exc:  # noqa: BLE001
+        log.warning("Không nạp sẵn được bộ OCR: %s", exc)
+
+
 def _preload(models: list[str]) -> None:
     with _preload_lock:
         _preload_state["running"] = True
@@ -144,6 +160,8 @@ def _preload(models: list[str]) -> None:
             with _preload_lock:
                 _preload_state["failed"][model] = _friendly_error(model, exc)
             log.warning("Không nạp sẵn được %s: %s", model, exc)
+    with _inference_lock:
+        _warm_ocr()
     with _preload_lock:
         _preload_state["running"] = False
 
@@ -152,6 +170,10 @@ def _preload(models: list[str]) -> None:
 async def lifespan(_: FastAPI):
     core.MAX_LOADED_MODELS = max(1, settings.max_loaded_models)
     if settings.preload:
+        # Nhập transformers trước khi mở luồng: nhập song song từ hai luồng có thể lỗi
+        import transformers
+
+        _ = transformers.AutoModelForSeq2SeqLM, transformers.AutoTokenizer
         threading.Thread(target=_preload, args=(settings.preload,), daemon=True).start()
     yield
     core.unload_models(keep=0)
@@ -175,7 +197,7 @@ class CorrectRequest(BaseModel):
     lang: Literal["vi", "en"]
     text: str = Field(..., description="Văn bản OCR, mỗi dòng một câu.")
     target: str | None = Field(None, description="Đáp án (tuỳ chọn), cùng số dòng với text.")
-    models: list[str] = Field(default_factory=lambda: ["byt5-base"], min_length=1, max_length=6)
+    models: list[str] = Field(default_factory=lambda: ["byt5-base-ocr"], min_length=1, max_length=6)
     conservative: bool = False
     mode: Literal["ocr", "grammar"] = "ocr"
     line_boxes: list[OCRLine] | None = None
@@ -190,6 +212,15 @@ class ExportRequest(BaseModel):
 
 
 # Endpoint
+def _ocr_ready() -> dict[str, bool]:
+    try:
+        ocr_engines.vietocr_weights()
+        vietocr = True
+    except ocr_engines.EngineUnavailable:
+        vietocr = False
+    return {"paddle": fin2_service.paddle_available(), "vietocr": vietocr}
+
+
 @app.get("/api/health")
 def health() -> dict[str, Any]:
     with _preload_lock:
@@ -202,6 +233,7 @@ def health() -> dict[str, Any]:
         "tesseract": _tesseract_version(),
         "tesseract_languages": [lang for lang in _tesseract_languages() if lang in ("vie", "eng")],
         "ocr_engines": {"default": settings.ocr_engine, "options": OCR_ENGINE_OPTIONS},
+        "ocr_ready": _ocr_ready(),
         "loaded": core.loaded_model_keys(),
         "max_loaded_models": core.MAX_LOADED_MODELS,
         "busy": _inference_lock.locked(),
@@ -447,7 +479,7 @@ def ocr(file: UploadFile = File(...), lang: Literal["vi", "en"] = Form("vi"),
         _inference_lock.release()
 
 
-# FinOCRFix 2.0 workbench: upload once, then work by document_id.
+# Workbench: upload once, then work by document_id.
 store = DocumentStore()
 
 
@@ -463,6 +495,7 @@ class ParseRequest(BaseModel):
     engine: Literal["auto", "pdf-text", "pp-ocrv5", "pp-ocrv5+vietocr", "rapidocr", "rapidocr+vietocr", "tesseract"] = "auto"
     force: bool = False
     post_ocr: bool = True
+    model: Literal["byt5-base-ocr", "qwen-0.8b", "rule", "none"] = "byt5-base-ocr"
 
 
 class AuditRequest(BaseModel):
@@ -506,7 +539,8 @@ def document_parse(document_id: str, page: int, req: ParseRequest) -> dict[str, 
         raise HTTPException(503, "Máy chủ đang bận quá lâu. Thử lại sau ít phút.")
     try:
         return _session_call(fin2_service.parse_page, store, document_id, page, lang=req.lang,
-                             engine=req.engine, force=req.force, post_ocr=req.post_ocr).model_dump()
+                             engine=req.engine, force=req.force, post_ocr=req.post_ocr and req.model != "none",
+                             model=req.model if req.model != "none" else fin2_service.POST_OCR_MODEL).model_dump()
     finally:
         _inference_lock.release()
 
@@ -519,11 +553,15 @@ def document_audit(document_id: str, req: AuditRequest) -> dict[str, Any]:
 
 @app.post("/api/document/{document_id}/cells")
 def document_cells(document_id: str, req: CellEditRequest) -> dict[str, Any]:
-    """Apply manual cell edits to the cached parse and re-run the audit (all arithmetic in Python)."""
+    # Apply manual cell edits to the cached parse and re-run the audit (all arithmetic in Python)
     edits = {edit.cell_id: edit.text for edit in req.edits}
-    applied = set()
-    for parse in _session_call(store.all_parses, document_id):
-        changed = False
+    found = {cell.cell_id for parse in _session_call(store.all_parses, document_id)
+             for table in parse.tables for row in table.rows for cell in row.cells}
+    unknown = sorted(set(edits) - found)
+    if unknown:
+        raise HTTPException(422, f"Không tìm thấy ô: {', '.join(unknown[:5])}")
+    values = {}
+    for parse in store.all_parses(document_id):
         for table in parse.tables:
             for row in table.rows:
                 for cell in row.cells:
@@ -532,15 +570,19 @@ def document_cells(document_id: str, req: CellEditRequest) -> dict[str, Any]:
                         parsed = parse_number(text, table.thousands or detect_separator([text]))
                         if cell.col_index >= 3 and parsed is None and text:
                             raise HTTPException(422, f"'{text}' không phải số hợp lệ cho ô {cell.cell_id}.")
-                        cell.corrected_text = text
-                        cell.numeric_value = parsed.value if parsed else None
-                        applied.add(cell.cell_id)
+                        values[cell.cell_id] = (text, parsed.value if parsed else None)
+
+    def apply(parse) -> bool:
+        changed = False
+        for table in parse.tables:
+            for row in table.rows:
+                for cell in row.cells:
+                    if cell.cell_id in values:
+                        cell.corrected_text, cell.numeric_value = values[cell.cell_id]
                         changed = True
-        if changed:
-            store.save_parse(parse, parse.engine)
-    unknown = sorted(set(edits) - applied)
-    if unknown:
-        raise HTTPException(422, f"Không tìm thấy ô: {', '.join(unknown[:5])}")
+        return changed
+
+    _session_call(store.edit_cells, document_id, apply)
     return _session_call(fin2_service.run_audit, store, document_id, mode=req.mode).model_dump()
 
 

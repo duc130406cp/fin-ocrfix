@@ -1,5 +1,3 @@
-"""Unit tests cho phần hậu xử lý chung trong src/postprocess.py."""
-
 from __future__ import annotations
 
 import dataclasses

@@ -1,5 +1,3 @@
-"""Kiểm tra tải nguồn bằng file tạm, không truy cập mạng."""
-
 import csv
 import hashlib
 import subprocess

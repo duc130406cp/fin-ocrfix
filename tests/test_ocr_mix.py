@@ -1,5 +1,3 @@
-"""Unit tests cho src/ocr_mix.py: ma trận nhầm lẫn, nhiễu tổng hợp, dòng đối chứng, tỷ lệ thành phần."""
-
 from __future__ import annotations
 
 import json

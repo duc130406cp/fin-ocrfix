@@ -1,5 +1,3 @@
-"""Kiểm thử CPU cho LM âm tiết modified Kneser–Ney."""
-
 from __future__ import annotations
 
 import math

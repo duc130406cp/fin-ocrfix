@@ -1,44 +1,5 @@
 #!/usr/bin/env python3
-"""v2 · Pool câu nguồn FinGram: tách câu bằng SaT từ văn bản báo cáo, lọc, lấy mẫu có seed, khóa hash.
-
-Theo kế hoạch v2 mục 5.6 và 4.4: pool test khoảng 500 câu mỗi ngôn ngữ từ văn bản của doanh nghiệp
-test-B (data/v2/sources_testB.csv: 8 tài liệu VI, 5 tài liệu EN), pool dev khoảng 150 câu mỗi ngôn
-ngữ từ văn bản của doanh nghiệp val (data/v2/sources_val.csv: 4 tài liệu mỗi ngôn ngữ). Pool được
-cố định trước khi khóa train và thuộc tập đích của bước lọc rò rỉ.
-
-Đơn vị là câu dựng lại từ văn bản của toàn bộ báo cáo (mọi trang, không chỉ khoảng BCTC), không
-phải dòng của tập đánh giá theo dòng:
-- Trang: bỏ trang xoay, trang có lớp OCR ẩn (font lớp OCR hoặc trên 50% span ẩn), trang vượt
-  MAX_DRAWINGS đối tượng vector, trang có tỷ lệ chữ ngoài bảng chữ trên MAX_FOREIGN_RATIO và, với tài
-  liệu VI, trang có mật độ dấu dưới MIN_VI_DENSITY (các ngưỡng của datagen_v2; trang của bản dịch
-  khác ngôn ngữ trong cùng file bị loại ở đây hoặc ở bước ngôn ngữ của câu).
-- Dòng: chỉ văn bản hiển thị, nằm ngang; bỏ dòng ở lề trên/dưới 6% trang, dòng giao với bảng
-  (find_tables lines_strict, từ hai cột), dòng có khoảng trống lớn giữa hai span (như large_gap của
-  v1) và dòng lặp từ ba lần trở lên trong tài liệu (đầu trang, chân trang).
-- Đoạn: các dòng còn lại liền nhau theo thứ tự của PyMuPDF, cùng cột (chồng lấn theo chiều ngang),
-  ngắt ở dòng bị bỏ, ở dấu đầu dòng mới hoặc khi khoảng cách dọc vượt 1,5 lần chiều cao dòng. Nối dòng bằng khoảng trắng; với EN, từ bị gạch nối ở cuối dòng
-  được nối liền khi dạng liền xuất hiện trong tài liệu nhiều hơn dạng có gạch (kiểm tra từ điển
-  bằng chính từ vựng của tài liệu), nếu không thì giữ gạch nối.
-- Câu: SaT (wtpsplit, mô hình segment-any-text/sat-3l-sm, ONNX trên CPU, ngưỡng mặc định), rồi lọc:
-  5–60 từ, ít nhất 3 từ có chữ cái, tỷ lệ từ chứa chữ số không quá 0,5, không có ký tự điều khiển,
-  định dạng ẩn, vùng riêng hay U+FFFD, không có chuỗi dẫn mục lục (từ bốn dấu chấm liền), không có
-  chữ ngoài bảng chữ quá ngưỡng, ngôn ngữ theo datagen_v2.line_language trùng ngôn ngữ tài liệu.
-- Trùng: câu trùng sau chuẩn hóa (NFC, casefold, gộp khoảng trắng) chỉ giữ bản đầu tiên theo thứ
-  tự tài liệu, trang; câu của pool dev trùng một ứng viên của pool test bị bỏ khỏi dev.
-
-Lấy mẫu: cỡ pool chia đều cho các tài liệu cùng ngôn ngữ (phần dư lớn nhất); trong mỗi tài liệu lấy
-các câu có khóa sha256("<seed>:<tập>:<ngôn ngữ>:<id câu>") nhỏ nhất; tài liệu thiếu câu thì phần
-thiếu chuyển cho các tài liệu còn câu theo cùng quy tắc. Seed của test và dev khác nhau. Mỗi câu
-được gắn thẻ mô tả (heading, list, legal, numeric) để chọn câu "lạ nhưng đúng" về sau; thẻ không
-dùng khi lấy mẫu.
-
-Lệnh con:
-- extract: dựng đoạn, ghi FIN_OCRFIX_DATA/v2/fingram/paragraphs_{test,dev}.jsonl.
-- split: tách câu, lọc, lấy mẫu, ghi data/v2/fingram_pool_{test,dev}_{vi,en}.jsonl và
-  data/v2/fingram_pool_meta.json.
-Cả hai lệnh chạy trên máy chủ trong môi trường ảo có wtpsplit 2.2.3, onnxruntime và PyMuPDF 1.28.0
-(cùng bản với container datagen).
-"""
+# v2 · Pool câu nguồn FinGram: tách câu bằng SaT từ văn bản báo cáo, lọc, lấy mẫu có seed, khóa hash
 
 from __future__ import annotations
 
@@ -105,7 +66,7 @@ def word_key(token: str) -> str:
 
 
 def join_lines(lines: Sequence[str], lang: str, vocabulary: Counter) -> str:
-    """Nối các dòng của một đoạn; EN nối từ bị gạch nối cuối dòng theo từ vựng của tài liệu."""
+    # Nối các dòng của một đoạn; EN nối từ bị gạch nối cuối dòng theo từ vựng của tài liệu
     text = ""
     for line in lines:
         line = line.strip()
@@ -127,8 +88,7 @@ def join_lines(lines: Sequence[str], lang: str, vocabulary: Counter) -> str:
 
 
 def sentence_tags(text: str, listed: bool = False) -> list[str]:
-    """Thẻ mô tả: heading (heading_like), list (mục có dấu đầu dòng hoặc số/chữ thứ tự), legal
-    (dẫn văn bản pháp luật có số hiệu), numeric (ít nhất 25% số từ chứa chữ số)."""
+    # Thẻ mô tả: heading (heading_like), list (mục có dấu đầu dòng hoặc số/chữ thứ tự), legal
     tags = []
     words = text.split()
     if heading_like(text):
@@ -143,14 +103,14 @@ def sentence_tags(text: str, listed: bool = False) -> list[str]:
 
 
 def heading_like(text: str) -> bool:
-    """Không có dấu câu cuối và phần lớn chữ in hoa (từ 60%) hoặc không quá 12 từ."""
+    # Không có dấu câu cuối và phần lớn chữ in hoa (từ 60%) hoặc không quá 12 từ
     letters = [char for char in text if char.isalpha()]
     upper = sum(char.isupper() for char in letters) / len(letters) if letters else 0.0
     return not text.rstrip().endswith(TERMINAL) and (upper >= 0.6 or len(text.split()) <= 12)
 
 
 def sentence_filter(text: str, lang: str, listed: bool = False) -> str | None:
-    """Lý do loại một câu, hoặc None nếu câu đạt. listed: câu đầu của một mục có dấu đầu dòng."""
+    # Lý do loại một câu, hoặc None nếu câu đạt
     import datagen_v2 as dg
 
     words = text.split()
@@ -201,7 +161,7 @@ BULLET_CHARS = frozenset("•▪●■◦‣∙·-–—+*")
 
 
 def visible_line(line: dict) -> tuple[str, list[dict], bool]:
-    """Văn bản hiển thị của dòng, các span hiển thị và cờ dấu đầu dòng."""
+    # Văn bản hiển thị của dòng, các span hiển thị và cờ dấu đầu dòng
     import datagen_v2 as dg
 
     spans = [span for span in line["spans"] if span.get("alpha", 255) != 0
@@ -216,8 +176,7 @@ def visible_line(line: dict) -> tuple[str, list[dict], bool]:
 
 
 def continues(previous: dict, line: dict) -> bool:
-    """Dòng nối tiếp dòng trước trong cùng đoạn: cùng cột (chồng lấn theo chiều ngang), khoảng cách
-    dọc không quá PARAGRAPH_GAP lần chiều cao dòng trước và không có dấu đầu dòng mới."""
+    # Dòng nối tiếp dòng trước trong cùng đoạn: cùng cột (chồng lấn theo chiều ngang), khoảng cách
     px0, py0, px1, py1 = previous["bbox"]
     x0, y0, x1, y1 = line["bbox"]
     height = py1 - py0
@@ -228,7 +187,7 @@ def continues(previous: dict, line: dict) -> bool:
 
 
 def document_paragraphs(source: dict[str, str], data_root: Path) -> tuple[list[dict], dict]:
-    """Các đoạn văn bản của một tài liệu theo các cổng trang và dòng ở docstring module."""
+    # Các đoạn văn bản của một tài liệu theo các cổng trang và dòng ở docstring module
     import build_dataset as bd
     import datagen_v2 as dg
     import pymupdf
@@ -387,7 +346,7 @@ def sentence_id(split: str, lang: str, paragraph_id: str, index: int, text: str)
 
 def candidate_sentences(paragraphs: Sequence[dict], pieces: Sequence[Sequence[str]],
                         split: str) -> tuple[list[dict], Counter]:
-    """Câu ứng viên từ kết quả tách câu của từng đoạn; đếm lý do loại."""
+    # Câu ứng viên từ kết quả tách câu của từng đoạn; đếm lý do loại
     reasons: Counter[str] = Counter()
     seen: set[str] = set()
     rows = []
@@ -416,8 +375,7 @@ def candidate_sentences(paragraphs: Sequence[dict], pieces: Sequence[Sequence[st
 
 
 def allocate(total: int, capacity: dict[str, int]) -> dict[str, int]:
-    """Chia đều total cho các tài liệu (phần dư lớn nhất theo thứ tự doc_id), không vượt sức chứa;
-    phần thiếu của tài liệu ít câu chuyển cho các tài liệu còn câu theo cùng quy tắc."""
+    # Chia đều total cho các tài liệu theo thứ tự doc_id, không vượt sức chứa của mỗi tài liệu
     quota = {doc: 0 for doc in capacity}
     remaining = total
     open_docs = sorted(doc for doc, cap in capacity.items() if cap > 0)
@@ -458,8 +416,7 @@ def load_sat():
 
 
 def split_by_length(sat: Any, texts: Sequence[str], batch_size: int) -> list[list[str]]:
-    """Tách câu theo thứ tự độ dài rồi trả về theo thứ tự gốc. SaT đệm mọi văn bản của một lô ngoài
-    tới văn bản dài nhất của lô, nên xếp theo độ dài chỉ đổi thời gian chạy, không đổi kết quả."""
+    # Tách câu theo thứ tự độ dài rồi trả về theo thứ tự gốc
     order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
     pieces: list[list[str]] = [[] for _ in texts]
     for index, result in zip(order, sat.split([texts[i] for i in order], batch_size=batch_size),
@@ -536,7 +493,7 @@ def command_split(args: argparse.Namespace) -> int:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description='v2 · Pool câu nguồn FinGram: tách câu bằng SaT từ văn bản báo cáo, lọc, lấy mẫu có seed, khóa hash')
     sub = parser.add_subparsers(dest="command", required=True)
     extract = sub.add_parser("extract")
     extract.add_argument("--data_root", type=Path, default=DATA_ROOT)

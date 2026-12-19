@@ -1,5 +1,3 @@
-"""Kiểm thử rà soát bằng chuỗi và độ tin cậy giả, không dùng mô hình."""
-
 from __future__ import annotations
 
 import json

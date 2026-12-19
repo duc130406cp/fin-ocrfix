@@ -1,4 +1,4 @@
-"""Render uploaded documents and preserve OCR line coordinates on the rendered page."""
+# Render uploaded documents and preserve OCR line coordinates on the rendered page
 
 from __future__ import annotations
 
@@ -257,7 +257,7 @@ def recognize_lines(
     tessdata_best_path: str | None = None, low_confidence: float = 60.0,
     allow_fallback: bool = True,
 ) -> dict[str, Any]:
-    """Dòng OCR của trang (hoặc vùng chọn) với hộp theo toạ độ trang."""
+    # Dòng OCR của trang (hoặc vùng chọn) với hộp theo toạ độ trang
     image = page.image
     x0, y0, x1, y1 = 0, 0, image.width, image.height
     if region is not None:

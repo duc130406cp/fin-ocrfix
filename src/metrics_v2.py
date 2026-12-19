@@ -1,4 +1,4 @@
-"""Tính chỉ số mở rộng cho sửa lỗi OCR, gồm chỉnh sửa, số liệu, thuật ngữ và dấu tiếng Việt."""
+# Tính chỉ số mở rộng cho sửa lỗi OCR, gồm chỉnh sửa, số liệu, thuật ngữ và dấu tiếng Việt
 
 from __future__ import annotations
 
@@ -113,8 +113,7 @@ def _thousands_separator(lang: str) -> str:
 
 
 def _alignment(a: str, b: str) -> tuple[list[int], list[int]]:
-    """Ánh xạ ký tự theo opcodes Levenshtein: a2b[i] là vị trí trong b khớp với a[i], -1 nếu a[i]
-    bị xoá; b2a tương tự theo chiều ngược lại."""
+    # Ánh xạ ký tự theo opcodes Levenshtein: a2b[i] là vị trí trong b khớp với a[i], -1 nếu a[i]
     a2b, b2a = [-1] * len(a), [-1] * len(b)
     for op in Levenshtein.opcodes(a, b):
         if op.tag in ("equal", "replace"):
@@ -125,8 +124,7 @@ def _alignment(a: str, b: str) -> tuple[list[int], list[int]]:
 
 
 def _project(mapping: Sequence[int], start: int, end: int) -> tuple[int, int] | None:
-    """Đoạn [lo, hi) ở phía bên kia ứng với [start, end), gồm cả ký tự được chèn nằm giữa nhưng
-    không gồm phần chèn ở hai biên. None nếu mọi ký tự của đoạn đều bị xoá."""
+    # Đoạn [lo, hi) ở phía bên kia ứng với [start, end), gồm cả ký tự được chèn nằm giữa nhưng
     aligned = [j for j in mapping[start:end] if j >= 0]
     return (aligned[0], aligned[-1] + 1) if aligned else None
 
@@ -139,7 +137,7 @@ def _overlaps(start: int, end: int, span: tuple[int, int] | None) -> bool:
 
 
 def edge_view(text: str) -> str:
-    """Chuẩn hóa dấu câu ở biên dòng và chữ cái đầu tiên mà không đổi dấu bên trong số."""
+    # Chuẩn hóa dấu câu ở biên dòng và chữ cái đầu tiên mà không đổi dấu bên trong số
     text = normalize_text(text).translate(EDGE_CHAR_MAP)
     if text and text[-1] in EDGE_FINAL_PUNCT and not text[-2:-1].isdecimal():
         text = text[:-1]
@@ -150,7 +148,7 @@ def edge_view(text: str) -> str:
 
 
 def cer_edge(preds: Sequence[str], targets: Sequence[str]) -> float:
-    """CER corpus trên edge_view: Σ Lev(f(pred), f(target)) / Σ |f(target)|."""
+    # CER corpus trên edge_view: Σ Lev(f(pred), f(target)) / Σ |f(target)|
     _same_length(preds, targets)
     views = [(edge_view(p), edge_view(t)) for p, t in zip(preds, targets)]
     errors = sum(Levenshtein.distance(p, t) for p, t in views)
@@ -160,7 +158,7 @@ def cer_edge(preds: Sequence[str], targets: Sequence[str]) -> float:
 def kanerva_cer_reduction(
     preds: Sequence[str], sources: Sequence[str], targets: Sequence[str]
 ) -> dict[str, Any]:
-    """Tính trung bình mức giảm CER có cắt theo dòng, với trọng số là độ dài nguồn."""
+    # Tính trung bình mức giảm CER có cắt theo dòng, với trọng số là độ dài nguồn
     norm_p, norm_s, norm_t = _normalize_all(preds, sources, targets)
     weighted = weights = 0.0
     n_defined = 0
@@ -185,7 +183,7 @@ def kanerva_cer_reduction(
 def line_outcomes(
     preds: Sequence[str], sources: Sequence[str], targets: Sequence[str]
 ) -> dict[str, Any]:
-    """Tổng hợp CER, số dòng tốt hơn hoặc tệ hơn và các tỷ lệ làm hỏng dòng đúng."""
+    # Tổng hợp CER, số dòng tốt hơn hoặc tệ hơn và các tỷ lệ làm hỏng dòng đúng
     norm_p, norm_s, norm_t = _normalize_all(preds, sources, targets)
     n = len(norm_t)
     e_h = [Levenshtein.distance(p, t) for p, t in zip(norm_p, norm_t)]
@@ -232,7 +230,7 @@ def line_outcomes(
 
 @dataclass(frozen=True)
 class EditMatch:
-    """Kết quả ghép chỉnh sửa gold với chỉnh sửa hệ thống, theo đúng thứ tự đầu vào."""
+    # Kết quả ghép chỉnh sửa gold với chỉnh sửa hệ thống, theo đúng thứ tự đầu vào
 
     gold_detected: tuple[bool, ...]
     gold_corrected: tuple[bool, ...]
@@ -241,7 +239,7 @@ class EditMatch:
 
 
 def extract_edits(source: str, other: str) -> list[Edit]:
-    """Tách chỉnh sửa mức từ trên tọa độ nguồn sau chuẩn hóa."""
+    # Tách chỉnh sửa mức từ trên tọa độ nguồn sau chuẩn hóa
     return [
         Edit(e.src_start, e.src_end, e.new_text)
         for e in word_edits(normalize_text(source), normalize_text(other))
@@ -249,13 +247,12 @@ def extract_edits(source: str, other: str) -> list[Edit]:
 
 
 def extract_char_edits(source: str, other: str) -> list[Edit]:
-    """Chỉnh sửa mức ký tự (edits.char_edits) trên hai chuỗi đã chuẩn hoá, dùng cho nhãn loại lỗi.
-    Ví dụ "rnay" -> "may" cho [Edit(0, 2, "m")]."""
+    # Chỉnh sửa mức ký tự (edits.char_edits) trên hai chuỗi đã chuẩn hoá, dùng cho nhãn loại lỗi
     return char_edits(normalize_text(source), normalize_text(other))
 
 
 def edits_overlap(a: Edit, b: Edit) -> bool:
-    """Hai đoạn source chồng lấn thực sự, hoặc một bên là phép chèn nằm trong hay sát biên bên kia."""
+    # Hai đoạn source chồng lấn thực sự, hoặc một bên là phép chèn nằm trong hay sát biên bên kia
     if max(a.start, b.start) < min(a.end, b.end):
         return True
     if a.start == a.end and b.start <= a.start <= b.end:
@@ -264,7 +261,7 @@ def edits_overlap(a: Edit, b: Edit) -> bool:
 
 
 def match_edits(gold: Sequence[Edit], hyp: Sequence[Edit]) -> EditMatch:
-    """Ghép chỉnh sửa gold và dự đoán theo vùng chồng lấn hoặc vùng và chuỗi thay thế trùng nhau."""
+    # Ghép chỉnh sửa gold và dự đoán theo vùng chồng lấn hoặc vùng và chuỗi thay thế trùng nhau
     gold_set, hyp_set = set(gold), set(hyp)
     return EditMatch(
         gold_detected=tuple(any(edits_overlap(g, h) for h in hyp) for g in gold),
@@ -275,7 +272,7 @@ def match_edits(gold: Sequence[Edit], hyp: Sequence[Edit]) -> EditMatch:
 
 
 def f_beta(precision: float, recall: float, beta: float = 0.5) -> float:
-    """F_beta = (1 + β²)·P·R / (β²·P + R); 0 khi P = R = 0, NaN nếu P hoặc R là NaN."""
+    # F_beta = (1 + β²)·P·R / (β²·P + R); 0 khi P = R = 0, NaN nếu P hoặc R là NaN
     if math.isnan(precision) or math.isnan(recall):
         return math.nan
     den = beta**2 * precision + recall
@@ -297,7 +294,7 @@ def _is_numeric_edit(source: str, edit: Edit, changed: str) -> bool:
 
 
 def edit_labels(source: str, edit: Edit) -> tuple[str, ...]:
-    """Gán nhãn loại lỗi cho một chỉnh sửa trên nguồn đã chuẩn hóa."""
+    # Gán nhãn loại lỗi cho một chỉnh sửa trên nguồn đã chuẩn hóa
     old, new = source[edit.start : edit.end], edit.replacement
     found = set()
     if old.count(" ") != new.count(" "):
@@ -326,7 +323,7 @@ def edit_labels(source: str, edit: Edit) -> tuple[str, ...]:
 
 
 def word_edit_labels(source: str, edit: Edit) -> tuple[str, ...]:
-    """Nhãn của một chỉnh sửa mức từ: hợp edit_labels của các chỉnh sửa mức ký tự bên trong nó."""
+    # Nhãn của một chỉnh sửa mức từ: hợp edit_labels của các chỉnh sửa mức ký tự bên trong nó
     old = source[edit.start : edit.end]
     found = {
         label
@@ -338,7 +335,7 @@ def word_edit_labels(source: str, edit: Edit) -> tuple[str, ...]:
 
 
 def error_type_tags(source: str, target: str) -> list[str]:
-    """Gộp nhãn lỗi của các chỉnh sửa gold theo thứ tự ERROR_LABELS; dòng sạch trả về []."""
+    # Gộp nhãn lỗi của các chỉnh sửa gold theo thứ tự ERROR_LABELS; dòng sạch trả về []
     source = normalize_text(source)
     found = {label for e in extract_char_edits(source, target) for label in edit_labels(source, e)}
     return [label for label in ERROR_LABELS if label in found]
@@ -347,7 +344,7 @@ def error_type_tags(source: str, target: str) -> list[str]:
 def edit_scores(
     preds: Sequence[str], sources: Sequence[str], targets: Sequence[str]
 ) -> dict[str, Any]:
-    """Tính P/R/F0.5 phát hiện và sửa lỗi theo chỉnh sửa mức từ trên toàn tập."""
+    # Tính P/R/F0.5 phát hiện và sửa lỗi theo chỉnh sửa mức từ trên toàn tập
     norm_p, norm_s, norm_t = _normalize_all(preds, sources, targets)
     totals: Counter[str] = Counter()
     by_type = {label: Counter() for label in ERROR_LABELS}
@@ -428,7 +425,7 @@ def edit_scores(
 
 @dataclass(frozen=True)
 class NumberToken:
-    """Token số với tọa độ [start, end), phần thân và cờ dấu âm."""
+    # Token số với tọa độ [start, end), phần thân và cờ dấu âm
 
     start: int
     end: int
@@ -439,7 +436,7 @@ class NumberToken:
 
     @property
     def digits(self) -> str:
-        """Các vị trí chữ số của body (chữ số và ký tự dễ nhầm, bỏ dấu phân cách)."""
+        # Các vị trí chữ số của body (chữ số và ký tự dễ nhầm, bỏ dấu phân cách)
         return "".join(ch for ch in self.body if ch not in guardrails.SEPARATORS)
 
     @property
@@ -448,7 +445,7 @@ class NumberToken:
 
 
 def number_tokens(text: str) -> list[NumberToken]:
-    """Tách token số trên tọa độ văn bản, phân biệt ngoặc âm với dấu ngoặc lẻ."""
+    # Tách token số trên tọa độ văn bản, phân biệt ngoặc âm với dấu ngoặc lẻ
     tokens = []
     for tok in guardrails.number_tokens(text)[0]:
         paired = tok.open_paren and tok.close_paren
@@ -480,7 +477,7 @@ def _ascii_digits(text: str) -> str:
 
 
 def parse_number(body: str, lang: str) -> Decimal:
-    """Đọc giá trị tuyệt đối của token số theo dấu phân cách của ngôn ngữ."""
+    # Đọc giá trị tuyệt đối của token số theo dấu phân cách của ngôn ngữ
     thousands = _thousands_separator(lang)
     seps = [i for i, ch in enumerate(body) if ch in ".,"]
     decimal_at = None
@@ -525,7 +522,7 @@ def _compare_tokens(ref: NumberToken, out: NumberToken, lang: str) -> str:
 def _spurious_tokens(
     target: str, outs: Sequence[NumberToken], x2t: Sequence[int]
 ) -> list[NumberToken]:
-    """Token số của x mà đoạn chiếu về target không chứa chữ số nào."""
+    # Token số của x mà đoạn chiếu về target không chứa chữ số nào
     found = []
     for out in outs:
         span = _project(x2t, out.start, out.end)
@@ -563,7 +560,7 @@ def _number_line(
 
 
 def _unaligned_spurious(source: str, pred: str, spurious: Sequence[NumberToken]) -> int:
-    """Số token SPURIOUS của pred không gióng được với token số nào của source."""
+    # Số token SPURIOUS của pred không gióng được với token số nào của source
     if not spurious:
         return 0
     p2s = _alignment(pred, source)[0]
@@ -576,14 +573,14 @@ def _unaligned_spurious(source: str, pred: str, spurious: Sequence[NumberToken])
 
 
 def classify_numbers(target: str, other: str, lang: str) -> list[str]:
-    """Phân loại từng token số đích bằng cách chiếu vùng của nó sang văn bản đối chiếu."""
+    # Phân loại từng token số đích bằng cách chiếu vùng của nó sang văn bản đối chiếu
     target, other = normalize_text(target), normalize_text(other)
     _thousands_separator(lang)
     return _number_line(target, other, lang, _alignment(target, other))[0]
 
 
 def spurious_numbers(target: str, other: str) -> int:
-    """Số token số trong other mà đoạn chiếu về target không chứa chữ số nào (số "ảo")."""
+    # Số token số trong other mà đoạn chiếu về target không chứa chữ số nào (số "ảo")
     target, other = normalize_text(target), normalize_text(other)
     return _count_spurious(target, number_tokens(other), _alignment(target, other)[1])
 
@@ -612,7 +609,7 @@ def _unit_line(target: str, other: str, alignment: tuple[list[int], list[int]]) 
 
 
 def unit_statuses(target: str, other: str) -> list[str]:
-    """Đánh dấu từng từ quy mô hoặc đơn vị trong đích là giữ nguyên, thay đổi hoặc bị xóa."""
+    # Đánh dấu từng từ quy mô hoặc đơn vị trong đích là giữ nguyên, thay đổi hoặc bị xóa
     target, other = normalize_text(target), normalize_text(other)
     return _unit_line(target, other, _alignment(target, other))
 
@@ -620,7 +617,7 @@ def unit_statuses(target: str, other: str) -> list[str]:
 def number_fidelity(
     preds: Sequence[str], sources: Sequence[str], targets: Sequence[str], lang: str
 ) -> dict[str, Any]:
-    """Đo độ trung thực số liệu và đơn vị với mẫu số cố định từ đích."""
+    # Đo độ trung thực số liệu và đơn vị với mẫu số cố định từ đích
     norm_p, norm_s, norm_t = _normalize_all(preds, sources, targets)
     _thousands_separator(lang)
     pairs: Counter[tuple[str, str]] = Counter()
@@ -707,7 +704,7 @@ def term_scores(
     targets: Sequence[str],
     terms: Sequence[Term],
 ) -> dict[str, Any]:
-    """Đo bảo toàn thuật ngữ theo số lần xuất hiện trong đích."""
+    # Đo bảo toàn thuật ngữ theo số lần xuất hiện trong đích
     norm_p, norm_s, norm_t = _normalize_all(preds, sources, targets)
     plain_terms = _strip_terms(terms)
     totals: Counter[str] = Counter()
@@ -752,7 +749,7 @@ def term_scores(
 def abbreviation_scores(
     preds: Sequence[str], sources: Sequence[str], targets: Sequence[str]
 ) -> dict[str, Any]:
-    """Đo tỷ lệ viết tắt vốn đúng trong nguồn bị dự đoán làm hỏng."""
+    # Đo tỷ lệ viết tắt vốn đúng trong nguồn bị dự đoán làm hỏng
     norm_p, norm_s, norm_t = _normalize_all(preds, sources, targets)
     eligible = broken = 0
     for p, s, t in zip(norm_p, norm_s, norm_t):
@@ -782,7 +779,7 @@ def _tone_key(syllable: str) -> tuple[str, tuple[str, ...]]:
 
 
 def _align_syllables(ref: Sequence[str], out: Sequence[str]) -> list[int]:
-    """Căn âm tiết bằng quy hoạch động có trọng số và trả về vị trí khớp trong đầu ra."""
+    # Căn âm tiết bằng quy hoạch động có trọng số và trả về vị trí khớp trong đầu ra
     ref_low, out_low = [s.lower() for s in ref], [s.lower() for s in out]
     ref_base = [strip_vi_diacritics(s) for s in ref_low]
     out_base = [strip_vi_diacritics(s) for s in out_low]
@@ -813,7 +810,7 @@ def _align_syllables(ref: Sequence[str], out: Sequence[str]) -> list[int]:
 
 
 def syllable_statuses(target: str, other: str) -> list[str]:
-    """Phân loại âm tiết đích theo chữ gốc, dấu và vị trí dấu thanh trong văn bản đối chiếu."""
+    # Phân loại âm tiết đích theo chữ gốc, dấu và vị trí dấu thanh trong văn bản đối chiếu
     ref, out = vi_syllables(target), vi_syllables(other)
     statuses = []
     for syllable, j in zip(ref, _align_syllables(ref, out)):
@@ -835,7 +832,7 @@ def syllable_statuses(target: str, other: str) -> list[str]:
 def diacritic_scores(
     preds: Sequence[str], sources: Sequence[str], targets: Sequence[str]
 ) -> dict[str, Any]:
-    """Tính chỉ số lỗi dấu và âm tiết với mẫu số cố định từ đích."""
+    # Tính chỉ số lỗi dấu và âm tiết với mẫu số cố định từ đích
     norm_p, norm_s, norm_t = _normalize_all(preds, sources, targets)
     pairs: Counter[tuple[str, str]] = Counter()
     for p, s, t in zip(norm_p, norm_s, norm_t):
@@ -878,7 +875,7 @@ def compute_v2(
     lang: str,
     terms: Mapping[str, Sequence[Term]] | Sequence[Term] | None = None,
 ) -> dict[str, Any]:
-    """Tính toàn bộ chỉ số cho một hệ thống trên một ô ngôn ngữ và mức nhiễu."""
+    # Tính toàn bộ chỉ số cho một hệ thống trên một ô ngôn ngữ và mức nhiễu
     n = _same_length(preds, sources, targets)
     _thousands_separator(lang)
     if isinstance(terms, Mapping):

@@ -1,5 +1,3 @@
-"""Unit tests cho src/lock_v2.py: δ của C1, tập RQ3b dẫn xuất, mốc khóa và lock đã commit."""
-
 from __future__ import annotations
 
 import hashlib

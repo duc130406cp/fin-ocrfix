@@ -1,43 +1,5 @@
 #!/usr/bin/env python3
-"""v2 · Thành phần dữ liệu chế độ OCR (kế hoạch v2 mục 4.3).
-
-Đầu vào là cặp Tesseract thật do `datagen_v2 generate` sinh từ dòng gốc đã lọc rò rỉ
-(FIN_OCRFIX_DATA/v2/pairs/<doc_id>.jsonl, dòng gốc ở FIN_OCRFIX_DATA/v2/base_decontam). Thành
-phần mỗi (tập, ngôn ngữ), cố định trước khi xem kết quả:
-- real_v1, real_rand: mọi cặp thật của hai biến thể; cộng lại đúng 77% tổng.
-- synthetic: 15% tổng. Nguồn OCR của một cặp thật (lấy mẫu không hoàn lại theo thứ hạng
-  sha256("<seed>:synthetic:<tập>:<ngôn ngữ>:<id>")) được chồng thêm nhiễu văn bản theo ma trận nhầm
-  lẫn học từ cặp thật của train cùng ngôn ngữ; đích giữ nguyên.
-- control: 8% tổng. Dòng gốc đã chọn được chèn đúng một lỗi bằng luật của fingram_build.rule_edits
-  (không chạm số, đơn vị, tên riêng, thuật ngữ); luật được lấy xoay vòng theo thứ tự có seed, mỗi
-  lượt một dòng chưa dùng có thứ hạng cao nhất mà luật áp được. Dòng có bit cuối của
-  sha256("<seed>:control-noise:<id>") bằng 1 được thêm nhiễu văn bản tổng hợp. Đích là chính dòng
-  có lỗi.
-- Không có phần bỏ dấu toàn phần (thuộc RQ3b), phần dòng ngắn, ô bảng hay tập sửa lỗi chính tả
-  công khai; tỷ lệ dòng nguồn trùng đích để tự nhiên và được báo cáo theo từng ô.
-- Chữ ghép U+FB00–FB06 của lớp văn bản PDF (ﬁ, ﬂ, ...) được đổi thành chữ thường trong mọi đích
-  và trong nguồn của dòng đối chứng (lấy từ lớp văn bản), trước khi chọn luật; chuỗi OCR giữ
-  nguyên. Không tập đánh giá nào có các ký tự này.
-
-Ma trận nhầm lẫn: căn chỉnh Levenshtein giữa đích và nguồn của mọi cặp thật train, chỉ giữ bốn
-nhóm lỗi của kế hoạch. Tỷ lệ là số lần trên số cơ hội phía đích:
-- diacritic: chữ cái bị thay bằng chữ cùng chữ gốc khác dấu (đ tính chữ gốc d), trên số lần xuất
-  hiện của chữ đó.
-- digit_letter: O/o/0, l/I/i/|/1, S/s/5, B/8 nhầm lẫn trong token có chữ số, trên số lần xuất hiện
-  của ký tự trong token có chữ số.
-- split: chèn khoảng trắng giữa hai chữ cái của một từ, trên số khe giữa hai chữ cái liền nhau.
-- merge: mất khoảng trắng giữa hai token, trên số khoảng trắng.
-- punct: chèn dấu câu lạc ở cuối token, trên số token; phân bố theo ký tự.
-Khi sinh, mỗi cơ hội trên chuỗi nguồn được kích hoạt độc lập với đúng tỷ lệ đã học; nếu không có
-cơ hội nào được kích hoạt, một cơ hội được chọn với xác suất tỷ lệ với tỷ lệ của nó, nên mỗi dòng
-có ít nhất một lỗi tổng hợp. Mỗi vị trí ký tự nhận tối đa một lỗi.
-
-Lệnh con:
-- confusion: học ma trận nhầm lẫn từ cặp thật train, ghi data/v2/ocr_confusion.json.
-- compose: ghi data/v2/{train,valtrain}_ocr_mix_{vi,en}.jsonl (id, nguồn, đích, nguồn gốc),
-  data/v2/ocr_mix_summary.json (thành phần, tỷ lệ trùng theo ô, CER, kiểm tra id) và
-  data/v2/pairs_manifest.json (sha256 của mọi file cặp).
-"""
+# v2 · Thành phần dữ liệu chế độ OCR (kế hoạch v2 mục 4.3)
 
 from __future__ import annotations
 
@@ -144,7 +106,7 @@ def rank(seed: int, *parts: str) -> str:
 
 
 def base_letter(char: str) -> str:
-    """Chữ gốc không dấu (đ, Đ thành d, D)."""
+    # Chữ gốc không dấu (đ, Đ thành d, D)
     if char in "đĐ":
         return "d" if char == "đ" else "D"
     decomposed = unicodedata.normalize("NFD", char)
@@ -161,7 +123,7 @@ def is_punct(char: str) -> bool:
 
 
 def numeric_mask(text: str) -> list[bool]:
-    """True tại mọi ký tự thuộc token (tách theo khoảng trắng) có chữ số."""
+    # True tại mọi ký tự thuộc token (tách theo khoảng trắng) có chữ số
     mask = [False] * len(text)
     for match in TOKEN.finditer(text):
         if any(char.isdigit() for char in match.group()):
@@ -175,7 +137,7 @@ def letter_gaps(text: str) -> int:
 
 
 class ConfusionCounter:
-    """Đếm lỗi và cơ hội của bốn nhóm từ các cặp (đích, nguồn)."""
+    # Đếm lỗi và cơ hội của bốn nhóm từ các cặp (đích, nguồn)
 
     def __init__(self) -> None:
         self.errors: dict[str, Counter] = {kind: Counter() for kind in KINDS}
@@ -238,7 +200,7 @@ class ConfusionCounter:
 
 
 def opportunities(text: str, model: dict[str, Any]) -> list[tuple[int, int, str, float, str]]:
-    """Cơ hội lỗi trên chuỗi: (vị trí, số ký tự bị thay, chuỗi thay, xác suất, nhóm)."""
+    # Cơ hội lỗi trên chuỗi: (vị trí, số ký tự bị thay, chuỗi thay, xác suất, nhóm)
     by_source: dict[str, dict[str, list[tuple[str, float]]]] = {"diacritic": defaultdict(list),
                                                                  "digit_letter": defaultdict(list)}
     for kind in by_source:
@@ -263,7 +225,7 @@ def opportunities(text: str, model: dict[str, Any]) -> list[tuple[int, int, str,
 
 
 def synthesize(text: str, model: dict[str, Any], rng: random.Random) -> tuple[str, list[str]]:
-    """Chồng nhiễu tổng hợp lên chuỗi; trả về (chuỗi mới, các nhóm lỗi đã áp)."""
+    # Chồng nhiễu tổng hợp lên chuỗi; trả về (chuỗi mới, các nhóm lỗi đã áp)
     candidates = opportunities(text, model)
     if not candidates:
         return text, []
@@ -293,7 +255,7 @@ def learn_confusion(pair_rows: Iterable[dict]) -> dict[str, Any]:
 
 def pick_controls(lines: Sequence[dict], lang: str, count: int, seed: int,
                   terms: Sequence[str]) -> list[tuple[dict, Any]]:
-    """Chọn (dòng, chỉnh sửa) cho dòng đối chứng: xoay vòng luật theo thứ tự có seed."""
+    # Chọn (dòng, chỉnh sửa) cho dòng đối chứng: xoay vòng luật theo thứ tự có seed
     from fingram_build import rule_edits
 
     ordered = sorted(lines, key=lambda line: rank(seed, "control", lang, line["base_id"]))
@@ -342,7 +304,7 @@ def real_row(pair: dict, split: str) -> dict:
 
 def compose(pairs: Sequence[dict], lines: Sequence[dict], split: str, lang: str,
             model: dict[str, Any], seed: int, terms: Sequence[str]) -> list[dict]:
-    """Các ví dụ chế độ OCR của một (tập, ngôn ngữ)."""
+    # Các ví dụ chế độ OCR của một (tập, ngôn ngữ)
     from fingram_build import apply_edit
 
     rows = [real_row(pair, split) for pair in pairs]
@@ -421,7 +383,7 @@ PAIR_FIELDS = ("id", "base_id", "lang", "variant", "degradation", "company", "do
 
 
 def load_pairs(pairs_dir: Path, documents: Iterable[str]) -> dict[str, list[dict]]:
-    """Cặp của từng tài liệu, chỉ giữ các trường cần cho thành phần (bỏ hộp từ, phiên bản)."""
+    # Cặp của từng tài liệu, chỉ giữ các trường cần cho thành phần (bỏ hộp từ, phiên bản)
     result = {}
     for doc_id in sorted(documents):
         rows = []
@@ -534,7 +496,7 @@ def command_compose(args: argparse.Namespace) -> int:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description='v2 · Thành phần dữ liệu chế độ OCR (kế hoạch v2 mục 4.3)')
     sub = parser.add_subparsers(dest="command", required=True)
     confusion = sub.add_parser("confusion", help="Học ma trận nhầm lẫn từ cặp thật train.")
     confusion.add_argument("--pairs_dir", type=Path, default=PAIRS)

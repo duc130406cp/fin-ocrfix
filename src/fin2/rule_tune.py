@@ -1,4 +1,4 @@
-"""Choose the rule baseline settings on the validation set only (CER pooled over light and heavy noise)."""
+# Choose the rule baseline settings on the validation set only (CER pooled over light and heavy noise)
 
 from __future__ import annotations
 
@@ -49,7 +49,7 @@ def tune(lang: str, val: Path, train: Path) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='Choose the rule baseline settings on the validation set only (CER pooled over light and heavy noise)')
     parser.add_argument("--out", type=Path, default=ROOT / "results/v3/rule_baseline/tuning.json")
     parser.add_argument("--config_out", type=Path, default=ROOT / "results/v3/rule_baseline/config.json")
     args = parser.parse_args(argv)

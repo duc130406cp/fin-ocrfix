@@ -1,5 +1,3 @@
-"""Kiểm tra bộ lọc PDF, chống rò rỉ, tái lập nhiễu và hợp đồng JSONL."""
-
 from __future__ import annotations
 
 import csv

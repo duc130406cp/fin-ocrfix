@@ -1,5 +1,3 @@
-"""Unit tests cho bộ bảo vệ guard-v2 trong src/guardrails.py."""
-
 from __future__ import annotations
 
 import dataclasses
@@ -167,7 +165,6 @@ class TestEdgeRules(unittest.TestCase):
 
 
 class TestNumberRuleTable(unittest.TestCase):
-    """Bảng kiểm thử cố định cho các điều kiện bảo vệ đầu ra."""
 
     def assert_kept(self, source: str, output: str, lang: str = "vi") -> None:
         for prefix, suffix in (("", ""), ("Tổng số ", " đồng")):

@@ -1,5 +1,3 @@
-"""Test API demo (demo/api/app.py) bằng TestClient, chỉ dùng mô hình baseline (không cần GPU)."""
-
 from __future__ import annotations
 
 import importlib.util
@@ -126,7 +124,7 @@ class TestDemoApi(unittest.TestCase):
                 "line_boxes": [{"text": source, "words": [{"text": w, "conf": 25} for w in source.split()]}],
             })
         self.assertEqual(response.status_code, 200, response.text)
-        self.assertEqual(run.call_args.args[0], "byt5-base")
+        self.assertEqual(run.call_args.args[0], "byt5-base-ocr")
         body = response.json()
         result = body["results"][0]
         self.assertIsNone(result["error"])
@@ -145,7 +143,7 @@ class TestDemoApi(unittest.TestCase):
         })
         self.assertEqual(exported.status_code, 200, exported.text)
         self.assertEqual(exported.json()["text"], prediction)
-        self.assertEqual(self.client.get("/api/models").json()["defaults"]["vi"], ["byt5-base"])
+        self.assertEqual(self.client.get("/api/models").json()["defaults"]["vi"], ["byt5-base-ocr"])
 
     def test_bypass_is_enforced_server_side_and_low_confidence_is_reviewed(self) -> None:
         lines = ["short heading", "1.000 2.000 3.000 4.000 5.000", "phan chi phi nam nay tang"]

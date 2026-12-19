@@ -1,5 +1,3 @@
-"""Unit tests cho src/dsc.py trên mô hình nhỏ ngẫu nhiên, CPU, fp32."""
-
 from __future__ import annotations
 
 import copy
@@ -61,7 +59,6 @@ def _randomize(model, scale: float = 0.1, seed: int = 0) -> None:
 
 
 def _reference_conv(conv, x, h):
-    """Công thức trực tiếp y_t = Σ_j (S_j + (A h_t) U_j) ⊙ x_{t+o_j}, x ngoài biên bằng 0."""
     batch, steps, _ = h.shape
     out = torch.zeros(batch, steps, conv.channels)
     for t in range(steps):

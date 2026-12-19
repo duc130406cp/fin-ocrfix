@@ -1,4 +1,4 @@
-"""Selective post-OCR: ByT5-base with the number guard, only on OCR lines that look unreliable."""
+# Selective post-OCR: ByT5-base with the number guard, only on OCR lines that look unreliable
 
 from __future__ import annotations
 
@@ -14,6 +14,8 @@ from .contracts import PageParseResult
 ROOT = Path(__file__).resolve().parents[2]
 GUARD_PATH = ROOT / "results/v2/guards/a0.json"
 MODEL_LABEL = "byt5-base-ocr"
+MODELS = ("byt5-base-ocr", "qwen-0.8b", "rule")
+RULE_CONFIG = ROOT / "results/v3/rule_baseline/config.json"
 CONF_THRESHOLD = 90.0
 NUMERIC = re.compile(r"^[\d\s.,()%/+\-–—]+$")
 WORD = re.compile(r"[^\W\d_]{2,}")
@@ -30,7 +32,7 @@ def guard_config(lang: str):
 
 
 def lacks_marks(text: str) -> bool:
-    """Vietnamese line of several words with no diacritic at all: OCR usually dropped them."""
+    # Vietnamese line of several words with no diacritic at all: OCR usually dropped them
     words = WORD.findall(text)
     if len(words) < 3:
         return False
@@ -46,21 +48,37 @@ def needs_correction(text: str, conf: float | None, lang: str, threshold: float 
     return lang == "vi" and lacks_marks(text)
 
 
-def correct_texts(texts: Sequence[str], lang: str, runner: Runner | None = None) -> list[str]:
-    """ByT5-base (fine-tuned on real OCR errors) output passed through guard-v2, so numbers and unsupported rewrites revert to the source."""
+@lru_cache(maxsize=2)
+def rule_corrector(lang: str):
+    from .rule_postocr import Lexicon, RuleConfig, correct_lines
+    from .sessions import SessionError
+
+    train = ROOT / f"data/v2/train_ocr_mix_{lang}.jsonl"
+    if not train.is_file():
+        raise SessionError("Chế độ Luật cần dữ liệu huấn luyện: chạy python tools/setup.py", 503)
+    cfg = RuleConfig(**json.loads(RULE_CONFIG.read_text(encoding="utf-8"))[lang])
+    lexicon = Lexicon.from_jsonl(train, lang, cfg.max_ngram)
+    return lambda texts: correct_lines(list(texts), lexicon, cfg)
+
+
+def correct_texts(texts: Sequence[str], lang: str, runner: Runner | None = None, model: str = MODEL_LABEL) -> list[str]:
+    # Model output (by default ByT5-base fine-tuned on real OCR errors) passed through guard-v2
     import guardrails
 
     if not texts:
         return []
-    if runner is None:
-        from demo import run_model_on_lines as runner
-    raw = runner(MODEL_LABEL, list(texts), lang=lang)
+    if model == "rule":
+        raw = rule_corrector(lang)(texts)
+    else:
+        if runner is None:
+            from demo import run_model_on_lines as runner
+        raw = runner(model, list(texts), lang=lang)
     return [res.text for res in guardrails.apply_guard_batch(list(texts), raw, lang, guard_config(lang))]
 
 
 def apply(result: PageParseResult, lang: str, *, runner: Runner | None = None,
-          threshold: float = CONF_THRESHOLD) -> PageParseResult:
-    """Correct selected prose lines and text cells in place of corrected_text; the OCR text stays in text."""
+          threshold: float = CONF_THRESHOLD, model: str = MODEL_LABEL) -> PageParseResult:
+    # Correct selected prose lines and text cells in place of corrected_text; the OCR text stays in text
     from review import review_edits
 
     targets = []
@@ -74,7 +92,7 @@ def apply(result: PageParseResult, lang: str, *, runner: Runner | None = None,
                     targets.append(cell)
     if not targets:
         return result
-    fixed = correct_texts([item.text for item in targets], lang, runner)
+    fixed = correct_texts([item.text for item in targets], lang, runner, model)
     for item, text in zip(targets, fixed):
         item.corrected_text = text
         if hasattr(item, "edits"):

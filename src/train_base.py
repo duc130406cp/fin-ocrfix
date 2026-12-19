@@ -1,36 +1,5 @@
 #!/usr/bin/env python3
-"""v2 · Dòng gốc train và val-train từ kết quả bộ trích v2.
-
-Theo kế hoạch v2 mục 4.1 và 4.3. Đầu vào là kết quả `datagen_v2 extract` (cờ allow_bg_image và
-split_spreads, mọi cổng trang và cổng dòng; ngưỡng cổng lệch lớp văn bản để mở khi trích) trên PDF
-đầy đủ của 24 doanh nghiệp train (data/v2/sources_train.csv) và 4 doanh nghiệp val
-(data/v2/sources_valtrain.csv). Các bước, theo thứ tự:
-
-1. Cổng lệch lớp văn bản: ngưỡng là phân vị 99% (hạng gần nhất) CER ảnh sạch gộp theo trang hoặc
-   nửa trang, trên mọi trang không có ảnh nền của 4 doanh nghiệp val; trang vượt ngưỡng bị loại.
-2. Val-train bỏ hẳn các trang trong khoảng trang BCTC của val (cột fs_page_* của
-   sources_valtrain.csv); dòng ở đó không xuất hiện trong file dòng gốc.
-3. Nhãn phần: trang ngoài khoảng BCTC đã ghi là narrative; trong khoảng, trang có dấu hiệu theo
-   datagen_v2.page_section giữ nhãn đó, trang không có dấu hiệu nối tiếp notes nếu trang trước
-   trong khoảng là notes, còn lại là statements. Tài liệu không có khoảng BCTC dạng văn bản
-   (BCTC là ảnh hoặc không có) được gắn narrative toàn bộ.
-4. File PDF dùng chung cho hai ngôn ngữ (HAH): dòng không xác định được ngôn ngữ bị loại, để một
-   dòng không thuộc cả hai tài liệu.
-5. Dòng trùng chính xác trong cùng (tập, doanh nghiệp, ngôn ngữ) giữa các tài liệu (HDB có hai
-   file mỗi ngôn ngữ) chỉ giữ bản đầu theo (doc_id, trang).
-6. Giới hạn mỗi (tập, doanh nghiệp, ngôn ngữ) 2.500 dòng: lấy mẫu không hoàn lại có trọng số,
-   dòng của trang thuyết minh (notes) trọng số 2, còn lại 1; khóa u^(1/w) với u lấy từ
-   sha256("<seed>:<base_id>"), giữ các khóa lớn nhất. Dòng đủ điều kiện mà không được chọn được
-   giữ lại với gate "cap" làm dự trữ.
-
-Không dựng phần phụ dòng ngắn, ô bảng hay dòng số: kế hoạch mục 4.3 loại phần này khỏi dữ liệu
-chế độ OCR.
-
-Đầu ra: FIN_OCRFIX_DATA/v2/base/<doc_id>.lines.jsonl (cùng lược đồ với file của extract, đọc
-được bằng `datagen_v2 generate --extract_dir`; chỉ dòng có gate null được sinh cặp) và
-data/v2/train_base_summary.json (ngưỡng, số dòng theo doanh nghiệp, ngôn ngữ, phần, lý do loại,
-sha256 của từng file dòng gốc).
-"""
+# v2 · Dòng gốc train và val-train từ kết quả bộ trích v2
 
 from __future__ import annotations
 
@@ -82,7 +51,7 @@ def nfc(value: Any) -> Any:
 
 
 def write_jsonl(path: Path, rows: Iterable[dict]) -> tuple[int, str]:
-    """Ghi JSONL NFC, LF qua file tạm; trả về (số dòng, sha256 của file)."""
+    # Ghi JSONL NFC, LF qua file tạm; trả về (số dòng, sha256 của file)
     path = Path(path)
     assert_v2_path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -116,7 +85,7 @@ def file_sha256(path: Path) -> str:
 
 
 def nearest_rank(values: Iterable[float], q: float) -> float:
-    """Phân vị theo hạng gần nhất: phần tử thứ ceil(q·n) của dãy đã sắp xếp."""
+    # Phân vị theo hạng gần nhất: phần tử thứ ceil(q·n) của dãy đã sắp xếp
     data = sorted(values)
     if not data:
         raise ValueError("không có giá trị để tính phân vị")
@@ -129,7 +98,7 @@ def fs_range(source: dict[str, str]) -> tuple[int, int] | None:
 
 
 def page_units(pages: Iterable[dict]) -> list[tuple[int, str, float, bool]]:
-    """(trang, nửa, CER ảnh sạch gộp, có ảnh nền) cho mọi trang hoặc nửa trang đã đo."""
+    # (trang, nửa, CER ảnh sạch gộp, có ảnh nền) cho mọi trang hoặc nửa trang đã đo
     units = []
     for page in pages:
         for half, value in sorted((page.get("clean_cer") or {}).items()):
@@ -139,7 +108,7 @@ def page_units(pages: Iterable[dict]) -> list[tuple[int, str, float, bool]]:
 
 def calibrate_text_layer(pages_by_doc: dict[str, list[dict]],
                          q: float = TEXT_LAYER_QUANTILE) -> dict[str, Any]:
-    """Ngưỡng cổng lệch lớp văn bản từ các trang không có ảnh nền của tài liệu val."""
+    # Ngưỡng cổng lệch lớp văn bản từ các trang không có ảnh nền của tài liệu val
     values = [cer for pages in pages_by_doc.values()
               for _, _, cer, background in page_units(pages) if not background]
     ordered = sorted(values)
@@ -157,7 +126,7 @@ def calibrate_text_layer(pages_by_doc: dict[str, list[dict]],
 
 
 def page_sections(pages: list[dict], fs: tuple[int, int] | None) -> dict[int, tuple[str, str]]:
-    """Nhãn phần cuối cùng của từng trang: (nhãn, nguồn nhãn)."""
+    # Nhãn phần cuối cùng của từng trang: (nhãn, nguồn nhãn)
     result: dict[int, tuple[str, str]] = {}
     previous: str | None = None
     for page in sorted(pages, key=lambda p: p["page"]):
@@ -182,7 +151,7 @@ def page_sections(pages: list[dict], fs: tuple[int, int] | None) -> dict[int, tu
 
 
 def cap_key(seed: int, base_id: str, weight: float) -> float:
-    """Khóa lấy mẫu có trọng số không hoàn lại (Efraimidis–Spirakis): u^(1/w), u trong (0, 1)."""
+    # Khóa lấy mẫu có trọng số không hoàn lại (Efraimidis–Spirakis): u^(1/w), u trong (0, 1)
     value = int(hashlib.sha256(f"{seed}:{base_id}".encode()).hexdigest()[:16], 16)
     u = (value + 0.5) / 2 ** 64
     return u ** (1.0 / weight)
@@ -190,7 +159,7 @@ def cap_key(seed: int, base_id: str, weight: float) -> float:
 
 def select_capped(lines: list[dict], cap: int, seed: int,
                   notes_weight: float = NOTES_WEIGHT) -> set[str]:
-    """base_id của các dòng được chọn; mọi dòng được chọn nếu số dòng không vượt cap."""
+    # base_id của các dòng được chọn; mọi dòng được chọn nếu số dòng không vượt cap
     if len(lines) <= cap:
         return {line["base_id"] for line in lines}
     keyed = sorted(lines, key=lambda line: (
@@ -200,7 +169,7 @@ def select_capped(lines: list[dict], cap: int, seed: int,
 
 
 def shared_files(sources: Iterable[dict[str, str]]) -> set[str]:
-    """File PDF có nhiều hơn một ngôn ngữ trong danh sách nguồn."""
+    # File PDF có nhiều hơn một ngôn ngữ trong danh sách nguồn
     languages: dict[str, set[str]] = defaultdict(set)
     for source in sources:
         languages[source["filename"]].add(source["lang"])
@@ -209,7 +178,7 @@ def shared_files(sources: Iterable[dict[str, str]]) -> set[str]:
 
 def prepare_document(source: dict[str, str], lines: list[dict], pages: list[dict],
                      threshold: float, shared: bool) -> tuple[list[dict], Counter, Counter]:
-    """Áp các bước 1–4 cho một tài liệu; trả về (dòng, lý do loại dòng, lý do loại trang)."""
+    # Áp các bước 1–4 cho một tài liệu; trả về (dòng, lý do loại dòng, lý do loại trang)
     fs = fs_range(source)
     excluded = fs if source["split"] == "val_train" else None
     sections = page_sections(pages, fs)
@@ -250,7 +219,7 @@ def prepare_document(source: dict[str, str], lines: list[dict], pages: list[dict
 def build(sources: list[dict[str, str]], extract_dir: Path, threshold: float | None = None,
           cap: int = CAP, seed: int = SEED,
           notes_weight: float = NOTES_WEIGHT) -> dict[str, Any]:
-    """Dựng dòng gốc cho mọi tài liệu. Trả về dòng theo tài liệu và các bảng đếm cho báo cáo."""
+    # Dựng dòng gốc cho mọi tài liệu
     pages_by_doc = {source["doc_id"]: read_jsonl(extract_dir / f"{source['doc_id']}.pages.jsonl")
                     for source in sources}
     calibration = None
@@ -309,7 +278,7 @@ def counts_by(rows: Iterable[dict], *keys: str) -> dict[str, Any]:
 def summarize(result: dict[str, Any], sources: list[dict[str, str]], extract_dir: Path,
               files: dict[str, dict[str, Any]], cap: int, seed: int,
               notes_weight: float) -> dict[str, Any]:
-    """Báo cáo gọn cho data/v2/train_base_summary.json."""
+    # Báo cáo gọn cho data/v2/train_base_summary.json
     by_doc = {source["doc_id"]: source for source in sources}
     rows = [row for lines in result["documents"].values() for row in lines]
     selected = [row for row in rows if row["gate"] is None]
@@ -444,7 +413,7 @@ def command_build(args: argparse.Namespace) -> int:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__,
+    parser = argparse.ArgumentParser(description='v2 · Dòng gốc train và val-train từ kết quả bộ trích v2',
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
     build_parser = sub.add_parser("build", help="Dựng dòng gốc train và val-train.")

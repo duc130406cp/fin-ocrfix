@@ -1,5 +1,3 @@
-"""Dự đoán tổng hợp qua bộ chấm và bảng phân tích."""
-
 from __future__ import annotations
 
 import csv

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Chạy inference CoEdIT tiếng Anh và xuất baseline giữ nguyên OCR cho tiếng Việt hoặc tiếng Anh."""
+# Chạy inference CoEdIT tiếng Anh và xuất baseline giữ nguyên OCR cho tiếng Việt hoặc tiếng Anh
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ T5_FAMILY_MODEL_TYPES = frozenset({"t5", "mt5", "umt5", "longt5"})
 
 
 def display_posix_path(path: Path) -> str:
-    """Chuẩn hoá đường dẫn tương đối dạng POSIX ('/') để đồng bộ trên Windows & Linux."""
+    # Chuẩn hoá đường dẫn tương đối dạng POSIX ('/') để đồng bộ trên Windows & Linux
     resolved = path.resolve()
     try:
         return resolved.relative_to(ROOT).as_posix()
@@ -41,7 +41,7 @@ def tokenizer_diagnostics(
     prefix: str,
     max_source_length: int,
 ) -> dict[str, Any]:
-    """Đếm số dòng vượt max_source_length và số dòng chứa ký tự ngoài từ điển (<unk>) của T5."""
+    # Đếm số dòng vượt max_source_length và số dòng chứa ký tự ngoài từ điển (<unk>) của T5
     unk_id = getattr(tokenizer, "unk_token_id", None)
     truncated = 0
     unk_lines = 0
@@ -76,7 +76,7 @@ MODEL_SHORTHANDS = {
 
 
 def resolve_model_id(model_arg: str) -> str:
-    """Cho phép truyền tên ngắn (vd: coedit-large, baseline) hoặc full HF repo id."""
+    # Cho phép truyền tên ngắn (vd: coedit-large, baseline) hoặc full HF repo id
     cleaned = model_arg.strip()
     if "/" in cleaned:
         return cleaned
@@ -88,7 +88,7 @@ def is_baseline_mode(baseline_flag: bool, model_id: str) -> bool:
 
 
 def slugify_model(model_id: str) -> str:
-    """Chuyển HF repo id thành tên ngắn gọn, an toàn cho tên file (vd: coedit-large)."""
+    # Chuyển HF repo id thành tên ngắn gọn, an toàn cho tên file (vd: coedit-large)
     base = model_id.strip().rstrip("/").split("/")[-1].lower()
     return re.sub(r"[^a-z0-9._-]+", "-", base)
 
@@ -96,7 +96,7 @@ def slugify_model(model_id: str) -> str:
 def build_output_stem(
     model_id: str, lang: str, noise: str, baseline: bool = False, run_name: str | None = None
 ) -> str:
-    """Tạo tên file chuẩn {model}_{lang}_{noise} theo C3, C4 và A5."""
+    # Tạo tên file chuẩn {model}_{lang}_{noise} theo C3, C4 và A5
     slug = run_name or ("baseline" if baseline else slugify_model(model_id))
     return f"{slug}_{lang}_{noise}"
 
@@ -109,15 +109,14 @@ def format_seq2seq_input(source: str, prefix: str) -> str:
 
 
 def format_context_input(source: str, prefix: str, prev: str | None, next_: str | None) -> str:
-    """Đầu vào có ngữ cảnh, đúng chuỗi train_common.format_seq2seq dựng lúc huấn luyện:
-    NFC(tiền tố + dòng + "\n" + 120 byte cuối dòng trên + "\n" + 120 byte đầu dòng dưới)."""
+    # Đầu vào có ngữ cảnh, giống chuỗi train_common.format_seq2seq dựng lúc huấn luyện
     from train_common import line_with_context
 
     return unicodedata.normalize("NFC", prefix + line_with_context(source.strip(), prev, next_))
 
 
 def postprocess_seq2seq_output(raw_output: str, prefix: str = "") -> tuple[str, bool]:
-    """Gộp khoảng trắng, gỡ prefix bị lặp và chuẩn hóa NFC, trả về dự đoán cùng cờ lặp prefix."""
+    # Gộp khoảng trắng, gỡ prefix bị lặp và chuẩn hóa NFC, trả về dự đoán cùng cờ lặp prefix
     prefix_echoed = False
     text = re.sub(r"\s+", " ", raw_output).strip()
 
@@ -131,7 +130,7 @@ def postprocess_seq2seq_output(raw_output: str, prefix: str = "") -> tuple[str, 
 
 
 def normalize_baseline_prediction(source: str) -> str:
-    """Baseline 'không sửa' theo C4: giữ nguyên source (đảm bảo chuẩn Unicode NFC)."""
+    # Baseline 'không sửa' theo C4: giữ nguyên source (đảm bảo chuẩn Unicode NFC)
     return unicodedata.normalize("NFC", str(source))
 
 
@@ -150,7 +149,7 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
 
 
 def load_existing_predictions(path: Path) -> dict[str, dict[str, Any]]:
-    """Đọc các dòng đã dự đoán trước đó để hỗ trợ resume."""
+    # Đọc các dòng đã dự đoán trước đó để hỗ trợ resume
     from provenance import load_predictions
 
     return load_predictions(path)
@@ -181,7 +180,7 @@ def is_t5_family(model_type: str | None) -> bool:
 
 
 def resolve_seq2seq_dtype(dtype_arg: str, model_type: str | None = None):
-    """Chọn dtype an toàn cho họ T5, dùng bf16 khi được hỗ trợ hoặc fp32 thay cho fp16."""
+    # Chọn dtype an toàn cho họ T5, dùng bf16 khi được hỗ trợ hoặc fp32 thay cho fp16
     import torch
 
     if dtype_arg == "fp32":
@@ -224,7 +223,7 @@ def load_seq2seq_model_and_tokenizer(
     model_id: str, dtype_arg: str, revision: str | None = None, family: str | None = None,
     device: str | None = None,
 ):
-    """Load AutoModelForSeq2SeqLM + AutoTokenizer cho CoEdIT (T5ForConditionalGeneration)."""
+    # Load AutoModelForSeq2SeqLM + AutoTokenizer cho CoEdIT (T5ForConditionalGeneration)
     import importlib.util
     import torch
     import transformers
@@ -301,14 +300,14 @@ def load_seq2seq_model_and_tokenizer(
 
 
 def reached_token_limit(token_ids: list[int], eos_ids: set[int], max_new_tokens: int) -> bool:
-    """Output bị cắt ở max_new_tokens: đủ độ dài mà chưa sinh EOS."""
+    # Output bị cắt ở max_new_tokens: đủ độ dài mà chưa sinh EOS
     return len(token_ids) >= max_new_tokens and not eos_ids.intersection(token_ids)
 
 
 def seq2seq_limit_flags(
     model, tokenizer, outputs, max_new_tokens: int, budgets: list[int] | None = None
 ) -> list[bool]:
-    """Cờ chạm max_new_tokens cho từng dòng; vị trí 0 là decoder_start_token."""
+    # Cờ chạm max_new_tokens cho từng dòng; vị trí 0 là decoder_start_token
     gen_config = getattr(model, "generation_config", None)
     eos = getattr(gen_config, "eos_token_id", None)
     if eos is None:
@@ -338,7 +337,7 @@ def generate_seq2seq_batch(
     mbart_mapping: bool = False,
     contexts: list[tuple[str | None, str | None]] | None = None,
 ) -> list[str]:
-    """Sinh tham lam theo lô, hỗ trợ ngân sách từng dòng, điểm token và ánh xạ mBART đã huấn luyện."""
+    # Sinh tham lam theo lô, hỗ trợ ngân sách từng dòng, điểm token và ánh xạ mBART đã huấn luyện
     import torch
 
     if contexts is not None:
@@ -409,7 +408,7 @@ def group_records(
     noise_filter: str,
     default_lang: str,
 ) -> dict[tuple[str, str], list[dict[str, Any]]]:
-    """Gom nhóm bản ghi theo (lang, noise) để xuất đúng file {model}_{lang}_{noise}.jsonl."""
+    # Gom nhóm bản ghi theo (lang, noise) để xuất đúng file {model}_{lang}_{noise}.jsonl
     grouped: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     for rec in records:
         lang = str(rec.get("lang") or default_lang).lower()
@@ -421,7 +420,7 @@ def group_records(
 
 
 def resolve_data_paths(data_args: list[Path] | None, baseline: bool) -> list[Path]:
-    """Xác định danh sách file .jsonl đầu vào."""
+    # Xác định danh sách file .jsonl đầu vào
     if data_args:
         missing = [str(p) for p in data_args if not p.exists()]
         if missing:

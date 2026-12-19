@@ -1,5 +1,3 @@
-"""Gom nguồn, retry và tính toàn vẹn của gói niêm phong."""
-
 import hashlib
 import io
 import json
@@ -22,7 +20,6 @@ def write_json(path, data):
 
 
 def seal_system(run, base):
-    """Tạo gói val/test tổng hợp theo định dạng kết quả đã niêm phong."""
     work = base / "sealed_work" / run
     files = {f"test/{path.relative_to(work).as_posix()}": path
              for path in work.rglob("*") if path.is_file()}

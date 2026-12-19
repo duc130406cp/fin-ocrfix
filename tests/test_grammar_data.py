@@ -1,5 +1,3 @@
-"""Unit tests cho src/grammar_data.py: tách câu, cặp tổng hợp, nguồn ngoài, lọc rò rỉ, ghép tập."""
-
 from __future__ import annotations
 
 import csv

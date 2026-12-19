@@ -1,4 +1,4 @@
-"""Coordinate-based table builder for borderless statements (rows by Y, columns by X, rows anchored on code)."""
+# Coordinate-based table builder for borderless statements (rows by Y
 
 from __future__ import annotations
 
@@ -57,7 +57,7 @@ def merge(words: list[Word]) -> Word:
 
 
 def segments(line: list[Word]) -> list[Word]:
-    """Join words of one label; join amounts split by thin spaces ("1 820 000")."""
+    # Join words of one label; join amounts split by thin spaces ("1 820 000")
     if not line:
         return []
     height = statistics.median(w.height for w in line) or 1.0
@@ -79,7 +79,7 @@ def segments(line: list[Word]) -> list[Word]:
 
 
 def cluster(edges: list[float], gap: float) -> list[tuple[float, float]]:
-    """1-D clusters of x positions; returns (min, max) ranges."""
+    # 1-D clusters of x positions; returns (min, max) ranges
     ranges: list[list[float]] = []
     for value in sorted(edges):
         if ranges and value - ranges[-1][1] <= gap:
@@ -97,7 +97,7 @@ def _find(ranges: list[tuple[float, float]], value: float, slack: float) -> int 
 
 
 def looks_like_codes(tokens: list[str]) -> bool:
-    """VAS codes run down the page mostly increasing and rarely repeat; note references do not."""
+    # VAS codes run down the page mostly increasing and rarely repeat; note references do not
     keys = [int(re.match(r"\d+", t).group()) for t in tokens]
     if len(set(tokens)) < 0.8 * len(tokens):
         return False
@@ -106,7 +106,7 @@ def looks_like_codes(tokens: list[str]) -> bool:
 
 
 def code_clusters(lines: list[list[Word]], gap: float) -> list[tuple[float, float]]:
-    """X ranges of code columns: code tokens followed by an amount on the same line."""
+    # X ranges of code columns: code tokens followed by an amount on the same line
     hits: list[tuple[float, str]] = []
     for line in lines:
         for i, seg in enumerate(line):
@@ -135,7 +135,7 @@ def code_clusters(lines: list[list[Word]], gap: float) -> list[tuple[float, floa
 
 def build_tables(words: list[Word], *, table_prefix: str, section: str, page_width: float,
                  engine: str, builder: str = "borderless", header_text: str = "") -> list[Table]:
-    """One table per code column; side-by-side statements (assets | liabilities) are split."""
+    # One table per code column; side-by-side statements (assets | liabilities) are split
     gap = page_width * 0.025
     lines = [segments(line) for line in group_lines(words)]
     codes = code_clusters(lines, gap)

@@ -1,5 +1,3 @@
-"""Unit tests cho src/provenance.py: hash checkpoint cục bộ, môi trường kernel, tên chạy."""
-
 from __future__ import annotations
 
 import importlib.util

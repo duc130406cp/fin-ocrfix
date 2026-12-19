@@ -1,29 +1,5 @@
 #!/usr/bin/env python3
-"""v2 · Danh sách nguồn: bảng sở hữu, sources_*.csv theo tập, bốc thăm test-B có seed và kiểm hạn ngạch.
-
-Theo kế hoạch v2 mục 4.1, 4.5 và giao thức mục 2. Đầu vào là kết quả thu thập nguồn G1a trong
-FIN_OCRFIX_DATA/g1a (ownership.csv, ownership_extra.csv, sources_trainval.csv, sources_testb.csv,
-sources_testb_extra.csv, sources_scan.csv, scan_documents.csv) và PDF trong FIN_OCRFIX_DATA/pdf.
-
-Lệnh con:
-- build: ghi data/v2/ownership.csv và data/v2/sources_{train,val,valtrain,testB_pool,scan}.csv;
-  sha256 của mọi PDF được tính lại và phải khớp số ghi ở G1a. sources_valtrain.csv là PDF đầy đủ
-  của 4 mã val (split val_train); khoảng trang BCTC của val trong cột fs_page_* bị loại khi dựng
-  dòng gốc val-train. Cột filename tương đối với FIN_OCRFIX_DATA, nên
-  build_dataset chạy với --pdf_dir trỏ tới FIN_OCRFIX_DATA.
-- draw: bốc thăm test-B theo seed, kiểm hạn ngạch v1 trên khoảng trang BCTC bằng extract_candidates
-  nguyên trạng cho val và các mã được rút, thay mã không đạt theo thủ tục dưới đây; ghi
-  data/v2/testB_draw.json, data/v2/sources_testB.csv và data/v2/quota_check.csv. Chạy trong
-  container datagen (PyMuPDF 1.28.0).
-
-Thủ tục bốc thăm (cố định trước khi rút): mỗi mã có khóa xếp hạng sha256("<seed>:<lang>:<mã>").
-VI: LPB (ngân hàng duy nhất) luôn được rút, cộng 7 mã phi ngân hàng có khóa nhỏ nhất. EN: liệt kê
-theo thứ tự từ điển mọi tổ hợp 5 mã của pool có ít nhất một ngân hàng và tối đa hai công ty chứng
-khoán, chọn tổ hợp thứ sha256("<seed>:en:subset") mod số tổ hợp. Thay thế: mã không đạt được thay
-bằng mã chưa rút có khóa nhỏ nhất cùng tầng; hết tầng thì lấy mã chưa rút có khóa nhỏ nhất trong cả
-pool mà vẫn giữ ràng buộc. Hạn ngạch tính sau khi bỏ đích trùng chính xác giữa các tài liệu cùng
-ngôn ngữ trong cùng tập (cách tính bảo thủ: đích trùng không tính cho tài liệu nào).
-"""
+# v2 · Danh sách nguồn: bảng sở hữu, sources_*.csv theo tập, bốc thăm test-B có seed và kiểm hạn ngạch
 
 from __future__ import annotations
 
@@ -212,7 +188,7 @@ def file_sha256(path: Path) -> str:
 
 
 def assignments() -> dict[str, str]:
-    """Trả về tập cuối cùng của từng mã theo quyết định chọn pool."""
+    # Trả về tập cuối cùng của từng mã theo quyết định chọn pool
     result = {ticker: "test_v1" for ticker in TEST_V1}
     result.update({ticker: "train" for ticker in TRAIN})
     result.update({ticker: "val" for ticker in VAL})
@@ -224,7 +200,7 @@ def assignments() -> dict[str, str]:
 
 
 def check_disjoint() -> None:
-    """Mỗi mã chỉ thuộc một tập; train không giao với tập đánh giá nào."""
+    # Mỗi mã chỉ thuộc một tập; train không giao với tập đánh giá nào
     groups = [TEST_V1, TRAIN, VAL, TESTB_VI, TESTB_EN, SCAN, SCAN_APP]
     seen: Counter[str] = Counter(t for group in groups for t in group)
     repeated = sorted(t for t, n in seen.items() if n > 1)
@@ -242,7 +218,7 @@ SET_TAG = re.compile(r"set=[^;]*")
 
 def merge_ownership(rows: Iterable[dict[str, str]],
                     sets: dict[str, str] | None = None) -> list[dict[str, str]]:
-    """Gộp thông tin sở hữu liên quan tới các tập và ứng viên, giữ thẻ tập trong ghi chú."""
+    # Gộp thông tin sở hữu liên quan tới các tập và ứng viên, giữ thẻ tập trong ghi chú
     sets = assignments() if sets is None else sets
     merged = []
     for row in rows:
@@ -270,7 +246,7 @@ def fs_range(text: str) -> tuple[str, str]:
 
 
 def relative_path(path: str) -> str:
-    """Đường dẫn tương đối với FIN_OCRFIX_DATA, dạng pdf/<MÃ>/<file>."""
+    # Đường dẫn tương đối với FIN_OCRFIX_DATA, dạng pdf/<MÃ>/<file>
     path = path.replace("\\", "/")
     for prefix in (str(DATA_ROOT).replace("\\", "/") + "/", "F:/fin-ocrfix-data/", "/data/"):
         if path.startswith(prefix):
@@ -330,7 +306,7 @@ def testb_rows(rows: Iterable[dict[str, str]]) -> list[dict[str, str]]:
 
 def scan_rows(pairs: Iterable[dict[str, str]],
               documents: Iterable[dict[str, str]]) -> list[dict[str, str]]:
-    """Mỗi cặp (mã, ngôn ngữ) có một dòng bản scan ký và một dòng bản số (khoảng trang BCTC)."""
+    # Mỗi cặp (mã, ngôn ngữ) có một dòng bản scan ký và một dòng bản số (khoảng trang BCTC)
     documents = list(documents)
     by_sha = {doc["sha256"]: doc for doc in documents}
     by_sha.update({(doc["sha256"], doc["lang"]): doc for doc in documents})
@@ -445,7 +421,7 @@ def initial_draw(seed: int, lang: str) -> list[str]:
 
 
 def draw(seed: int, lang: str, failed: Iterable[str] = ()) -> tuple[list[str], list[dict]]:
-    """Danh sách rút cuối cùng và nhật ký thay thế, khi các mã trong failed không đạt hạn ngạch."""
+    # Danh sách rút cuối cùng và nhật ký thay thế, khi các mã trong failed không đạt hạn ngạch
     strata = VI_STRATA if lang == "vi" else EN_STRATA
     valid: Callable[[Iterable[str]], bool] = vi_valid if lang == "vi" else en_valid
     pool = [t for members in strata.values() for t in members]
@@ -474,7 +450,7 @@ def draw(seed: int, lang: str, failed: Iterable[str] = ()) -> tuple[list[str], l
 # Hạn ngạch
 
 def quota_counts(candidates: dict[str, list[tuple[str, bool]]]) -> dict[str, dict[str, int]]:
-    """Đếm ứng viên mỗi tài liệu sau khi bỏ đích trùng chính xác với tài liệu khác cùng tập."""
+    # Đếm ứng viên mỗi tài liệu sau khi bỏ đích trùng chính xác với tài liệu khác cùng tập
     owners: dict[str, set[str]] = {}
     for doc_id, items in candidates.items():
         for target, _ in items:
@@ -605,7 +581,7 @@ def command_draw(args: argparse.Namespace) -> int:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__,
+    parser = argparse.ArgumentParser(description='v2 · Danh sách nguồn: bảng sở hữu, sources_*.csv theo tập, bốc thăm test-B có seed và kiểm hạn ngạch',
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
     build = sub.add_parser("build", help="Ghi ownership.csv và sources_*.csv từ kết quả G1a.")

@@ -1,5 +1,3 @@
-"""Unit tests cho data/terms.csv: kiểm tra schema danh sách thuật ngữ tài chính."""
-
 from __future__ import annotations
 
 import csv

@@ -1,6 +1,3 @@
-"""Unit tests cho src/train_common.py: định dạng theo chế độ, placeholder số, ngữ cảnh, dữ liệu, lô
-theo độ dài, lịch learning rate và đường ghi."""
-
 from __future__ import annotations
 
 import importlib.util
@@ -394,7 +391,6 @@ class OptimizerTest(unittest.TestCase):
 
 @unittest.skipUnless(HAS_TORCH and importlib.util.find_spec("numpy"), "cần torch, numpy")
 class TrainLoopTest(unittest.TestCase):
-    """Vòng lặp chung trên một lớp tuyến tính, đánh giá giả trả về CER định trước."""
 
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()

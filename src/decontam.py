@@ -1,52 +1,5 @@
 #!/usr/bin/env python3
-"""v2 · Chống rò rỉ dữ liệu giữa dữ liệu huấn luyện và các tập đích (kế hoạch v2 mục 4.4).
-
-Chuẩn hóa trước mọi so sánh: NFC, casefold, dấu câu (ký tự loại P) thành khoảng trắng, chữ số thành
-0, gộp khoảng trắng. Luật trùng chính xác dùng cùng chuẩn hóa nhưng giữ chữ số.
-
-Tập đích: đích test v1 và dev v1, val, test-B, pool FinGram test và dev, nhãn đề xuất của scan và
-scan mặc định ứng dụng (đích chuẩn), chuỗi OCR của mọi ảnh cắt scan (đích đại diện).
-
-Luật theo dòng, so mỗi đơn vị huấn luyện với đích cùng ngôn ngữ:
-- exact, digits: trùng sau chuẩn hóa giữ chữ số, rồi sau chuẩn hóa đầy đủ.
-- ratio: fuzz.ratio >= 85.
-- token_set: fuzz.token_set_ratio >= 95 và tỷ lệ độ dài (ký tự, sau chuẩn hóa) >= 0,8.
-- partial: fuzz.partial_ratio >= 95 với đích từ 30 ký tự.
-- proxy_ratio, proxy_partial: đích đại diện, fuzz.ratio >= 80; partial_ratio >= 90 với đích từ 30
-  ký tự.
-
-Luật nội dung chứa, trên văn bản nối liền của từng trang (nửa trang với trang tách đôi) theo thứ tự
-dòng của PyMuPDF, tính từ phía đích:
-- window8: đích từ 8 từ; cửa sổ chứa ít nhất 50% số 8-gram từ (khác nhau) của đích.
-- contained_short: đích 5–7 từ; văn bản trang chứa nguyên đích thành một đoạn liền.
-- proxy_window5: đích đại diện từ 5 từ; cửa sổ chứa ít nhất 30% số 5-gram từ.
-
-Quy ước cố định ở đây, ngoài chữ của kế hoạch:
-- Cửa sổ dài bằng số từ của đích cộng 2 (khoảng chênh do gạch nối cuối dòng).
-- Một dòng nằm trong vùng khớp khi số từ chung với vùng ít nhất bằng nửa min(số từ của dòng, số từ
-  của vùng).
-- Đích dưới 5 từ không dùng cho luật nội dung chứa (cụm 1–4 từ là cụm tài chính chung); luật
-  partial và proxy_partial chỉ áp cho đơn vị từ 5 từ vì cùng lý do.
-- Mọi luật chỉ so trong cùng ngôn ngữ (ngôn ngữ của tài liệu train và của đích).
-
-Đơn vị huấn luyện được lọc: dòng gốc đủ điều kiện (đã chọn hoặc dự trữ của giới hạn), văn bản dòng
-lân cận dùng làm ngữ cảnh (bị bỏ khỏi bản ghi nếu khớp, dòng vẫn giữ) và dòng VI của văn bản RQ3b.
-Sau lọc: gom cụm gần trùng (fuzz.ratio >= 90, gom theo dòng dẫn đầu theo thứ tự ưu tiên) trong từng
-(tập, ngôn ngữ), giữ tối đa 3 bản mỗi cụm theo thứ tự ưu tiên; rồi chọn lại tối đa 2.500 dòng mỗi
-(tập, doanh nghiệp, ngôn ngữ) bằng đúng khóa lấy mẫu có trọng số của train_base.
-
-Điểm trùng lặp có thang: với mỗi mục đích, tỷ lệ n-gram từ khác nhau (8-gram, 5-gram với mục 5–7
-từ, cả chuỗi với mục dưới 5 từ) có mặt ở bất kỳ đâu trong văn bản trang của tài liệu train trước
-lọc; nhóm 0, (0; 0,5), >= 0,5.
-
-Lệnh con:
-- pages: (trong container) văn bản từng dòng của mọi trang tài liệu train và val-train, cùng hộp
-  như bộ trích, vào FIN_OCRFIX_DATA/v2/decontam/pages/<doc_id>.jsonl.
-- run: chạy toàn bộ bộ lọc. --mode dryrun chỉ ghi data/v2/decontam_dryrun.json; --mode apply ghi
-  thêm dòng gốc đã lọc (FIN_OCRFIX_DATA/v2/base_decontam), văn bản RQ3b
-  (FIN_OCRFIX_DATA/v2/rq3b), data/v2/decontam_report.json, decontam_removed.jsonl,
-  overlap_scores.jsonl và rq3b_corpus_meta.json.
-"""
+# v2 · Chống rò rỉ dữ liệu giữa dữ liệu huấn luyện và các tập đích (kế hoạch v2 mục 4.4)
 
 from __future__ import annotations
 
@@ -112,7 +65,7 @@ _CHAR_MAP: dict[str, str] = {}
 
 
 def fold_ligatures(text: str) -> str:
-    """Đổi chữ ghép U+FB00–FB06 thành chữ thường (ﬁ -> fi, ﬅ -> st); ký tự khác giữ nguyên."""
+    # Đổi chữ ghép U+FB00–FB06 thành chữ thường (ﬁ -> fi, ﬅ -> st); ký tự khác giữ nguyên
     return text.translate(_LIGATURE_TABLE)
 
 
@@ -131,13 +84,13 @@ def _map_char(char: str, digits: bool) -> str:
 
 
 def normalize(text: str, digits: bool = True) -> str:
-    """NFC, casefold, dấu câu thành khoảng trắng, chữ số thành 0 (nếu digits), gộp khoảng trắng."""
+    # NFC, casefold, dấu câu thành khoảng trắng, chữ số thành 0 (nếu digits), gộp khoảng trắng
     text = unicodedata.normalize("NFC", unicodedata.normalize("NFC", text).casefold())
     return " ".join("".join(_map_char(char, digits) for char in text).split())
 
 
 def ratio_bound(cutoff: float) -> float:
-    """Tỷ lệ độ dài nhỏ nhất để fuzz.ratio đạt cutoff: 2·min/(min+max) >= cutoff/100."""
+    # Tỷ lệ độ dài nhỏ nhất để fuzz.ratio đạt cutoff: 2·min/(min+max) >= cutoff/100
     score = cutoff / 100
     return score / (2 - score)
 
@@ -163,7 +116,7 @@ def nfc(value: Any) -> Any:
 
 
 def write_jsonl(path: Path, rows: Iterable[dict]) -> tuple[int, str]:
-    """Ghi JSONL NFC, LF qua file tạm; trả về (số dòng, sha256)."""
+    # Ghi JSONL NFC, LF qua file tạm; trả về (số dòng, sha256)
     path = Path(path)
     assert_v2_path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -207,7 +160,7 @@ def rel(path: Path) -> str:
 
 @dataclass
 class TargetGroup:
-    """Các mục đích có cùng (ngôn ngữ, loại, chuỗi chuẩn hóa giữ chữ số)."""
+    # Các mục đích có cùng (ngôn ngữ, loại, chuỗi chuẩn hóa giữ chữ số)
 
     gid: int
     lang: str
@@ -227,7 +180,7 @@ def target_files(data_dir: Path = ROOT / "data", v2_dir: Path = DATA_V2) -> list
 
 
 def target_items(data_dir: Path = ROOT / "data", v2_dir: Path = DATA_V2) -> list[dict]:
-    """Mọi mục đích: {set, id, lang, text, kind}; kind là standard hoặc proxy."""
+    # Mọi mục đích: {set, id, lang, text, kind}; kind là standard hoặc proxy
     items = []
     for split in ("test", "dev"):
         for lang in LANGS:
@@ -271,7 +224,7 @@ def group_targets(items: Iterable[dict]) -> list[TargetGroup]:
 def pairwise_hits(queries: Sequence[str], choices: Sequence[str], scorer: Callable,
                   cutoff: float, min_length_ratio: float = 0.0,
                   chunk: int = 1024) -> Iterator[tuple[int, int, float]]:
-    """Trả về các cặp đạt ngưỡng điểm và tỷ lệ độ dài, chỉ so những độ dài hợp lệ."""
+    # Trả về các cặp đạt ngưỡng điểm và tỷ lệ độ dài, chỉ so những độ dài hợp lệ
     if not queries or not choices:
         return
     query_order = np.argsort(np.array([len(q) for q in queries]), kind="stable")
@@ -299,7 +252,7 @@ def pairwise_hits(queries: Sequence[str], choices: Sequence[str], scorer: Callab
 
 
 def line_rule_hits(texts: Sequence[str], groups: Sequence[TargetGroup]) -> list[dict[str, int]]:
-    """Luật theo dòng cho từng chuỗi (cùng ngôn ngữ với groups): {luật: gid của đích khớp nhất}."""
+    # Luật theo dòng cho từng chuỗi (cùng ngôn ngữ với groups): {luật: gid của đích khớp nhất}
     exact_units = [normalize(text, digits=False) for text in texts]
     norm_units = [normalize(text) for text in texts]
     hits: list[dict[str, int]] = [{} for _ in texts]
@@ -343,7 +296,7 @@ def line_rule_hits(texts: Sequence[str], groups: Sequence[TargetGroup]) -> list[
 
 @dataclass
 class PageText:
-    """Văn bản nối liền của một trang hoặc nửa trang: từ đã chuẩn hóa, khoảng từ của từng dòng."""
+    # Văn bản nối liền của một trang hoặc nửa trang: từ đã chuẩn hóa, khoảng từ của từng dòng
 
     doc_id: str
     page: int
@@ -382,7 +335,7 @@ class WindowSpec:
 def window_specs(groups: Sequence[TargetGroup]) -> tuple[list[WindowSpec],
                                                          dict[int, dict[tuple, list[int]]],
                                                          dict[int, dict[tuple, list[int]]]]:
-    """Đặc tả cửa sổ, chỉ mục n-gram -> đặc tả và chỉ mục chuỗi đầy đủ (đích 5–7 từ) -> gid."""
+    # Đặc tả cửa sổ, chỉ mục n-gram -> đặc tả và chỉ mục chuỗi đầy đủ (đích 5–7 từ) -> gid
     specs: list[WindowSpec] = []
     index: dict[int, dict[tuple, list[int]]] = defaultdict(lambda: defaultdict(list))
     full: dict[int, dict[tuple, list[int]]] = defaultdict(lambda: defaultdict(list))
@@ -407,7 +360,7 @@ def window_specs(groups: Sequence[TargetGroup]) -> tuple[list[WindowSpec],
 def containment_regions(page: PageText, specs: Sequence[WindowSpec],
                         index: dict[int, dict[tuple, list[int]]],
                         full: dict[int, dict[tuple, list[int]]]) -> list[tuple[int, int, str, int]]:
-    """Vùng khớp (đầu, cuối, luật, gid) trên dãy từ của trang."""
+    # Vùng khớp (đầu, cuối, luật, gid) trên dãy từ của trang
     tokens = page.tokens
     hits: dict[int, list[tuple[int, tuple]]] = defaultdict(list)
     for n, grams in index.items():
@@ -441,7 +394,7 @@ def containment_regions(page: PageText, specs: Sequence[WindowSpec],
 
 
 def merge_regions(regions: Iterable[tuple[int, int, str, int]]) -> list[tuple[int, int, str, int]]:
-    """Gộp các vùng chồng nhau của cùng (luật, gid)."""
+    # Gộp các vùng chồng nhau của cùng (luật, gid)
     by_key: dict[tuple[str, int], list[tuple[int, int]]] = defaultdict(list)
     for start, end, rule, gid in regions:
         by_key[(rule, gid)].append((start, end))
@@ -469,7 +422,7 @@ def line_in_region(span: tuple[int, int], region: tuple[int, int, str, int]) -> 
 
 def flag_page_lines(page: PageText,
                     regions: Sequence[tuple[int, int, str, int]]) -> dict[int, tuple[str, int]]:
-    """Chỉ số dòng -> (luật, gid) của vùng khớp ưu tiên cao nhất chứa dòng."""
+    # Chỉ số dòng -> (luật, gid) của vùng khớp ưu tiên cao nhất chứa dòng
     flags: dict[int, tuple[str, int]] = {}
     for index, span in enumerate(page.spans):
         found = [(RULE_RANK[rule], rule, gid) for region in regions
@@ -488,7 +441,7 @@ def first_rule(rules: dict[str, int]) -> tuple[str, int] | None:
 
 
 def leader_clusters(texts: Sequence[str], priority: Sequence[tuple]) -> list[int]:
-    """Gom chuỗi gần trùng theo thứ tự ưu tiên và trả về chỉ số dòng dẫn đầu mỗi cụm."""
+    # Gom chuỗi gần trùng theo thứ tự ưu tiên và trả về chỉ số dòng dẫn đầu mỗi cụm
     norms = [normalize(text) for text in texts]
     present = [i for i, norm in enumerate(norms) if norm]
     neighbours: dict[int, list[int]] = defaultdict(list)
@@ -508,7 +461,7 @@ def leader_clusters(texts: Sequence[str], priority: Sequence[tuple]) -> list[int
 
 def cluster_cap(texts: Sequence[str], priority: Sequence[tuple],
                 keep: int = CLUSTER_KEEP) -> tuple[list[int], list[bool]]:
-    """(dòng dẫn đầu, có được giữ) cho từng chuỗi: tối đa keep chuỗi mỗi cụm theo ưu tiên."""
+    # (dòng dẫn đầu, có được giữ) cho từng chuỗi: tối đa keep chuỗi mỗi cụm theo ưu tiên
     leaders = leader_clusters(texts, priority)
     kept_count: Counter[int] = Counter()
     kept = [False] * len(texts)
@@ -520,7 +473,7 @@ def cluster_cap(texts: Sequence[str], priority: Sequence[tuple],
 
 
 def syllables(text: str) -> int:
-    """Số âm tiết: số token tách theo khoảng trắng có ít nhất một chữ cái."""
+    # Số âm tiết: số token tách theo khoảng trắng có ít nhất một chữ cái
     return sum(any(char.isalpha() for char in token) for token in text.split())
 
 
@@ -529,7 +482,7 @@ def sample_rank(seed: int, name: str, item_id: str) -> str:
 
 
 def nested_prefixes(sizes: Sequence[int], counts: Sequence[int]) -> dict[str, int | None]:
-    """Số dòng đầu của danh sách đã xếp cần để đạt từng cỡ âm tiết; None nếu không đủ."""
+    # Số dòng đầu của danh sách đã xếp cần để đạt từng cỡ âm tiết; None nếu không đủ
     result: dict[str, int | None] = {}
     cumulative = np.cumsum(np.array(counts, dtype=np.int64)) if counts else np.array([0])
     for size in sizes:
@@ -539,7 +492,7 @@ def nested_prefixes(sizes: Sequence[int], counts: Sequence[int]) -> dict[str, in
 
 
 def overlap_score(tokens: Sequence[str], present: Callable[[tuple], bool]) -> tuple[int, int]:
-    """(số n-gram khác nhau có mặt, tổng số) với n = 8, 5 cho mục 5–7 từ, cả chuỗi khi dưới 5."""
+    # (số n-gram khác nhau có mặt, tổng số) với n = 8, 5 cho mục 5–7 từ, cả chuỗi khi dưới 5
     size = len(tokens)
     n = WINDOW_N if size >= WINDOW_N else PROXY_N if size >= PROXY_N else size
     if n == 0:
@@ -631,7 +584,7 @@ def load_corpus(sources_paths: Sequence[Path], base_dir: Path, pages_dir: Path,
 
 
 def rq3b_candidates(corpus: Corpus, extract_dir: Path, threshold: float) -> list[dict]:
-    """Lấy dòng tiếng Việt đủ điều kiện từ tài liệu train cho RQ3b và loại trùng chính xác."""
+    # Lấy dòng tiếng Việt đủ điều kiện từ tài liệu train cho RQ3b và loại trùng chính xác
     import build_dataset as bd
     from datagen_v2 import base_id_for, foreign_line, has_format_chars, line_language
 
@@ -684,7 +637,7 @@ def tally(rows: Iterable[dict], key: Callable[[dict], str]) -> dict[str, int]:
 
 
 def removal_table(removed: Sequence[dict]) -> dict[str, Any]:
-    """Số dòng bị loại theo luật đầu tiên, theo mọi luật, theo doanh nghiệp và loại trang."""
+    # Số dòng bị loại theo luật đầu tiên, theo mọi luật, theo doanh nghiệp và loại trang
     return {
         "lines": len(removed),
         "by_first_rule": tally(removed, lambda r: r["rule"]),
@@ -698,7 +651,7 @@ def removal_table(removed: Sequence[dict]) -> dict[str, Any]:
 
 
 def cache_key(texts: Sequence[str], groups: Sequence[TargetGroup]) -> str:
-    """Khóa bộ nhớ đệm của luật theo dòng: phiên bản luật, đích (gid, loại, chuỗi) và đơn vị."""
+    # Khóa bộ nhớ đệm của luật theo dòng: phiên bản luật, đích (gid, loại, chuỗi) và đơn vị
     digest = hashlib.sha256(json.dumps(rules_payload(), sort_keys=True).encode("utf-8"))
     for group in groups:
         digest.update(f"{group.gid}\t{group.kind}\t{group.exact}\n".encode("utf-8"))
@@ -714,7 +667,7 @@ PageFlags = dict[tuple, dict[int, tuple[str, int]]]
 def evaluate_units(corpus: Corpus, groups: Sequence[TargetGroup], extra_texts: dict[str, set[str]],
                    log: Callable[[str], None],
                    cache_dir: Path | None = None) -> tuple[LineHits, PageFlags, dict[str, float]]:
-    """Luật theo dòng cho mọi chuỗi đơn vị theo ngôn ngữ, cờ nội dung chứa cho mọi dòng trang."""
+    # Luật theo dòng cho mọi chuỗi đơn vị theo ngôn ngữ, cờ nội dung chứa cho mọi dòng trang
     timings: dict[str, float] = {}
     texts: dict[str, set[str]] = {lang: set(extra_texts.get(lang, ())) for lang in LANGS}
     for doc_id, rows in corpus.base.items():
@@ -776,7 +729,7 @@ def unit_rules(text: str, lang: str, position: tuple | None,
 def run_filter(corpus: Corpus, groups: Sequence[TargetGroup], items: Sequence[dict],
                extract_dir: Path, threshold: float, cap: int, seed: int,
                log: Callable[[str], None], cache_dir: Path | None = None) -> dict[str, Any]:
-    """Toàn bộ bộ lọc; trả về dòng đã cập nhật, danh sách loại, văn bản RQ3b và các bảng."""
+    # Toàn bộ bộ lọc; trả về dòng đã cập nhật, danh sách loại, văn bản RQ3b và các bảng
     from train_base import NOTES_WEIGHT, cap_key, select_capped
 
     started = time.perf_counter()
@@ -867,7 +820,7 @@ def run_filter(corpus: Corpus, groups: Sequence[TargetGroup], items: Sequence[di
 def filter_rq3b(candidates: Sequence[dict], line_hits: dict[str, dict[str, dict[str, int]]],
                 flags: dict[tuple, dict[int, tuple[str, int]]], by_gid: dict[int, TargetGroup],
                 seed: int) -> tuple[list[dict], dict[str, Any]]:
-    """Lọc văn bản RQ3b, gom cụm gần trùng, xếp theo thứ hạng có seed cho các cỡ lồng nhau."""
+    # Lọc văn bản RQ3b, gom cụm gần trùng, xếp theo thứ hạng có seed cho các cỡ lồng nhau
     kept, removed = [], Counter()
     for row in candidates:
         rules = unit_rules(row["text"], "vi", (row["key"], row["line"]), line_hits, flags)
@@ -884,7 +837,7 @@ def filter_rq3b(candidates: Sequence[dict], line_hits: dict[str, dict[str, dict[
 
 
 def max_similarity(texts: Sequence[str], groups: Sequence[TargetGroup], kind: str) -> list[float]:
-    """Điểm fuzz.ratio lớn nhất của từng chuỗi tới các đích loại kind (0 nếu dưới 50)."""
+    # Điểm fuzz.ratio lớn nhất của từng chuỗi tới các đích loại kind (0 nếu dưới 50)
     choices = [g.norm for g in groups if g.kind == kind]
     best = [0.0] * len(texts)
     norms = [normalize(text) for text in texts]
@@ -903,7 +856,7 @@ def histogram(values: Iterable[float], edges: Sequence[float]) -> dict[str, int]
 
 
 def overlap_rows(groups: Sequence[TargetGroup], corpus: Corpus) -> list[dict]:
-    """Điểm trùng lặp có thang của mọi mục đích với văn bản trang của tài liệu train trước lọc."""
+    # Điểm trùng lặp có thang của mọi mục đích với văn bản trang của tài liệu train trước lọc
     needed: set[tuple] = set()
     plans = {}
     for group in groups:
@@ -947,7 +900,7 @@ def overlap_summary(rows: Sequence[dict]) -> dict[str, Any]:
 
 
 def selection_table(corpus: Corpus, cap: int) -> dict[str, Any]:
-    """Số dòng trước và sau lọc theo (tập, ngôn ngữ) và (tập, doanh nghiệp, ngôn ngữ)."""
+    # Số dòng trước và sau lọc theo (tập, ngôn ngữ) và (tập, doanh nghiệp, ngôn ngữ)
     rows = [row for lines in corpus.base.values() for row in lines]
     totals: dict[str, Any] = {}
     for split, lang in sorted({(r["split"], r["lang"]) for r in rows}):
@@ -1167,7 +1120,7 @@ def write_outputs(args: argparse.Namespace, corpus: Corpus, result: dict[str, An
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description='v2 · Chống rò rỉ dữ liệu giữa dữ liệu huấn luyện và các tập đích (kế hoạch v2 mục 4.4)')
     sub = parser.add_subparsers(dest="command", required=True)
     pages = sub.add_parser("pages", help="Văn bản từng dòng của mọi trang (trong container).")
     pages.add_argument("--sources", type=Path, nargs="+", default=list(SOURCES))

@@ -1,5 +1,3 @@
-"""Unit tests cho src/edits.py: chỉnh sửa mức ký tự và mức từ trên toạ độ nguồn."""
-
 from __future__ import annotations
 
 import itertools

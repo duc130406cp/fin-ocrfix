@@ -1,21 +1,4 @@
-"""Chọn cấu hình trên val theo mục 6, không mở gold test.
-
-Đọc JSON của evaluate_v2; dùng lại file val đã ghi trong JSON để chấm lưới.
---grid là object {tên_trường: [giá_trị]}, gồm theta_sim, theta_len, k_abs,
-k_rel, lexicon_gate, confidence_threshold, lm_margin và trim_k. Giao thức
-không đăng ký giá trị số của lưới; lưới thực dùng luôn được lưu trong kết quả.
-Chưa dùng độ tin cậy OCR: bỏ trục confidence_threshold; bỏ lm_margin nếu thiếu
-KenLM. --prompt nhận tập file prompt, ghép riêng từng ô theo hash đã chấm val.
-
---evidence bổ sung số đếm chưa có trong evaluate_v2 (không suy từ token score):
-  rq6: [{split: "val", system, seed, tau,
-         documents: {doc_id: {successes, trials}}}]
-  grammar: [{split: "fingram_dev", system: "GR-S2S", lang, threshold,
-             tp, fp, fn, false_alarms, correct_sentences}]
-  baseline_dev: [{split: "fingram_dev", zero_shot: true, system, lang, f05}]
-Các số đếm phải thuộc đúng cấu hình/seed được giao, sau quyết định tự áp dụng
-hoặc ngưỡng ngữ pháp tương ứng; tp/fp/fn là chỉnh sửa M2 VI và ERRANT EN.
-"""
+# Chọn cấu hình trên val theo mục 6, không mở gold test
 
 from __future__ import annotations
 
@@ -566,7 +549,7 @@ def select(metrics_dir: Path, out: Path, grid: dict, evidence: dict,
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description='Chọn cấu hình trên val theo mục 6, không mở gold test')
     parser.add_argument("--metrics_dir", type=Path, default=RESULTS_V2 / "metrics/val")
     parser.add_argument("--out", type=Path, default=RESULTS_V2)
     parser.add_argument("--collected", type=Path, default=RESULTS_V2 / "evaluation")

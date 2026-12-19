@@ -1,4 +1,4 @@
-"""Excel workbooks and printable audit reports from cached document data."""
+# Excel workbooks and printable audit reports from cached document data
 
 from __future__ import annotations
 
@@ -78,8 +78,9 @@ def _add_formulas(equations: list[Equation], cells: dict[str, tuple[Cell, ExcelC
             continue
         source, target, _ = totals[0]
         terms = [item for item in involved if item[0].cell_id != source.cell_id]
-        term_codes = match[2].split("+")
-        term_codes = {value.strip().lower() for value in term_codes}
+        term_codes = {value.strip().lower() for value in match[2].split("+")}
+        if len(term_codes) < 2:
+            continue
         if any(c.numeric_value is None or c.col_index != source.col_index or row_code is None
                or row_code.lower() not in term_codes for c, _, row_code in terms):
             continue

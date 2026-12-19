@@ -1,27 +1,5 @@
 #!/usr/bin/env python3
-"""v2 · Lọc ngược mục tạo sau khi khóa so với dữ liệu huấn luyện (giao thức mục 2, kế hoạch mục 4.4).
-
-Mục được kiểm tra: câu nguồn và mọi đáp án của mọi ứng viên FinGram đã được chấp nhận ở bước kiểm
-định (test và dev; tập cuối là tập con), và đích cuối của scan và scan mặc định ứng dụng. Mỗi mục
-được so với đơn vị huấn luyện cùng ngôn ngữ bằng đúng các luật của decontam.py (import, không chép):
-- theo dòng (decontam.line_rule_hits, mục là đích chuẩn): exact, digits, ratio, token_set, partial;
-- theo nội dung chứa (decontam.window_specs, containment_regions): window8 với mục từ 8 từ,
-  contained_short với mục 5–7 từ, trên văn bản nối liền của từng trang train.
-
-Đơn vị huấn luyện của train và val-train:
-- FIN_OCRFIX_DATA/v2/base_decontam/*.lines.jsonl: đích của mọi dòng được chọn (gate rỗng; theo dòng và
-  nối theo trang hoặc nửa trang theo thứ tự file) và văn bản dòng lân cận được giữ làm ngữ cảnh;
-- các file chế độ OCR trong data/v2/dataset_v2.lock.json ({train,valtrain}_ocr_mix_{vi,en}.jsonl):
-  đích;
-- FIN_OCRFIX_DATA/v2/grammar/grammar_train*.jsonl: nguồn và đích (mỗi chuỗi là một trang).
-Mọi văn bản qua decontam.fold_ligatures như khi lọc xuôi.
-
-Báo cáo data/v2/reverse_decontam.json liệt kê mục khớp (tập, id, trường, luật, nguồn đơn vị). Mục
-khớp bị bỏ bằng lệnh có sẵn: fingram_build assemble --reverse_report và scan_set labels
---reverse_report, các lệnh này ghi số mục bị bỏ vào meta.
-
-    python -X utf8 src/reverse_decontam.py
-"""
+# v2 · Lọc ngược mục tạo sau khi khóa so với dữ liệu huấn luyện (giao thức mục 2, kế hoạch mục 4.4)
 
 from __future__ import annotations
 
@@ -60,7 +38,7 @@ def read_jsonl(path: Path) -> list[dict]:
 
 
 def fingram_items(split: str, labels_dir: Path = LABELS) -> list[dict]:
-    """Nguồn và đáp án cuối (đáp án của phân xử nếu có) của mọi ứng viên được chấp nhận."""
+    # Nguồn và đáp án cuối (đáp án của phân xử nếu có) của mọi ứng viên được chấp nhận
     candidates = read_jsonl(Path(labels_dir) / f"fingram_candidates_{split}.jsonl")
     decisions = {row["id"]: row
                  for row in read_jsonl(Path(labels_dir) / f"fingram_validated_{split}.jsonl")}
@@ -92,7 +70,7 @@ def scan_items(data_dir: Path = DATA_V2) -> list[dict]:
 
 
 def base_units(base_dir: Path) -> Iterator[tuple[str, str, str, list[str]]]:
-    """Duyệt dòng train và ngữ cảnh được giữ theo trang hoặc nửa trang, giữ thứ tự file."""
+    # Duyệt dòng train và ngữ cảnh được giữ theo trang hoặc nửa trang, giữ thứ tự file
     for path in sorted(Path(base_dir).glob("*.lines.jsonl")):
         pages: dict[tuple, list[str]] = defaultdict(list)
         lang = None
@@ -136,8 +114,7 @@ def training_units(base_dir: Path, data_dir: Path, grammar_dir: Path
 
 def find_matches(items: Sequence[Mapping[str, Any]],
                  units: Iterable[tuple[str, str, str, Sequence[str]]]) -> list[dict]:
-    """Mục khớp ít nhất một đơn vị huấn luyện cùng ngôn ngữ, mỗi (tập, id, trường) một lần, kèm
-    luật ưu tiên cao nhất (thứ tự decontam.RULES) và đơn vị khớp."""
+    # Mục khớp ít nhất một đơn vị huấn luyện cùng ngôn ngữ, mỗi (tập, id, trường) một lần, kèm
     items = [{**item, "kind": "standard", "text": dc.fold_ligatures(item["text"])}
              for item in items]
     by_lang: dict[str, list[dict]] = defaultdict(list)
@@ -198,7 +175,7 @@ def find_matches(items: Sequence[Mapping[str, Any]],
 
 
 def excluded_ids(report: Mapping[str, Any], set_names: Iterable[str]) -> dict[str, list[str]]:
-    """id -> các luật khớp của mục thuộc set_names trong một báo cáo lọc ngược."""
+    # id -> các luật khớp của mục thuộc set_names trong một báo cáo lọc ngược
     names = set(set_names)
     found: dict[str, list[str]] = defaultdict(list)
     for match in report.get("matches", []):
@@ -237,7 +214,7 @@ def build_report(items: Sequence[Mapping[str, Any]], matches: Sequence[Mapping[s
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description='v2 · Lọc ngược mục tạo sau khi khóa so với dữ liệu huấn luyện (giao thức mục 2, kế hoạch mục 4.4)')
     parser.add_argument("--data_dir", type=Path, default=DATA_V2)
     parser.add_argument("--labels_dir", type=Path, default=LABELS)
     parser.add_argument("--base_dir", type=Path, default=DATA_ROOT / "v2" / "base_decontam")

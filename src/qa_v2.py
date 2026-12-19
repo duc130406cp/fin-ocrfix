@@ -1,19 +1,5 @@
 #!/usr/bin/env python3
-"""v2 · Kiểm tra độc lập dữ liệu G1 trước khi khóa (kế hoạch v2 mục 4.1–4.7).
-
-Mã ở đây không gọi lại decontam.py hay train_base.py: chuẩn hóa, luật so dòng và luật nội dung
-chứa được viết lại từ chữ của kế hoạch mục 4.4 để kiểm tra chéo kết quả đã lọc.
-
-Lệnh con:
-- verify: tách biệt theo mã và bảng sở hữu, rò rỉ (độ giống lớn nhất trên mẫu đích có seed, luật
-  nội dung chứa trên mọi đích), công thức val/test-B so với v1, lược đồ, NFC và LF, so khớp lần
-  chạy lại generate; ghi data/v2/qa_verify.json.
-- determinism-ids: chọn 200 dòng gốc (seed cố định) để chạy lại `datagen_v2 generate --ids`.
-- qa-sample: chọn 100 dòng train/val cho QA đọc ảnh, ghi FIN_OCRFIX_DATA/v2/qa/trainval_sample.jsonl.
-- qa-render: (trong container) vẽ ảnh sạch 200 dpi của từng dòng và ghép thành tờ để đọc.
-- qa-record: gộp kiểm tra tự động lớp văn bản với kết quả đọc ảnh, ghi data/v2/qa_trainval.json
-  và data/v2/spotcheck/qa_trainval.csv (10% có seed cho nhóm kiểm tra).
-"""
+# v2 · Kiểm tra độc lập dữ liệu G1 trước khi khóa (kế hoạch v2 mục 4.1–4.7)
 
 from __future__ import annotations
 
@@ -75,19 +61,19 @@ def file_sha256(path: Path) -> str:
 
 
 def rank_key(seed: int | str, *parts: str) -> str:
-    """Khóa xếp hạng có seed: sha256("seed:part1:part2...")."""
+    # Khóa xếp hạng có seed: sha256("seed:part1:part2...")
     return hashlib.sha256(":".join((str(seed), *parts)).encode("utf-8")).hexdigest()
 
 
 def seeded_sample(items: Iterable[str], k: int, seed: int | str, tag: str) -> list[str]:
-    """k phần tử có khóa sha256 nhỏ nhất; không phụ thuộc thứ tự đầu vào."""
+    # k phần tử có khóa sha256 nhỏ nhất; không phụ thuộc thứ tự đầu vào
     return sorted(set(items), key=lambda item: rank_key(seed, tag, item))[:k]
 
 
 # Chuẩn hóa và luật so sánh độc lập với decontam.py.
 
 def normalize(text: str, keep_digits: bool = False) -> str:
-    """NFC, casefold, ký tự dấu câu (loại P) thành khoảng trắng, chữ số thành 0, gộp khoảng trắng."""
+    # NFC, casefold, ký tự dấu câu (loại P) thành khoảng trắng, chữ số thành 0, gộp khoảng trắng
     text = unicodedata.normalize("NFC", text).casefold()
     out = []
     for char in text:
@@ -105,12 +91,12 @@ def word_ngrams(words: list[str], n: int) -> list[str]:
 
 
 def contains_run(text: str, target: str) -> bool:
-    """Văn bản chuẩn hóa chứa nguyên đích thành một đoạn liền, ranh giới theo từ."""
+    # Văn bản chuẩn hóa chứa nguyên đích thành một đoạn liền, ranh giới theo từ
     return bool(target) and f" {target} " in f" {text} "
 
 
 def window_hits(words: list[str], target_grams: set[str], n: int, window: int) -> int:
-    """Số n-gram khác nhau của đích nằm trọn trong cửa sổ `window` từ tốt nhất của `words`."""
+    # Số n-gram khác nhau của đích nằm trọn trong cửa sổ `window` từ tốt nhất của `words`
     positions = [(i, gram) for i, gram in enumerate(word_ngrams(words, n)) if gram in target_grams]
     best = 0
     for start_index, (start, _) in enumerate(positions):
@@ -126,7 +112,7 @@ def window_hits(words: list[str], target_grams: set[str], n: int, window: int) -
 # Lần chạy lại generate để kiểm tra tính tất định.
 
 def kept_base_lines(base_dir: Path = BASE_DIR) -> Iterator[dict]:
-    """Dòng gốc được sinh cặp (gate null) của train và val-train, theo thứ tự file."""
+    # Dòng gốc được sinh cặp (gate null) của train và val-train, theo thứ tự file
     for path in sorted(base_dir.glob("*.lines.jsonl")):
         for row in iter_jsonl(path):
             if row["gate"] is None:
@@ -138,7 +124,7 @@ def determinism_ids(base_ids: Iterable[str], k: int = 200, seed: int = SEED) -> 
 
 
 def raw_lines_by_id(path: Path) -> dict[str, str]:
-    """Dòng JSONL thô (đúng byte) theo id."""
+    # Dòng JSONL thô (đúng byte) theo id
     out = {}
     with open(path, "rb") as handle:
         for raw in handle:
@@ -148,7 +134,7 @@ def raw_lines_by_id(path: Path) -> dict[str, str]:
 
 
 def compare_rerun(rerun_dir: Path, pairs_dir: Path, ids: Iterable[str]) -> dict[str, Any]:
-    """So từng dòng của lần chạy lại với file cặp đã khóa, đúng từng byte."""
+    # So từng dòng của lần chạy lại với file cặp đã khóa, đúng từng byte
     wanted = set(ids)
     reference: dict[str, str] = {}
     rerun: dict[str, str] = {}
@@ -197,7 +183,7 @@ def ticker_of(doc_id: str) -> str:
 
 
 def split_tickers(data: Path = DATA) -> dict[str, set[str]]:
-    """Mã của từng tập theo các file nguồn đã commit."""
+    # Mã của từng tập theo các file nguồn đã commit
     v2 = data / "v2"
     sets: dict[str, set[str]] = {
         "test_v1": {ticker_of(row["doc_id"]) for row in read_csv(data / "sources.csv")},
@@ -217,7 +203,7 @@ def split_tickers(data: Path = DATA) -> dict[str, set[str]]:
 
 def ownership_links(rows: list[dict[str, str]], train: set[str],
                     evaluation: set[str]) -> list[dict[str, str]]:
-    """Cặp (mã train, mã đánh giá) có liên hệ chi phối theo bảng sở hữu."""
+    # Cặp (mã train, mã đánh giá) có liên hệ chi phối theo bảng sở hữu
     def tokens(text: str) -> set[str]:
         text = re.sub(r"\([^)]*\)", " ", text)
         return {word for word in normalize(text).split() if len(word) > 2} - {
@@ -320,7 +306,7 @@ def check_splits(data: Path = DATA, base_dir: Path = BASE_DIR) -> dict[str, Any]
 # Rò rỉ: tập đích và đơn vị huấn luyện.
 
 def target_sets(data: Path = DATA) -> dict[tuple[str, str], dict[str, Any]]:
-    """Văn bản đích theo (tập, ngôn ngữ); kind là standard hoặc proxy (chuỗi OCR của ảnh cắt)."""
+    # Văn bản đích theo (tập, ngôn ngữ); kind là standard hoặc proxy (chuỗi OCR của ảnh cắt)
     v2 = data / "v2"
     sets: dict[tuple[str, str], dict[str, Any]] = {}
 
@@ -353,8 +339,7 @@ def target_sets(data: Path = DATA) -> dict[tuple[str, str], dict[str, Any]]:
 
 def training_units(data: Path = DATA, base_dir: Path = BASE_DIR,
                    data_root: Path = DATA_ROOT) -> dict[tuple[str, str], list[str]]:
-    """Văn bản huấn luyện theo (nhóm, ngôn ngữ): dòng gốc train, dòng đối chứng, ngữ cảnh còn giữ,
-    văn bản RQ3b, câu dữ liệu ngữ pháp (nguồn và đích) và dòng gốc val-train (chỉ để báo cáo)."""
+    # Văn bản huấn luyện theo (nhóm, ngôn ngữ)
     v2 = data / "v2"
     units: dict[tuple[str, str], list[str]] = defaultdict(list)
     for path in sorted(base_dir.glob("*.lines.jsonl")):
@@ -388,7 +373,7 @@ def training_units(data: Path = DATA, base_dir: Path = BASE_DIR,
 
 
 def train_pages(base_dir: Path = BASE_DIR) -> dict[str, list[str]]:
-    """Văn bản nối liền của các dòng train còn giữ theo (tài liệu, trang, nửa trang), theo ngôn ngữ."""
+    # Văn bản nối liền của các dòng train còn giữ theo (tài liệu, trang, nửa trang), theo ngôn ngữ
     pages: dict[tuple[str, str], list[str]] = defaultdict(list)
     for path in sorted(base_dir.glob("*.lines.jsonl")):
         for row in iter_jsonl(path):
@@ -408,7 +393,7 @@ PROXY_RULES = {"ratio": 80, "partial": 90, "partial_min_chars": 30, "partial_min
 
 def similarity_scan(targets: list[str], units: list[str], kind: str,
                     partial_limit: int | None = None) -> list[dict[str, Any]]:
-    """Tính điểm khớp lớn nhất của từng đích tới các đơn vị theo ngưỡng độ dài của mỗi luật."""
+    # Tính điểm khớp lớn nhất của từng đích tới các đơn vị theo ngưỡng độ dài của mỗi luật
     import numpy as np
     from rapidfuzz import fuzz, process
 
@@ -453,7 +438,7 @@ def similarity_scan(targets: list[str], units: list[str], kind: str,
 
 def containment_scan(targets: Iterable[str], texts: Iterable[str], kind: str = "standard",
                      max_examples: int = 20) -> dict[str, Any]:
-    """Kiểm tra nội dung chứa bằng chuỗi liền hoặc cửa sổ n-gram trên văn bản đã chuẩn hóa."""
+    # Kiểm tra nội dung chứa bằng chuỗi liền hoặc cửa sổ n-gram trên văn bản đã chuẩn hóa
     n, share, short_range = (5, 0.3, ()) if kind == "proxy" else (8, 0.5, (5, 6, 7))
     short: dict[int, set[str]] = defaultdict(set)
     tiny: dict[int, set[str]] = defaultdict(set)
@@ -509,8 +494,7 @@ UNIT_GROUPS_TRAIN = ("train_line", "control", "context", "rq3b", "grammar_report
 def check_decontam(sample: int = 100, partial_limit: int = 60, seed: int = SEED,
                    data: Path = DATA, base_dir: Path = BASE_DIR,
                    data_root: Path = DATA_ROOT) -> dict[str, Any]:
-    """Độ giống lớn nhất trên mẫu đích có seed (mọi đích của tập đại diện) và luật nội dung chứa
-    trên mọi đích, so với từng nhóm đơn vị huấn luyện cùng ngôn ngữ và văn bản trang train."""
+    # Độ giống lớn nhất trên mẫu đích có seed (mọi đích của tập đại diện) và luật nội dung chứa
     targets = target_sets(data)
     units = training_units(data, base_dir, data_root)
     pages = train_pages(base_dir)
@@ -587,7 +571,7 @@ def path_class(extraction_path: str) -> str:
 
 
 def val_base_lines(data: Path = DATA) -> list[dict]:
-    """Dòng gốc của val (một bản ghi light mỗi dòng gốc) kèm tệp PDF và hộp từ line manifest."""
+    # Dòng gốc của val (một bản ghi light mỗi dòng gốc) kèm tệp PDF và hộp từ line manifest
     manifest = {row["id"]: row for row in iter_jsonl(data / "v2" / "val_line_manifest.jsonl")}
     rows = []
     for lang in LANGS:
@@ -606,8 +590,7 @@ def val_base_lines(data: Path = DATA) -> list[dict]:
 
 def qa_sample(base_lines: Iterable[dict], val_lines: Iterable[dict], seed: int = SEED,
               allocation: dict[tuple[str, str], int] = QA_ALLOCATION) -> list[dict]:
-    """Mẫu phân tầng có seed: mỗi ngôn ngữ 10 dòng train theo từng đường trích (v1, tách đôi, ảnh
-    nền), 10 dòng val-train và 10 dòng val; khóa sha256("seed:qa:tầng:base_id")."""
+    # Mẫu phân tầng có seed: mỗi ngôn ngữ 10 dòng train theo từng đường trích (v1, tách đôi, ảnh
     strata: dict[tuple[str, str, str], dict[str, dict]] = defaultdict(dict)
     for row in base_lines:
         kind = path_class(row["extraction_path"]) if row["split"] == "train" else "any"
@@ -636,8 +619,7 @@ def sample_fields(row: dict) -> dict:
 
 
 def text_checks(row: dict) -> dict[str, Any]:
-    """Kiểm tra tự động lớp văn bản không cần PDF: NFC, ký tự PUA hoặc định dạng ẩn, độ dài 5–40
-    từ, ngôn ngữ theo dòng, has_number khớp đích, CER ảnh sạch đã lưu."""
+    # Kiểm tra tự động lớp văn bản không cần PDF: NFC, ký tự PUA hoặc định dạng ẩn, độ dài 5–40
     from datagen_v2 import line_language
 
     target = row["target"]
@@ -655,8 +637,7 @@ def text_checks(row: dict) -> dict[str, Any]:
 
 def render_sample(rows: list[dict], pdf_dir: Path, out_dir: Path, dpi: int = 200,
                   sheet_lines: int = QA_SHEET_LINES) -> list[dict]:
-    """(Trong container) ảnh sạch của từng dòng ở `dpi`, văn bản lớp PDF trong hộp, OCR ảnh sạch
-    300 dpi; ghép `sheet_lines` dòng một tờ PNG để đọc."""
+    # (Trong container) ảnh sạch của từng dòng ở `dpi`, văn bản lớp PDF trong hộp, OCR ảnh sạch
     import pymupdf
     from PIL import Image, ImageDraw
 
@@ -703,7 +684,7 @@ SPOTCHECK_SHARE = 0.1
 
 
 def clip_contains(clip_text: str, target: str) -> bool:
-    """Văn bản lớp PDF trong hộp (gộp khoảng trắng) chứa đích; hộp có thể chạm nét dòng kề."""
+    # Văn bản lớp PDF trong hộp (gộp khoảng trắng) chứa đích; hộp có thể chạm nét dòng kề
     def flat(text: str) -> str:
         return " ".join(unicodedata.normalize("NFC", text).split())
 
@@ -712,7 +693,7 @@ def clip_contains(clip_text: str, target: str) -> bool:
 
 def qa_record(sample: list[dict], render: list[dict], verdicts: list[dict], reader: dict[str, Any],
               seed: int = SEED) -> tuple[dict[str, Any], list[dict]]:
-    """Gộp kiểm tra tự động và kết quả đọc ảnh thành báo cáo QA và hàng spotcheck."""
+    # Gộp kiểm tra tự động và kết quả đọc ảnh thành báo cáo QA và hàng spotcheck
     rendered = {row["qa_index"]: row for row in render}
     read = {row["qa_index"]: row for row in verdicts}
     lines = []
@@ -801,7 +782,7 @@ def write_spotcheck(path: Path, rows: list[dict]) -> None:
 # Công thức val/test-B so với test v1.
 
 def recipe_profile(records: list[dict]) -> dict[str, Any]:
-    """Số bản ghi, tài liệu, dòng gốc mỗi tài liệu, dòng có số mỗi tài liệu và mức nhiễu."""
+    # Số bản ghi, tài liệu, dòng gốc mỗi tài liệu, dòng có số mỗi tài liệu và mức nhiễu
     base: dict[str, dict] = {}
     noise: dict[str, set[str]] = defaultdict(set)
     for row in records:
@@ -877,7 +858,7 @@ MAX_COMMIT_BYTES = 50 * 1024 * 1024
 
 
 def committable_files(v2: Path = DATA_V2) -> list[Path]:
-    """Tệp trong data/v2 mà git không bỏ qua (git check-ignore), sắp theo đường dẫn."""
+    # Tệp trong data/v2 mà git không bỏ qua (git check-ignore), sắp theo đường dẫn
     import subprocess
 
     files = sorted(path for path in v2.rglob("*") if path.is_file())
@@ -947,7 +928,7 @@ MIX_FILES = ("ocr_confusion.json", "ocr_mix_summary.json", "pairs_manifest.json"
 
 
 def compare_files(left: Path, right: Path, names: Iterable[str]) -> dict[str, Any]:
-    """So sha256 của các tệp cùng tên ở hai thư mục."""
+    # So sha256 của các tệp cùng tên ở hai thư mục
     files = {}
     for name in names:
         a, b = left / name, right / name
@@ -958,8 +939,7 @@ def compare_files(left: Path, right: Path, names: Iterable[str]) -> dict[str, An
 
 
 def check_ligatures(data: Path = DATA, data_root: Path = DATA_ROOT) -> dict[str, Any]:
-    """Chữ ghép U+FB00–FB06: đích huấn luyện, nguồn dòng đối chứng, văn bản RQ3b và câu ngữ pháp
-    lấy từ báo cáo không được có; đích đánh giá và nguồn OCR chỉ được đếm."""
+    # Chữ ghép U+FB00–FB06: đích huấn luyện, nguồn dòng đối chứng, văn bản RQ3b và câu ngữ pháp
     v2 = data / "v2"
 
     def count(texts: Iterable[str]) -> int:
@@ -994,8 +974,7 @@ def check_ligatures(data: Path = DATA, data_root: Path = DATA_ROOT) -> dict[str,
 
 
 def check_grammar_units(data: Path = DATA, data_root: Path = DATA_ROOT) -> dict[str, Any]:
-    """Phía đơn vị: câu ngữ pháp dựng từ báo cáo train (nguồn và đích, cả hai tệp train) bị luật
-    mục 4.4 loại khi so với mọi đích cùng ngôn ngữ (đủ, không lấy mẫu)."""
+    # Phía đơn vị: câu ngữ pháp dựng từ báo cáo train (nguồn và đích, cả hai tệp train) bị luật
     import numpy as np
     from rapidfuzz import fuzz, process
 
@@ -1048,7 +1027,7 @@ FAMILIES = {"ocr_mode": ("train_line", "context", "control"), "rq3b": ("rq3b",),
 
 
 def summarize_decontam(result: dict[str, Any]) -> dict[str, Any]:
-    """Tóm tắt kết quả lọc rò rỉ theo nhóm dữ liệu huấn luyện."""
+    # Tóm tắt kết quả lọc rò rỉ theo nhóm dữ liệu huấn luyện
     sets = {}
     family_pass = {family: True for family in FAMILIES}
     for name, cell in result["sets"].items():
@@ -1183,7 +1162,7 @@ def command_qa_record(args: argparse.Namespace) -> int:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description='v2 · Kiểm tra độc lập dữ liệu G1 trước khi khóa (kế hoạch v2 mục 4.1–4.7)')
     sub = parser.add_subparsers(dest="command", required=True)
     ids = sub.add_parser("determinism-ids", help="Chọn dòng gốc để chạy lại generate.")
     ids.add_argument("--base_dir", type=Path, default=BASE_DIR)

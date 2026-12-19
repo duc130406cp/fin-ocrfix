@@ -1,5 +1,3 @@
-"""Unit tests cho src/metrics_v2.py: chỉ số v2 (đặc tả đánh giá 2.2–2.6), kỳ vọng tính tay."""
-
 from __future__ import annotations
 
 import math

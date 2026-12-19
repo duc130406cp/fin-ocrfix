@@ -1,5 +1,3 @@
-"""Synthetic scores, protocol decisions and reproducible report artifacts."""
-
 from __future__ import annotations
 
 import copy
@@ -26,7 +24,6 @@ def dump(path: Path, data: Any) -> None:
 
 
 def score_record(system: str, seed: int, split: str, lang: str, noise: str) -> dict:
-    """Use evaluate_v2.evaluate_file/score_variant/document_counts field names."""
     companies = {"val": [f"V{i}" for i in range(4)],
                  "test_v1": [f"T{i}" for i in range(8)],
                  "test_b": [f"B{i}" for i in range(4)],
@@ -96,7 +93,6 @@ def score_record(system: str, seed: int, split: str, lang: str, noise: str) -> d
 
 
 def grammar_report(system: str, split: str, lang: str) -> dict:
-    """Match gec_eval.main/evaluate_by_origin aggregate output."""
     block = {"items": 200, "lang": lang,
              "primary": {"metric": "m2_f0.5" if lang == "vi" else "errant_f0.5", "value": 0.8},
              "m2" if lang == "vi" else "errant":

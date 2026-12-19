@@ -1,5 +1,3 @@
-"""Kiểm tra các file v1 đã khóa không bị sửa (SHA-256 sau khi chuẩn hóa CRLF thành LF)."""
-
 from __future__ import annotations
 
 import hashlib

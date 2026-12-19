@@ -1,4 +1,4 @@
-"""Page triage: digital / scan / broken_font, and statement section B01/B02/B03/B09."""
+# Page triage: digital / scan / broken_font, and statement section B01/B02/B03/B09
 
 from __future__ import annotations
 
@@ -26,8 +26,7 @@ CONTENTS = re.compile(r"\bM[ỤU]C\s+L[ỤU]C\b|\bTABLE\s+OF\s+CONTENTS\b|^\s*CO
 
 
 def detect_section(text: str) -> str:
-    """Earliest statement title on the page; B01-B03 also need at least five code lines. A table of contents
-    lists every title, so it is never a statement page."""
+    # Earliest statement title on the page; B01-B03 also need at least five code lines
     text = unicodedata.normalize("NFC", text)
     if is_contents(text):
         return "other"
@@ -52,12 +51,7 @@ TITLE_LEAD = {"báo", "cáo", "bảng", "mẫu", "số", "form", "consolidated",
 
 
 def page_title(text: str) -> str:
-    """Section of the first title line in the page header, codes not required (continuation pages carry few).
-
-    Before the statement name a short title line has only title words or form codes; a line in capitals may
-    also carry the company name, but not a numbered note heading or note wording. Sentences quoting a statement
-    are not titles.
-    """
+    # Section of the first title line in the page header
     lines = [re.sub(r"\([^)]*\)", "", line).strip()
              for line in unicodedata.normalize("NFC", text)[:400].splitlines()]
     for index, line in enumerate(lines):
@@ -78,7 +72,7 @@ def page_title(text: str) -> str:
 
 
 def text_kind(text: str) -> str | None:
-    """'broken_font' if the text layer is unreadable, else None."""
+    # 'broken_font' if the text layer is unreadable, else None
     letters = [c for c in text if c.isalpha()]
     if len(letters) < 20:
         return None
@@ -92,7 +86,7 @@ def text_kind(text: str) -> str | None:
 
 
 def classify_pdf_page(page) -> tuple[str, str]:
-    """Return (kind, section) for a PyMuPDF page."""
+    # Return (kind, section) for a PyMuPDF page
     text = unicodedata.normalize("NFC", page.get_text())
     area = abs(page.rect) or 1.0
     covered = 0.0

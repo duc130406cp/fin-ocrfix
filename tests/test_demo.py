@@ -1,5 +1,3 @@
-"""Unit tests (CPU, không cần GPU) cho lõi demo src/demo.py."""
-
 from __future__ import annotations
 
 import sys

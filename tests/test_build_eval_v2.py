@@ -1,5 +1,3 @@
-"""Unit tests cho src/build_eval_v2.py: tham số dựng theo công thức test v1, kiểm hạn ngạch, collect."""
-
 from __future__ import annotations
 
 import csv

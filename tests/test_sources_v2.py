@@ -1,5 +1,3 @@
-"""Unit tests cho src/sources_v2.py: tách tập, bảng sở hữu, bốc thăm test-B, đếm hạn ngạch."""
-
 from __future__ import annotations
 
 import csv

@@ -1,5 +1,3 @@
-"""Kiểm thử các baseline Pham, bộ sửa chỉ dấu và CLI trên corpus đồ chơi."""
-
 from __future__ import annotations
 
 import itertools

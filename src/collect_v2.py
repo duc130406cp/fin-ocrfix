@@ -1,10 +1,4 @@
-"""Gom bản chạy thành công và kiểm tra gói niêm phong, không đọc gold.
-
-    python -X utf8 src/collect_v2.py collect
-
-Đầu ra: evaluation/val, evaluation/fingram_dev, evaluation/test/<split>,
-evaluation/artifacts và sources.json trong results/v2. Chỉ chép file.
-"""
+# Gom bản chạy thành công và kiểm tra gói niêm phong, không đọc gold
 
 from __future__ import annotations
 
@@ -92,7 +86,7 @@ def read_sums(path: Path) -> dict[str, str]:
 
 
 def sealed_files(base: Path) -> tuple[dict[str, bytes], dict[str, str]]:
-    """Kiểm tra toàn bộ SHA256SUMS trước khi đọc thành viên gói."""
+    # Kiểm tra toàn bộ SHA256SUMS trước khi đọc thành viên gói
     directory = base / "sealed"
     if not directory.exists():
         return {}, {}
@@ -409,7 +403,7 @@ def collect(colab: Path, kaggle: Path, out: Path, sources: Path, local: Path | N
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description='Gom bản chạy thành công và kiểm tra gói niêm phong, không đọc gold')
     sub = parser.add_subparsers(dest="command", required=True)
     command = sub.add_parser("collect", help="Gom dự đoán đã kiểm hash.")
     command.add_argument("--colab", type=Path, default=RESULTS_V2 / "colab")

@@ -1,4 +1,4 @@
-"""Bộ kiểm tra bảng thuyết minh B09 và so sánh chi phí, độ chính xác."""
+# Bộ kiểm tra bảng thuyết minh B09 và so sánh chi phí, độ chính xác
 
 from __future__ import annotations
 
@@ -85,7 +85,7 @@ def numeric_cells(table: Table) -> dict[str, Cell]:
 
 
 def _match(total: dict, block: list[dict]) -> tuple[int, int] | None:
-    """Columns that match exactly and columns compared; None when the rows do not line up."""
+    # Columns that match exactly and columns compared; None when the rows do not line up
     if len(block) < 2 or not all(block) or not any(total.values()):
         return None
     if not any(v for row in block for v in row.values()):
@@ -97,12 +97,7 @@ def _match(total: dict, block: list[dict]) -> tuple[int, int] | None:
 
 
 def scan_sums(table: Table, partial: bool) -> list[dict]:
-    """Contiguous sums and sums of the subtotals found before them.
-
-    A relation that holds in every column closes the region above it. With partial=True a block
-    that matches in at least half of two or more columns is also returned, as a candidate whose
-    other columns may hold a misread cell; it does not close the region.
-    """
+    # Contiguous sums and sums of the subtotals found before them
     cells = numeric_cells(table)
     values = [{c.col_index: c.numeric_value for c in r.cells if c.cell_id in cells} for r in table.rows]
     found, boundary, subtotals = [], 0, []
@@ -142,17 +137,17 @@ def scan_sums(table: Table, partial: bool) -> list[dict]:
 
 
 def discover_relations(table: Table) -> list[dict]:
-    """Ground truth on the clean text layer: exact sums in every column, zero-only blocks excluded."""
+    # Ground truth on the clean text layer: exact sums in every column, zero-only blocks excluded
     return scan_sums(table, partial=False)
 
 
 def sum_search_formulas(table: Table) -> list[dict]:
-    """Rule baseline on the observed table: exact sums plus partial-match candidates."""
+    # Rule baseline on the observed table: exact sums plus partial-match candidates
     return scan_sums(table, partial=True)
 
 
 def hybrid_formulas(table: Table, page: int, llm_formulas: list[dict]) -> list[dict]:
-    """Rule candidates that hold in every column, plus partial matches the LLM also proposes."""
+    # Rule candidates that hold in every column, plus partial matches the LLM also proposes
     proposed = {formula_key(f) for f in llm_formulas}
     ledger = build_ledger([(page, table)])
     kept = []
@@ -164,7 +159,7 @@ def hybrid_formulas(table: Table, page: int, llm_formulas: list[dict]) -> list[d
 
 
 def veto_formulas(table: Table, page: int, llm_formulas: list[dict]) -> list[dict]:
-    """Rule formulas; partial-match candidates are dropped when the LLM sees no additive structure."""
+    # Rule formulas; partial-match candidates are dropped when the LLM sees no additive structure
     rules = sum_search_formulas(table)
     if llm_formulas:
         return rules
@@ -189,11 +184,7 @@ def heuristic_formulas(table: Table) -> list[dict]:
 
 
 def verified_formulas(table: Table, page: int, formulas: list[dict]) -> list[dict]:
-    """Keep formulas that hold exactly in at least one value column of a multi-column table.
-
-    A single OCR error breaks one column only, so a relation that fails everywhere is more likely
-    a wrong formula than a misread cell.
-    """
+    # Keep formulas that hold exactly in at least one value column of a multi-column table
     unique = list({formula_key(f): f for f in formulas}.values())
     ledger = build_ledger([(page, table)])
     kept = []
@@ -332,20 +323,20 @@ class BudgetReached(RuntimeError):
 
 
 def estimated_cost(usage: dict) -> float:
-    """Cost of the requests this run actually sent."""
+    # Cost of the requests this run actually sent
     return (usage.get("prompt_tokens", 0) * INPUT_USD_PER_MILLION
             + usage.get("completion_tokens", 0) * OUTPUT_USD_PER_MILLION) / 1_000_000
 
 
 def deployment_cost(usage: dict) -> float:
-    """Cost of the same requests without a cache, for comparing systems."""
+    # Cost of the same requests without a cache, for comparing systems
     return estimated_cost({
         "prompt_tokens": usage.get("prompt_tokens", 0) + usage.get("cached_prompt_tokens", 0),
         "completion_tokens": usage.get("completion_tokens", 0) + usage.get("cached_completion_tokens", 0)})
 
 
 class BudgetClient:
-    """Stop new requests at the run budget; cached responses remain available."""
+    # Stop new requests at the run budget; cached responses remain available
 
     def __init__(self, client, budget_usd: float):
         self.client = client
@@ -444,7 +435,7 @@ def summarize(records: list[dict], system: str, mode: str) -> dict:
 
 def evaluate_cases(cases: list[dict], payloads: dict[str, dict], systems: list[str],
                    client=None, budget_usd: float = 1.0, existing: dict | None = None) -> dict:
-    """Score cases offline or through a supplied client, sharing inference across confidence modes."""
+    # Score cases offline or through a supplied client, sharing inference across confidence modes
     budget = client if isinstance(client, BudgetClient) else (
         BudgetClient(client, budget_usd) if client is not None else None)
     previous = (existing or {}).get("systems", {})
@@ -678,7 +669,7 @@ TOTAL_LABEL = re.compile(r"^\s*(cộng|tổng|total|số dư cuối|closing bala
 
 
 def table_stratum(table: dict) -> str:
-    """Bảng không quan hệ tổng, bảng có mọi dòng tổng mang nhãn tổng, hoặc còn lại."""
+    # Bảng không quan hệ tổng, bảng có mọi dòng tổng mang nhãn tổng, hoặc còn lại
     relations = table["ground_truth"]
     if not relations:
         return "no_relation"
@@ -718,7 +709,7 @@ def command_strata(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='Bộ kiểm tra bảng thuyết minh B09 và so sánh chi phí, độ chính xác')
     sub = parser.add_subparsers(dest="command", required=True)
     build = sub.add_parser("build", help="Trích bảng sạch có quan hệ tổng đã xác minh")
     build.add_argument("--pdf_dir", default=str(ROOT / "data/v3/pdf"))

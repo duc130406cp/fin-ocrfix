@@ -1,8 +1,4 @@
-"""Paired comparison of OCR engines on a saved prediction file, clustered by company.
-
-Lines from the same report are not independent, so the CER difference between two engines
-is tested with the cluster sign-flip test and a CR1 interval from stats_v2.
-"""
+# Paired comparison of OCR engines on a saved prediction file, clustered by company
 
 from __future__ import annotations
 
@@ -31,7 +27,7 @@ def company(line_id: str) -> str:
 
 
 def compare(rows: list[dict], preds_a: list[str], preds_b: list[str]) -> dict:
-    """CER(a) - CER(b) on the same lines; negative means engine a makes fewer errors."""
+    # CER(a) - CER(b) on the same lines; negative means engine a makes fewer errors
     if not len(rows) == len(preds_a) == len(preds_b):
         raise ValueError("rows and predictions differ in length")
     targets = [metrics.normalize_text(row["target"]) for row in rows]
@@ -47,7 +43,7 @@ def compare(rows: list[dict], preds_a: list[str], preds_b: list[str]) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='Paired comparison of OCR engines on a saved prediction file, clustered by company')
     parser.add_argument("--preds", default=str(ROOT / "results/v3/ocr_preds_scan_eval_vi.json"))
     parser.add_argument("--reference", default="pp-ocrv5+vietocr")
     parser.add_argument("--mode", default="page")

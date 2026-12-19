@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Chạy inference BARTpho để hậu xử lý lỗi OCR tiếng Việt."""
+# Chạy inference BARTpho để hậu xử lý lỗi OCR tiếng Việt
 
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ def default_max_input_length(model_id: str) -> int:
 def tokenizer_diagnostics(
     tokenizer, sources: list[str], max_input_length: int, prefix: str = ""
 ) -> dict[str, Any]:
-    """Đếm dòng bị cắt cụt và dòng có token <unk> để ghi vào metadata."""
+    # Đếm dòng bị cắt cụt và dòng có token <unk> để ghi vào metadata
     unk_id = getattr(tokenizer, "unk_token_id", None)
     truncated, unk_lines, unk_examples = 0, 0, []
     for src in sources:
@@ -132,7 +132,7 @@ def set_seed(seed: int) -> None:
 
 
 def resolve_dtype(dtype_arg: str, model_type: str | None = None):
-    """BART giữ quy tắc v1 (fp16 trên GPU không có bf16); họ T5 dùng quy tắc của run_seq2seq_en."""
+    # BART giữ quy tắc v1 (fp16 trên GPU không có bf16); họ T5 dùng quy tắc của run_seq2seq_en
     import torch
     from run_seq2seq_en import is_t5_family, resolve_seq2seq_dtype
 
@@ -200,8 +200,7 @@ def generate_batch(
     generate_kwargs: dict[str, Any] | None = None,
     mbart_mapping: bool = False,
 ) -> list[str]:
-    """mbart_mapping: ánh xạ '…' và khoảng trắng kép của train_common quanh tách từ và giải mã, như lúc
-    huấn luyện mBART-50; điểm token tính trên chuỗi mô hình sinh."""
+    # mbart_mapping: ánh xạ '…' và khoảng trắng kép của train_common quanh tách từ và giải mã, như lúc
     import torch
 
     cleaned = [format_input(s, prefix) for s in sources]

@@ -1,4 +1,4 @@
-"""Measure ByT5-base v2 post-OCR validation headroom (Decision b) on dev/val datasets only."""
+# Measure ByT5-base v2 post-OCR validation headroom (Decision b) on dev/val datasets only
 
 from __future__ import annotations
 
@@ -103,7 +103,7 @@ DECISION_SLICE = "scan_app_vi_page_pp-ocrv5+vietocr"
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='Measure ByT5-base v2 post-OCR validation headroom (Decision b) on dev/val datasets only')
     parser.add_argument("--scan-preds", type=Path, default=None, help="JSON bundle from ocr_eval --preds-out")
     parser.add_argument("--out", type=Path, default=ROOT / "results/v3/byt5_decision_b.json")
     args = parser.parse_args(argv)

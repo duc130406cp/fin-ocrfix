@@ -1,20 +1,9 @@
-﻿<#
-.SYNOPSIS
-  Chạy demo fin-ocrfix: máy chủ mô hình (FastAPI) + giao diện (Next.js), rồi mở trình duyệt.
-
-.EXAMPLE
-  .\demo\start.ps1                 # chạy bản production, nạp sẵn ByT5-base
-  .\demo\start.ps1 -Dev            # chế độ phát triển (tự tải lại khi sửa code giao diện)
-  .\demo\start.ps1 -Rebuild        # build lại giao diện trước khi chạy
-  .\demo\start.ps1 -Preload ""     # không nạp sẵn model nào
-
-  Bấm Ctrl+C để tắt cả hai máy chủ.
-#>
+﻿# Chạy PaddleOCR, backend và frontend: .\demo\start.ps1 [-Dev] [-Rebuild] [-Check]
 param(
     [switch]$Dev,
     [switch]$Rebuild,
     [switch]$Check,
-    [string]$Preload = "byt5-base",
+    [string]$Preload = "byt5-base-ocr",
     [int]$ApiPort = 8000,
     [int]$WebPort = 3000,
     [string]$Python = ""
@@ -54,13 +43,19 @@ foreach ($port in @($ApiPort, $WebPort)) {
     }
 }
 
-if (-not (Test-Path (Join-Path $WebDir "node_modules"))) {
+$lockFile = Join-Path $WebDir "package-lock.json"
+$installed = Join-Path $WebDir "node_modules\.package-lock.json"
+if (-not (Test-Path $installed) -or (Get-Item $lockFile).LastWriteTime -gt (Get-Item $installed).LastWriteTime) {
     Write-Host "Cài thư viện giao diện (npm ci)…"
     Push-Location $WebDir; npm.cmd ci; $ok = $?; Pop-Location
     if (-not $ok) { Write-Host "npm ci lỗi." -ForegroundColor Red; exit 1 }
 }
 
-if (-not $Dev -and ($Rebuild -or -not (Test-Path (Join-Path $WebDir ".next\BUILD_ID")))) {
+$buildId = Join-Path $WebDir ".next\BUILD_ID"
+$inputs = @("app", "components", "lib", "package-lock.json", "next.config.ts", "tsconfig.json") | ForEach-Object { Join-Path $WebDir $_ }
+$stale = (Test-Path $buildId) -and ($null -ne (@(Get-Item $inputs -ErrorAction SilentlyContinue) + @(Get-ChildItem $inputs -Recurse -ErrorAction SilentlyContinue) |
+    Where-Object { $_.LastWriteTime -gt (Get-Item $buildId).LastWriteTime } | Select-Object -First 1))
+if (-not $Dev -and ($Rebuild -or $stale -or -not (Test-Path $buildId))) {
     Write-Host "Build giao diện (npm run build)…"
     Push-Location $WebDir; npm.cmd run build; $ok = $?; Pop-Location
     if (-not $ok) { Write-Host "Build lỗi." -ForegroundColor Red; exit 1 }
@@ -76,12 +71,19 @@ $webScript = if ($Dev) { "dev" } else { "start" }
 $api = $null; $web = $null; $paddle = $null
 try {
     $paddlePython = Join-Path $RepoRoot ".venv-paddle\Scripts\python.exe"
-    if ((Test-Path $paddlePython) -and -not (Test-PortBusy 8010)) {
+    if (-not (Test-Path $paddlePython)) {
+        Write-Host "Thiếu PaddleOCR (.venv-paddle): Workbench sẽ dùng bộ OCR dự phòng. Chạy: `"$Python`" tools/setup.py" -ForegroundColor Yellow
+    } elseif (-not (Test-PortBusy 8010)) {
         Write-Host "Khởi động PaddleOCR worker ở http://127.0.0.1:8010 …"
         $env:PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK = "True"
         $paddle = Start-Process -FilePath $paddlePython -ArgumentList @("src/fin2/paddle_worker.py", "--port", "8010") `
             -WorkingDirectory $RepoRoot -WindowStyle Hidden -PassThru `
             -RedirectStandardOutput (Join-Path $LogDir "paddle.log") -RedirectStandardError (Join-Path $LogDir "paddle-error.log")
+        for ($i = 0; $i -lt 120 -and -not $paddle.HasExited; $i++) {
+            try { Invoke-RestMethod "http://127.0.0.1:8010/health" -TimeoutSec 2 | Out-Null; break }
+            catch { Start-Sleep -Seconds 1 }
+        }
+        if ($paddle.HasExited) { Write-Host "PaddleOCR worker dừng. Xem demo/.logs/paddle-error.log." -ForegroundColor Yellow }
     }
     Write-Host "Khởi động máy chủ mô hình ở http://127.0.0.1:$ApiPort …"
     $api = Start-Process -FilePath $Python -ArgumentList $apiArgs -WorkingDirectory $RepoRoot `

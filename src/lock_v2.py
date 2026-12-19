@@ -1,19 +1,5 @@
 #!/usr/bin/env python3
-"""v2 · Khóa dữ liệu ở G1: data/v2/dataset_v2.lock.json (kế hoạch v2 mục 4.7, giao thức mục 2).
-
-Lock ghi sha256 và số byte của mọi tệp data/v2 mà git không bỏ qua (trừ chính lock), sha256 của
-tệp data/v2 bị bỏ qua (đặc trưng OCR, đưa lên kho dataset riêng tư), sha256 của các artefact lớn
-trên FIN_OCRFIX_DATA (cặp có hộp từ, dòng gốc đã lọc, văn bản RQ3b, dữ liệu ngữ pháp, ảnh cắt
-scan), sha256 dạng LF của mã đã sinh dữ liệu, phiên bản, image docker, seed, số bản ghi, δ của C1
-và tập RQ3b dẫn xuất.
-
-δ của C1 (giao thức mục 9, kế hoạch mục 6.2): 0,1 × trung bình không trọng số theo tài liệu của
-CER OCR (metrics.corpus_cer giữa `source` và `target`) trên các bản ghi light của tập gộp test v1
-+ test-B, riêng từng ngôn ngữ. Chỉ đọc `source`, `target`, `noise`, `doc_id`.
-
-Tập RQ3b (kế hoạch mục 5.7): đích VI của test v1 và test-B đã bỏ dấu, mỗi dòng gốc một dòng (bản
-ghi light), theo thứ tự tệp; lock ghi số dòng và sha256 của JSONL dẫn xuất chuẩn, không ghi tệp.
-"""
+# v2 · Khóa dữ liệu ở G1: data/v2/dataset_v2.lock.json (kế hoạch v2 mục 4.7, giao thức mục 2)
 
 from __future__ import annotations
 
@@ -87,12 +73,12 @@ CODE_FILES = ("build_dataset.py", "build_eval_v2.py", "datagen_v2.py", "decontam
 
 
 def lf_sha256(path: Path) -> str:
-    """sha256 sau khi đổi CRLF thành LF (như build_script_sha256 của data/dataset.lock.json)."""
+    # sha256 sau khi đổi CRLF thành LF (như build_script_sha256 của data/dataset.lock.json)
     return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def doc_cer(records: Iterable[dict], noise: str = "light") -> dict[str, float]:
-    """CER OCR (tỷ lệ) theo tài liệu trên các bản ghi của mức nhiễu `noise`."""
+    # CER OCR (tỷ lệ) theo tài liệu trên các bản ghi của mức nhiễu `noise`
     import metrics
 
     sources: dict[str, list[str]] = defaultdict(list)
@@ -105,7 +91,7 @@ def doc_cer(records: Iterable[dict], noise: str = "light") -> dict[str, float]:
 
 
 def c1_delta(data: Path = DATA) -> dict[str, Any]:
-    """δ của C1 theo ngôn ngữ, kèm CER từng tài liệu; δ ghi cả dạng tỷ lệ và điểm %."""
+    # δ của C1 theo ngôn ngữ, kèm CER từng tài liệu; δ ghi cả dạng tỷ lệ và điểm %
     out: dict[str, Any] = {
         "rule": "0.1 x unweighted mean over documents of OCR CER (metrics.corpus_cer of source "
                 "vs target) on light records of test v1 + test-B, per language",
@@ -128,7 +114,7 @@ def c1_delta(data: Path = DATA) -> dict[str, Any]:
 
 
 def rq3b_eval_rows(data: Path = DATA) -> list[dict[str, str]]:
-    """Dòng của tập đánh giá RQ3b dẫn xuất: id dòng gốc, doc_id, nguồn đã bỏ dấu và đích."""
+    # Dòng của tập đánh giá RQ3b dẫn xuất: id dòng gốc, doc_id, nguồn đã bỏ dấu và đích
     import metrics
 
     rows = []
@@ -143,7 +129,7 @@ def rq3b_eval_rows(data: Path = DATA) -> list[dict[str, str]]:
 
 
 def rq3b_eval(data: Path = DATA) -> dict[str, Any]:
-    """Tập đánh giá RQ3b dẫn xuất: id dòng gốc, doc_id, nguồn đã bỏ dấu và đích."""
+    # Tập đánh giá RQ3b dẫn xuất: id dòng gốc, doc_id, nguồn đã bỏ dấu và đích
     rows = rq3b_eval_rows(data)
     payload = "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows)
     return {"rule": "light record of every VI base line in data/vi_test.jsonl then "
@@ -154,7 +140,7 @@ def rq3b_eval(data: Path = DATA) -> dict[str, Any]:
 
 
 def artefact_digest(files: dict[str, dict[str, Any]]) -> str:
-    """sha256 trên các dòng "tên sha256" đã sắp xếp của một nhóm tệp."""
+    # sha256 trên các dòng "tên sha256" đã sắp xếp của một nhóm tệp
     lines = "".join(f"{name} {info['sha256']}\n" for name, info in sorted(files.items()))
     return hashlib.sha256(lines.encode("utf-8")).hexdigest()
 
@@ -176,7 +162,7 @@ def large_artefacts(data_root: Path = DATA_ROOT) -> dict[str, Any]:
 
 
 def stage_of(name: str) -> str:
-    """Trả về mốc khóa của một tệp data/v2 theo giao thức."""
+    # Trả về mốc khóa của một tệp data/v2 theo giao thức
     for prefix, stage in PROVISIONAL:
         if name.startswith(prefix):
             return stage
@@ -214,7 +200,7 @@ def count_rows(path: Path) -> int:
 
 
 def record_counts(v2: Path = DATA_V2) -> dict[str, Any]:
-    """Số bản ghi của từng tệp dữ liệu chính trong data/v2."""
+    # Số bản ghi của từng tệp dữ liệu chính trong data/v2
     names = ("val_vi", "val_en", "testB_vi", "testB_en", "train_ocr_mix_vi", "train_ocr_mix_en",
              "valtrain_ocr_mix_vi", "valtrain_ocr_mix_en", "scan_crops", "scan_eval_vi",
              "scan_eval_en", "scan_app_vi", "fingram_pool_test_vi", "fingram_pool_test_en",
@@ -310,7 +296,7 @@ def command_build(args: argparse.Namespace) -> int:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description='v2 · Khóa dữ liệu ở G1: data/v2/dataset_v2.lock.json (kế hoạch v2 mục 4.7, giao thức mục 2)')
     sub = parser.add_subparsers(dest="command", required=True)
     build = sub.add_parser("build", help="Ghi data/v2/dataset_v2.lock.json.")
     build.add_argument("--verify", type=Path, default=DATA_V2 / "qa_verify.json")

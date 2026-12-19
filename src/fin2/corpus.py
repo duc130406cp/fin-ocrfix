@@ -1,15 +1,4 @@
-"""v3 corpus for the tickers in data/v3/universe.csv: audited statements (BCTC, 2022-2025, mostly scans)
-and annual reports (BCTN, digital text layer used as numeric ground truth).
-
-probe:    find public PDF URLs (same CDN as the v2 sources) -> data/v3/sources_v3.csv
-download: fetch PDFs into data/v3/pdf/ (ignored by git), verify %PDF and record sha256
-inspect:  page triage (digital / scan / broken_font, B01-B03 pages) per PDF
-split:    leakage-safe split by ownership group, inheriting every v2 held-out ticker
-lock:     freeze data/v3 (sha256 of evaluation files, generating code and PDFs); later runs verify it
-
-Splits: v2 test/val/scan tickers and their related companies stay "heldout"; other ownership groups
-are assigned "train" or "test" by sha256(seed:group), so related companies never straddle splits.
-"""
+# v3 corpus for the tickers in data/v3/universe.csv
 
 from __future__ import annotations
 
@@ -184,10 +173,7 @@ def heldout_tickers() -> set[str]:
 
 
 def ownership_groups(tickers: set[str]) -> dict[str, str]:
-    """Union-find over v2 control links: parent/subsidiary rows and companies sharing a parent group.
-
-    Holdings below control (e.g. a state holder with minority stakes) do not link companies, as in v2.
-    """
+    # Union-find over v2 control links: parent/subsidiary rows and companies sharing a parent group
     parent = {t: t for t in tickers}
 
     def find(t: str) -> str:
@@ -263,7 +249,7 @@ def file_sha256(path: Path) -> str:
 
 
 def command_lock(args: argparse.Namespace) -> int:
-    """Freeze v3: hash every evaluation file and the code that produced it; refuse to overwrite silently."""
+    # Freeze v3: hash every evaluation file and the code that produced it; refuse to overwrite silently
     lock_path = V3 / "dataset_v3.lock.json"
     files = sorted(p for p in V3.rglob("*") if p.is_file() and p.suffix in (".csv", ".json", ".jsonl")
                    and p != lock_path and PDF_DIR not in p.parents)
@@ -289,7 +275,7 @@ def command_lock(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(description='v3 corpus for the tickers in data/v3/universe.csv', formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
     probe = sub.add_parser("probe")
     probe.add_argument("--kind", choices=sorted(PATTERNS), default="BCTC")

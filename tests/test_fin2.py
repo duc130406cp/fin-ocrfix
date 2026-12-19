@@ -192,6 +192,13 @@ def test_api_upload_parse_audit_and_edit(tmp_path, monkeypatch):
     assert suggestions == {"1.820.000.000"}
     assert client.post(f"/api/document/{doc}/cells", json={"edits": [{"cell_id": cell["cell_id"],
                                                                       "text": "abc"}]}).status_code == 422
+    client.post(f"/api/document/{doc}/page/1/parse", json={"engine": "pdf-text", "lang": "en"})
+    assert client.post(f"/api/document/{doc}/page/1/parse", json={}).status_code == 200
+    assert client.post(f"/api/document/{doc}/audit", json={}).json()["audit_score"]["passed"] < 28
+    client.post("/api/document/upload", files={"file": ("bctc.pdf", FIXTURE.read_bytes())})
+    for page in (1, 2):
+        client.post(f"/api/document/{doc}/page/{page}/parse", json={})
+    assert client.post(f"/api/document/{doc}/audit", json={}).json()["audit_score"]["passed"] == 28
     assert client.get("/api/document/doc_missing").status_code == 404
     assert client.post("/api/document/upload", files={"file": ("x.pdf", b"")}).status_code == 415
 
@@ -392,3 +399,96 @@ def test_contents_and_continuation_pages():
     assert page_title("26. CÁC KHOẢN MỤC NGOÀI BẢNG CÂN ĐỐI KẾ TOÁN") == "other"
     contents = parse_statement(lines, "MỤC LỤC\nBÁO CÁO LƯU CHUYỂN TIỀN TỆ\n50\n60\n61\n70\n80")
     assert {t.section for t in contents.tables} == {"other"}
+
+
+def reader(monkeypatch, texts):
+    from fin2 import service
+
+    queue = iter(texts)
+    monkeypatch.setattr(service, "paddle_raw", lambda image, lang, orientation=True: [
+        {"text": next(queue), "x": 0.0, "y": 0.0, "width": 10.0, "height": 10.0, "conf": 0.9}])
+
+
+def test_trim_overlaps_drops_digit_repeated_from_left_box(monkeypatch):
+    from PIL import Image
+
+    from fin2.service import trim_overlaps
+
+    reader(monkeypatch, ["52.617.900.827.385"])
+    raw = [{"x": 1001.0, "y": 580.0, "width": 258.0, "height": 30.0, "conf": 1.0},
+           {"x": 1242.0, "y": 578.0, "width": 285.0, "height": 32.0, "conf": 1.0}]
+    out = trim_overlaps(Image.new("RGB", (1600, 700)), "vi", ["62.848.794.351.367", "752.617.900.827.385"], raw)
+    assert [t for t, _ in out] == ["62.848.794.351.367", "52.617.900.827.385"]
+    assert out[1][1]["x"] == 1259.0
+
+
+def test_trim_overlaps_keeps_the_number_when_the_re_read_disagrees(monkeypatch):
+    from PIL import Image
+
+    from fin2.service import trim_overlaps
+
+    reader(monkeypatch, ["567.890"])
+    box = {"y": 10.0, "height": 30.0, "conf": 0.9}
+    raw = [{**box, "x": 0.0, "width": 70.0}, {**box, "x": 60.0, "width": 70.0}]
+    assert trim_overlaps(Image.new("RGB", (200, 50)), "vi", ["123.455", "567.890"], raw)[1][0] == "567.890"
+
+
+def test_trim_overlaps_keeps_text_and_separate_numbers(monkeypatch):
+    from PIL import Image
+
+    from fin2.service import trim_overlaps
+
+    reader(monkeypatch, [])
+    image = Image.new("RGB", (400, 50))
+    box = {"y": 10.0, "height": 30.0, "conf": 0.9}
+    raw = [{**box, "x": 0.0, "width": 200.0}, {**box, "x": 190.0, "width": 150.0}]
+    assert trim_overlaps(image, "vi", ["Doanh thu 7", "7 tỷ đồng"], raw)[1][0] == "7 tỷ đồng"
+    assert trim_overlaps(image, "vi", ["1.234", "567.890"], raw)[1][0] == "567.890"
+    far = [{**box, "x": 0.0, "width": 100.0}, {**box, "x": 150.0, "width": 100.0}]
+    assert trim_overlaps(image, "vi", ["123", "345"], far)[1][0] == "345"
+
+
+def code_page():
+    def box(text, x, y, h=30.0, w=100.0):
+        return {"text": text, "x": x, "y": y, "width": w, "height": h, "conf": 1.0}
+
+    raw = [box("21223 242526", 10.0, 100.0, h=200.0, w=40.0)]
+    raw += [box(f"Chỉ tiêu {i}", 80.0, 100.0 + 34 * i) for i in range(6)]
+    raw += [box("1.000", 400.0, 100.0 + 34 * i) for i in range(6)]
+    return raw
+
+
+def test_split_tall_boxes_reads_a_merged_code_column_line_by_line(monkeypatch):
+    from PIL import Image
+
+    from fin2 import service
+
+    reader(monkeypatch, ["21", "22", "23", "24", "25", "26"])
+    out = service.split_tall_boxes(Image.new("RGB", (600, 400), "white"), "vi", code_page())
+    assert [w["text"] for w in out if w["x"] == 10.0] == ["21", "22", "23", "24", "25", "26"]
+    assert all(w["height"] < 40 and w["conf"] == 0.9 for w in out if w["x"] == 10.0)
+
+
+def test_split_tall_boxes_keeps_the_box_when_a_row_is_missing_or_garbled(monkeypatch):
+    from PIL import Image
+
+    from fin2 import service
+
+    image = Image.new("RGB", (600, 400), "white")
+    for texts in (["21", "22", "", "24", "25", "26"], ["21", "22", "??", "24", "25", "26"],
+                  ["21", "22", "23", "22", "25", "26"]):
+        reader(monkeypatch, texts)
+        out = service.split_tall_boxes(image, "vi", code_page())
+        assert [w["text"] for w in out if w["x"] == 10.0] == ["21223 242526"]
+
+
+def test_split_tall_boxes_ignores_a_separate_table_far_to_the_right(monkeypatch):
+    from PIL import Image
+
+    from fin2 import service
+
+    raw = code_page() + [{"text": "9", "x": 1500.0, "y": 117.0 + 34 * i, "width": 50.0, "height": 30.0, "conf": 1.0}
+                         for i in range(5)]
+    reader(monkeypatch, ["21", "22", "23", "24", "25", "26"])
+    out = service.split_tall_boxes(Image.new("RGB", (2000, 400), "white"), "vi", raw)
+    assert [w["text"] for w in out if w["x"] == 10.0] == ["21", "22", "23", "24", "25", "26"]

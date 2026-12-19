@@ -225,3 +225,13 @@ def test_real_trial_fetches_pdfs_only_with_the_recorded_hash(tmp_path):
             assert not real_trial.fetch_pdf(row, tmp_path / "down.pdf")
             assert not real_trial.fetch_pdf(row, tmp_path / "cut.pdf")
             assert real_trial.fetch_pdf(row, tmp_path / "ok.pdf")
+
+
+def test_workbook_keeps_the_sum_when_a_total_is_also_checked_against_another_total(audited_document):
+    parse, audit = audited_document
+    audit.equations[0].status = "pass"
+    audit.equations.append(audit.equations[0].model_copy(update={
+        "id": "eq-cross", "formula": "100 == 110", "involved_cells": ["t-r2-c2", "t-r0-c2"]}))
+    book = load_workbook(io.BytesIO(build_workbook([parse], audit)))
+    assert book["B01 tr6"]["C5"].value == "=SUM(C3,C4)"
+    book.close()

@@ -1,5 +1,3 @@
-"""Unit tests cho src/qa_v2.py: chuẩn hóa, luật so dòng và nội dung chứa, sở hữu, công thức, mẫu QA."""
-
 from __future__ import annotations
 
 import json

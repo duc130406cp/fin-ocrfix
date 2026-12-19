@@ -1,4 +1,4 @@
-"""Kiểm tra đường ghi kết quả v2 và chặn các đường chứa dữ liệu hoặc kết quả v1."""
+# Kiểm tra đường ghi kết quả v2 và chặn các đường chứa dữ liệu hoặc kết quả v1
 
 from __future__ import annotations
 
@@ -30,11 +30,12 @@ V1_PROMPTS = tuple(
 
 
 class V1PathError(ValueError):
-    """Script v2 định ghi vào một đường dẫn của v1."""
+    # Script v2 định ghi vào một đường dẫn của v1
+    ...
 
 
 def current_prediction(path: Path) -> Path:
-    """Ưu tiên bản L1 đã lọc theo các ID hiện hành (giao thức lần 14)."""
+    # Ưu tiên bản L1 đã lọc theo các ID hiện hành (giao thức lần 14)
     if path.parts[-3:-1] == ("test", "l1"):
         current = path.parents[1] / "l1_current" / path.name
         if current.is_file():
@@ -52,7 +53,7 @@ def _within(path: Path, base: Path) -> bool:
 
 
 def is_v1_path(path: str | Path) -> bool:
-    """True nếu path (đã resolve) nằm trong chỗ của v1 hoặc là thư mục chứa chỗ của v1."""
+    # True nếu path (đã resolve) nằm trong chỗ của v1 hoặc là thư mục chứa chỗ của v1
     resolved = Path(path).resolve()
     data = ROOT / "data"
     if _within(resolved, data) and not _within(resolved, DATA_V2):
@@ -63,7 +64,7 @@ def is_v1_path(path: str | Path) -> bool:
 
 
 def assert_v2_path(path: str | Path) -> None:
-    """Báo V1PathError nếu path là chỗ của v1."""
+    # Báo V1PathError nếu path là chỗ của v1
     if is_v1_path(path):
         raise V1PathError(
             f"{path}: không ghi vào chỗ của kết quả hoặc dữ liệu v1; dùng results/v2/ hoặc data/v2/"
@@ -71,6 +72,6 @@ def assert_v2_path(path: str | Path) -> None:
 
 
 def resolve_output(path: str | Path) -> Path:
-    """Đường dẫn tuyệt đối cho một đầu ra v2; báo V1PathError nếu trỏ vào chỗ của v1."""
+    # Đường dẫn tuyệt đối cho một đầu ra v2; báo V1PathError nếu trỏ vào chỗ của v1
     assert_v2_path(path)
     return Path(path).resolve()

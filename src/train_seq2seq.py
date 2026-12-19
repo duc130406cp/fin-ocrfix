@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fine-tune mô hình seq2seq cho hậu xử lý OCR, hỗ trợ các nhánh ablation DSC."""
+# Fine-tune mô hình seq2seq cho hậu xử lý OCR, hỗ trợ các nhánh ablation DSC
 
 from __future__ import annotations
 
@@ -114,7 +114,7 @@ def resolve_family(model_id: str, revision: str | None, requested: str) -> tuple
 
 
 def uses_arm_recipe(model_id: str, arm: str) -> bool:
-    """Chọn công thức Adafactor cho nhánh A trên ByT5-small và công thức S2S-B cho ByT5-base + DSC."""
+    # Chọn công thức Adafactor cho nhánh A trên ByT5-small và công thức S2S-B cho ByT5-base + DSC
     return arm != "none" and not LARGER_BYT5_RE.search(model_id)
 
 
@@ -148,7 +148,7 @@ def encode_examples(
     examples: list[tc.Example], tokenizer: Any, family: str, *, context: bool, prefix: bool,
     max_source: int, max_target: int,
 ) -> tuple[list[tc.Example], list[list[int]], list[list[int]], dict[str, int]]:
-    """Tách từ một lần; bỏ ví dụ vượt giới hạn (tính cả token đặc biệt) và đếm theo lý do."""
+    # Tách từ một lần; bỏ ví dụ vượt giới hạn (tính cả token đặc biệt) và đếm theo lý do
     kept, sources, targets = [], [], []
     dropped: Counter[str] = Counter()
     formatted = [tc.format_seq2seq(ex, context=context, prefix=prefix) for ex in examples]
@@ -224,8 +224,7 @@ def predict(
     model: Any, tokenizer: Any, family: str, examples: list[tc.Example], *, context: bool,
     prefix: bool, max_source: int, batch_size: int, device: Any,
 ) -> list[str]:
-    """Giải mã tham lam như runner v2: ngân sách max_new_tokens theo dòng nguồn, mBART ép mã ngôn ngữ
-    ở token đầu; đầu ra chỉ làm sạch định dạng (NFC, khoảng trắng)."""
+    # Giải mã tham lam như runner v2: ngân sách max_new_tokens theo dòng nguồn, mBART ép mã ngôn ngữ
     import torch
     from run_seq2seq_vi import postprocess_output
 
@@ -265,8 +264,7 @@ def predict(
 
 
 def save_weights(model: Any, tokenizer: Any, directory: Path, dtype: Any) -> None:
-    """Chỉ trọng số: phần gốc theo tên của mô hình chưa gắn DSC (nạp được bằng from_pretrained),
-    phần DSC ở dsc.safetensors kèm dsc_config.json."""
+    # Chỉ lưu trọng số: phần gốc nạp được bằng from_pretrained, phần DSC lưu riêng
     import dsc
 
     base, own = tc.split_dsc_state(model)

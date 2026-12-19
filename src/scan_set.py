@@ -1,68 +1,5 @@
 #!/usr/bin/env python3
-"""v2 · Tập scan thật: lấy mẫu trang và dòng, cắt dòng, OCR đại diện, đề xuất đích từ bản số.
-
-Theo kế hoạch v2 mục 4.4–4.5 và giao thức mục 2 (nhãn scan). Đầu vào là các cặp bản scan ký và
-bản số trong data/v2/sources_scan.csv và bảng ánh xạ trang theo từng trang scan của G1a trong
-FIN_OCRFIX_DATA/g1a/scan/maps. Chạy trong container datagen (Tesseract 5.3.4, tessdata_fast,
-PyMuPDF 1.28.0) với PYTHONPATH=/repo/src và OMP_THREAD_LIMIT=1.
-
-Lệnh con:
-- survey: với mỗi trang scan có trang số tương ứng nằm trong khoảng BCTC của bản số, dựng ảnh trang
-  và tách dòng đúng như ứng dụng (document_ocr.recognize_lines, --psm 6), cắt từng dòng, OCR ảnh
-  cắt bằng --psm 7 không tiền xử lý (chuỗi này là OCR đại diện), rồi ghép mờ với văn bản của trang
-  số tương ứng. Ảnh cắt thấp dưới 10 px, cao hơn rộng hoặc cao quá 2,5 lần trung vị chiều cao dòng
-  của trang (con dấu, chữ ký) không được OCR và không vào khung mẫu. Kết quả theo dòng ghi vào
-  FIN_OCRFIX_DATA/v2/scan/survey/<cặp>.jsonl.
-- freeze: chọn dòng theo thủ tục có seed dưới đây, dựng lại ảnh cắt của các dòng được xét, kiểm hash
-  pixel và chuỗi OCR với survey, lưu PNG vào FIN_OCRFIX_DATA/v2/scan/crops/, ghi
-  data/v2/scan_crops.jsonl, data/v2/scan_pages.jsonl, data/v2/scan_meta.json (kèm sha256 của mọi
-  đầu ra) và data/v2/scan_ocr_features.jsonl (từ, độ tin cậy, hộp; không commit, mục 4.7).
-- labels: khóa nhãn từ hai lượt đọc độc lập và lượt phân xử (FIN_OCRFIX_DATA/v2/labels), bỏ mục
-  khớp dữ liệu huấn luyện trong báo cáo lọc ngược (--reverse_report, src/reverse_decontam.py), ghi
-  data/v2/scan_eval_{vi,en}.jsonl, data/v2/scan_app_vi.jsonl, data/v2/scan_labels_meta.json và
-  bảng kiểm tra ngẫu nhiên có seed 10% data/v2/spotcheck/scan_{eval,app}.csv.
-
-Khóa nhãn: mục cả hai lượt đồng ý giữ đích đề xuất; cả hai không đồng ý với cùng chuỗi sửa thì lấy
-chuỗi sửa đó; cả hai không đọc được thì loại (readers_unreadable); còn lại theo quyết định phân xử
-(giữ đích đề xuất, lấy chuỗi sửa hoặc loại, arbitration_exclude). Phân loại này được tính lại từ
-file của hai lượt đọc và phải khớp đúng với file phân xử. Đồng thuận và Cohen κ trước phân xử tính
-trên quyết định nhị phân đồng ý / không đồng ý (gồm disagree, unsure, unreadable).
-
-Ánh xạ trang (cố định từ bảng của G1a, không xem nội dung dòng): trang neo là các trang tin cậy
-(điểm >= 0,5, cách ứng viên thứ hai >= 0,1) thuộc chuỗi đơn điệu dài nhất, như cột page_map. Trang
-khác nhận trang số tốt nhất của G1a nếu trang đó nằm giữa hai trang neo kề (trước trang neo đầu và
-sau trang neo cuối thì cận là đầu và cuối khoảng BCTC của bản số); nếu không thì trang không có
-trang tương ứng và nằm ngoài khung mẫu.
-
-Tầng trang: report (báo cáo của Ban Giám đốc, báo cáo kiểm toán, thông tin chung), statements (các
-báo cáo chính), notes (thuyết minh). Ranh giới là trang đầu tiên có dòng tiêu đề bảng cân đối hoặc
-báo cáo tình hình tài chính và trang đầu tiên sau đó có dòng tiêu đề thuyết minh, tìm trong 15 dòng
-đầu của OCR trang (bỏ dấu, chữ thường; dòng không quá 12 từ, cụm tiêu đề bắt đầu trong 4 từ đầu
-để chịu được ký tự nhiễu và tiền tố như "consolidated", "bản"); trang mục lục bị bỏ qua khi tìm ranh
-giới. Dấu hiệu tiêu đề được tính lại ở freeze từ 15 dòng đầu đã lưu trong survey.
-
-Lấy mẫu dòng (cố định trước khi xem kết quả ghép): mỗi cặp có chỉ tiêu số dòng có đích đề xuất (VI
-scan 45 mỗi cặp, tổng 180; EN scan 60 mỗi cặp, tổng 120; scan mặc định ứng dụng 40 mỗi cặp, tổng
-80), chia cho các ô (tầng, loại dòng) theo tỷ lệ trang tự nhiên của tầng nhân với 70% dòng văn xuôi
-và 30% dòng số, làm tròn theo phần dư lớn nhất. Loại dòng tính trên OCR đại diện: prose là dòng qua
-valid_target của v1 (5–40 từ) và không có khoảng trống lớn giữa hai từ có chữ hoặc số liền nhau (quá
-1,8 lần chiều cao dòng, như bộ lọc large_gap của v1; từ chỉ gồm ký hiệu như '|' của đường kẻ bảng
-không tính); numeric là dòng còn lại có chữ số, có chữ cái và từ hai từ trở lên; dòng khác không
-được lấy. Trong mỗi ô, thứ tự xét là vòng lần lượt qua các trang theo khóa
-sha256("<seed>:<cặp>:<trang>") rồi các dòng của trang theo khóa
-sha256("<seed>:<cặp>:<trang>:<dòng>"); mọi dòng được xét đều được cố định (kể cả dòng không ghép
-được), và việc xét dừng khi ô đủ số dòng có đích đề xuất. Ô thiếu dòng được bù bằng dòng cùng loại
-của các tầng khác, rồi bằng loại còn lại.
-
-Ghép đích (giao thức mục 2, cố định trước mọi đầu ra hệ thống trên scan): chuẩn hóa NFC, casefold,
-gộp khoảng trắng; giữ dấu, chữ số và dấu câu. Ứng viên là mọi cửa sổ từ liên tiếp trên văn bản hiển
-thị của trang số tương ứng (nửa trái hoặc phải nếu là trang đôi) theo hai thứ tự đọc: thứ tự khối
-của PyMuPDF và thứ tự hàng (gom dòng theo tung độ, đọc trái sang phải), độ dài từ n_cs − d tới n + d
-từ, với n là số từ của OCR, n_cs là số từ có chữ hoặc số và d = max(2, ⌈0,15n⌉). Điểm là fuzz.ratio
-(0–100). Hai ứng viên khác vị trí khi không chung từ nào của trang. Nhận khi điểm tốt nhất >= 90 và
-hơn ứng viên khác vị trí tốt nhất ít nhất 5 điểm (không có ứng viên khác vị trí thì chỉ xét ngưỡng
-90); đích là nguyên văn các từ của cửa sổ đó.
-"""
+# v2 · Tập scan thật: lấy mẫu trang và dòng, cắt dòng, OCR đại diện, đề xuất đích từ bản số
 
 from __future__ import annotations
 
@@ -140,12 +77,12 @@ def nfc(text: str) -> str:
 
 
 def match_norm(text: str) -> str:
-    """Chuẩn hóa để ghép: NFC, casefold, gộp khoảng trắng; giữ dấu, chữ số và dấu câu."""
+    # Chuẩn hóa để ghép: NFC, casefold, gộp khoảng trắng; giữ dấu, chữ số và dấu câu
     return " ".join(nfc(text).casefold().split())
 
 
 def strip_accents(text: str) -> str:
-    """Bỏ dấu, chữ thường, chỉ giữ chữ và số (dùng để tìm dòng tiêu đề trên OCR)."""
+    # Bỏ dấu, chữ thường, chỉ giữ chữ và số (dùng để tìm dòng tiêu đề trên OCR)
     text = unicodedata.normalize("NFD", text.replace("đ", "d").replace("Đ", "D"))
     text = "".join(char for char in text if unicodedata.category(char) != "Mn")
     return " ".join(re.sub(r"[^0-9a-z]+", " ", text.casefold()).split())
@@ -156,7 +93,7 @@ def sha_key(*parts: Any) -> str:
 
 
 def unit_key(unit: str) -> int:
-    """Thứ tự của một đơn vị trang số: '63L' < '63R' < '64'."""
+    # Thứ tự của một đơn vị trang số: '63L' < '63R' < '64'
     side = unit[-1] if unit[-1] in "LR" else ""
     return int(unit.rstrip("LR")) * 2 + (1 if side == "R" else 0)
 
@@ -167,7 +104,7 @@ def unit_page(unit: str) -> tuple[int, str | None]:
 
 
 def anchor_chain(rows: Sequence[dict]) -> list[dict]:
-    """Tìm chuỗi không giảm dài nhất trên các trang tin cậy."""
+    # Tìm chuỗi không giảm dài nhất trên các trang tin cậy
     good = [row for row in rows if row["digital"] and row["score"] >= ANCHOR_SCORE
             and row["margin"] >= ANCHOR_MARGIN]
     keys = [unit_key(row["digital"]) for row in good]
@@ -188,7 +125,7 @@ def anchor_chain(rows: Sequence[dict]) -> list[dict]:
 
 
 def page_map(rows: Sequence[dict], fs_start: int, fs_end: int) -> dict[int, dict[str, Any]]:
-    """Trang số tương ứng của từng trang scan: anchor, bracket hoặc none (xem docstring module)."""
+    # Trang số tương ứng của từng trang scan: anchor, bracket hoặc none (xem docstring module)
     chain = anchor_chain(rows)
     anchors = {row["scan_page"]: row["digital"] for row in chain}
     anchor_pages = sorted(anchors)
@@ -217,7 +154,7 @@ def page_map(rows: Sequence[dict], fs_start: int, fs_end: int) -> dict[int, dict
 
 
 def title_markers(lines: Sequence[str]) -> dict[str, bool]:
-    """Dòng tiêu đề trong HEAD_LINES dòng đầu của OCR trang (bỏ dấu, chữ thường)."""
+    # Dòng tiêu đề trong HEAD_LINES dòng đầu của OCR trang (bỏ dấu, chữ thường)
     found = {"statements": False, "notes": False, "toc": False}
     for line in lines[:HEAD_LINES]:
         text = strip_accents(line)
@@ -230,7 +167,7 @@ def title_markers(lines: Sequence[str]) -> dict[str, bool]:
 
 
 def page_strata(markers: dict[int, dict[str, bool]]) -> dict[int, str]:
-    """Tầng của từng trang theo thứ tự trang: report, rồi statements, rồi notes."""
+    # Tầng của từng trang theo thứ tự trang: report, rồi statements, rồi notes
     pages = sorted(markers)
     usable = [p for p in pages if not markers[p].get("toc")]
     statements = next((p for p in usable if markers[p]["statements"]), None)
@@ -249,7 +186,7 @@ def page_strata(markers: dict[int, dict[str, bool]]) -> dict[int, str]:
 
 
 def line_category(text: str, words: Sequence[dict], height: float) -> str:
-    """prose, numeric hoặc other; tính trên OCR đại diện và hộp từ của ảnh cắt."""
+    # prose, numeric hoặc other; tính trên OCR đại diện và hộp từ của ảnh cắt
     import build_dataset as bd
 
     tokens = text.split()
@@ -270,7 +207,7 @@ def target_ok(text: str) -> bool:
 
 
 def reading_streams(lines: Sequence[dict]) -> tuple[list[str], list[list[int]]]:
-    """Lấy các từ của trang số và chỉ số thứ tự đọc theo khối hoặc hàng."""
+    # Lấy các từ của trang số và chỉ số thứ tự đọc theo khối hoặc hàng
     words: list[str] = []
     spans: list[list[int]] = []
     for line in lines:
@@ -299,7 +236,7 @@ def reading_streams(lines: Sequence[dict]) -> tuple[list[str], list[list[int]]]:
 
 
 def window_lengths(query: str) -> range:
-    """Tính khoảng độ dài cửa sổ từ số từ OCR và mức chênh cho phép."""
+    # Tính khoảng độ dài cửa sổ từ số từ OCR và mức chênh cho phép
     tokens = query.split()
     n = len(tokens)
     if not n:
@@ -310,7 +247,7 @@ def window_lengths(query: str) -> range:
 
 
 def align(ocr_text: str, words: Sequence[str], streams: Sequence[Sequence[int]]) -> dict[str, Any]:
-    """Ghép OCR đại diện với các cửa sổ từ của trang số; trả về điểm, biên và đích đề xuất."""
+    # Ghép OCR đại diện với các cửa sổ từ của trang số; trả về điểm, biên và đích đề xuất
     import numpy as np
     from rapidfuzz import fuzz, process
 
@@ -365,7 +302,7 @@ def match_status(result: dict[str, Any]) -> str:
 
 
 def largest_remainder(total: int, weights: dict[Any, float]) -> dict[Any, int]:
-    """Chia total theo trọng số, làm tròn theo phần dư lớn nhất (hòa thì theo thứ tự khóa)."""
+    # Chia total theo trọng số, làm tròn theo phần dư lớn nhất (hòa thì theo thứ tự khóa)
     mass = sum(weights.values())
     if total <= 0 or mass <= 0:
         return {key: 0 for key in weights}
@@ -385,7 +322,7 @@ def cell_quotas(total: int, page_counts: dict[str, int]) -> dict[tuple[str, str]
 
 
 def visit_order(candidates: Sequence[dict], seed: int, pair: str) -> list[dict]:
-    """Vòng lần lượt qua các trang (khóa trang), trong trang theo khóa dòng."""
+    # Vòng lần lượt qua các trang (khóa trang), trong trang theo khóa dòng
     by_page: dict[int, list[dict]] = defaultdict(list)
     for row in candidates:
         by_page[row["page"]].append(row)
@@ -399,7 +336,7 @@ def visit_order(candidates: Sequence[dict], seed: int, pair: str) -> list[dict]:
 
 def select_pair(candidates: Sequence[dict], strata_pages: dict[str, int], total: int,
                 seed: int, pair: str) -> tuple[list[dict], dict[str, Any]]:
-    """Thủ tục chọn của một cặp; trả về các dòng được xét (theo thứ tự xét) và nhật ký chỉ tiêu."""
+    # Thủ tục chọn của một cặp; trả về các dòng được xét (theo thứ tự xét) và nhật ký chỉ tiêu
     quotas = cell_quotas(total, strata_pages)
     pool: dict[tuple[str, str], list[dict]] = defaultdict(list)
     for row in candidates:
@@ -450,7 +387,7 @@ def select_pair(candidates: Sequence[dict], strata_pages: dict[str, int], total:
 
 
 def pair_quotas(pairs: Sequence[dict]) -> dict[str, int]:
-    """Chỉ tiêu dòng có đích đề xuất của từng cặp: QUOTAS chia đều theo (tập, ngôn ngữ)."""
+    # Chỉ tiêu dòng có đích đề xuất của từng cặp: QUOTAS chia đều theo (tập, ngôn ngữ)
     groups: dict[tuple[str, str], list[str]] = defaultdict(list)
     for pair in pairs:
         groups[(pair["set"], pair["lang"])].append(pair["pair"])
@@ -461,7 +398,7 @@ def pair_quotas(pairs: Sequence[dict]) -> dict[str, int]:
 
 
 def read_sources(path: Path = SOURCES) -> list[dict[str, Any]]:
-    """Các cặp scan/bản số của data/v2/sources_scan.csv."""
+    # Các cặp scan/bản số của data/v2/sources_scan.csv
     import csv
 
     with Path(path).open(encoding="utf-8", newline="") as stream:
@@ -484,7 +421,7 @@ def read_sources(path: Path = SOURCES) -> list[dict[str, Any]]:
 
 
 def render_page(pdf_path: Path, page_no: int):
-    """Ảnh trang theo đúng quy tắc tỷ lệ của document_ocr.render_document (200 dpi, có trần)."""
+    # Ảnh trang theo đúng quy tắc tỷ lệ của document_ocr.render_document (200 dpi, có trần)
     import pymupdf
     from PIL import Image
 
@@ -501,7 +438,7 @@ def render_page(pdf_path: Path, page_no: int):
 
 
 def crop_box(bbox: dict[str, int], size: tuple[int, int]) -> list[int]:
-    """Hộp cắt: hộp dòng của bước tách dòng nới PAD_FRACTION chiều cao (ít nhất PAD_MIN px)."""
+    # Hộp cắt: hộp dòng của bước tách dòng nới PAD_FRACTION chiều cao (ít nhất PAD_MIN px)
     pad = max(PAD_MIN, round(PAD_FRACTION * bbox["height"]))
     return [max(0, bbox["x"] - pad), max(0, bbox["y"] - pad),
             min(size[0], bbox["x"] + bbox["width"] + pad),
@@ -509,7 +446,7 @@ def crop_box(bbox: dict[str, int], size: tuple[int, int]) -> list[int]:
 
 
 def median_height(boxes: Sequence[dict]) -> float | None:
-    """Trung vị chiều cao hộp dòng của bước tách dòng trên một trang."""
+    # Trung vị chiều cao hộp dòng của bước tách dòng trên một trang
     heights = sorted(box["bbox"]["height"] for box in boxes)
     if not heights:
         return None
@@ -519,8 +456,7 @@ def median_height(boxes: Sequence[dict]) -> float | None:
 
 
 def crop_skip(bbox: dict[str, int], crop_height: int, median: float | None) -> str | None:
-    """Lý do không OCR một ảnh cắt: quá thấp, cao hơn rộng hoặc cao quá TALL_FACTOR lần trung vị
-    chiều cao dòng của trang (con dấu, chữ ký, khối hình bị gom thành một dòng)."""
+    # Lý do không OCR một ảnh cắt: quá thấp, cao hơn rộng hoặc cao quá TALL_FACTOR lần trung vị
     if crop_height < MIN_CROP_HEIGHT:
         return "too_small"
     if bbox["height"] > bbox["width"]:
@@ -531,7 +467,7 @@ def crop_skip(bbox: dict[str, int], crop_height: int, median: float | None) -> s
 
 
 def digital_lines(pdf_path: Path, unit: str) -> list[dict[str, Any]]:
-    """Các dòng văn bản hiển thị, nằm ngang của một trang số hoặc một nửa trang đôi."""
+    # Các dòng văn bản hiển thị, nằm ngang của một trang số hoặc một nửa trang đôi
     import pymupdf
 
     import datagen_v2 as dg
@@ -563,7 +499,7 @@ def digital_lines(pdf_path: Path, unit: str) -> list[dict[str, Any]]:
 
 
 def survey_page(task: tuple[dict[str, Any], int, dict[str, Any], str]) -> dict[str, Any]:
-    """Dựng trang scan, tách dòng như ứng dụng, OCR từng ảnh cắt và ghép với trang số."""
+    # Dựng trang scan, tách dòng như ứng dụng, OCR từng ảnh cắt và ghép với trang số
     import datagen_v2 as dg
     from document_ocr import DocumentPage, recognize_lines
 
@@ -693,7 +629,7 @@ def command_survey(args: argparse.Namespace) -> int:
 
 
 def crop_png(task: tuple[dict[str, Any], dict[str, Any], str, str]) -> dict[str, Any]:
-    """Dựng lại ảnh cắt, kiểm hash pixel với survey, OCR lại và ghi PNG."""
+    # Dựng lại ảnh cắt, kiểm hash pixel với survey, OCR lại và ghi PNG
     import datagen_v2 as dg
 
     pair, row, data_root, crops_dir = task
@@ -723,8 +659,7 @@ def upper_share(text: str) -> float | None:
 
 
 def case_differs(ocr: str, target: str | None) -> bool:
-    """Cờ cho lượt kiểm tra trực quan: ghép bỏ qua chữ hoa nên đích có thể khác kiểu chữ in (dòng
-    in hoa toàn bộ mà bản số viết thường); cờ bật khi tỷ lệ chữ hoa lệch quá 0,5."""
+    # Cờ cho lượt kiểm tra trực quan: ghép bỏ qua chữ hoa nên đích có thể khác kiểu chữ in (dòng
     if target is None:
         return False
     left, right = upper_share(ocr), upper_share(target)
@@ -905,7 +840,7 @@ def read_verdicts(rows: Iterable[dict]) -> dict[str, dict]:
 
 
 def label_class(a: dict, b: dict) -> str:
-    """agree, concordant, unreadable hoặc dispute theo kết luận của hai lượt đọc."""
+    # agree, concordant, unreadable hoặc dispute theo kết luận của hai lượt đọc
     if a["verdict"] == b["verdict"] == "agree":
         return "agree"
     if (a["verdict"] == b["verdict"] == "disagree" and (a.get("corrected") or "").strip()
@@ -917,7 +852,7 @@ def label_class(a: dict, b: dict) -> str:
 
 
 def agreement(a: dict[str, dict], b: dict[str, dict], ids: Sequence[str]) -> dict[str, Any]:
-    """Đồng thuận và Cohen κ của hai lượt đọc trên quyết định nhị phân đồng ý / không đồng ý."""
+    # Đồng thuận và Cohen κ của hai lượt đọc trên quyết định nhị phân đồng ý / không đồng ý
     names = {(True, True): "both_agree", (True, False): "a_agree_b_not",
              (False, True): "a_not_b_agree", (False, False): "both_not"}
     table = Counter({name: 0 for name in names.values()})
@@ -950,7 +885,7 @@ def label_row(crop: dict, target: str) -> dict[str, Any]:
 
 def lock_labels(crops: Sequence[dict], reader_a: dict[str, dict], reader_b: dict[str, dict],
                 arbitration: dict[str, Any]) -> tuple[list[dict], dict[str, Any]]:
-    """Nhãn cuối của các ảnh cắt có đích đề xuất; trả về bản ghi giữ lại và nhật ký loại."""
+    # Nhãn cuối của các ảnh cắt có đích đề xuất; trả về bản ghi giữ lại và nhật ký loại
     ids = sorted(row["id"] for row in crops if row["status"] == "proposed")
     missing = [item for item in ids if item not in reader_a or item not in reader_b]
     extra = (set(reader_a) | set(reader_b)) - set(ids)
@@ -1023,7 +958,7 @@ def lock_labels(crops: Sequence[dict], reader_a: dict[str, dict], reader_b: dict
 
 def drop_reverse_matches(crops: Sequence[dict], kept: Sequence[dict], log: dict[str, Any],
                          excluded: Mapping[str, Any]) -> tuple[list[dict], dict[str, Any]]:
-    """Bỏ nhãn khớp dữ liệu huấn luyện (lọc ngược, giao thức mục 2) và đếm vào nhật ký loại."""
+    # Bỏ nhãn khớp dữ liệu huấn luyện (lọc ngược, giao thức mục 2) và đếm vào nhật ký loại
     group_of = {row["id"]: f"{row['set']}_{row['lang']}" for row in crops}
     dropped = sorted(row["id"] for row in kept if row["id"] in excluded)
     log = {**log, "removed": {**log["removed"], "reverse_decontam": len(dropped)},
@@ -1039,7 +974,7 @@ def drop_reverse_matches(crops: Sequence[dict], kept: Sequence[dict], log: dict[
 
 def spotcheck_sample(rows: Sequence[dict], seed: int, name: str,
                      fraction: float = SPOTCHECK_FRACTION) -> list[dict]:
-    """Mẫu kiểm tra có seed: ⌈fraction·n⌉ dòng nhỏ nhất theo khóa sha256(seed:spotcheck:tập:id)."""
+    # Mẫu kiểm tra có seed: ⌈fraction·n⌉ dòng nhỏ nhất theo khóa sha256(seed:spotcheck:tập:id)
     size = math.ceil(fraction * len(rows))
     chosen = sorted(rows, key=lambda r: sha_key(seed, "spotcheck", name, r["id"]))[:size]
     return sorted(chosen, key=lambda r: r["id"])
@@ -1173,7 +1108,7 @@ def command_labels(args: argparse.Namespace) -> int:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description='v2 · Tập scan thật: lấy mẫu trang và dòng, cắt dòng, OCR đại diện, đề xuất đích từ bản số')
     sub = parser.add_subparsers(dest="command", required=True)
     for name in ("survey", "freeze"):
         cmd = sub.add_parser(name)

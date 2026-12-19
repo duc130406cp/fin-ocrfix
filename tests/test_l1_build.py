@@ -1,5 +1,3 @@
-"""Bộ đo L1: lọc nguồn lỗi, dựng dòng xác định và đăng ký test niêm phong."""
-
 from __future__ import annotations
 
 import json

@@ -1,5 +1,3 @@
-"""Unit tests cho src/fingram_build.py: chèn lỗi bằng luật, lấy mẫu theo tầng, ứng viên, M2, assemble."""
-
 from __future__ import annotations
 
 import json

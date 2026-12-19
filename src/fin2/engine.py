@@ -1,4 +1,4 @@
-"""Symbolic Accounting Engine and Constraint Solver. All arithmetic is exact Python integers."""
+# Symbolic Accounting Engine and Constraint Solver
 
 from __future__ import annotations
 
@@ -62,7 +62,7 @@ class Instance:
 
 @dataclass
 class Ledger:
-    """Numeric cells indexed by (section, code, column role)."""
+    # Numeric cells indexed by (section, code, column role)
 
     values: dict[str, int] = field(default_factory=dict)
     cells: dict[str, Cell] = field(default_factory=dict)
@@ -72,7 +72,7 @@ class Ledger:
 
 
 def value_columns(table: Table) -> dict[int, str]:
-    """Map column index -> 'current'/'prior' using header roles, else numeric column order."""
+    # Map column index -> 'current'/'prior' using header roles, else numeric column order
     roles = {i: r for i, r in enumerate(table.column_roles) if r in ("current", "prior")}
     numeric: Counter[int] = Counter()
     for row in table.rows:
@@ -128,7 +128,7 @@ def _tolerance(ledger: Ledger, cell_id: str, n_terms: int) -> int:
 
 
 def instances(ledger: Ledger, b02_signed: dict[str, bool] | None = None) -> list[Instance]:
-    """Equation instances; duplicated codes (sub-lines sharing a code) are summed as separate terms."""
+    # Equation instances; duplicated codes (sub-lines sharing a code) are summed as separate terms
     out = []
     b02_signed = b02_signed or {}
     for section, rules in RULES.items():
@@ -163,7 +163,7 @@ def instances(ledger: Ledger, b02_signed: dict[str, bool] | None = None) -> list
 
 def formula_instances(ledger: Ledger, tables: list[tuple[int, Table]],
                       formulas: dict[str, list[dict]]) -> list[Instance]:
-    """Instances from LLM-induced formulas ({table_id: [{total_row, terms: [{row, sign}]}]})."""
+    # Instances from LLM-induced formulas ({table_id: [{total_row, terms: [{row, sign}]}]})
     out = []
     for page, table in tables:
         columns = value_columns(table)
@@ -193,7 +193,7 @@ def formula_instances(ledger: Ledger, tables: list[tuple[int, Table]],
 
 
 def prose_findings(links: list[dict], prose_lines: list, tables: list[tuple[int, Table]]) -> list[dict]:
-    """Check LLM prose->cell links with exact arithmetic; report mismatches only."""
+    # Check LLM prose->cell links with exact arithmetic; report mismatches only
     cells = {c.cell_id: (page, c) for page, t in tables for r in t.rows for c in r.cells}
     prose = {p.id: p for p in prose_lines}
     findings = []
@@ -217,7 +217,7 @@ def prose_findings(links: list[dict], prose_lines: list, tables: list[tuple[int,
 
 
 def choose_b02_convention(ledger: Ledger) -> dict[str, bool]:
-    """Per column: True if deductions are printed negative (in parentheses) and must be added."""
+    # Per column: True if deductions are printed negative (in parentheses) and must be added
     choice = {}
     for role in ("current", "prior"):
         def score(flag: bool) -> int:
@@ -232,7 +232,7 @@ def signed(value: int) -> str:
 
 
 def variants(cell: Cell, value: int) -> list[tuple[int, str]]:
-    """Plausible OCR misreads of a number: confusable digit, lost parentheses, 000 shift."""
+    # Plausible OCR misreads of a number: confusable digit, lost parentheses, 000 shift
     out: dict[int, str] = {}
     digits = str(abs(value))
     sign = -1 if value < 0 else 1
@@ -252,7 +252,7 @@ def variants(cell: Cell, value: int) -> list[tuple[int, str]]:
 
 
 def solve(insts: list[Instance], ledger: Ledger, failing: Instance) -> list[tuple[str, int, str]]:
-    """Single-cell repairs that make `failing` pass without breaking any other equation."""
+    # Single-cell repairs that make `failing` pass without breaking any other equation
     by_cell: dict[str, list[Instance]] = defaultdict(list)
     for inst in insts:
         for cid in inst.cells():
@@ -304,8 +304,7 @@ def audit(document_id: str, tables: list[tuple[int, Table]], *, mode: str = "loc
     ledger = build_ledger(tables)
     convention = choose_b02_convention(ledger)
     induced = formula_instances(ledger, tables, formulas or {})
-    # An induced formula spanning several period columns is kept only if it holds in at least one
-    # of them; a single-column formula has no such check and is kept so that its error can surface.
+    # Multi-column induced formulas must hold in one column; single-column ones stay so errors surface
     groups: dict[str, list[Instance]] = defaultdict(list)
     for inst in induced:
         groups[inst.id.rsplit("-", 1)[0]].append(inst)

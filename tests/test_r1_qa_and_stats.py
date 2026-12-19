@@ -1,5 +1,3 @@
-"""Unit tests cho src/r1_qa_and_stats.py (thống kê mô tả dữ liệu & quy trình QA B2/B4)."""
-
 from __future__ import annotations
 
 import csv
