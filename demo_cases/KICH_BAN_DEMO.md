@@ -5,14 +5,14 @@ Mọi kết quả ghi trong file này đã được chạy thử trên máy demo
 ## 0. Chuẩn bị
 
 1. Chạy `.\demo\start.ps1` từ thư mục gốc repo. Script tự bật cả PaddleOCR worker, và **phải có Paddle**: không có Paddle thì ứng dụng lùi về RapidOCR, kết quả scan kém hơn (ảnh B02 chỉ còn 8/8 thay vì 14/14).
-2. **Làm nóng cache** khoảng 30 phút trước buổi: trong Workbench, mở lần lượt `data\v3\pdf\ANV_2024_BCTC_VI.pdf` (trang `7-13`) và `demo_cases\04_anh_scan_ANV_trang11_B02.png`, rồi bấm Phân tích BCTC. Lần đầu mất khoảng 30 giây mỗi trang; các lần sau chỉ khoảng 0,4 giây. Cache nằm ở `demo\.sessions` và chỉ giữ 30 tài liệu gần nhất, nên không tải lên quá nhiều file khác sau bước này.
+2. **Làm nóng cache** khoảng 30 phút trước buổi: trong Workbench, mở lần lượt `demo_cases\ANV_2024_BCTC_VI.pdf` (trang `7-13`) và `demo_cases\04_anh_scan_ANV_trang11_B02.png`, rồi bấm Phân tích BCTC. Lần đầu mất khoảng 30 giây mỗi trang; các lần sau chỉ khoảng 0,4 giây. Cache nằm ở `demo\.sessions` và chỉ giữ 30 tài liệu gần nhất, nên không tải lên quá nhiều file khác sau bước này.
 3. Trong Lab Mode, chạy ByT5 một lần để nạp mô hình.
-4. Mở sẵn các tab: Workbench, Lab Mode (`/?mode=lab`) và `results\v3\local\real_trial\ANV_2024_BCTC_VI.html`.
+4. Mở sẵn các tab: Workbench, Lab Mode (`/?mode=lab`) và `demo_cases\ANV_2024_BCTC_VI.html`.
 
 | File | Dùng cho |
 |---|---|
-| `demo\fixtures\bctc-mini.pdf` | A1: PDF có sẵn chữ, B01 và B02 |
-| `data\v3\pdf\ANV_2024_BCTC_VI.pdf` | A2, B5: BCTC scan thật 50 trang (trang 1 là trang số, các trang còn lại là scan) |
+| `demo_cases\bctc-mini.pdf` | A1: PDF có sẵn chữ, B01 và B02 |
+| `demo_cases\ANV_2024_BCTC_VI.pdf` | A2, B5: BCTC scan thật 50 trang (trang 1 là trang số, các trang còn lại là scan) |
 | `demo_cases\04_anh_scan_ANV_trang11_B02.png` | A3: ảnh scan đưa vào Workbench |
 | `demo_cases\05_file_sai_dinh_dang.pdf` | A4: file lỗi |
 | `demo_cases\01_dan_tieng_viet.txt` và `01_dap_an_tieng_viet.txt` | B1: dán văn bản dài tiếng Việt |
@@ -21,7 +21,7 @@ Mọi kết quả ghi trong file này đã được chạy thử trên máy demo
 | `demo_cases\06_dan_ocr_that_vi.txt` và `06_dap_an_ocr_that_vi.txt` | 20 dòng OCR thật tiếng Việt, so sánh 3 mô hình (xem XEP_HANG_CA_DEMO.md) |
 | `demo_cases\07_dan_ocr_that_en.txt` và `07_dap_an_ocr_that_en.txt` | 10 dòng OCR thật tiếng Anh |
 | `demo_cases\08_anh_scan_HPG_trang3.png`, `09_anh_scan_HPG_trang5_kiem_toan.png` | Ảnh scan HPG cho Lab Mode |
-| `data\v3\pdf\VJC_2022_BCTC_VI.pdf`, `HPG_2023_BCTC_VI.pdf` | BCTC thật tốt nhất cho Workbench |
+| `demo_cases\VJC_2022_BCTC_VI.pdf`, `HPG_2023_BCTC_VI.pdf` | BCTC thật tốt nhất cho Workbench |
 
 ---
 
@@ -132,7 +132,7 @@ Tải `ANV_2024_BCTC_VI.pdf`, chuyển đến trang 4, bấm **Khoanh vùng** đ
 
 ## E. Thêm ca demo và bảng xếp hạng
 
-Danh sách xếp hạng đầy đủ nằm trong [XEP_HANG_CA_DEMO.md](XEP_HANG_CA_DEMO.md): 9 BCTC thật nên mở cho Workbench (đứng đầu là VJC 2022, đạt 77/77), 14 tình huống sửa ô và 11 ca Lab. Trong đó có ca so sánh 3 mô hình trên 20 dòng OCR thật.
+Danh sách xếp hạng đầy đủ nằm trong [XEP_HANG_CA_DEMO.md](XEP_HANG_CA_DEMO.md): 12 BCTC thật nên mở cho Workbench (đứng đầu là VJC 2022 và HPG 2025, cùng đạt 77/77), 14 tình huống sửa ô và 11 ca Lab. Trong đó có ca so sánh 3 mô hình trên 20 dòng OCR thật.
 
 ## D. Gợi ý ghép kịch bản
 
