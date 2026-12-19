@@ -132,7 +132,7 @@ Tải `ANV_2024_BCTC_VI.pdf`, chuyển đến trang 4, bấm **Khoanh vùng** đ
 
 ## E. Thêm ca demo và bảng xếp hạng
 
-Danh sách xếp hạng đầy đủ nằm trong [XEP_HANG_CA_DEMO.md](XEP_HANG_CA_DEMO.md): 12 BCTC thật nên mở cho Workbench (đứng đầu là VJC 2022 và HPG 2025, cùng đạt 77/77), 14 tình huống sửa ô và 11 ca Lab. Trong đó có ca so sánh 3 mô hình trên 20 dòng OCR thật.
+Bản tóm tắt ngắn gọn các ca nên demo, kèm các ca so sánh với bản gốc, nằm trong [XEP_HANG_CA_DEMO.md](XEP_HANG_CA_DEMO.md).
 
 ## D. Gợi ý ghép kịch bản
 
