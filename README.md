@@ -24,7 +24,7 @@ FinOCRFix là dự án hậu xử lý lỗi OCR cho báo cáo tài chính tiến
 
 ## Tính năng chính
 
-- **OCR ảnh và PDF**: PP-OCRv5 tìm dòng và đọc số, VietOCR đọc lại chữ tiếng Việt; có thể chọn bộ OCR khác để so sánh.
+- **OCR ảnh và PDF**: lọc mực đỏ của con dấu, PP-OCRv5 tìm dòng và đọc số, VietOCR đọc lại chữ tiếng Việt; có thể chọn bộ OCR khác để so sánh.
 - **Sửa lỗi chọn lọc**: ByT5-base do nhóm fine-tune chỉ sửa dòng OCR kém tin cậy hoặc dòng tiếng Việt mất hết dấu; có thể đổi sang mô hình khác hoặc tắt.
 - **Bảo vệ số liệu**: ô số không đi qua mô hình, lớp bảo vệ chặn phần lớn thay đổi số trong văn bản.
 - **Kiểm tra kế toán**: bảng B01, B02, B03 được kiểm tra cộng dọc, cân đối và đối chiếu chéo theo VAS; ô lệch tô đỏ, đề xuất sửa khi chỉ có một nghiệm.
@@ -67,7 +67,7 @@ CER là tỷ lệ ký tự sai (%), càng thấp càng tốt. Tập kiểm tra g
 
 | Thử nghiệm | Kết quả |
 |---|---|
-| Kiểm tra B01-B03 trên 38 BCTC heldout và test: 2.280 ca chèn lỗi, 380 ca sạch | phát hiện lỗi recall 99,2%, precision 1,0, không báo nhầm ca sạch; đề xuất đúng nghiệm duy nhất 56,9%, lên 89,4% khi biết ô có độ tin cậy thấp (độ tin cậy giả lập, là cận trên) |
+| Kiểm tra B01-B03 trên 38 BCTC heldout và test: 2.280 ca chèn lỗi, 380 ca sạch | phát hiện lỗi recall 99,2%, precision 1,0, không báo nhầm ca sạch; đề xuất đúng nghiệm duy nhất 58,6%, lên 89,4% khi biết ô có độ tin cậy thấp (độ tin cậy giả lập, là cận trên) |
 | Bảng thuyết minh B09, 106 ca (test) | luật tìm tổng: recall 68,8%, sửa đúng 23,6%, sửa sai 12,5%; gpt-4.1-mini đơn thuần: sửa đúng 5,6%, sửa sai 86% |
 | OCR trên 180 dòng scan độc lập | PP-OCRv5 + VietOCR có lỗi dấu thấp nhất (2,4%); khác biệt CER giữa các bộ không có ý nghĩa thống kê |
 | Fine-tune ByT5-base trên 7.850 cặp lỗi OCR thật, có lớp bảo vệ, 80 dòng scan dùng để phát triển | CER sau OCR 4,83%; mô hình gốc 4,62%, mô hình fine-tune 4,40%; dòng bị sửa sai giảm từ 12,5% xuống 3,8%; còn 1 dòng bị đổi số ở cả hai |

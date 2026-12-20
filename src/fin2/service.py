@@ -233,7 +233,7 @@ def split_tall_boxes(image: Image.Image, lang: str, raw: list[dict]) -> list[dic
     out = []
     for box in raw:
         compact = box["text"].replace(" ", "")
-        if box["height"] < 2.5 * line or not compact.isdigit():
+        if box["height"] < 1.8 * line or len(compact) < 4 or not compact.isdigit():
             out.append(box)
             continue
         right = box["x"] + box["width"]
@@ -263,7 +263,38 @@ def split_tall_boxes(image: Image.Image, lang: str, raw: list[dict]) -> list[dic
     return out
 
 
+def drop_stamp(image: Image.Image) -> Image.Image:
+    # Company seals are red ink; clear it so seal text is not read into the lines it overlaps
+    import numpy as np
+
+    pixels = np.asarray(image.convert("RGB")).copy()
+    r, g, b = (pixels[..., i].astype(int) for i in range(3))
+    pixels[(r - np.maximum(g, b) > 60) & (r > 110)] = 255
+    return Image.fromarray(pixels)
+
+
+GROUPED = re.compile(r"\(?-?\d{1,3}(?:[.,]\d{3})+\)?")
+
+
+def unify_separators(words: list[Word]) -> list[Word]:
+    # A number read with both "." and "," as thousands separators takes the page's usual separator
+    grouped = [w.text for w in words if GROUPED.fullmatch(w.text)]
+    dots = sum("." in t and "," not in t for t in grouped)
+    commas = sum("," in t and "." not in t for t in grouped)
+    if dots == commas:
+        return words
+    sep = "." if dots > commas else ","
+    for w in words:
+        if GROUPED.fullmatch(w.text) and "." in w.text and "," in w.text:
+            w.text = re.sub(r"[.,]", sep, w.text)
+    return words
+
+
 def ocr_words(image: Image.Image, lang: str, engine: str) -> list[Word]:
+    return unify_separators(read_words(drop_stamp(image), lang, engine))
+
+
+def read_words(image: Image.Image, lang: str, engine: str) -> list[Word]:
     if engine in ("pp-ocrv5", "pp-ocrv5+vietocr"):
         raw = split_tall_boxes(image, lang, paddle_raw(image, lang))
         texts = [w["text"] for w in raw]

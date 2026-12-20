@@ -134,6 +134,13 @@ def test_low_confidence_breaks_ties():
     assert equation.suggestion.proposed_value == 820_000
 
 
+def test_a_dash_read_as_a_small_number_is_blamed_instead_of_a_correct_amount():
+    rows = [("210", 1_000_000_005, None), ("211", 3, None), ("215", 400_000_000, None), ("216", 600_000_005, None)]
+    (equation,) = audit("d", [(1, table(rows))]).equations
+    assert equation.status == "fail" and equation.suggestion is not None
+    assert equation.suggestion.cell_id == "t-r1-c3" and equation.suggestion.proposed_value == 0
+
+
 def test_variants_cover_ocr_error_families():
     cell = Cell(cell_id="x", col_index=3, text="", corrected_text="", source_engine="x")
     values = dict(variants(cell, 1_320))
@@ -347,6 +354,17 @@ def test_wrapped_label_keeps_the_amounts_of_its_second_line():
 
 
 
+def test_note_reference_read_into_the_label_goes_to_the_note_cell():
+    lines = [(717, "100", "A. TÀI SẢN NGẮN HẠN", None, "500.000", "400.000"),
+             (765, "110", "Phải thu dài hạn khác 8(b)", None, "300.000", "200.000"),
+             (813, "120", "Vay ngắn hạn", None, "200.000", "200.000"),
+             (861, "130", "Tiền", None, "1.000", "2.000")]
+    rows = {row.code: row for row in parse_statement(lines).tables[0].rows}
+    assert rows["110"].label == "Phải thu dài hạn khác"
+    assert [c.text for c in rows["110"].cells if c.col_index == 2] == ["8(b)"]
+    assert rows["120"].label == "Vay ngắn hạn"
+
+
 def test_wrapped_label_merge_stops_at_subtotals_items_and_gaps():
     base = [(717, "100", "A. TÀI SẢN NGẮN HẠN", None, "500.000", "400.000"),
             (910, "111", "1. Tiền", None, "300.000", "200.000"),
@@ -446,6 +464,54 @@ def test_trim_overlaps_keeps_text_and_separate_numbers(monkeypatch):
     assert trim_overlaps(image, "vi", ["1.234", "567.890"], raw)[1][0] == "567.890"
     far = [{**box, "x": 0.0, "width": 100.0}, {**box, "x": 150.0, "width": 100.0}]
     assert trim_overlaps(image, "vi", ["123", "345"], far)[1][0] == "345"
+
+
+def test_drop_stamp_clears_red_ink_and_keeps_black_and_dark_text():
+    from PIL import Image
+
+    from fin2.service import drop_stamp
+
+    image = Image.new("RGB", (3, 1))
+    image.putpixel((0, 0), (200, 40, 50))
+    image.putpixel((1, 0), (20, 20, 20))
+    image.putpixel((2, 0), (90, 20, 25))
+    out = drop_stamp(image)
+    assert [out.getpixel((x, 0)) for x in range(3)] == [(255, 255, 255), (20, 20, 20), (90, 20, 25)]
+
+
+def test_unify_separators_fixes_a_number_read_with_mixed_separators():
+    from fin2.service import unify_separators
+    from fin2.tables import Word
+
+    words = [Word(t, 0, 0, 1, 1) for t in ("190.125.532.153", "81,631.536,906", "855.084.674.254", "Năm 2024,")]
+    assert [w.text for w in unify_separators(words)] == ["190.125.532.153", "81.631.536.906", "855.084.674.254",
+                                                         "Năm 2024,"]
+
+
+def test_split_tall_boxes_splits_a_box_two_lines_high(monkeypatch):
+    from PIL import Image
+
+    from fin2 import service
+
+    def box(text, x, y, h=30.0, w=100.0):
+        return {"text": text, "x": x, "y": y, "width": w, "height": h, "conf": 1.0}
+
+    raw = [box("3132", 10.0, 100.0, h=64.0, w=40.0), box("1", 300.0, 100.0, h=64.0, w=20.0)]
+    raw += [box(f"Chỉ tiêu {i}", 80.0, 100.0 + 34 * i) for i in range(2)]
+    raw += [box("1.000", 400.0, 100.0 + 34 * i) for i in range(2)]
+    reader(monkeypatch, ["31", "32"])
+    out = service.split_tall_boxes(Image.new("RGB", (600, 400), "white"), "vi", raw)
+    assert [w["text"] for w in out if w["x"] == 10.0] == ["31", "32"]
+    assert [w["text"] for w in out if w["x"] == 300.0] == ["1"]
+
+
+def test_a_bracketed_note_reference_is_not_joined_to_the_label():
+    from fin2.tables import NOTE, Word, segments
+
+    line = [Word("Vay", 0, 0, 40, 20), Word("ngắn", 45, 0, 50, 20), Word("hạn", 100, 0, 40, 20),
+            Word("19(a)", 150, 0, 50, 20), Word("8.549.901.782.085", 400, 0, 200, 20)]
+    assert [w.text for w in segments(line)] == ["Vay ngắn hạn", "19(a)", "8.549.901.782.085"]
+    assert NOTE.match("19(a)") and NOTE.match("5b") and not NOTE.match("Vay")
 
 
 def code_page():

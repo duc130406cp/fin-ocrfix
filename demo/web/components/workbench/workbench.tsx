@@ -205,7 +205,8 @@ export function Workbench({ initialLang }: { initialLang: "vi" | "en" }) {
         mode={mode}
         options={options}
         busy={busy}
-        status={run ? Object.fromEntries(run.pages.map((p) => [p, run.done.includes(p) ? "done" : "wait"])) : {}}
+        status={run ? Object.fromEntries(run.pages.map((p) => [p, run.done.includes(p) ? "done" : "wait"]))
+          : Object.fromEntries(Object.keys(parses).map((p) => [p, "done"]))}
         onFile={upload}
         onPage={setCurrent}
         onRange={setRange}

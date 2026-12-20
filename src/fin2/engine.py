@@ -15,6 +15,7 @@ CONFUSABLE = {
     "3": "85", "5": "386", "2": "7",
 }
 LOW_CONF = 60.0
+DASH = "dấu gạch ngang (số 0) đọc thành chữ số"
 YEAR = re.compile(r"(?<!\d)([1-9]\d{3})(?!\d)")
 
 
@@ -234,6 +235,8 @@ def signed(value: int) -> str:
 def variants(cell: Cell, value: int) -> list[tuple[int, str]]:
     # Plausible OCR misreads of a number: confusable digit, lost parentheses, 000 shift
     out: dict[int, str] = {}
+    if 0 < abs(value) < 100:
+        out[0] = DASH
     digits = str(abs(value))
     sign = -1 if value < 0 else 1
     for i, digit in enumerate(digits):
@@ -335,6 +338,11 @@ def audit(document_id: str, tables: list[tuple[int, Table]], *, mode: str = "loc
                    if (conf := ledger.cells[key[0]].ocr_conf) is not None and conf < LOW_CONF]
             if len(top) > 1 and len(low) == 1:
                 top = low
+            # A one- or two-digit amount beside a total a thousand times larger is a misread dash
+            size = abs(ledger.values.get(inst.total, 0))
+            dash = [key for key in top if rules[key] == DASH and abs(ledger.values[key[0]]) * 1000 < size]
+            if len(top) > 1 and len(dash) == 1:
+                top = dash
             n_candidates = len(top)
             candidates = [(cid, value, rules[(cid, value)]) for cid, value in top]
             if n_candidates == 1:
@@ -349,7 +357,7 @@ def audit(document_id: str, tables: list[tuple[int, Table]], *, mode: str = "loc
                 conf = f" (độ tin cậy OCR {cell.ocr_conf:.0f}%)" if cell.ocr_conf is not None else ""
                 trace = (f"{inst.formula} lệch {signed(delta)}. Ô {cid}{conf}: {rule}; đổi "
                          f"{cell.corrected_text} -> {suggestion.proposed_text} khôi phục mọi phương "
-                         f"trình liên quan, là nghiệm duy nhất.")
+                         f"trình liên quan và là cách sửa một ô duy nhất trong các kiểu lỗi đã xét.")
             elif n_candidates > 1:
                 status = "ambiguous"
                 trace = (f"{inst.formula} lệch {signed(delta)}; có {n_candidates} cách sửa một ô cùng "

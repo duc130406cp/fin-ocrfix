@@ -60,6 +60,6 @@ test("one page: OCR engine and correction model are chosen in the sidebar", asyn
   await page.getByRole("button", { name: "Phân tích BCTC" }).click()
   await page.getByRole("tab", { name: "Bảng số liệu" }).click()
   await expect(page.getByText("Đọc từ lớp chữ PDF, không cần OCR").first()).toBeVisible({ timeout: 60000 })
-  await expect(page.getByText("đã xong")).toHaveCount(0)
+  await expect(page.getByText("đã xong")).toHaveCount(2)
   await expect(page.getByTestId("scan-progress")).toHaveCount(0)
 })

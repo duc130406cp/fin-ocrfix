@@ -11,7 +11,8 @@ from .normalize import (CODE_TOKEN, column_role, detect_separator, detect_unit, 
 
 AMOUNT = re.compile(r"^\(?[-‐‑‒–—−]?\d{1,3}(?:[.,\s]\d{3})*(?:[.,]\d+)?\)?$|^\(?\d+\)?$|^[-‐‑‒–—−]$")
 NEW_ITEM = re.compile(r"^(?:[IVX]+|[A-Za-z]|\d{1,2})[.)](?:\s|$|(?=[^\W\d_]))|^(?:tổng|tong|cộng|cong|total)\b", re.I)
-NOTE = re.compile(r"^(?:[IVX]+\.)?\d{1,2}(?:\.\d{1,2})?[a-z]?$|^[IVX]+\.\d{1,2}$")
+NOTE = re.compile(r"^(?:[IVX]+\.)?\d{1,2}(?:\.\d{1,2})?(?:[a-z]|\([a-z]\))?$|^[IVX]+\.\d{1,2}$")
+NOTE_REF = re.compile(r"^\d{1,2}\([a-z]\)$")
 
 
 @dataclass
@@ -71,7 +72,8 @@ def segments(line: list[Word]) -> list[Word]:
                 joined.text = prev.text + word.text
                 out[-1] = joined
                 continue
-            if not AMOUNT.match(word.text) and not AMOUNT.match(prev.text) and gap < 1.2 * height:
+            if (not AMOUNT.match(word.text) and not AMOUNT.match(prev.text) and not NOTE_REF.match(word.text)
+                    and gap < 1.2 * height):
                 out[-1] = merge([prev, word])
                 continue
         out.append(word)
@@ -204,6 +206,8 @@ def build_table(words: list[Word], *, table_id: str, section: str, gap: float,
                 note = seg
             elif not values and not AMOUNT.match(seg.text):
                 label_parts.append(seg)
+        if note is None and label_parts and NOTE_REF.match(label_parts[-1].text):
+            note = label_parts.pop()
         label_text = " ".join(seg.text for seg in label_parts)
         continues = below and code is None and not NEW_ITEM.match(label_text)
         if code is None and not values:

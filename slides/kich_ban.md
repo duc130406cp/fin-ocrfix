@@ -212,7 +212,7 @@ Cảm ơn thầy và các bạn đã lắng nghe! Nhóm em xin nhận câu hỏi
 | Ứng dụng dùng bộ OCR nào? | Mặc định PP-OCRv5 tìm dòng và đọc số, VietOCR đọc chữ tiếng Việt; thiếu PaddleOCR thì dùng RapidOCR kết hợp VietOCR và hiện cảnh báo. Người dùng chọn được bộ OCR khác trên thanh bên trái. Tesseract chỉ dùng để tạo dữ liệu thí nghiệm. |
 | Vì sao không chỉ dùng luật? | Trang 8: với chữ, luật học từ cùng dữ liệu chỉ giảm khoảng một phần ba mức ByT5 giảm. Trang 17: với số, nhóm dùng chính luật kế toán vì nó tốt hơn LLM. Hai phần bổ sung cho nhau. |
 | Vì sao chọn PP-OCRv5 + VietOCR khi RapidOCR + VietOCR có CER thấp hơn? | Bộ OCR được chốt trên tập phát triển ở chế độ cắt dòng, nơi PP-OCRv5 + VietOCR đọc đúng số 90,5% so với 76,2%. Trên tập xác nhận 4 công ty, khác biệt CER không có ý nghĩa (p = 0,375) và PP-OCRv5 + VietOCR có lỗi dấu thấp nhất. |
-| 89,4% sửa đúng có dùng được ngay không? | Không. Đó là cận trên khi giả định ô sai có độ tin cậy thấp. Không dùng độ tin cậy, tỷ lệ là 56,9%; các ca còn lại ứng dụng để người dùng chọn. |
+| 89,4% sửa đúng có dùng được ngay không? | Không. Đó là cận trên khi giả định ô sai có độ tin cậy thấp. Không dùng độ tin cậy, tỷ lệ là 58,6%; các ca còn lại ứng dụng để người dùng chọn. |
 | Tập chọn checkpoint fine-tune có độc lập với heldout không? | Dữ liệu huấn luyện không có công ty heldout hay kiểm tra. Tập xác thực cũ dùng để chọn checkpoint có 4 công ty thuộc heldout mới; kết quả kiểm tra kế toán trên heldout không dùng ByT5 nên không bị ảnh hưởng. |
 
 ## Tệp đối chiếu trong dự án

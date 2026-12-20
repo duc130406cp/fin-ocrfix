@@ -509,7 +509,7 @@ Sửa lỗi mức dòng chưa trả lời câu hỏi người dùng BCTC thực 
 
 \subsection{Quy trình}
 \begin{enumerate}
-\item \textbf{OCR:} PP-OCRv5 phát hiện dòng, VietOCR nhận dạng chữ tiếng Việt; số liệu lấy theo PP-OCRv5 khi hai bộ đọc cùng một số theo đúng thứ tự, không bỏ số nào khi không có bằng chứng.
+\item \textbf{OCR:} lọc mực đỏ của con dấu, PP-OCRv5 phát hiện dòng, VietOCR nhận dạng chữ tiếng Việt; số liệu lấy theo PP-OCRv5 khi hai bộ đọc cùng một số theo đúng thứ tự, không bỏ số nào khi không có bằng chứng.
 \item \textbf{Dựng bảng:} nhận diện trang B01, B02, B03 và B09 theo tiêu đề và mã số chỉ tiêu, gộp nhãn xuống dòng, đọc số âm trong ngoặc và đơn vị tính.
 \item \textbf{ByT5 chọn lọc:} chỉ chạy trên dòng văn bản và ô chữ có độ tin cậy OCR thấp, không bao giờ chạy trên ô số; đầu ra đi qua lớp bảo vệ ở Mục~\ref{sec:method}.
 \item \textbf{Kiểm tra ký hiệu:} kiểm tra các phương trình theo mẫu VAS như mã 270 = 100 + 200 hay 440 = 300 + 400 cho từng kỳ; khi lệch, tìm cách sửa một ô duy nhất khôi phục mọi phương trình liên quan.
@@ -550,7 +550,7 @@ Sửa lỗi mức dòng chưa trả lời câu hỏi người dùng BCTC thực 
 \end{table}
 
 \subsection{Kiểm tra phương trình kế toán B01-B03}
-Tập đánh giá gồm 38 BCTC số của các công ty ngoài tập huấn luyện, 32 thuộc heldout và 6 thuộc kiểm tra; bảng đích lấy từ lớp chữ PDF. Nhóm làm sai một hoặc hai ô số theo các kiểu lỗi OCR thường gặp với chữ số để tạo 2.280 ca lỗi, kèm 380 ca sạch. Theo Bảng~\ref{tab:fintable}, OCR gốc và lớp bảo vệ dòng không phát hiện ca nào vì không kiểm tra tổng. Bộ kiểm tra ký hiệu phát hiện 99,2\% ca lỗi, định vị đúng ô ở 98,3\% ca và không báo nhầm ca sạch nào. Tỷ lệ sửa đúng duy nhất là 56,9\%; các ca còn lại mơ hồ vì nhiều ô cùng khôi phục được phương trình. Khi giả định ô bị làm sai có độ tin cậy OCR thấp, tỷ lệ này lên 89,4\%; đây là cận trên vì độ tin cậy OCR thật không lý tưởng như vậy. Trên 14 trang BCTC kết xuất thành ảnh và làm nhiễu như Mục~\ref{sec:data}, PP-OCRv5 tìm được 94,5\% ô số ở mức nhẹ, trong đó 99,9\% đọc đúng, nhưng chỉ 41,8\% ở mức nặng; khi đó bộ kiểm tra chỉ phát hiện 59,6\% ô bị OCR đọc sai.
+Tập đánh giá gồm 38 BCTC số của các công ty ngoài tập huấn luyện, 32 thuộc heldout và 6 thuộc kiểm tra; bảng đích lấy từ lớp chữ PDF. Nhóm làm sai một hoặc hai ô số theo các kiểu lỗi OCR thường gặp với chữ số để tạo 2.280 ca lỗi, kèm 380 ca sạch. Theo Bảng~\ref{tab:fintable}, OCR gốc và lớp bảo vệ dòng không phát hiện ca nào vì không kiểm tra tổng. Bộ kiểm tra ký hiệu phát hiện 99,2\% ca lỗi, định vị đúng ô ở 98,3\% ca và không báo nhầm ca sạch nào. Tỷ lệ sửa đúng duy nhất là 58,6\%, tính cả kiểu lỗi dấu gạch ngang bị đọc thành số nhỏ mà nhóm bổ sung sau khi gặp trên ứng dụng (trước đó 56,9\%); các ca còn lại mơ hồ vì nhiều ô cùng khôi phục được phương trình. Khi giả định ô bị làm sai có độ tin cậy OCR thấp, tỷ lệ này lên 89,4\%; đây là cận trên vì độ tin cậy OCR thật không lý tưởng như vậy. Trên 14 trang BCTC kết xuất thành ảnh và làm nhiễu như Mục~\ref{sec:data}, PP-OCRv5 tìm được 94,5\% ô số ở mức nhẹ, trong đó 99,9\% đọc đúng, nhưng chỉ 41,8\% ở mức nặng; khi đó bộ kiểm tra chỉ phát hiện 59,6\% ô bị OCR đọc sai.
 
 \begin{table}[t]
 \centering
@@ -563,7 +563,7 @@ Tập đánh giá gồm 38 BCTC số của các công ty ngoài tập huấn luy
 \midrule
 OCR gốc & 0 & 0 & -- & 0\\
 Lớp bảo vệ dòng & 0 & 0 & -- & 0\\
-Kiểm tra ký hiệu & \textbf{99,2} & \textbf{0} & 98,3 & 56,9\\
+Kiểm tra ký hiệu & \textbf{99,2} & \textbf{0} & 98,3 & 58,6\\
 \quad + độ tin cậy giả định & 99,2 & 0 & 98,3 & 89,4\\
 \bottomrule
 \end{tabular}%

@@ -21,9 +21,9 @@
       },
       "false_positive_rate": 0.0,
       "localization_rate": 0.9825,
-      "unique_repair_accuracy": 0.5689,
-      "suggestion_precision": 0.9834,
-      "ambiguity_rate": 0.3675,
+      "unique_repair_accuracy": 0.5864,
+      "suggestion_precision": 0.9838,
+      "ambiguity_rate": 0.3491,
       "by_kind": {
         "clean": {
           "n": 380,
@@ -34,14 +34,14 @@
         "single": {
           "n": 1520,
           "detected": 1502,
-          "repaired": 978,
-          "ambiguous": 466
+          "repaired": 997,
+          "ambiguous": 447
         },
         "double": {
           "n": 760,
           "detected": 760,
-          "repaired": 319,
-          "ambiguous": 372
+          "repaired": 340,
+          "ambiguous": 349
         }
       },
       "counts": {
@@ -50,10 +50,10 @@
         "corrupted": 2280,
         "detected": 2262,
         "localized": 2240,
-        "suggestions": 1985,
-        "correct_suggestions": 1952,
-        "repaired_cases": 1297,
-        "ambiguous_cases": 838,
+        "suggestions": 2036,
+        "correct_suggestions": 2003,
+        "repaired_cases": 1337,
+        "ambiguous_cases": 796,
         "equations": 141960,
         "equations_passed": 138116
       }

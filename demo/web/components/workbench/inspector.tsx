@@ -292,7 +292,6 @@ function TextView({ parse, onLocate }: { parse: PageParseResult | null; onLocate
   const changed = all.filter((line) => textChanged(line.text, line.corrected_text)).length
   const lines = onlyChanged ? all.slice(0, changed) : all
   const [index, setIndex] = useState(0)
-  const [decisions, setDecisions] = useState<Record<string, "accept" | "reject">>({})
   if (!parse) return <p className="text-sm text-ink-soft">Trang này chưa được phân tích. Chọn trang ở ô Trang cần phân tích rồi bấm Phân tích BCTC.</p>
   if (!all.length) return <p className="text-sm text-ink-soft">Không có dòng văn bản ngoài bảng.</p>
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -303,17 +302,15 @@ function TextView({ parse, onLocate }: { parse: PageParseResult | null; onLocate
       setIndex(next)
       onLocate(lines[next]?.bbox ?? null)
     }
-    else if (e.key === "a" || e.key === "A") setDecisions((d) => ({ ...d, [line.id]: "accept" }))
-    else if (e.key === "r" || e.key === "R") setDecisions((d) => ({ ...d, [line.id]: "reject" }))
     else return
     e.preventDefault()
   }
   return (
-    <div tabIndex={0} onKeyDown={onKey} className="space-y-2 outline-none" aria-label="Rà soát chữ, phím A chấp nhận, R từ chối, mũi tên chuyển dòng">
+    <div tabIndex={0} onKeyDown={onKey} className="space-y-2 outline-none" aria-label="Rà soát chữ, mũi tên chuyển dòng">
       <div className="flex items-center justify-between gap-2 text-xs">
         <p data-testid="text-summary">
           <span className="font-medium">Mô hình sửa {changed}/{all.length} dòng.</span>
-          <span className="text-ink-soft"> Dòng gạch ngang là chữ OCR gốc. Phím A: đúng, R: cần sửa, ↑/↓: chuyển dòng.</span>
+          <span className="text-ink-soft"> Dòng gạch ngang là chữ OCR gốc. Bấm một dòng hoặc dùng ↑/↓ để xem vị trí trên trang.</span>
         </p>
         <label className="flex shrink-0 items-center gap-1 text-ink-soft">
           <input type="checkbox" checked={onlyChanged} onChange={(e) => { setOnlyChanged(e.target.checked); setIndex(0) }} />
@@ -326,7 +323,7 @@ function TextView({ parse, onLocate }: { parse: PageParseResult | null; onLocate
           key={line.id}
           onClick={() => { setIndex(i); onLocate(line.bbox) }}
           title="Bấm để xem dòng này trên trang"
-          className={`rounded border p-2 text-sm ${i === index ? "border-blue-pencil" : "border-rule"} ${decisions[line.id] === "accept" ? "bg-audit/10" : decisions[line.id] === "reject" ? "bg-pencil/10" : line.corrected_text !== line.text ? "bg-blue-pencil/5" : ""}`}
+          className={`rounded border p-2 text-sm ${i === index ? "border-blue-pencil" : "border-rule"} ${line.corrected_text !== line.text ? "bg-blue-pencil/5" : ""}`}
         >
           {textChanged(line.text, line.corrected_text) ? (
             <>
