@@ -1,6 +1,3 @@
-"""Kiểm thử src/train_seq2seq.py trên T5 rất nhỏ với bộ tách từ ByT5, CPU, fp32: vài bước huấn luyện,
-checkpoint và manifest, tiếp tục sau khi bị ngắt, nhánh DSC nạp lại qua runner."""
-
 from __future__ import annotations
 
 import contextlib

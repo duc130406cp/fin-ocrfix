@@ -1,4 +1,4 @@
-"""Symbolic Accounting Engine and Constraint Solver. All arithmetic is exact Python integers."""
+# Symbolic Accounting Engine and Constraint Solver
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ CONFUSABLE = {
     "3": "85", "5": "386", "2": "7",
 }
 LOW_CONF = 60.0
+DASH = "dấu gạch ngang (số 0) đọc thành chữ số"
 YEAR = re.compile(r"(?<!\d)([1-9]\d{3})(?!\d)")
 
 
@@ -62,7 +63,7 @@ class Instance:
 
 @dataclass
 class Ledger:
-    """Numeric cells indexed by (section, code, column role)."""
+    # Numeric cells indexed by (section, code, column role)
 
     values: dict[str, int] = field(default_factory=dict)
     cells: dict[str, Cell] = field(default_factory=dict)
@@ -72,7 +73,7 @@ class Ledger:
 
 
 def value_columns(table: Table) -> dict[int, str]:
-    """Map column index -> 'current'/'prior' using header roles, else numeric column order."""
+    # Map column index -> 'current'/'prior' using header roles, else numeric column order
     roles = {i: r for i, r in enumerate(table.column_roles) if r in ("current", "prior")}
     numeric: Counter[int] = Counter()
     for row in table.rows:
@@ -128,7 +129,7 @@ def _tolerance(ledger: Ledger, cell_id: str, n_terms: int) -> int:
 
 
 def instances(ledger: Ledger, b02_signed: dict[str, bool] | None = None) -> list[Instance]:
-    """Equation instances; duplicated codes (sub-lines sharing a code) are summed as separate terms."""
+    # Equation instances; duplicated codes (sub-lines sharing a code) are summed as separate terms
     out = []
     b02_signed = b02_signed or {}
     for section, rules in RULES.items():
@@ -163,7 +164,7 @@ def instances(ledger: Ledger, b02_signed: dict[str, bool] | None = None) -> list
 
 def formula_instances(ledger: Ledger, tables: list[tuple[int, Table]],
                       formulas: dict[str, list[dict]]) -> list[Instance]:
-    """Instances from LLM-induced formulas ({table_id: [{total_row, terms: [{row, sign}]}]})."""
+    # Instances from LLM-induced formulas ({table_id: [{total_row, terms: [{row, sign}]}]})
     out = []
     for page, table in tables:
         columns = value_columns(table)
@@ -193,7 +194,7 @@ def formula_instances(ledger: Ledger, tables: list[tuple[int, Table]],
 
 
 def prose_findings(links: list[dict], prose_lines: list, tables: list[tuple[int, Table]]) -> list[dict]:
-    """Check LLM prose->cell links with exact arithmetic; report mismatches only."""
+    # Check LLM prose->cell links with exact arithmetic; report mismatches only
     cells = {c.cell_id: (page, c) for page, t in tables for r in t.rows for c in r.cells}
     prose = {p.id: p for p in prose_lines}
     findings = []
@@ -217,7 +218,7 @@ def prose_findings(links: list[dict], prose_lines: list, tables: list[tuple[int,
 
 
 def choose_b02_convention(ledger: Ledger) -> dict[str, bool]:
-    """Per column: True if deductions are printed negative (in parentheses) and must be added."""
+    # Per column: True if deductions are printed negative (in parentheses) and must be added
     choice = {}
     for role in ("current", "prior"):
         def score(flag: bool) -> int:
@@ -232,8 +233,10 @@ def signed(value: int) -> str:
 
 
 def variants(cell: Cell, value: int) -> list[tuple[int, str]]:
-    """Plausible OCR misreads of a number: confusable digit, lost parentheses, 000 shift."""
+    # Plausible OCR misreads of a number: confusable digit, lost parentheses, 000 shift
     out: dict[int, str] = {}
+    if 0 < abs(value) < 100:
+        out[0] = DASH
     digits = str(abs(value))
     sign = -1 if value < 0 else 1
     for i, digit in enumerate(digits):
@@ -252,7 +255,7 @@ def variants(cell: Cell, value: int) -> list[tuple[int, str]]:
 
 
 def solve(insts: list[Instance], ledger: Ledger, failing: Instance) -> list[tuple[str, int, str]]:
-    """Single-cell repairs that make `failing` pass without breaking any other equation."""
+    # Single-cell repairs that make `failing` pass without breaking any other equation
     by_cell: dict[str, list[Instance]] = defaultdict(list)
     for inst in insts:
         for cid in inst.cells():
@@ -304,8 +307,7 @@ def audit(document_id: str, tables: list[tuple[int, Table]], *, mode: str = "loc
     ledger = build_ledger(tables)
     convention = choose_b02_convention(ledger)
     induced = formula_instances(ledger, tables, formulas or {})
-    # An induced formula spanning several period columns is kept only if it holds in at least one
-    # of them; a single-column formula has no such check and is kept so that its error can surface.
+    # Multi-column induced formulas must hold in one column; single-column ones stay so errors surface
     groups: dict[str, list[Instance]] = defaultdict(list)
     for inst in induced:
         groups[inst.id.rsplit("-", 1)[0]].append(inst)
@@ -336,6 +338,11 @@ def audit(document_id: str, tables: list[tuple[int, Table]], *, mode: str = "loc
                    if (conf := ledger.cells[key[0]].ocr_conf) is not None and conf < LOW_CONF]
             if len(top) > 1 and len(low) == 1:
                 top = low
+            # A one- or two-digit amount beside a total a thousand times larger is a misread dash
+            size = abs(ledger.values.get(inst.total, 0))
+            dash = [key for key in top if rules[key] == DASH and abs(ledger.values[key[0]]) * 1000 < size]
+            if len(top) > 1 and len(dash) == 1:
+                top = dash
             n_candidates = len(top)
             candidates = [(cid, value, rules[(cid, value)]) for cid, value in top]
             if n_candidates == 1:
@@ -350,7 +357,7 @@ def audit(document_id: str, tables: list[tuple[int, Table]], *, mode: str = "loc
                 conf = f" (độ tin cậy OCR {cell.ocr_conf:.0f}%)" if cell.ocr_conf is not None else ""
                 trace = (f"{inst.formula} lệch {signed(delta)}. Ô {cid}{conf}: {rule}; đổi "
                          f"{cell.corrected_text} -> {suggestion.proposed_text} khôi phục mọi phương "
-                         f"trình liên quan, là nghiệm duy nhất.")
+                         f"trình liên quan và là cách sửa một ô duy nhất trong các kiểu lỗi đã xét.")
             elif n_candidates > 1:
                 status = "ambiguous"
                 trace = (f"{inst.formula} lệch {signed(delta)}; có {n_candidates} cách sửa một ô cùng "

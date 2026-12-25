@@ -1,6 +1,3 @@
-"""Kiểm thử src/train_llm.py trên Qwen3.5 rất nhỏ (lớp Qwen3_5ForCausalLM, cấu hình ngẫu nhiên) với bộ
-tách từ byte, CPU, fp32: loss chỉ trên phần trả lời, vài bước toàn phần và LoRA, nhánh B2, tiếp tục."""
-
 from __future__ import annotations
 
 import contextlib

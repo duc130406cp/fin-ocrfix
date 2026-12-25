@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Chạy inference Qwen3.5 để hậu xử lý OCR, hỗ trợ checkpoint cục bộ và LoRA."""
+# Chạy inference Qwen3.5 để hậu xử lý OCR, hỗ trợ checkpoint cục bộ và LoRA
 
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ SET_AFFIX_RE = re.compile(r"^(?:vi|en)[_-]|[_-](?:vi|en)$")
 
 
 def resolve_model_id(model_arg: str) -> str:
-    """Cho phép truyền tên ngắn (vd: Qwen3.5-2B) hoặc full HF repo id."""
+    # Cho phép truyền tên ngắn (vd: Qwen3.5-2B) hoặc full HF repo id
     cleaned = model_arg.strip()
     if "/" in cleaned:
         return cleaned
@@ -48,13 +48,13 @@ def resolve_model_id(model_arg: str) -> str:
 
 
 def slugify_model(model_id: str) -> str:
-    """Chuyển HF repo id thành tên ngắn gọn, an toàn cho tên file."""
+    # Chuyển HF repo id thành tên ngắn gọn, an toàn cho tên file
     base = model_id.strip().rstrip("/").split("/")[-1].lower()
     return re.sub(r"[^a-z0-9._-]+", "-", base)
 
 
 def infer_prompt_variant(prompt_path: Path) -> str:
-    """Trích tên biến thể prompt từ tên file (vd: vi_basic.txt -> basic)."""
+    # Trích tên biến thể prompt từ tên file (vd: vi_basic.txt -> basic)
     stem = prompt_path.stem.lower()
     for variant in ("strict", "basic"):
         if stem.endswith(f"_{variant}") or stem == variant:
@@ -70,7 +70,7 @@ def build_output_stem(
     run_name: str | None = None,
     prompt_variant: str | None = None,
 ) -> str:
-    """Tạo tên file chuẩn {model}_{lang}_{noise} kèm biến thể prompt cho RQ4."""
+    # Tạo tên file chuẩn {model}_{lang}_{noise} kèm biến thể prompt cho RQ4
     if run_name:
         return f"{run_name}_{lang}_{noise}"
     model_slug = slugify_model(model_id)
@@ -79,14 +79,14 @@ def build_output_stem(
 
 
 def fill_prompt(template: str, source: str) -> str:
-    """Thay {source} bằng str.replace (tránh lỗi .format khi dòng OCR chứa dấu ngoặc nhọn)."""
+    # Thay {source} bằng str.replace (tránh lỗi .format khi dòng OCR chứa dấu ngoặc nhọn)
     if "{source}" not in template:
         raise ValueError("File prompt thiếu placeholder '{source}'.")
     return template.replace("{source}", source)
 
 
 def prompt_first_line(template: str) -> str | None:
-    """Dòng hướng dẫn đầu tiên của prompt (bỏ qua dòng chứa {source})."""
+    # Dòng hướng dẫn đầu tiên của prompt (bỏ qua dòng chứa {source})
     for line in template.splitlines():
         line = line.strip()
         if line and "{source}" not in line:
@@ -95,7 +95,7 @@ def prompt_first_line(template: str) -> str | None:
 
 
 def is_prompt_leak(prediction: str, source: str, template: str) -> bool:
-    """Output lặp lại nhãn few-shot hoặc dòng đầu của prompt thay vì dòng đã sửa."""
+    # Output lặp lại nhãn few-shot hoặc dòng đầu của prompt thay vì dòng đã sửa
     pred = unicodedata.normalize("NFC", prediction).strip()
     src = unicodedata.normalize("NFC", source).strip()
     first_line = prompt_first_line(template)
@@ -107,7 +107,7 @@ def is_prompt_leak(prediction: str, source: str, template: str) -> bool:
 
 
 def first_line_complete(text: str) -> bool:
-    """Đã sinh xong một dòng có nội dung (bỏ qua khối <think> và xuống dòng ở đầu)."""
+    # Đã sinh xong một dòng có nội dung (bỏ qua khối <think> và xuống dòng ở đầu)
     body = text.lstrip()
     if body.startswith("<think>"):
         end = body.find("</think>")
@@ -118,7 +118,7 @@ def first_line_complete(text: str) -> bool:
 
 
 def adaptive_token_budget(tokenizer, sources: list[str], cap: int) -> int:
-    """max_new_tokens theo batch: 2 x độ dài nguồn dài nhất + 16, không vượt cap."""
+    # max_new_tokens theo batch: 2 x độ dài nguồn dài nhất + 16, không vượt cap
     longest = max(
         (len(tokenizer(s, add_special_tokens=False)["input_ids"]) for s in sources), default=0
     )
@@ -130,7 +130,7 @@ def has_think_marker(raw_output: str) -> bool:
 
 
 def postprocess_output(output: str) -> tuple[str, bool]:
-    """Làm sạch đầu ra và trả về dự đoán cùng cờ cho biết định dạng đã bị can thiệp."""
+    # Làm sạch đầu ra và trả về dự đoán cùng cờ cho biết định dạng đã bị can thiệp
     fmt_err = False
     text = output
 
@@ -181,7 +181,7 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
 
 
 def load_existing_predictions(path: Path) -> dict[str, dict[str, Any]]:
-    """Đọc các dòng đã dự đoán trước đó để hỗ trợ resume."""
+    # Đọc các dòng đã dự đoán trước đó để hỗ trợ resume
     from provenance import load_predictions
 
     return load_predictions(path)
@@ -232,7 +232,7 @@ def load_model_and_tokenizer(
     single_device: bool = False,
     device: str | None = None,
 ):
-    """Nạp mô hình và tokenizer với lớp, dtype và cách phân bổ thiết bị được chọn."""
+    # Nạp mô hình và tokenizer với lớp, dtype và cách phân bổ thiết bị được chọn
     import torch
     import transformers
     from transformers import AutoProcessor, AutoTokenizer
@@ -313,8 +313,7 @@ def adapter_base_matches(base: str | None, model_id: str) -> bool:
 
 
 def apply_lora_adapter(model, adapter_path: Path, model_id: str):
-    """Nạp LoRA bằng PEFT, kiểm tra trọng số đã vào đúng module rồi gộp vào mô hình gốc."""
-    # PEFT có thể bỏ sót trọng số mà không báo lỗi khi adapter dùng lớp mô hình khác.
+    # PEFT có thể bỏ sót trọng số mà không báo lỗi, nên kiểm tra trước khi gộp
     import peft
     import torch
     from peft import PeftConfig, PeftModel
@@ -357,7 +356,7 @@ def apply_lora_adapter(model, adapter_path: Path, model_id: str):
 
 
 def trained_extras(checkpoint: str | Path | None, manifest: dict[str, Any] | None) -> dict[str, Path]:
-    """Nạp và kiểm tra trọng số DSC hoặc tích chập lưu cạnh adapter theo manifest huấn luyện."""
+    # Nạp và kiểm tra trọng số DSC hoặc tích chập lưu cạnh adapter theo manifest huấn luyện
     found: dict[str, Path] = {}
     if checkpoint is not None and Path(checkpoint).is_dir():
         directory = Path(checkpoint)
@@ -383,8 +382,7 @@ def trained_extras(checkpoint: str | Path | None, manifest: dict[str, Any] | Non
 
 
 def load_trained_extras(model, extras: dict[str, Path]) -> dict[str, Any]:
-    """Gắn DSC rồi nạp kernel tích chập vào mô hình nền (trước khi gộp LoRA); trả về thông tin nạp
-    kèm sha256 của từng file để ghi vào meta."""
+    # Gắn DSC rồi nạp kernel tích chập vào mô hình nền (trước khi gộp LoRA); trả về thông tin nạp
     from provenance import stream_hash
 
     info: dict[str, Any] = {}
@@ -412,7 +410,7 @@ def load_trained_system(
     model_class: str = "auto",
     family: str | None = None,
 ):
-    """Nạp mô hình nền, trọng số DSC hoặc tích chập và LoRA theo thứ tự huấn luyện."""
+    # Nạp mô hình nền, trọng số DSC hoặc tích chập và LoRA theo thứ tự huấn luyện
     kwargs: dict[str, Any] = {"family": family} if family else {}
     if "dsc" in extras:
         kwargs["single_device"] = True
@@ -429,7 +427,7 @@ def load_trained_system(
 
 
 def set_name(path: Path) -> str:
-    """Tên tập của file dữ liệu hoặc file phụ ngữ cảnh: vi_val, val_vi, val_context -> val."""
+    # Tên tập của file dữ liệu hoặc file phụ ngữ cảnh: vi_val, val_vi, val_context -> val
     stem = Path(path).stem.lower()
     stem = stem.removesuffix(CONTEXT_SUFFIX)
     return SET_AFFIX_RE.sub("", stem)
@@ -438,8 +436,7 @@ def set_name(path: Path) -> str:
 def read_context(
     path: Path | None, records: list[dict[str, Any]]
 ) -> dict[str, dict[str, Any]] | None:
-    """File phụ ngữ cảnh {id, prev, next}, hoặc None khi bản ghi tự mang prev/next. Mọi bản ghi phải
-    có ngữ cảnh (có thể rỗng): thiếu thì báo lỗi thay vì chạy như không có ngữ cảnh."""
+    # File phụ ngữ cảnh {id, prev, next}, hoặc None khi bản ghi tự mang prev/next
     if path is None:
         missing = [str(rec["id"]) for rec in records if "prev" not in rec and "next" not in rec]
         context = None
@@ -454,8 +451,7 @@ def read_context(
 
 
 def context_line(record: dict[str, Any], context: dict[str, dict[str, Any]] | None) -> str:
-    """Chuỗi thay vào {source} khi có ngữ cảnh, dựng bằng train_common.format_llm như lúc huấn luyện:
-    dòng, 120 byte cuối dòng trên, 120 byte đầu dòng dưới."""
+    # Chuỗi thay vào {source} khi có ngữ cảnh, dựng giống train_common.format_llm lúc huấn luyện
     extra = record if context is None else context[str(record["id"])]
     example = tc.Example(
         id=str(record["id"]), lang=str(record.get("lang") or ""), mode=tc.OCR,
@@ -466,7 +462,7 @@ def context_line(record: dict[str, Any], context: dict[str, dict[str, Any]] | No
 
 
 def render_chat_prompt(tokenizer, user_text: str, is_multimodal: bool) -> str:
-    """Áp chat template, luôn chỉ dùng text và tắt thinking tường minh nếu template hỗ trợ."""
+    # Áp chat template, luôn chỉ dùng text và tắt thinking tường minh nếu template hỗ trợ
     if is_multimodal:
         messages = [{"role": "user", "content": [{"type": "text", "text": user_text}]}]
     else:
@@ -491,14 +487,14 @@ def render_chat_prompt(tokenizer, user_text: str, is_multimodal: bool) -> str:
 
 
 def build_chat_prompt(tokenizer, template: str, source: str, is_multimodal: bool = False) -> str:
-    """Chuỗi đầu vào đã áp chat template; trainer và runner dùng chung để khớp định dạng."""
+    # Chuỗi đầu vào đã áp chat template; trainer và runner dùng chung để khớp định dạng
     return render_chat_prompt(tokenizer, fill_prompt(template, source), is_multimodal)
 
 
 def chat_training_example(
     tokenizer, template: str, source: str, target: str, is_multimodal: bool = False
 ) -> tuple[str, str]:
-    """(prompt, completion) cho SFT; loss chỉ tính trên completion = target + EOS."""
+    # (prompt, completion) cho SFT; loss chỉ tính trên completion = target + EOS
     prompt = build_chat_prompt(tokenizer, template, source, is_multimodal)
     return prompt, f"{target}{tokenizer.eos_token or ''}"
 
@@ -528,7 +524,7 @@ def generate_batch(
     row_budgets: list[int] | None = None,
     score_rows: list[dict[str, Any]] | None = None,
 ) -> list[tuple[str, str]]:
-    """Sinh greedy cho một batch, trả về danh sách (raw_with_special, clean_without_special)."""
+    # Sinh greedy cho một batch, trả về danh sách (raw_with_special, clean_without_special)
     import torch
     from transformers import LogitsProcessorList, StoppingCriteriaList
 
@@ -598,7 +594,7 @@ def group_records(
     noise_filter: str,
     default_lang: str,
 ) -> dict[tuple[str, str], list[dict[str, Any]]]:
-    """Gom nhóm bản ghi theo (lang, noise) để xuất đúng file {model}_{lang}_{noise}.jsonl."""
+    # Gom nhóm bản ghi theo (lang, noise) để xuất đúng file {model}_{lang}_{noise}.jsonl
     grouped: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     for rec in records:
         lang = str(rec.get("lang") or default_lang).lower()

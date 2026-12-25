@@ -3,7 +3,8 @@
 import { useMemo, useState, type KeyboardEvent } from "react"
 
 import { Button } from "@/components/ui/button"
-import type { AuditResult, Cell, Equation, HighlightLevel, PageParseResult } from "@/lib/fin2"
+import { diffChars, textChanged } from "@/lib/text-diff"
+import type { AuditResult, BBox, Cell, Equation, HighlightLevel, PageParseResult } from "@/lib/fin2"
 
 type Tab = "table" | "audit" | "text"
 
@@ -13,6 +14,21 @@ const CELL_CLASS: Record<HighlightLevel, string> = {
   error_red: "bg-pencil/15 text-pencil font-medium",
 }
 const STATUS_LABEL: Record<Equation["status"], string> = { pass: "Đạt", fail: "Lệch", ambiguous: "Nhập nhằng", skipped: "Bỏ qua" }
+const ENGINE_LABEL: Record<string, string> = {
+  "pp-ocrv5+vietocr": "PP-OCRv5 + VietOCR",
+  "rapidocr+vietocr": "RapidOCR + VietOCR",
+  "pp-ocrv5": "PP-OCRv5",
+  rapidocr: "RapidOCR",
+  tesseract: "Tesseract",
+}
+const MODEL_LABEL: Record<string, string> = { "byt5-base-ocr": "ByT5-base", "qwen-0.8b": "Qwen3.5-0.8B", rule: "luật" }
+const engineLabel = (engine: string) => {
+  if (engine === "pdf-text") return "Đọc từ lớp chữ PDF, không cần OCR"
+  const model = Object.keys(MODEL_LABEL).find((m) => engine.endsWith(`+${m}`))
+  const ocr = model ? engine.slice(0, -model.length - 1) : engine
+  const name = `OCR ${ENGINE_LABEL[ocr] ?? ocr}`
+  return model ? `${name} · sửa chữ ${MODEL_LABEL[model]}` : name
+}
 const formatDelta = (v: number | null) => v === null ? "" : (v >= 0 ? "+" : "-") + Math.abs(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")
 
 interface Props {
@@ -22,21 +38,27 @@ interface Props {
   busy: boolean
   onEdit: (cellId: string, text: string) => void
   onFocusEquation: (equation: Equation) => void
+  onLocate: (bbox: BBox | null) => void
 }
 
-export function Inspector({ parse, audit, focused, busy, onEdit, onFocusEquation }: Props) {
+export function Inspector({ parse, audit, focused, busy, onEdit, onFocusEquation, onLocate }: Props) {
   const [tab, setTab] = useState<Tab>("table")
   const levels = useMemo(() => new Map(audit?.highlights.map((h) => [h.target_id, h.level]) ?? []), [audit])
 
   return (
     <section className="flex h-full flex-col overflow-hidden border-l border-rule bg-sheet">
       <div role="tablist" className="flex border-b border-rule text-sm">
-        {([["table", "Bảng số liệu"], ["audit", "Kiểm tra & Reasoning"], ["text", "Rà soát chữ"]] as const).map(([id, label]) => (
+        {([
+          ["table", "Bảng số liệu", "Bảng dựng lại từ trang, bấm đúp vào ô để sửa số"],
+          ["audit", "Kiểm tra & Reasoning", "Các phương trình kế toán đạt, lệch và đề xuất sửa"],
+          ["text", "Rà soát chữ", "Các dòng chữ mô hình đã sửa, chấp nhận hoặc từ chối từng dòng"],
+        ] as const).map(([id, label, hint]) => (
           <button
             key={id}
             role="tab"
             type="button"
             aria-selected={tab === id}
+            title={hint}
             onClick={() => setTab(id)}
             className={`flex-1 px-3 py-2 ${tab === id ? "border-b-2 border-ink font-medium" : "text-ink-soft"}`}
           >
@@ -47,7 +69,7 @@ export function Inspector({ parse, audit, focused, busy, onEdit, onFocusEquation
       <div className="flex-1 overflow-auto p-3">
         {tab === "table" && <TablesView parse={parse} levels={levels} focused={focused} busy={busy} onEdit={onEdit} />}
         {tab === "audit" && <AuditView audit={audit} busy={busy} onEdit={onEdit} onFocusEquation={onFocusEquation} />}
-        {tab === "text" && <TextView parse={parse} />}
+        {tab === "text" && <TextView parse={parse} onLocate={onLocate} />}
       </div>
     </section>
   )
@@ -61,16 +83,36 @@ function TablesView({ parse, levels, focused, busy, onEdit }: {
   onEdit: (cellId: string, text: string) => void
 }) {
   const [editing, setEditing] = useState<string | null>(null)
-  if (!parse) return <p className="text-sm text-ink-soft">Trang này chưa được phân tích.</p>
-  if (!parse.tables.length) return <p className="text-sm text-ink-soft">Không tìm thấy bảng số liệu trên trang {parse.page}.</p>
+  if (!parse) return <p className="text-sm text-ink-soft">Trang này chưa được phân tích. Chọn trang ở ô Trang cần phân tích rồi bấm Phân tích BCTC.</p>
+  if (!parse.tables.length) {
+    return (
+      <div className="space-y-2 text-sm">
+        <p className="text-ink-soft">
+          Trang {parse.page} là trang văn bản, không có bảng số để kiểm tra. Chữ đã đọc ({parse.prose_lines.length} dòng):
+        </p>
+        <div className="space-y-0.5 rounded border border-rule bg-white p-3" data-testid="page-text">
+          {parse.prose_lines.map((line) => <p key={line.id}>{line.corrected_text}</p>)}
+        </div>
+      </div>
+    )
+  }
+  const fixedLabels = parse.tables.flatMap((t) => t.rows).filter((r) => {
+    const name = r.cells.find((c) => c.col_index === 0)
+    return name && textChanged(name.text, name.corrected_text)
+  }).length
   return (
     <div className="space-y-6">
+      {fixedLabels > 0 && (
+        <p className="text-xs text-ink-soft">
+          Chỉ tiêu tô tím: mô hình đã sửa chữ ({fixedLabels} dòng), rê chuột để xem bản OCR. Số liệu không đi qua mô hình; số đọc sai được bắt bằng phương trình kế toán.
+        </p>
+      )}
       {parse.tables.map((table) => {
         const valueCols = table.columns.map((name, i) => ({ name, i })).filter(({ i }) => i >= 3)
         return (
           <div key={table.table_id}>
             <p className="mb-1 text-xs text-ink-soft">
-              {table.section} · {table.table_id} · đơn vị {table.unit ?? "?"}{table.unit_scale > 1 ? ` x${table.unit_scale}` : ""} · {table.builder}
+              {table.section} · {table.table_id} · đơn vị {table.unit ?? "?"}{table.unit_scale > 1 ? ` x${table.unit_scale}` : ""} · {engineLabel(parse.engine)}
             </p>
             <table className="w-full border-collapse font-mono text-xs">
               <thead>
@@ -83,9 +125,17 @@ function TablesView({ parse, levels, focused, busy, onEdit }: {
               <tbody>
                 {table.rows.map((row) => {
                   const byCol = new Map(row.cells.map((c) => [c.col_index, c]))
+                  const name = byCol.get(0)
+                  const fixed = name && textChanged(name.text, name.corrected_text)
                   return (
                     <tr key={row.row_index} className="border-b border-rule/50 align-top">
-                      <td className="max-w-56 truncate py-1 pr-2 font-sans" title={row.label}>{row.label}</td>
+                      <td
+                        className={`max-w-56 truncate py-1 pr-2 font-sans ${fixed ? "bg-violet-400/15 text-violet-800" : ""}`}
+                        data-testid={fixed ? "label-fixed" : undefined}
+                        title={fixed ? `OCR đọc: ${name.text}\nMô hình sửa: ${name.corrected_text}` : row.label}
+                      >
+                        {row.label}
+                      </td>
                       <td className="px-1">{row.code}</td>
                       {valueCols.map(({ i }) => {
                         const cell = byCol.get(i)
@@ -235,34 +285,62 @@ function Stat({ label, value, tone = "" }: { label: string; value: string; tone?
   )
 }
 
-function TextView({ parse }: { parse: PageParseResult | null }) {
-  const lines = useMemo(() => [...(parse?.prose_lines ?? [])]
-    .sort((a, b) => (a.ocr_conf ?? 101) - (b.ocr_conf ?? 101)), [parse])
+function TextView({ parse, onLocate }: { parse: PageParseResult | null; onLocate: (bbox: BBox | null) => void }) {
+  const [onlyChanged, setOnlyChanged] = useState(false)
+  const all = useMemo(() => [...(parse?.prose_lines ?? [])].sort((a, b) =>
+    Number(textChanged(b.text, b.corrected_text)) - Number(textChanged(a.text, a.corrected_text)) || (a.ocr_conf ?? 101) - (b.ocr_conf ?? 101)), [parse])
+  const changed = all.filter((line) => textChanged(line.text, line.corrected_text)).length
+  const lines = onlyChanged ? all.slice(0, changed) : all
   const [index, setIndex] = useState(0)
-  const [decisions, setDecisions] = useState<Record<string, "accept" | "reject">>({})
-  if (!parse) return <p className="text-sm text-ink-soft">Trang này chưa được phân tích.</p>
-  if (!lines.length) return <p className="text-sm text-ink-soft">Không có dòng văn bản ngoài bảng.</p>
+  if (!parse) return <p className="text-sm text-ink-soft">Trang này chưa được phân tích. Chọn trang ở ô Trang cần phân tích rồi bấm Phân tích BCTC.</p>
+  if (!all.length) return <p className="text-sm text-ink-soft">Không có dòng văn bản ngoài bảng.</p>
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const line = lines[index]
-    if (e.key === "ArrowDown") setIndex((i) => Math.min(lines.length - 1, i + 1))
-    else if (e.key === "ArrowUp") setIndex((i) => Math.max(0, i - 1))
-    else if (e.key === "a" || e.key === "A") setDecisions((d) => ({ ...d, [line.id]: "accept" }))
-    else if (e.key === "r" || e.key === "R") setDecisions((d) => ({ ...d, [line.id]: "reject" }))
+    const line = lines[Math.min(index, lines.length - 1)]
+    if (!line) return
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      const next = e.key === "ArrowDown" ? Math.min(lines.length - 1, index + 1) : Math.max(0, index - 1)
+      setIndex(next)
+      onLocate(lines[next]?.bbox ?? null)
+    }
     else return
     e.preventDefault()
   }
   return (
-    <div tabIndex={0} onKeyDown={onKey} className="space-y-2 outline-none" aria-label="Rà soát chữ, phím A chấp nhận, R từ chối, mũi tên chuyển dòng">
-      <p className="text-xs text-ink-soft">Sắp theo độ tin cậy OCR thấp trước. Phím A: đúng, R: cần sửa, ↑/↓: chuyển dòng.</p>
+    <div tabIndex={0} onKeyDown={onKey} className="space-y-2 outline-none" aria-label="Rà soát chữ, mũi tên chuyển dòng">
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <p data-testid="text-summary">
+          <span className="font-medium">Mô hình sửa {changed}/{all.length} dòng.</span>
+          <span className="text-ink-soft"> Dòng gạch ngang là chữ OCR gốc. Bấm một dòng hoặc dùng ↑/↓ để xem vị trí trên trang.</span>
+        </p>
+        <label className="flex shrink-0 items-center gap-1 text-ink-soft">
+          <input type="checkbox" checked={onlyChanged} onChange={(e) => { setOnlyChanged(e.target.checked); setIndex(0) }} />
+          Chỉ dòng đã sửa
+        </label>
+      </div>
+      {!lines.length && <p className="text-sm text-ink-soft">Mô hình không sửa dòng nào trên trang này.</p>}
       {lines.map((line, i) => (
         <div
           key={line.id}
-          onClick={() => setIndex(i)}
-          className={`rounded border p-2 text-sm ${i === index ? "border-blue-pencil" : "border-rule"} ${decisions[line.id] === "accept" ? "bg-audit/10" : decisions[line.id] === "reject" ? "bg-pencil/10" : ""}`}
+          onClick={() => { setIndex(i); onLocate(line.bbox) }}
+          title="Bấm để xem dòng này trên trang"
+          className={`rounded border p-2 text-sm ${i === index ? "border-blue-pencil" : "border-rule"} ${line.corrected_text !== line.text ? "bg-blue-pencil/5" : ""}`}
         >
-          <p>{line.corrected_text}</p>
-          {line.corrected_text !== line.text && (
-            <p className="text-[11px] text-ink-soft line-through">OCR: {line.text}</p>
+          {textChanged(line.text, line.corrected_text) ? (
+            <>
+              <p data-testid="line-diff">
+                {diffChars(line.text, line.corrected_text).filter((d) => d.kind !== "del").map((d, k) => (
+                  <span key={k} className={d.kind === "add" ? "rounded-sm bg-violet-400/30 font-semibold text-violet-900" : ""}>{d.text}</span>
+                ))}
+              </p>
+              <p className="text-[11px] text-ink-soft">
+                OCR:{" "}
+                {diffChars(line.text, line.corrected_text).filter((d) => d.kind !== "add").map((d, k) => (
+                  <span key={k} className={d.kind === "del" ? "rounded-sm bg-pencil/20 text-pencil line-through" : ""}>{d.text}</span>
+                ))}
+              </p>
+            </>
+          ) : (
+            <p>{line.corrected_text}</p>
           )}
           <p className="text-[11px] text-ink-soft">
             {line.id}{line.ocr_conf !== null ? ` · OCR ${line.ocr_conf.toFixed(0)}%` : " · lớp chữ PDF"}

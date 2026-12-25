@@ -1,4 +1,4 @@
-"""Rà soát từng chỉnh sửa OCR trên toạ độ nguồn; không đọc bộ thuật ngữ đánh giá."""
+# Rà soát từng chỉnh sửa OCR trên toạ độ nguồn; không đọc bộ thuật ngữ đánh giá
 
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ _LINE_BREAKS = "\n\r\x0b\x0c\x1c\x1d\x1e\x85  "
 
 @dataclass(frozen=True)
 class ReviewConfig:
-    """Ngưỡng khởi đầu, chưa hiệu chỉnh; chỉ chọn lại trên tập phát triển riêng."""
+    # Ngưỡng khởi đầu, chưa hiệu chỉnh; chỉ chọn lại trên tập phát triển riêng
 
     ocr_low: float
     model_accept: float
@@ -68,7 +68,7 @@ DEFAULT_CONFIG = load_config()
 
 
 def split_edits(source: str, prediction: str) -> list[WordEdit]:
-    """Giữ ranh giới dòng khi hai phía có cùng số dòng vật lý."""
+    # Giữ ranh giới dòng khi hai phía có cùng số dòng vật lý
     sources, predictions = source.splitlines(keepends=True), prediction.splitlines(keepends=True)
     if len(sources) != len(predictions):
         return word_edits(source, prediction)
@@ -82,8 +82,7 @@ def split_edits(source: str, prediction: str) -> list[WordEdit]:
 
 
 def scores_for_edits(source: str, prediction: str, score_row: Mapping[str, Any]) -> list[float | None]:
-    """Gộp điểm chuyển tiếp theo đoạn đích của từng chỉnh sửa, sau làm sạch định dạng."""
-    # Phép xóa không có token đích nên để trống độ tin cậy thay vì dùng điểm cả dòng.
+    # Phép xóa không có token đích nên để trống độ tin cậy
     raw = score_row.get("text", "")
     start = raw.find(prediction)
     if start < 0 or not prediction or raw.find(prediction, start + 1) >= 0:
@@ -141,7 +140,7 @@ def _is_numeric(text: str) -> bool:
 
 
 def _neighbours(source: str, start: int, end: int, before: int, after: int) -> list[str]:
-    """Các token liền trước start và liền sau end trên cùng dòng vật lý."""
+    # Các token liền trước start và liền sau end trên cùng dòng vật lý
     tokens = []
     left = start
     for _ in range(before):
@@ -173,7 +172,7 @@ def _marks(text: str) -> list[str]:
 
 
 def _touches_number(source: str, edit: WordEdit) -> bool:
-    """Chỉnh sửa có chữ số, hoặc thêm/bớt dấu (âm, ngoặc, phân cách) sát một token số."""
+    # Chỉnh sửa có chữ số, hoặc thêm/bớt dấu (âm, ngoặc, phân cách) sát một token số
     if _is_numeric(edit.src_text + edit.new_text):
         return True
     return _marks(edit.src_text) != _marks(edit.new_text) and any(
@@ -249,7 +248,7 @@ def review_edits(
     edit_scores: Sequence[Any] | Mapping[str, Any] | None = None,
     config: ReviewConfig = DEFAULT_CONFIG, terms: Collection[str] = DEFAULT_TERMS,
 ) -> list[dict[str, Any]]:
-    """Tách chỉnh sửa, gán loại và quyết định duyệt trên tọa độ nguồn nguyên văn."""
+    # Tách chỉnh sửa, gán loại và quyết định duyệt trên tọa độ nguồn nguyên văn
     if lang not in ("vi", "en") or mode not in ("ocr", "grammar"):
         raise ValueError("Ngôn ngữ hoặc chế độ không hợp lệ")
     edits = split_edits(source, prediction)
@@ -333,13 +332,13 @@ def review_edits(
 
 def rebuild_text(source: str, prediction: str, decisions: Mapping[str, str] | None = None,
                  **options: Any) -> str:
-    """Dựng lại từ nguồn; chỉnh sửa chờ duyệt giữ nguyên cho đến khi được chấp nhận."""
+    # Dựng lại từ nguồn; chỉnh sửa chờ duyệt giữ nguyên cho đến khi được chấp nhận
     return apply_decisions(source, review_edits(source, prediction, **options), decisions)
 
 
 def apply_decisions(source: str, edits: Sequence[Mapping[str, Any]],
                     decisions: Mapping[str, str] | None = None) -> str:
-    """Áp quyết định lên danh sách do máy chủ tạo; từ chối id lạ và giá trị không hợp lệ."""
+    # Áp quyết định lên danh sách do máy chủ tạo; từ chối id lạ và giá trị không hợp lệ
     decisions = decisions or {}
     ids = {edit["id"] for edit in edits}
     if set(decisions) - ids or any(value not in ("accept", "reject") for value in decisions.values()):

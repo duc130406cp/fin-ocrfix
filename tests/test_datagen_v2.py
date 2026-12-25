@@ -1,5 +1,3 @@
-"""Unit tests cho src/datagen_v2.py: nhiễu, hash pixel, OCR, ngữ cảnh, cổng trích, hồi quy với v1."""
-
 from __future__ import annotations
 
 import argparse
@@ -278,7 +276,6 @@ class TestNeighbours(unittest.TestCase):
 
 
 class TestSyntheticExtraction(unittest.TestCase):
-    """PDF tổng hợp: so bộ trích v2 (tắt cờ) với extract_candidates, rồi kiểm tra từng cờ, cổng."""
 
     @classmethod
     def setUpClass(cls) -> None:

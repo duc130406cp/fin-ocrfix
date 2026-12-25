@@ -1,4 +1,4 @@
-/** Chuyển tiếp /api/* tới máy chủ Python; body và response được stream, không đệm toàn bộ vào RAM. */
+// Chuyển tiếp /api/* tới máy chủ Python, stream body và response
 const API_URL = (process.env.DEMO_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "")
 const TIMEOUT_MS = Number(process.env.DEMO_API_TIMEOUT_MS ?? 10 * 60 * 1000)
 

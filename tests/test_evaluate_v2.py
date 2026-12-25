@@ -1,5 +1,3 @@
-"""Unit tests cho src/evaluate_v2.py: gold theo tập, biến thể, tài liệu, truy cập test, đường v1."""
-
 from __future__ import annotations
 
 import contextlib
@@ -439,7 +437,6 @@ EDGE_GOLD = [
 
 
 class TestEdgeCases(TempCase):
-    """Nguồn rỗng, mã (B05/TCTD, 91B), dấu phân cách, NFD qua cả ba biến thể."""
 
     def setUp(self):
         super().setUp()
@@ -732,7 +729,6 @@ class TestOfficialTest(TempCase):
 
 
 class TestFrozenV1Lines(TempCase):
-    """Vài dòng dự đoán v1 đã khóa, chấm lại bằng v2 trên đúng gold test v1."""
 
     PRED = ROOT / "results" / "predictions" / "qwen3.5-2b-basic_vi_heavy.jsonl"
     GOLD = ROOT / "data" / "vi_test.jsonl"

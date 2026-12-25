@@ -1,8 +1,4 @@
-"""Sinh cặp (đầu ra OCR thật, văn bản đúng) từ trang số của tài liệu train.
-
-Mỗi trang số được render, làm nhiễu như ảnh scan, đọc bằng bộ OCR của ứng dụng; mỗi dòng OCR được
-gióng với các từ của lớp văn bản PDF nằm trong cùng khung. Chỉ dùng tài liệu thuộc split train.
-"""
+# Sinh cặp (đầu ra OCR thật, văn bản đúng) từ trang số của tài liệu train
 
 from __future__ import annotations
 
@@ -48,7 +44,7 @@ def row_box(words: list[dict]) -> tuple[float, float, float, float]:
 
 def align_rows(ocr_rows: list[list[dict]], pdf_words: list[tuple[float, float, float, float, str]]
                ) -> list[tuple[str, str]]:
-    """Ghép mỗi dòng OCR với các từ PDF có tâm nằm trong khung dòng (đã nới theo chiều cao)."""
+    # Ghép mỗi dòng OCR với các từ PDF có tâm nằm trong khung dòng (đã nới theo chiều cao)
     pairs = []
     for row in ocr_rows:
         x0, y0, x1, y1 = row_box(row)
@@ -163,7 +159,7 @@ def command_generate(args: argparse.Namespace) -> int:
 
 
 def command_merge(args: argparse.Namespace) -> int:
-    """Gộp các trang đã xong thành một JSONL, kiểm tra lại mọi tài liệu thuộc split train."""
+    # Gộp các trang đã xong thành một JSONL, kiểm tra lại mọi tài liệu thuộc split train
     out_dir = Path(args.out_dir)
     with Path(args.sources).open(encoding="utf-8-sig", newline="") as handle:
         split = {r["doc_id"]: r["split"] for r in csv.DictReader(handle)}
@@ -187,7 +183,7 @@ def command_merge(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='Sinh cặp (đầu ra OCR thật, văn bản đúng) từ trang số của tài liệu train')
     parser.add_argument("command", choices=("generate", "merge"))
     parser.add_argument("--sources", default=str(ROOT / "data/v3/sources_v3.csv"))
     parser.add_argument("--pdf_dir", default=str(ROOT / "data/v3/pdf"))

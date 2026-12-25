@@ -1,5 +1,3 @@
-"""Unit tests (CPU) cho src/run_seq2seq_vi.py."""
-
 from __future__ import annotations
 
 import json

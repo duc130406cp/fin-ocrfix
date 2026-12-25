@@ -1,5 +1,3 @@
-"""Unit tests chạy trên CPU cho src/run_seq2seq_en.py."""
-
 from __future__ import annotations
 
 import contextlib
@@ -543,7 +541,6 @@ class TestRunSeq2SeqEnV2(unittest.TestCase):
 
 
 class TestMbartMapping(unittest.TestCase):
-    """Ánh xạ '…' và khoảng trắng kép của train_common chỉ áp cho checkpoint mBART-50 đã fine-tune."""
 
     SOURCE = "Lãi… ròng  12 tỷ"
 

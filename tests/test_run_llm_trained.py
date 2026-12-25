@@ -1,5 +1,3 @@
-"""Kiểm tra mô hình Qwen3.5 đã lưu cho logits và đầu ra giống mô hình trong bộ nhớ, cùng prompt ngữ cảnh."""
-
 from __future__ import annotations
 
 import contextlib
@@ -71,7 +69,6 @@ class TrainedSystemTest(unittest.TestCase):
 
     @classmethod
     def train_arm(cls, arm: str) -> tuple[Path, object]:
-        """(thư mục checkpoint, mô hình PEFT trong bộ nhớ ở bước cuối = bước tốt nhất)."""
         captured = {}
         real_loop = tc.train_loop
 
@@ -115,7 +112,6 @@ class TrainedSystemTest(unittest.TestCase):
         return run_llm.generate_batch(model, tokenizer, users, False, 24)
 
     def assert_dsc_is_trained(self, model, tokenizer, users, logits):
-        """U của DSC khởi đầu bằng 0: phép so khớp chỉ có nghĩa khi U đã lưu khác 0 và góp vào đầu ra."""
         import dsc
 
         convs = [m for m in model.modules() if isinstance(m, dsc.DynamicShortConv)]

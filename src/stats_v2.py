@@ -1,4 +1,4 @@
-"""Thực hiện kiểm định, ước lượng theo cụm và bootstrap cho các chỉ số sửa lỗi OCR."""
+# Thực hiện kiểm định, ước lượng theo cụm và bootstrap cho các chỉ số sửa lỗi OCR
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ _CF_MAX_ITER = 10_000
 
 
 def normal_ppf(p: float) -> float:
-    """Phân vị của phân phối chuẩn tắc, 0 < p < 1."""
+    # Phân vị của phân phối chuẩn tắc, 0 < p < 1
     if not 0.0 < p < 1.0:
         raise ValueError(f"p phải nằm trong (0, 1), nhận {p}")
     return NormalDist().inv_cdf(p)
@@ -51,7 +51,7 @@ def _beta_continued_fraction(a: float, b: float, x: float) -> float:
 
 
 def betainc(a: float, b: float, x: float) -> float:
-    """Hàm beta không đầy đủ chuẩn hoá I_x(a, b), tức CDF của Beta(a, b) tại x."""
+    # Hàm beta không đầy đủ chuẩn hoá I_x(a, b), tức CDF của Beta(a, b) tại x
     if a <= 0 or b <= 0:
         raise ValueError(f"a, b phải dương, nhận a={a}, b={b}")
     if x <= 0.0:
@@ -69,7 +69,7 @@ def betainc(a: float, b: float, x: float) -> float:
 
 
 def beta_ppf(q: float, a: float, b: float) -> float:
-    """Phân vị của Beta(a, b): x sao cho I_x(a, b) = q, tìm bằng chia đôi tới độ phân giải float."""
+    # Phân vị của Beta(a, b): x sao cho I_x(a, b) = q, tìm bằng chia đôi tới độ phân giải float
     if not 0.0 <= q <= 1.0:
         raise ValueError(f"q phải nằm trong [0, 1], nhận {q}")
     if a <= 0 or b <= 0:
@@ -100,7 +100,7 @@ def beta_ppf(q: float, a: float, b: float) -> float:
 
 
 def t_cdf(t: float, df: float) -> float:
-    """CDF của phân phối Student t với df bậc tự do."""
+    # CDF của phân phối Student t với df bậc tự do
     if df <= 0:
         raise ValueError(f"df phải dương, nhận {df}")
     if math.isinf(df):
@@ -110,7 +110,7 @@ def t_cdf(t: float, df: float) -> float:
 
 
 def t_ppf(q: float, df: float) -> float:
-    """Phân vị của phân phối Student t, 0 < q < 1; df = inf cho phân vị chuẩn."""
+    # Phân vị của phân phối Student t, 0 < q < 1; df = inf cho phân vị chuẩn
     if not 0.0 < q < 1.0:
         raise ValueError(f"q phải nằm trong (0, 1), nhận {q}")
     if df <= 0:
@@ -152,7 +152,7 @@ def _cluster_index(clusters: Sequence) -> tuple[np.ndarray, int]:
 
 
 def cluster_totals(values: ArrayLike, clusters: Sequence) -> np.ndarray:
-    """Tổng values theo từng cụm, xếp theo mã cụm tăng dần."""
+    # Tổng values theo từng cụm, xếp theo mã cụm tăng dần
     array = _as_1d("values", values)
     _check_lengths(values=array, clusters=clusters)
     index, n_clusters = _cluster_index(clusters)
@@ -162,7 +162,7 @@ def cluster_totals(values: ArrayLike, clusters: Sequence) -> np.ndarray:
 def paired_cluster_totals(
     errors_a: ArrayLike, errors_b: ArrayLike, lengths: ArrayLike, clusters: Sequence
 ) -> tuple[np.ndarray, np.ndarray]:
-    """(Δ_g, L_g) theo cụm từ lỗi từng dòng của A, B và độ dài target; đầu vào của các kiểm định."""
+    # (Δ_g, L_g) theo cụm từ lỗi từng dòng của A, B và độ dài target; đầu vào của các kiểm định
     a = _as_1d("errors_a", errors_a)
     b = _as_1d("errors_b", errors_b)
     length = _as_1d("lengths", lengths)
@@ -229,7 +229,7 @@ def sign_flip_test(
     draws: int = 100_000,
     seed: int = 0,
 ) -> SignFlipResult:
-    """Kiểm định hoán vị dấu ghép cặp theo cụm, liệt kê đủ tổ hợp hoặc lấy mẫu khi vượt giới hạn."""
+    # Kiểm định hoán vị dấu ghép cặp theo cụm, liệt kê đủ tổ hợp hoặc lấy mẫu khi vượt giới hạn
     d, length = _check_totals(delta, lengths)
     n_clusters = d.size
     exact = n_clusters <= max_exact_clusters
@@ -271,7 +271,7 @@ class ClusterInterval:
 
 
 def cr1_ratio_se(delta: ArrayLike, lengths: ArrayLike) -> tuple[float, float]:
-    """Ước lượng ΔCER và sai số chuẩn cụm CR1 của tỷ số."""
+    # Ước lượng ΔCER và sai số chuẩn cụm CR1 của tỷ số
     d, length = _check_totals(delta, lengths)
     n_clusters = d.size
     if n_clusters < 2:
@@ -284,7 +284,7 @@ def cr1_ratio_se(delta: ArrayLike, lengths: ArrayLike) -> tuple[float, float]:
 
 
 def cr1_interval(delta: ArrayLike, lengths: ArrayLike, *, level: float = 0.95) -> ClusterInterval:
-    """Khoảng tin cậy hai phía ΔCER ± t_{(1+level)/2, G−1} · SE_CR1."""
+    # Khoảng tin cậy hai phía ΔCER ± t_{(1+level)/2, G−1} · SE_CR1
     _check_level(level)
     d, length = _check_totals(delta, lengths)
     estimate, se = cr1_ratio_se(d, length)
@@ -317,7 +317,7 @@ def non_inferiority_test(
     draws: int = 100_000,
     seed: int = 0,
 ) -> MarginTest:
-    """Kiểm định không kém hơn bằng cận CR1 và hoán vị dấu một phía."""
+    # Kiểm định không kém hơn bằng cận CR1 và hoán vị dấu một phía
     _check_level(1.0 - alpha)
     d, length = _check_totals(delta, lengths)
     estimate, se = cr1_ratio_se(d, length)
@@ -349,7 +349,7 @@ def superiority_test(
     draws: int = 100_000,
     seed: int = 0,
 ) -> MarginTest:
-    """Kiểm định vượt trội hai phía, chỉ bác bỏ theo hướng hệ thống A ít lỗi hơn B."""
+    # Kiểm định vượt trội hai phía, chỉ bác bỏ theo hướng hệ thống A ít lỗi hơn B
     d, length = _check_totals(delta, lengths)
     interval = cr1_interval(d, length, level=1.0 - alpha)
     flip = sign_flip_test(
@@ -379,7 +379,7 @@ def _check_p_values(p_values: Sequence[float]) -> np.ndarray:
 
 
 def holm_adjust(p_values: Sequence[float]) -> list[float]:
-    """p hiệu chỉnh Holm (1979) theo đúng thứ tự đầu vào; bác bỏ H_j khi p_adj_j ≤ alpha."""
+    # p hiệu chỉnh Holm (1979) theo đúng thứ tự đầu vào; bác bỏ H_j khi p_adj_j ≤ alpha
     p = _check_p_values(p_values)
     m = p.size
     adjusted = np.empty(m)
@@ -391,7 +391,7 @@ def holm_adjust(p_values: Sequence[float]) -> list[float]:
 
 
 def bonferroni_adjust(p_values: Sequence[float]) -> list[float]:
-    """p hiệu chỉnh Bonferroni min(1, m · p), chỉ để đối chiếu với Holm."""
+    # p hiệu chỉnh Bonferroni min(1, m · p), chỉ để đối chiếu với Holm
     p = _check_p_values(p_values)
     return np.minimum(1.0, p.size * p).tolist()
 
@@ -405,7 +405,7 @@ def _check_count(successes: int, n: int) -> None:
 
 
 def wilson_interval(successes: int, n: int, *, level: float = 0.95) -> tuple[float, float]:
-    """Khoảng Wilson hai phía (Brown, Cai & DasGupta 2001); (NaN, NaN) nếu n = 0."""
+    # Khoảng Wilson hai phía (Brown, Cai & DasGupta 2001); (NaN, NaN) nếu n = 0
     _check_count(successes, n)
     _check_level(level)
     if n == 0:
@@ -424,7 +424,7 @@ def wilson_interval(successes: int, n: int, *, level: float = 0.95) -> tuple[flo
 def clopper_pearson_interval(
     successes: int, n: int, *, level: float = 0.95
 ) -> tuple[float, float]:
-    """Khoảng chính xác Clopper-Pearson hai phía qua phân vị beta; (NaN, NaN) nếu n = 0."""
+    # Khoảng chính xác Clopper-Pearson hai phía qua phân vị beta; (NaN, NaN) nếu n = 0
     _check_count(successes, n)
     _check_level(level)
     if n == 0:
@@ -436,7 +436,7 @@ def clopper_pearson_interval(
 
 
 def clopper_pearson_upper(successes: int, n: int, *, level: float = 0.95) -> float:
-    """Cận trên một phía Clopper-Pearson mức level; NaN nếu n = 0."""
+    # Cận trên một phía Clopper-Pearson mức level; NaN nếu n = 0
     _check_count(successes, n)
     _check_level(level)
     if n == 0:
@@ -447,14 +447,14 @@ def clopper_pearson_upper(successes: int, n: int, *, level: float = 0.95) -> flo
 
 
 def rule_of_three(n: int) -> float:
-    """Cận trên xấp xỉ 95% một phía 3/n cho tỷ lệ khi quan sát 0 trên n."""
+    # Cận trên xấp xỉ 95% một phía 3/n cho tỷ lệ khi quan sát 0 trên n
     if n <= 0:
         raise ValueError(f"n phải dương, nhận {n}")
     return 3.0 / n
 
 
 def binomial_p_less(successes: int, n: int, p0: float) -> float:
-    """Tính xác suất nhị thức chính xác một phía cho giả thuyết tỷ lệ nhỏ hơn p0."""
+    # Tính xác suất nhị thức chính xác một phía cho giả thuyết tỷ lệ nhỏ hơn p0
     _check_count(successes, n)
     if not 0.0 <= p0 <= 1.0:
         raise ValueError(f"p0 phải nằm trong [0, 1], nhận {p0}")
@@ -484,14 +484,14 @@ def _as_seed_matrix(name: str, values: ArrayLike) -> np.ndarray:
 
 
 def seed_mean_errors(errors_by_seed: ArrayLike) -> np.ndarray:
-    """Lỗi trung bình theo seed của từng dòng; errors_by_seed có shape (số seed, số dòng)."""
+    # Lỗi trung bình theo seed của từng dòng; errors_by_seed có shape (số seed, số dòng)
     return _as_seed_matrix("errors_by_seed", errors_by_seed).mean(axis=0)
 
 
 def seed_consistency(
     errors_by_seed: ArrayLike, comparator: ArrayLike, lengths: ArrayLike
 ) -> SeedConsistency:
-    """Tính ΔCER từng seed so với đối chứng và kiểm tra tính nhất quán dấu."""
+    # Tính ΔCER từng seed so với đối chứng và kiểm tra tính nhất quán dấu
     errors = _as_seed_matrix("errors_by_seed", errors_by_seed)
     other = _as_seed_matrix("comparator", comparator)
     length = _as_1d("lengths", lengths)
@@ -549,7 +549,7 @@ def paired_bootstrap(
     seed: int = 0,
     level: float = 0.95,
 ) -> BootstrapInterval:
-    """Bootstrap ghép cặp theo dòng để lấy khoảng phân vị của hiệu chỉ số."""
+    # Bootstrap ghép cặp theo dòng để lấy khoảng phân vị của hiệu chỉ số
     if n < 1 or draws < 1:
         raise ValueError("n và draws phải >= 1")
     _check_level(level)
@@ -566,7 +566,7 @@ def cluster_bootstrap(
     seed: int = 0,
     level: float = 0.95,
 ) -> BootstrapInterval:
-    """Như paired_bootstrap nhưng rút lại nguyên cụm (có lặp); chỉ mang tính mô tả khi G nhỏ."""
+    # Như paired_bootstrap nhưng rút lại nguyên cụm (có lặp); chỉ mang tính mô tả khi G nhỏ
     if len(clusters) == 0 or draws < 1:
         raise ValueError("clusters không được rỗng và draws phải >= 1")
     _check_level(level)
@@ -589,7 +589,7 @@ def two_level_bootstrap(
     seed: int = 0,
     level: float = 0.95,
 ) -> BootstrapInterval:
-    """Bootstrap hai tầng theo seed và dòng cho hiệu CER của hai hệ thống."""
+    # Bootstrap hai tầng theo seed và dòng cho hiệu CER của hai hệ thống
     a = _as_seed_matrix("errors_a", errors_a)
     b = _as_seed_matrix("errors_b", errors_b)
     length = _as_1d("lengths", lengths)
@@ -633,7 +633,7 @@ def paired_randomization_test(
     seed: int = 0,
     alternative: str = "greater",
 ) -> RandomizationResult:
-    """Kiểm định ngẫu nhiên hóa ghép cặp bằng cách đổi chỗ thống kê của hai hệ thống."""
+    # Kiểm định ngẫu nhiên hóa ghép cặp bằng cách đổi chỗ thống kê của hai hệ thống
     if alternative not in ("greater", "less", "two-sided"):
         raise ValueError(f"alternative không hợp lệ: {alternative!r}")
     a = np.asarray(stats_a, dtype=float)
@@ -673,7 +673,7 @@ def paired_randomization_test(
 def minimum_detectable_effect(
     se: float, df: float | None = None, *, alpha: float = 0.05, power: float = 0.80
 ) -> float:
-    """Tính cỡ hiệu ứng tối thiểu phát hiện được từ sai số chuẩn, mức alpha và lực kiểm định."""
+    # Tính cỡ hiệu ứng tối thiểu phát hiện được từ sai số chuẩn, mức alpha và lực kiểm định
     if not 0.0 < power < 1.0:
         raise ValueError(f"power phải nằm trong (0, 1), nhận {power}")
     if df is None:
@@ -684,7 +684,7 @@ def minimum_detectable_effect(
 
 
 def design_effect(se_cluster: float, se_iid: float) -> float:
-    """DEFF = (SE_cụm / SE_độc lập)²; NaN nếu SE_độc lập bằng 0."""
+    # DEFF = (SE_cụm / SE_độc lập)²; NaN nếu SE_độc lập bằng 0
     if se_iid == 0:
         return math.nan
     return (se_cluster / se_iid) ** 2
@@ -722,7 +722,7 @@ class ClusterDifferences:
 def cluster_rates(
     numerators: ArrayLike, denominators: ArrayLike, clusters: Sequence
 ) -> tuple[tuple, np.ndarray, np.ndarray]:
-    """(mã cụm, tỷ lệ Σnum/Σden, Σden) theo cụm, xếp theo mã cụm; cụm có Σden = 0 cho NaN."""
+    # (mã cụm, tỷ lệ Σnum/Σden, Σden) theo cụm, xếp theo mã cụm; cụm có Σden = 0 cho NaN
     num = _as_1d("numerators", numerators)
     den = _as_1d("denominators", denominators)
     _check_lengths(numerators=num, denominators=den, clusters=clusters)
@@ -736,7 +736,7 @@ def cluster_rates(
 def cluster_rate_differences(
     values_a: ArrayLike, values_b: ArrayLike, denominators: ArrayLike, clusters: Sequence
 ) -> ClusterDifferences:
-    """Tính hiệu tỷ lệ từng cụm với mẫu số chung, bỏ cụm có mẫu số bằng 0."""
+    # Tính hiệu tỷ lệ từng cụm với mẫu số chung, bỏ cụm có mẫu số bằng 0
     a = _as_1d("values_a", values_a)
     b = _as_1d("values_b", values_b)
     den = _as_1d("denominators", denominators)
@@ -755,7 +755,7 @@ def cluster_rate_differences(
 def pooled_cluster_rate_differences(
     parts: Sequence[tuple[ArrayLike, ArrayLike, ArrayLike, Sequence]],
 ) -> ClusterDifferences:
-    """Nối nhiều phần dữ liệu trước khi tính hiệu tỷ lệ theo cụm chung."""
+    # Nối nhiều phần dữ liệu trước khi tính hiệu tỷ lệ theo cụm chung
     if not parts:
         raise ValueError("Cần ít nhất một phần")
     a, b, den, clusters = [], [], [], []
@@ -770,14 +770,14 @@ def pooled_cluster_rate_differences(
 
 
 def unweighted_effect(differences: ArrayLike) -> float:
-    """Ước lượng dùng cho mọi quy tắc quyết định: trung bình không trọng số của Δ_g."""
+    # Ước lượng dùng cho mọi quy tắc quyết định: trung bình không trọng số của Δ_g
     d = _as_1d("differences", differences)
     _check_lengths(differences=d)
     return float(d.mean())
 
 
 def unweighted_sign_flip_test(differences: ArrayLike, **kwargs: Any) -> SignFlipResult:
-    """Kiểm định hoán vị dấu trên trung bình hiệu tỷ lệ với trọng số bằng nhau giữa các cụm."""
+    # Kiểm định hoán vị dấu trên trung bình hiệu tỷ lệ với trọng số bằng nhau giữa các cụm
     d = _as_1d("differences", differences)
     kwargs.setdefault("max_exact_clusters", EXACT_SIGN_FLIP_MAX_CLUSTERS)
     return sign_flip_test(d, np.ones_like(d), **kwargs)
@@ -795,7 +795,7 @@ class UnweightedMarginTest:
 def unweighted_non_inferiority_test(
     differences: ArrayLike, margin: float, *, alpha: float = CRITERIA_ALPHA, **kwargs: Any
 ) -> UnweightedMarginTest:
-    """C1: hoán vị dấu một phía trên Δ_g − δ, H0 trung bình Δ_g ≥ δ; bác bỏ khi p ≤ alpha."""
+    # C1: hoán vị dấu một phía trên Δ_g − δ, H0 trung bình Δ_g ≥ δ; bác bỏ khi p ≤ alpha
     _check_level(1.0 - alpha)
     d = _as_1d("differences", differences)
     flip = unweighted_sign_flip_test(d - margin, **kwargs)
@@ -809,12 +809,12 @@ def unweighted_non_inferiority_test(
 
 
 def non_inferiority_margin(source_cer_by_document: ArrayLike, fraction: float = 0.1) -> float:
-    """δ của C1: fraction × trung bình không trọng số theo tài liệu của CER OCR trên ô light."""
+    # δ của C1: fraction × trung bình không trọng số theo tài liệu của CER OCR trên ô light
     return fraction * unweighted_effect(source_cer_by_document)
 
 
 def max_opposite_clusters(n_clusters: int, alpha: float, *, two_sided: bool = False) -> int:
-    """Số cụm ngược chiều tối đa để kiểm định dấu (|Δ_g| bằng nhau) còn đạt alpha, −1 nếu không."""
+    # Số cụm ngược chiều tối đa để kiểm định dấu (|Δ_g| bằng nhau) còn đạt alpha, −1 nếu không
     if n_clusters < 1:
         raise ValueError(f"n_clusters phải dương, nhận {n_clusters}")
     level = alpha / 2 if two_sided else alpha
@@ -827,8 +827,7 @@ def max_opposite_clusters(n_clusters: int, alpha: float, *, two_sided: bool = Fa
 
 
 def syllable_condition_met(syl_er_by_seed: ArrayLike, syl_er_ocr: float) -> bool:
-    """Điều kiện SylER của H7: SylER của từng seed, và do đó trung bình theo seed, không lớn hơn
-    SylER của OCR trên cùng ô (mẫu số N cố định nên trung bình theo seed là SylER gộp)."""
+    # Điều kiện SylER của H7: SylER của từng seed, và do đó trung bình theo seed, không lớn hơn
     per_seed = _as_1d("syl_er_by_seed", syl_er_by_seed)
     _check_lengths(syl_er_by_seed=per_seed)
     if not (np.all(np.isfinite(per_seed)) and math.isfinite(syl_er_ocr)):
@@ -837,12 +836,12 @@ def syllable_condition_met(syl_er_by_seed: ArrayLike, syl_er_ocr: float) -> bool
 
 
 def split_disagreement(estimate_v1: float, estimate_b: float) -> bool:
-    """Quy tắc bất đồng: ước lượng của riêng test v1 và riêng test-B ngược dấu."""
+    # Quy tắc bất đồng: ước lượng của riêng test v1 và riêng test-B ngược dấu
     return estimate_v1 * estimate_b < 0
 
 
 def cross_seed_differences(rates_a: ArrayLike, rates_b: ArrayLike) -> np.ndarray:
-    """Ma trận Δ_g cho mọi cặp seed (i, j): hàng i · S_b + j là rates_a[i] − rates_b[j]."""
+    # Ma trận Δ_g cho mọi cặp seed (i, j): hàng i · S_b + j là rates_a[i] − rates_b[j]
     a = _as_seed_matrix("rates_a", rates_a)
     b = _as_seed_matrix("rates_b", rates_b)
     if a.shape[1] != b.shape[1]:
@@ -853,7 +852,7 @@ def cross_seed_differences(rates_a: ArrayLike, rates_b: ArrayLike) -> np.ndarray
 def unweighted_seed_consistency(
     differences_by_seed: ArrayLike, favourable: str | None = None
 ) -> SeedConsistency:
-    """Kiểm tra mọi seed có cùng dấu với hướng có lợi hoặc với ước lượng gộp."""
+    # Kiểm tra mọi seed có cùng dấu với hướng có lợi hoặc với ước lượng gộp
     if favourable not in (None, "less", "greater"):
         raise ValueError(f"favourable phải là None, 'less' hoặc 'greater', nhận {favourable!r}")
     d = _as_seed_matrix("differences_by_seed", differences_by_seed)
@@ -874,7 +873,7 @@ def unweighted_seed_consistency(
 def proportion_design_effect(
     successes: ArrayLike, trials: ArrayLike, clusters: Sequence
 ) -> float:
-    """Ước lượng DEFF của tỷ lệ theo cụm, chặn dưới ở 1 và trả NaN khi không ước lượng được."""
+    # Ước lượng DEFF của tỷ lệ theo cụm, chặn dưới ở 1 và trả NaN khi không ước lượng được
     k = _as_1d("successes", successes)
     n = _as_1d("trials", trials)
     _check_lengths(successes=k, trials=n, clusters=clusters)
@@ -893,7 +892,7 @@ def proportion_design_effect(
 
 
 def effective_counts(successes: float, n: float, deff: float = 1.0) -> tuple[float, float]:
-    """(successes/DEFF, n/DEFF): giữ nguyên tỷ lệ, thu nhỏ cỡ mẫu theo hệ số thiết kế."""
+    # (successes/DEFF, n/DEFF): giữ nguyên tỷ lệ, thu nhỏ cỡ mẫu theo hệ số thiết kế
     _check_count(successes, n)
     if not deff >= 1.0:
         raise ValueError(f"deff phải >= 1, nhận {deff}")
@@ -901,7 +900,7 @@ def effective_counts(successes: float, n: float, deff: float = 1.0) -> tuple[flo
 
 
 def wilson_upper(successes: float, n: float, *, deff: float = 1.0, level: float = 0.95) -> float:
-    """Tính cận trên Wilson một phía với cỡ mẫu hiệu dụng n/DEFF; trả NaN nếu n bằng 0."""
+    # Tính cận trên Wilson một phía với cỡ mẫu hiệu dụng n/DEFF; trả NaN nếu n bằng 0
     _check_level(level)
     k, m = effective_counts(successes, n, deff)
     if m == 0:
@@ -912,7 +911,7 @@ def wilson_upper(successes: float, n: float, *, deff: float = 1.0, level: float 
 def clopper_pearson_lower(
     successes: float, n: float, *, deff: float = 1.0, level: float = 0.95
 ) -> float:
-    """Cận dưới Clopper-Pearson một phía mức level với cỡ mẫu hiệu dụng n/DEFF (τ của RQ6)."""
+    # Cận dưới Clopper-Pearson một phía mức level với cỡ mẫu hiệu dụng n/DEFF (τ của RQ6)
     _check_level(level)
     k, m = effective_counts(successes, n, deff)
     if m == 0:
@@ -925,7 +924,7 @@ def clopper_pearson_lower(
 
 
 def binomial_rejection_count(n: int, p0: float, alpha: float) -> int:
-    """Tìm số sự kiện lớn nhất vẫn đạt ngưỡng kiểm định nhị thức một phía."""
+    # Tìm số sự kiện lớn nhất vẫn đạt ngưỡng kiểm định nhị thức một phía
     if n < 0:
         raise ValueError(f"n phải >= 0, nhận {n}")
     best = -1
@@ -937,7 +936,7 @@ def binomial_rejection_count(n: int, p0: float, alpha: float) -> int:
 
 
 def binomial_power(n: int, p0: float, p_true: float, alpha: float) -> float:
-    """Lực của kiểm định nhị thức một phía H0 tỷ lệ ≥ p0 khi tỷ lệ thật là p_true."""
+    # Lực của kiểm định nhị thức một phía H0 tỷ lệ ≥ p0 khi tỷ lệ thật là p_true
     k = binomial_rejection_count(n, p0, alpha)
     if k < 0:
         return 0.0
@@ -961,7 +960,7 @@ class PairedTTest:
 def document_rates_by_seed(
     errors_by_seed: ArrayLike, lengths: ArrayLike, clusters: Sequence
 ) -> tuple[tuple, np.ndarray]:
-    """(mã tài liệu, CER theo seed × tài liệu) từ lỗi từng dòng có shape (số seed, số dòng)."""
+    # (mã tài liệu, CER theo seed × tài liệu) từ lỗi từng dòng có shape (số seed, số dòng)
     errors = _as_seed_matrix("errors_by_seed", errors_by_seed)
     length = _as_1d("lengths", lengths)
     _check_lengths(errors=errors[0], lengths=length, clusters=clusters)
@@ -974,7 +973,7 @@ def document_rates_by_seed(
 
 
 def seed_differences(rates_a: ArrayLike, rates_b: ArrayLike) -> np.ndarray:
-    """d_s = trung bình không trọng số theo tài liệu của rates_a[s] − rates_b[s] (cặp seed s)."""
+    # d_s = trung bình không trọng số theo tài liệu của rates_a[s] − rates_b[s] (cặp seed s)
     a = _as_seed_matrix("rates_a", rates_a)
     b = _as_seed_matrix("rates_b", rates_b)
     if a.shape != b.shape:
@@ -983,7 +982,7 @@ def seed_differences(rates_a: ArrayLike, rates_b: ArrayLike) -> np.ndarray:
 
 
 def paired_t_test(differences: ArrayLike, *, alternative: str = "less") -> PairedTTest:
-    """Kiểm định t ghép cặp trên các hiệu theo seed với đối thuyết được chọn."""
+    # Kiểm định t ghép cặp trên các hiệu theo seed với đối thuyết được chọn
     if alternative not in ("less", "greater", "two-sided"):
         raise ValueError(f"alternative không hợp lệ: {alternative!r}")
     d = _as_1d("differences", differences)
@@ -1014,7 +1013,7 @@ def seed_document_bootstrap(
     seed: int = 0,
     level: float = 0.95,
 ) -> BootstrapInterval:
-    """Bootstrap ghép cặp theo seed và tài liệu cho trung bình hiệu và kiểm tra độ vững."""
+    # Bootstrap ghép cặp theo seed và tài liệu cho trung bình hiệu và kiểm tra độ vững
     a = _as_seed_matrix("rates_a", rates_a)
     b = _as_seed_matrix("rates_b", rates_b)
     if a.shape != b.shape:
@@ -1034,7 +1033,7 @@ def seed_document_bootstrap(
 
 
 def noncentral_t_cdf(t: float, df: float, nc: float, *, steps: int = 4000) -> float:
-    """CDF của phân phối t không trung tâm, Pr(T ≤ t), tích phân Simpson theo biến chi."""
+    # CDF của phân phối t không trung tâm, Pr(T ≤ t), tích phân Simpson theo biến chi
     if df < 1:
         raise ValueError(f"df phải >= 1, nhận {df}")
     if steps % 2:
@@ -1057,7 +1056,7 @@ def noncentral_t_cdf(t: float, df: float, nc: float, *, steps: int = 4000) -> fl
 
 
 def paired_t_mde(n: int, *, alpha: float = D_ALPHA, power: float = 0.80) -> float:
-    """Tính mức tác động phát hiện được của kiểm định t ghép cặp một phía bằng phân phối t không trung tâm."""
+    # Tính mức tác động phát hiện được của kiểm định t ghép cặp một phía bằng phân phối t không trung tâm
     if n < 2:
         raise ValueError(f"n phải >= 2, nhận {n}")
     if not 0.0 < power < 1.0:
@@ -1080,7 +1079,7 @@ def paired_t_mde(n: int, *, alpha: float = D_ALPHA, power: float = 0.80) -> floa
 
 
 def d1_needs_extra_pairs(val_differences: ArrayLike, a1_val_mean_cer: float) -> bool:
-    """Quyết định thêm hai cặp seed sau sáu cặp dựa trên MDE và CER của val."""
+    # Quyết định thêm hai cặp seed sau sáu cặp dựa trên MDE và CER của val
     d = _as_1d("val_differences", val_differences)
     if d.size != D1_DEFAULT_PAIRS:
         raise ValueError(f"Quy tắc xét sau đúng {D1_DEFAULT_PAIRS} cặp, nhận {d.size}")
@@ -1089,14 +1088,14 @@ def d1_needs_extra_pairs(val_differences: ArrayLike, a1_val_mean_cer: float) -> 
 
 
 def transfer_threshold(n_pairs: int) -> int:
-    """Số cặp tối thiểu A2 thắng A1 để chuyển sang mô hình chính: ⌈5n/6⌉."""
+    # Số cặp tối thiểu A2 thắng A1 để chuyển sang mô hình chính: ⌈5n/6⌉
     if n_pairs < 1:
         raise ValueError(f"n_pairs phải dương, nhận {n_pairs}")
     return -(-5 * n_pairs // 6)
 
 
 def transfer_rule_met(val_cer_a2: ArrayLike, val_cer_a1: ArrayLike) -> bool:
-    """A2 có CER val thấp hơn A1 ở ít nhất ⌈5n/6⌉ trong n cặp đã xong (hòa không tính thắng)."""
+    # A2 có CER val thấp hơn A1 ở ít nhất ⌈5n/6⌉ trong n cặp đã xong (hòa không tính thắng)
     a2 = _as_1d("val_cer_a2", val_cer_a2)
     a1 = _as_1d("val_cer_a1", val_cer_a1)
     n = _check_lengths(val_cer_a2=a2, val_cer_a1=a1)

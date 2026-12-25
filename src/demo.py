@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Chạy mô hình sửa lỗi OCR, tính nhãn từng dòng và quản lý cache cho API demo."""
+# Chạy mô hình sửa lỗi OCR, tính nhãn từng dòng và quản lý cache cho API demo
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ AVAILABLE_MODELS = {
     lang: [key for key, entry in MODEL_CATALOG.items() if lang in entry["langs"]]
     for lang in ("vi", "en")
 }
-DEFAULT_MODELS = {lang: ["byt5-base"] for lang in AVAILABLE_MODELS}
+DEFAULT_MODELS = {lang: ["byt5-base-ocr"] for lang in AVAILABLE_MODELS}
 MODEL_INFO = {
     key: {"name": entry["name"], "family": entry["api_family"], "architecture": entry["family"], "hf_repo": entry["path"],
           "note": entry.get("note", ""), "dtype_rule": entry["dtype_rule"], "modes": entry["modes"]}
@@ -94,7 +94,7 @@ def _free_accelerator_memory() -> None:
 
 
 def unload_models(keep: int = 0) -> list[str]:
-    """Bỏ các model dùng lâu nhất cho tới khi chỉ còn `keep` model. Trả về các key đã bỏ."""
+    # Bỏ các model dùng lâu nhất cho tới khi chỉ còn `keep` model
     removed: list[str] = []
     with _CACHE_LOCK:
         while len(_MODEL_CACHE) > max(keep, 0):
@@ -127,7 +127,7 @@ def _cached(key: str, loader) -> Any:
 
 
 def is_model_downloaded(model_label: str) -> bool:
-    """True nếu checkpoint đã có trong cache Hugging Face (không cần tải khi chạy lần đầu)."""
+    # True nếu checkpoint đã có trong cache Hugging Face (không cần tải khi chạy lần đầu)
     repo = MODEL_INFO.get(model_label, {}).get("hf_repo")
     if repo is None:
         return True
@@ -146,7 +146,7 @@ def is_model_downloaded(model_label: str) -> bool:
 
 # Tesseract
 def find_tesseract() -> str | None:
-    """Đường dẫn tesseract: biến TESSERACT_CMD, PATH, rồi thư mục cài mặc định trên Windows."""
+    # Đường dẫn tesseract: biến TESSERACT_CMD, PATH, rồi thư mục cài mặc định trên Windows
     import os
     import shutil
 
@@ -162,7 +162,7 @@ def find_tesseract() -> str | None:
 
 
 def configure_tesseract() -> str | None:
-    """Trỏ pytesseract tới tesseract tìm được. Trả về đường dẫn, hoặc None nếu chưa cài."""
+    # Trỏ pytesseract tới tesseract tìm được
     path = find_tesseract()
     if path is None:
         return None
@@ -180,7 +180,7 @@ def configure_tesseract() -> str | None:
 
 
 def tesseract_languages() -> list[str]:
-    """Các gói ngôn ngữ Tesseract đã cài (rỗng nếu chưa cài Tesseract)."""
+    # Các gói ngôn ngữ Tesseract đã cài (rỗng nếu chưa cài Tesseract)
     if configure_tesseract() is None:
         return []
     try:
@@ -193,7 +193,7 @@ def tesseract_languages() -> list[str]:
 
 # Chạy mô hình
 def ocr_image_to_text(image, lang: str = "vi") -> str:
-    """Chạy Tesseract OCR trên ảnh đầu vào (PIL Image hoặc đường dẫn ảnh)."""
+    # Chạy Tesseract OCR trên ảnh đầu vào (PIL Image hoặc đường dẫn ảnh)
     if image is None:
         return ""
     try:
@@ -273,7 +273,7 @@ def last_load_seconds() -> float:
 
 # Nhãn từng dòng và bảng tóm tắt dùng chung metric với báo cáo.
 def line_stats(source: str, prediction: str, target: str | None = None) -> dict[str, Any]:
-    """Nhãn cho một dòng: đổi gì, có đổi số không, và (nếu có đáp án) tốt lên hay tệ đi."""
+    # Nhãn cho một dòng: đổi gì, có đổi số không, và (nếu có đáp án) tốt lên hay tệ đi
     src = metrics.normalize_text(source)
     pred = metrics.normalize_text(prediction)
     numbers = metrics.number_diagnostics(src, pred, target)
@@ -306,7 +306,7 @@ def compare_outputs(
     model_outputs: dict[str, list[str]],
     target_lines: list[str] | None = None,
 ) -> list[list[str]]:
-    """Bảng tóm tắt: [Mô hình, Văn bản sau sửa, Dòng thay đổi, Giữ số liệu (so với OCR), Khớp đáp án]."""
+    # Bảng tóm tắt: [Mô hình, Văn bản sau sửa, Dòng thay đổi, Giữ số liệu (so với OCR), Khớp đáp án]
     rows: list[list[str]] = []
     src_nums = [metrics.extract_numbers(line) for line in source_lines]
     n_num_lines = sum(1 for nums in src_nums if nums)

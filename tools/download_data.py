@@ -1,13 +1,4 @@
-"""Tải dữ liệu từ kho dataset Hugging Face và kiểm tra SHA-256.
-
-Mặc định: tập đánh giá và dữ liệu phụ trợ trong data/ (hash ở data/files.sha256).
---train: dữ liệu huấn luyện (hash ở data/v2/dataset_v2.lock.json).
---predictions: dự đoán của lượt đánh giá chính thức (hash ở results/v2/evaluation.sha256).
---v3: dự đoán, chỉ số chi tiết, bảng thuyết minh và cache phản hồi API của bản nâng cấp
-      (hash ở results/v3/artifacts.sha256 và data/v3/fintable_notes.sha256).
---finetune: dữ liệu fine-tune ByT5 trên lỗi OCR thật (hash ở data/v3/finetune.sha256).
---scan: ảnh dòng của tập scan thật vào FIN_OCRFIX_DATA (mặc định data/external; hash ở data/v2/scan_crops.jsonl).
-"""
+# Tải dữ liệu từ kho dataset Hugging Face và kiểm tra SHA-256
 
 from __future__ import annotations
 
@@ -57,7 +48,7 @@ def prediction_files() -> list[tuple[str, Path, str]]:
     return manifest(ROOT / "results/v2/evaluation.sha256", "evaluation/", ROOT / "results/v2/evaluation")
 
 
-def v3_files() -> list[tuple[str, Path, str]]:
+def audit_files() -> list[tuple[str, Path, str]]:
     return (manifest(ROOT / "results/v3/artifacts.sha256", "v3/", ROOT / "results/v3")
             + manifest(ROOT / "data/v3/fintable_notes.sha256", "v3/data/", ROOT / "data/v3"))
 
@@ -82,11 +73,11 @@ def fetch(remote: str, target: Path, expected: str) -> bool:
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(description='Tải dữ liệu từ kho dataset Hugging Face và kiểm tra SHA-256', formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--train", action="store_true", help="tải thêm dữ liệu huấn luyện")
     parser.add_argument("--predictions", action="store_true", help="tải thêm dự đoán đã lưu")
     parser.add_argument("--scan", action="store_true", help="tải thêm ảnh dòng của tập scan thật")
-    parser.add_argument("--v3", action="store_true", help="tải thêm dự đoán và chỉ số chi tiết của bản nâng cấp")
+    parser.add_argument("--audit", action="store_true", help="tải thêm dự đoán và chỉ số của phần kiểm tra BCTC")
     parser.add_argument("--finetune", action="store_true", help="tải thêm dữ liệu fine-tune ByT5")
     args = parser.parse_args()
     files = data_files()
@@ -96,8 +87,8 @@ def main() -> int:
         files += prediction_files()
     if args.scan:
         files += scan_files()
-    if args.v3:
-        files += v3_files()
+    if args.audit:
+        files += audit_files()
     if args.finetune:
         files += finetune_files()
     failed = []

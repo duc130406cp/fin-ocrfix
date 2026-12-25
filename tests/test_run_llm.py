@@ -1,5 +1,3 @@
-"""Unit tests (chạy hoàn toàn trên CPU) cho src/run_llm.py."""
-
 from __future__ import annotations
 
 import importlib.util
@@ -250,7 +248,6 @@ class TestRunLLMv2Helpers(unittest.TestCase):
 
 
 class TestRunLLMv2Main(unittest.TestCase):
-    """Chạy main() với mô hình giả để kiểm tra các cờ v2 mà không cần GPU."""
 
     SOURCES = ["Doanh thu 1.25O ty", "", "Lợi nhuan gộp"]
 
@@ -344,7 +341,6 @@ class TestRunLLMv2Main(unittest.TestCase):
 
 
 class CharTokenizer:
-    """Mỗi id là mã ký tự, đủ để giải mã phần sinh thêm trong stopping criteria."""
 
     def batch_decode(self, rows, skip_special_tokens=True):
         return ["".join(chr(i) for i in row.tolist()) for row in rows]
@@ -441,7 +437,6 @@ def tiny_chat_model():
 
 
 class TestRunLLMv2EndToEnd(unittest.TestCase):
-    """--v2 trên mô hình Qwen2 rất nhỏ chạy CPU (bộ tách từ byte, không cần mạng)."""
 
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()

@@ -1,5 +1,3 @@
-"""Unit tests cho src/runner_v2.py: tập, cổng test, độ dài, dtype, điểm giải mã (CPU)."""
-
 from __future__ import annotations
 
 import argparse

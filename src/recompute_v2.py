@@ -1,10 +1,3 @@
-"""v2 · Chấm lại các lệnh test chính thức từ dự đoán đã lưu và so với chỉ số trong results/v2/metrics/selected.
-
-Cần tải dự đoán trước: python tools/download_data.py --predictions
-
-    python -X utf8 src/recompute_v2.py --match s2s-b-
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -37,7 +30,7 @@ def same_value(stored: Any, fresh: Any) -> bool:
 
 
 def portable(arg: str) -> str:
-    """Đổi đường dẫn tuyệt đối đã ghi lúc chạy sang đường dẫn trong repo hiện tại."""
+    # Đổi đường dẫn tuyệt đối đã ghi lúc chạy sang đường dẫn trong repo hiện tại
     text = arg.replace("\\", "/")
     for anchor in ("/results/", "/data/", "/src/"):
         if anchor in text and (text[1:3] == ":/" or text.startswith("/")):
@@ -84,7 +77,7 @@ def compare(saved: dict, fresh: dict, name: str) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description='recompute_v2')
     parser.add_argument("--selections", type=Path, default=RESULTS_V2 / "selections_v2.json")
     parser.add_argument("--metrics_dir", type=Path, default=RESULTS_V2 / "metrics/selected")
     parser.add_argument("--match", nargs="*", default=[], help="chỉ chạy lệnh có dự đoán chứa một trong các chuỗi này")

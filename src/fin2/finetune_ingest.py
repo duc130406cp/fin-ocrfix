@@ -1,4 +1,4 @@
-"""Nhận results.zip của notebook fine-tune ByT5 và áp quy tắc chấp nhận đã đăng ký trước."""
+# Nhận results.zip của notebook fine-tune ByT5 và áp quy tắc chấp nhận đã đăng ký trước
 
 from __future__ import annotations
 
@@ -75,13 +75,13 @@ def guarded(report: dict, name: str) -> dict:
 
 
 def clean_edits(report: dict) -> tuple[int, int]:
-    """Số câu đúng bị sửa trên toàn grammar_val (gộp hai ngôn ngữ) và tổng số câu đúng."""
+    # Số câu đúng bị sửa trên toàn grammar_val (gộp hai ngôn ngữ) và tổng số câu đúng
     rows = [guarded(report, name) for name in CLEAN]
     return sum(round(row["changed_rate"] * row["n"]) for row in rows), sum(row["n"] for row in rows)
 
 
 def decide(base: dict, tuned: dict) -> dict:
-    """CER có bảo vệ giảm trên lát cắt quyết định, val không tăng quá 0,2 điểm, câu đúng không bị sửa nhiều hơn."""
+    # CER có bảo vệ giảm trên lát cắt quyết định
     decision = base["summary"]["decision_slice"]
     (edits_before, n_before), (edits_after, n_after) = clean_edits(base), clean_edits(tuned)
     checks = {
@@ -96,7 +96,7 @@ def decide(base: dict, tuned: dict) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='Nhận results.zip của notebook fine-tune ByT5 và áp quy tắc chấp nhận đã đăng ký trước')
     parser.add_argument("zip", type=Path)
     parser.add_argument("--out", type=Path, default=ROOT / "results/v3/finetune_byt5_result.json")
     args = parser.parse_args(argv)

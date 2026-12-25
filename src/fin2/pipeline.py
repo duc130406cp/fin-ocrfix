@@ -1,4 +1,4 @@
-"""Page parsing: digital text layer or OCR words -> PageParseResult."""
+# Page parsing: digital text layer or OCR words -> PageParseResult
 
 from __future__ import annotations
 
@@ -25,11 +25,7 @@ MIN_STATEMENT_CODES = 5
 
 
 def infer_section(table: Table, hint: str) -> str:
-    """Section from the table's own codes and labels; the page title only breaks ties.
-
-    Off a statement page (notes, table of contents, prose) a table becomes a statement only when it carries
-    at least five codes of that statement's VAS equations, so stray numbers in sentences do not count.
-    """
+    # Section from the table's own codes and labels; the page title only breaks ties
     section = _infer_section(table, hint)
     if hint in STATEMENT_CODES or section not in STATEMENT_CODES:
         return section
@@ -95,7 +91,7 @@ def parse_words(document_id: str, page_number: int, words: list[Word], *, width:
 
 
 def statement_block(pages: list[int], max_gap: int = 2) -> list[int]:
-    """Longest run of statement pages with gaps of at most `max_gap` pages."""
+    # Longest run of statement pages with gaps of at most `max_gap` pages
     runs: list[list[int]] = []
     for page in sorted(set(pages)):
         if runs and page - runs[-1][-1] <= max_gap:

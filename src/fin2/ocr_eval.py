@@ -1,9 +1,4 @@
-"""Unified dual-mode OCR evaluation (page vs crop) and discrepancy analysis for scanned BCTC lines.
-
-Used for:
-  - Task 1: Explaining why crop-mode OCR gave CER ~6.0% while page-mode gave 1.38% on scan_app_vi.
-  - Task 2: One-shot read-only confirmation of OCR choice on scan_eval_vi.
-"""
+# Unified dual-mode OCR evaluation (page vs crop) and discrepancy analysis for scanned BCTC lines
 
 from __future__ import annotations
 
@@ -42,7 +37,7 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
 
 
 def _paddle_words(image: Image.Image, lang: str, orientation: bool) -> list[dict[str, Any]]:
-    """Call in-process PaddleOCR when FIN_PADDLE_LOCAL=1, otherwise use the worker HTTP client."""
+    # Call in-process PaddleOCR when FIN_PADDLE_LOCAL=1, otherwise use the worker HTTP client
     if os.environ.get("FIN_PADDLE_LOCAL") == "1":
         from fin2.paddle_worker import recognize
 
@@ -355,7 +350,7 @@ def run_benchmark(
     raw_preds: dict[str, dict[str, list[str]]] = {}
 
     def checkpointed(mode: str, run) -> tuple[dict, dict, dict]:
-        """Run one engine at a time and keep each result on disk, so an interrupted run resumes."""
+        # Run one engine at a time and keep each result on disk, so an interrupted run resumes
         preds, times, unavailable = {}, {}, {}
         for engine in engines:
             key = {"dataset_sha256": report["dataset_sha256"], "crops_sha256": report["crops_sha256"],
@@ -431,7 +426,7 @@ def download_scan_inputs(
     modes: tuple[str, ...] = ("page", "crop"),
     data_root: Path = DATA_ROOT,
 ) -> None:
-    """Download required crops (from HF dataset) and scan PDFs (from sources_scan.csv), verifying SHA-256."""
+    # Download required crops (from HF dataset) and scan PDFs (from sources_scan.csv), verifying SHA-256
     import csv
 
     from huggingface_hub import hf_hub_download
@@ -474,7 +469,7 @@ def download_scan_inputs(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(description='Unified dual-mode OCR evaluation (page vs crop) and discrepancy analysis for scanned BCTC lines', formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--labels", type=Path, default=ROOT / "data/v2/scan_app_vi.jsonl")
     parser.add_argument("--crops", type=Path, default=CROPS_PATH)
     parser.add_argument("--engines", default=",".join(DEFAULT_ENGINES))

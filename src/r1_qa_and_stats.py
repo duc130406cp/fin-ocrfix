@@ -1,15 +1,5 @@
 #!/usr/bin/env python3
-"""R1 · Thống kê mô tả dữ liệu (data.tex) và quy trình QA/gắn nhãn chéo 100 dòng (B2, B4).
-
-Cung cấp 4 lệnh con:
-  1. stats        Xuất bảng thống kê mô tả dữ liệu từ data/*.jsonl (JSON + Markdown).
-  2. export-qa    Lấy mẫu phân tầng 100 dòng test (seed 42), chia phiếu chấm chéo cho 5 thành viên
-                  (mỗi dòng 2 người gắn độc lập) kèm HTML viewer đối chiếu ảnh crop.
-  3. aggregate-qa Tổng hợp 5 phiếu chấm, tính tỷ lệ loại (cảnh báo >10% theo B2), độ đồng thuận
-                  (exact match, Jaccard, Cohen's kappa) và xuất bảng đối soát bất đồng.
-  4. apply-labels Cập nhật duy nhất trường error_types vào vi_test.jsonl / en_test.jsonl sau khi
-                  nhóm đã thống nhất nhãn; giữ nguyên 100% id, source, target.
-"""
+# R1 · Thống kê mô tả dữ liệu (data.tex) và quy trình QA/gắn nhãn chéo 100 dòng (B2, B4)
 
 from __future__ import annotations
 
@@ -103,7 +93,7 @@ def parse_error_labels(value: str, row_id: str) -> tuple[str, ...]:
 
 
 def cohen_kappa(y1: list[bool], y2: list[bool]) -> float | None:
-    """Tính Cohen's kappa nhị phân; trả về None nếu phương sai kỳ vọng bằng 0."""
+    # Tính Cohen's kappa nhị phân; trả về None nếu phương sai kỳ vọng bằng 0
     if len(y1) != len(y2) or not y1:
         return None
     n = len(y1)
@@ -312,7 +302,7 @@ def select_qa_sample(
     en_count: int = 40,
     seed: int = 42,
 ) -> list[dict[str, Any]]:
-    """Lấy mẫu phân tầng theo (ngôn ngữ, doanh nghiệp, mức nhiễu), không lặp dòng gốc."""
+    # Lấy mẫu phân tầng theo (ngôn ngữ, doanh nghiệp, mức nhiễu), không lặp dòng gốc
     rng = random.Random(seed)
     selected: list[dict[str, Any]] = []
 
@@ -370,7 +360,7 @@ def select_qa_sample(
 def assign_double_annotators(
     records: list[dict[str, Any]], annotators: tuple[str, ...] = ANNOTATORS
 ) -> list[tuple[dict[str, Any], str, str]]:
-    """Chia mỗi dòng cho 2 thành viên độc lập theo lịch vòng cân bằng."""
+    # Chia mỗi dòng cho 2 thành viên độc lập theo lịch vòng cân bằng
     k = len(annotators)
     if k < 2:
         raise ValueError("Cần ít nhất 2 thành viên để gắn nhãn chéo.")
@@ -731,7 +721,7 @@ def aggregate_qa_sheets(qa_dir: Path, *, write_adjudication: bool = True) -> dic
 
 
 def apply_consensus_labels(labels_csv: Path, data_dir: Path) -> dict[str, int]:
-    """Cập nhật duy nhất trường error_types trong vi_test.jsonl và en_test.jsonl."""
+    # Cập nhật duy nhất trường error_types trong vi_test.jsonl và en_test.jsonl
     label_map: dict[str, list[str]] = {}
     with labels_csv.open("r", encoding="utf-8-sig", newline="") as f:
         for row in csv.DictReader(f):
@@ -771,7 +761,7 @@ def apply_consensus_labels(labels_csv: Path, data_dir: Path) -> dict[str, int]:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='R1 · Thống kê mô tả dữ liệu (data.tex) và quy trình QA/gắn nhãn chéo 100 dòng (B2, B4)')
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_stats = sub.add_parser("stats", help="Xuất bảng thống kê mô tả bộ dữ liệu.")

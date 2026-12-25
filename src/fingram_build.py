@@ -1,38 +1,5 @@
 #!/usr/bin/env python3
-"""v2 · Dựng tập kiểm tra ngữ pháp FinGram từ pool câu đã khóa (kế hoạch v2 mục 5.6).
-
-Tầng và chỉ tiêu mỗi ngôn ngữ (test): llm 40, natural 30, rule 30, correct 100 (ít nhất 30 câu "lạ
-nhưng đúng": tiêu đề, liệt kê, trích dẫn văn bản pháp luật, câu nhiều số). Mỗi tầng lỗi được lấy dư
-40% để bù mục bị loại khi kiểm định; tầng câu đúng lấy dư 20%. Dev (lượt chạy riêng, seed riêng):
-llm 12, natural 6, rule 12, correct 50 (ít nhất 10 câu lạ), cùng tỷ lệ lấy dư.
-
-Lấy mẫu có seed và rời nhau: thứ hạng của câu trong một tầng là sha256("<seed>:<tập>:<ngôn ngữ>:
-<tầng>:<id>"); tầng rule lấy trước từ câu văn xuôi có ít nhất một luật áp được, rồi llm từ câu văn
-xuôi còn lại, rồi correct (câu lạ trước, sau đó câu bất kỳ), mọi câu còn lại thành danh sách quét
-lỗi tự nhiên theo thứ hạng.
-
-Chèn lỗi bằng luật: đúng một lỗi mỗi câu theo phân loại kiểu VGEC (cấu trúc câu, trật tự từ, cấu
-trúc ngữ đoạn, hư từ, cặp quan hệ từ, dấu câu, hòa hợp, mạo từ, số ít/nhiều, thì và dạng động từ,
-giới từ, chính tả) cùng các mẫu đặc thù văn bản tài chính VI ("Qua kết quả ... cho thấy", "Tuy ...
-nên", "đã kiểm toán bởi", "của ... của", "các những"). Không chạm vào số, đơn vị, tên riêng, viết
-tắt hay thuật ngữ của data/terms.csv. Các luật được lấy xoay vòng theo thứ tự có seed, mỗi lượt
-một câu văn xuôi chưa dùng có thứ hạng cao nhất mà luật áp được; vị trí ký tự của chỉnh sửa được
-ghi trên cả câu lỗi và câu đích.
-
-Lệnh con:
-- sample: ghi danh sách công việc (mỗi câu của pool với tầng, thứ hạng, loại lỗi được giao cho tầng
-  llm) vào FIN_OCRFIX_DATA/v2/labels/fingram_worklist_{tập}.jsonl.
-- candidates: ghi mục ứng viên của tầng rule và correct, cộng mục llm, natural, llm_fill viết tay
-  (--manual), sau khi kiểm tra số và thuật ngữ không đổi, vào fingram_candidates_{tập}.jsonl.
-- validate: gộp kết luận của hai mô hình kiểm định (A, B) với lượt phân xử thứ ba. Mục được nhận
-  khi cả hai chấp nhận và loại mỗi mô hình tự gán khớp loại dự kiến (theo TYPE_MATCH; câu đúng phải
-  là "none"); cả hai loại thì bị loại; còn lại theo phân xử, mục không được phân xử bị loại. Ghi
-  quyết định vào fingram_validated_{tập}.jsonl và báo cáo (Cohen κ trên chấp nhận và trên loại
-  trước phân xử, số loại theo lý do) vào fingram_validation_{tập}.json.
-- assemble: nhận quyết định kiểm định, giữ chỉ tiêu từng tầng theo thứ hạng, ghi
-  data/v2/fingram_{tập}_{ngôn ngữ}.jsonl, .m2, data/v2/fingram_{tập}_meta.json và bảng kiểm tra
-  mẫu có seed 10% data/v2/spotcheck/fingram_{tập}.csv.
-"""
+# v2 · Dựng tập kiểm tra ngữ pháp FinGram từ pool câu đã khóa (kế hoạch v2 mục 5.6)
 
 from __future__ import annotations
 
@@ -138,7 +105,7 @@ def ranked(rows: Iterable[dict], seed: int, split: str, lang: str, stratum: str)
 
 
 def tokenize(text: str) -> list[str]:
-    """Token cho M2: số giữ nguyên khối, từ hoặc âm tiết, mỗi dấu câu một token."""
+    # Token cho M2: số giữ nguyên khối, từ hoặc âm tiết, mỗi dấu câu một token
     return TOKEN.findall(nfc(text))
 
 
@@ -147,8 +114,7 @@ def number_words(text: str) -> list[str]:
 
 
 def signed_numbers(text: str) -> list[str]:
-    """Số theo thứ tự xuất hiện, kèm dấu: '-' khi có dấu trừ đứng trước (dính hoặc cách bởi dấu
-    cách, không dính sau chữ/số) hoặc khi số nằm trong cặp ngoặc."""
+    # Số theo thứ tự xuất hiện, kèm dấu: '-' khi có dấu trừ đứng trước (dính hoặc cách bởi dấu
     text = nfc(text)
     found = []
     for match in NUMBER.finditer(text):
@@ -168,7 +134,7 @@ def signed_numbers(text: str) -> list[str]:
 
 
 def reference_problems(source: str, references: Sequence[str]) -> list[str]:
-    """Lỗi của đáp án cuối so với câu nguồn: số (theo thứ tự, kèm dấu) phải giữ nguyên."""
+    # Lỗi của đáp án cuối so với câu nguồn: số (theo thứ tự, kèm dấu) phải giữ nguyên
     expected = signed_numbers(source)
     return ["numbers"] if any(signed_numbers(ref) != expected for ref in references) else []
 
@@ -190,7 +156,7 @@ def _find_phrases(text: str, phrases: Iterable[str]) -> list[tuple[int, int]]:
 
 
 def protected_spans(text: str, lang: str, terms: Sequence[str] | None = None) -> list[tuple[int, int]]:
-    """Vùng không được chèn lỗi: số, đơn vị, tên riêng, viết tắt, thuật ngữ."""
+    # Vùng không được chèn lỗi: số, đơn vị, tên riêng, viết tắt, thuật ngữ
     spans = [match.span() for match in NUMBER_WORD.finditer(text)]
     spans += _find_phrases(text, UNITS)
     spans += _find_phrases(text, load_terms(lang) if terms is None else terms)
@@ -395,7 +361,7 @@ RULES: dict[str, Callable[[str], list[Edit]]] = {"vi": vi_rules, "en": en_rules}
 
 
 def rule_edits(text: str, lang: str, terms: Sequence[str] | None = None) -> list[Edit]:
-    """Mọi chỉnh sửa áp được và không chạm vùng bảo vệ, số trong câu không đổi."""
+    # Mọi chỉnh sửa áp được và không chạm vùng bảo vệ, số trong câu không đổi
     spans = protected_spans(text, lang, terms)
     result = []
     for edit in RULES[lang](text):
@@ -419,7 +385,7 @@ def is_prose(row: dict) -> bool:
 
 
 def strange_kinds(row: dict) -> list[str]:
-    """Lý do một câu đúng là "lạ": tiêu đề, liệt kê, trích dẫn pháp luật, nhiều số."""
+    # Lý do một câu đúng là "lạ": tiêu đề, liệt kê, trích dẫn pháp luật, nhiều số
     text = row["text"]
     tags = set(row.get("tags") or [])
     kinds = []
@@ -445,7 +411,7 @@ def sample_sizes(split: str) -> dict[str, int]:
 
 def assign_strata(pool: Sequence[dict], split: str, lang: str, seed: int,
                   terms: Sequence[str] | None = None) -> list[dict]:
-    """Chia pool thành các tầng rời nhau; mục rule mang sẵn chỉnh sửa đã chọn."""
+    # Chia pool thành các tầng rời nhau; mục rule mang sẵn chỉnh sửa đã chọn
     sizes = sample_sizes(split)
     terms = load_terms(lang) if terms is None else terms
     taken: set[str] = set()
@@ -551,7 +517,7 @@ def char_edits(source: str, target: str) -> list[dict]:
 
 
 def check_manual(item: dict, row: dict, terms: Sequence[str]) -> list[str]:
-    """Lỗi của một mục viết tay: tầng, nguồn gốc, loại, câu gốc, số và thuật ngữ."""
+    # Lỗi của một mục viết tay: tầng, nguồn gốc, loại, câu gốc, số và thuật ngữ
     problems = []
     origin = item.get("origin")
     if origin not in ORIGINS.get(row["stratum"], ()) or row["stratum"] not in ("llm", "natural"):
@@ -594,7 +560,7 @@ def manual_candidate(item: dict, row: dict, split: str, seed: int) -> dict:
 
 def build_candidates(assignments: dict[str, list[dict]], split: str, seed: int,
                      manual: Sequence[dict] = ()) -> tuple[list[dict], list[dict]]:
-    """Ứng viên rule, correct và mục viết tay hợp lệ; trả thêm danh sách mục viết tay bị loại."""
+    # Ứng viên rule, correct và mục viết tay hợp lệ; trả thêm danh sách mục viết tay bị loại
     rows = {row["id"]: row for lang in LANGS for row in assignments[lang]}
     candidates, rejected = [], []
     for lang in LANGS:
@@ -621,7 +587,7 @@ def build_candidates(assignments: dict[str, list[dict]], split: str, seed: int,
 
 
 def m2_block(source: str, references: Sequence[str], types: Sequence[str]) -> str:
-    """Một khối M2: dòng S trên token, mỗi đáp án một người chú thích (noop nếu không sửa)."""
+    # Một khối M2: dòng S trên token, mỗi đáp án một người chú thích (noop nếu không sửa)
     tokens = tokenize(source)
     label = "|".join(types) if types else "noop"
     lines = ["S " + " ".join(tokens)]
@@ -639,8 +605,7 @@ def m2_block(source: str, references: Sequence[str], types: Sequence[str]) -> st
 
 def final_problems(candidate: dict, decision: dict,
                    excluded: Mapping[str, Any] | None = None) -> list[str]:
-    """Lý do bỏ một mục đã chấp nhận: đáp án cuối (kể cả của phân xử) đổi số, hoặc mục khớp dữ
-    liệu huấn luyện trong báo cáo lọc ngược."""
+    # Lý do bỏ một mục đã chấp nhận: đáp án cuối (kể cả của phân xử) đổi số, hoặc mục khớp dữ
     problems = reference_problems(candidate["source"], final_row(candidate, decision)["references"])
     if excluded and candidate["id"] in excluded:
         problems.append("reverse_decontam")
@@ -649,7 +614,7 @@ def final_problems(candidate: dict, decision: dict,
 
 def select_items(candidates: Sequence[dict], decisions: dict[str, dict], split: str,
                  lang: str, excluded: Mapping[str, Any] | None = None) -> list[dict]:
-    """Giữ mục được chấp nhận và qua final_problems theo thứ hạng, đúng chỉ tiêu từng tầng."""
+    # Giữ mục được chấp nhận và qua final_problems theo thứ hạng, đúng chỉ tiêu từng tầng
     quotas = QUOTAS[split]
     accepted = [c for c in candidates if c["lang"] == lang
                 and decisions.get(c["id"], {}).get("accepted")
@@ -679,14 +644,14 @@ def final_row(candidate: dict, decision: dict) -> dict:
 
 
 def type_agrees(intended: Sequence[str], assigned: str) -> bool:
-    """Loại một mô hình kiểm định tự gán có khớp loại dự kiến không; câu đúng phải là "none"."""
+    # Loại một mô hình kiểm định tự gán có khớp loại dự kiến không; câu đúng phải là "none"
     if not intended:
         return assigned == "none"
     return any(assigned in TYPE_MATCH[t] for t in intended)
 
 
 def cohen_kappa(left: Sequence[str], right: Sequence[str]) -> float | None:
-    """Cohen κ giữa hai dãy nhãn; None khi kỳ vọng ngẫu nhiên đã là đồng thuận tuyệt đối."""
+    # Cohen κ giữa hai dãy nhãn; None khi kỳ vọng ngẫu nhiên đã là đồng thuận tuyệt đối
     if not left or len(left) != len(right):
         raise ValueError("hai dãy nhãn phải khác rỗng và cùng độ dài")
     total = len(left)
@@ -724,7 +689,7 @@ def kappas(candidates: Sequence[dict], val_a: dict[str, dict], val_b: dict[str, 
 
 def validate(candidates: Sequence[dict], val_a: dict[str, dict], val_b: dict[str, dict],
              arbitration: dict[str, dict]) -> tuple[list[dict], dict]:
-    """Quyết định cho từng ứng viên và báo cáo đồng thuận trước phân xử."""
+    # Quyết định cho từng ứng viên và báo cáo đồng thuận trước phân xử
     decisions, routed = [], set()
     routes: Counter = Counter()
     reasons: Counter = Counter()
@@ -785,7 +750,7 @@ def validate(candidates: Sequence[dict], val_a: dict[str, dict], val_b: dict[str
 
 
 def instruction_header(paths: Sequence[Path]) -> dict | None:
-    """Phần lệnh chung của các prompt kiểm định (trước danh sách ứng viên) và sha256 của nó."""
+    # Phần lệnh chung của các prompt kiểm định (trước danh sách ứng viên) và sha256 của nó
     if not paths:
         return None
     headers = {Path(p).read_text(encoding="utf-8").split("\n\nCandidates (")[0] for p in paths}
@@ -797,7 +762,7 @@ def instruction_header(paths: Sequence[Path]) -> dict | None:
 
 
 def spotcheck_rows(final: dict[str, list[dict]], split: str, seed: int) -> list[dict]:
-    """Mẫu có seed 10% mỗi ngôn ngữ của tập đã khóa cho nhóm kiểm tra."""
+    # Mẫu có seed 10% mỗi ngôn ngữ của tập đã khóa cho nhóm kiểm tra
     rows = []
     for lang in LANGS:
         size = math.ceil(len(final[lang]) * SPOTCHECK_SHARE - 1e-9)
@@ -947,7 +912,7 @@ def command_assemble(args: argparse.Namespace) -> int:
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description='v2 · Dựng tập kiểm tra ngữ pháp FinGram từ pool câu đã khóa (kế hoạch v2 mục 5.6)')
     sub = parser.add_subparsers(dest="command", required=True)
     for name in ("sample", "candidates", "validate", "assemble"):
         command = sub.add_parser(name)

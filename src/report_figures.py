@@ -1,7 +1,4 @@
-"""Vẽ các biểu đồ gọn cho báo cáo từ bảng phân tích trong results/v2/analysis.
-
-    python -X utf8 src/report_figures.py
-"""
+# Vẽ các biểu đồ gọn cho báo cáo từ bảng phân tích trong results/v2/analysis
 
 from __future__ import annotations
 
@@ -157,7 +154,7 @@ def learning_curve(out: Path) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='Vẽ các biểu đồ gọn cho báo cáo từ bảng phân tích trong results/v2/analysis')
     parser.add_argument("--analysis", type=Path, default=ROOT / "results/v2/analysis")
     parser.add_argument("--out", type=Path, default=ROOT / "results/v2/figures")
     args = parser.parse_args()

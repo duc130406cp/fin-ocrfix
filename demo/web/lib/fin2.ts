@@ -129,20 +129,44 @@ const json = (body: unknown): RequestInit => ({
   body: JSON.stringify(body),
 })
 
+export interface OcrReady { paddle: boolean; vietocr: boolean }
+
 export const fin2 = {
+  ocrReady: () => request<{ ocr_ready?: OcrReady }>("/api/health").then((h) => h.ocr_ready ?? null),
   upload(file: File) {
     const form = new FormData()
     form.append("file", file)
     return request<DocumentSession>("/api/document/upload", { method: "POST", body: form })
   },
   session: (id: string) => request<DocumentSession>(`/api/document/${id}`),
-  parse: (id: string, page: number, lang: "vi" | "en", force = false) =>
-    request<PageParseResult>(`/api/document/${id}/page/${page}/parse`, json({ lang, force })),
+  parse: (id: string, page: number, options: ParseOptions, force = false) =>
+    request<PageParseResult>(`/api/document/${id}/page/${page}/parse`, json({ ...options, force })),
   audit: (id: string, mode: Mode, pages?: number[]) =>
     request<AuditResult>(`/api/document/${id}/audit`, json({ mode, pages: pages ?? null })),
   editCells: (id: string, edits: { cell_id: string; text: string }[], mode: Mode) =>
     request<AuditResult>(`/api/document/${id}/cells`, json({ edits, mode })),
 }
+
+export type Lang = "vi" | "en"
+export type OcrEngine = "auto" | "pp-ocrv5+vietocr" | "pp-ocrv5" | "rapidocr+vietocr" | "rapidocr" | "tesseract"
+export type CorrectionModel = "byt5-base-ocr" | "qwen-0.8b" | "rule" | "none"
+export interface ParseOptions { lang: Lang; engine: OcrEngine; model: CorrectionModel }
+
+export const OCR_ENGINES: { id: OcrEngine; label: string; langs: Lang[] }[] = [
+  { id: "auto", label: "Tự động", langs: ["vi", "en"] },
+  { id: "pp-ocrv5+vietocr", label: "PP-OCRv5 + VietOCR", langs: ["vi"] },
+  { id: "pp-ocrv5", label: "PP-OCRv5", langs: ["en"] },
+  { id: "rapidocr+vietocr", label: "RapidOCR + VietOCR", langs: ["vi"] },
+  { id: "rapidocr", label: "RapidOCR", langs: ["en"] },
+  { id: "tesseract", label: "Tesseract", langs: ["vi", "en"] },
+]
+
+export const CORRECTION_MODELS: { id: CorrectionModel; label: string }[] = [
+  { id: "byt5-base-ocr", label: "ByT5-base (fine-tune)" },
+  { id: "qwen-0.8b", label: "Qwen3.5-0.8B (fine-tune)" },
+  { id: "rule", label: "Luật" },
+  { id: "none", label: "Không sửa" },
+]
 
 export const STATEMENT_SECTIONS: Section[] = ["B01", "B02", "B03", "B09"]
 
@@ -164,7 +188,7 @@ export function formatAmount(value: number | null, thousands: "." | "," = "."): 
   return value < 0 ? `(${body})` : body
 }
 
-/** Longest run of B01-B03 pages (gaps of at most two pages), as a range string. */
+// Dãy trang B01-B03 dài nhất, cho phép cách nhau tối đa hai trang
 export function statementRange(session: DocumentSession): string {
   const pages = session.pages.filter((p) => ["B01", "B02", "B03"].includes(p.detected_section)).map((p) => p.page)
   const runs: number[][] = []
@@ -175,5 +199,5 @@ export function statementRange(session: DocumentSession): string {
   }
   const best = runs.reduce<number[]>((a, b) => (b.length > a.length ? b : a), [])
   if (best.length) return `${best[0]}-${best[best.length - 1]}`
-  return session.page_count <= 10 ? `1-${session.page_count}` : "1"
+  return session.page_count <= 10 ? `1-${session.page_count}` : ""
 }

@@ -1,7 +1,4 @@
-"""Run the full application path on real scanned BCTC and record what a reviewer would check.
-
-Only train-split documents are used, so heldout and test stay untouched.
-"""
+# Run the full application path on real scanned BCTC and record what a reviewer would check
 
 from __future__ import annotations
 
@@ -31,7 +28,7 @@ STATEMENTS = ("B01", "B02", "B03")
 
 
 def pick_documents(sources: Path, count: int) -> list[dict]:
-    """One scanned BCTC per company, spread over sectors, 8 to 60 pages, train split only."""
+    # One scanned BCTC per company, spread over sectors, 8 to 60 pages, train split only
     with sources.open(encoding="utf-8-sig", newline="") as handle:
         rows = [r for r in csv.DictReader(handle)
                 if r["kind"] == "BCTC" and r["split"] == "train" and 8 <= int(r["pages"]) <= 60
@@ -50,7 +47,7 @@ def pick_documents(sources: Path, count: int) -> list[dict]:
 
 
 def fetch_pdf(row: dict, path: Path) -> bool:
-    """Download a missing PDF; keep it only if its SHA-256 matches the source table."""
+    # Download a missing PDF; keep it only if its SHA-256 matches the source table
     if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == row["sha256"]:
         return True
     try:
@@ -107,7 +104,7 @@ def run_document(store: DocumentStore, row: dict, pdf: Path, out_dir: Path) -> d
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='Run the full application path on real scanned BCTC and record what a reviewer would check')
     parser.add_argument("--sources", type=Path, default=ROOT / "data/v3/sources_v3.csv")
     parser.add_argument("--pdf_dir", type=Path, default=ROOT / "data/v3/pdf")
     parser.add_argument("--count", type=int, default=8)

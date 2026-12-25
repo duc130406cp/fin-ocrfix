@@ -84,4 +84,112 @@ def test_post_ocr_parses_are_cached_per_model(tmp_path):
     store.cached_parse = cached
     with pytest.raises(SessionError):
         service.parse_page(store, session.document_id, 1, engine="rapidocr", post_ocr=True)
-    assert keys == [f"rapidocr+{postocr.MODEL_LABEL}"] and postocr.MODEL_LABEL == "byt5-base-ocr"
+    assert keys == [f"vi.rapidocr+{postocr.MODEL_LABEL}"] and postocr.MODEL_LABEL == "byt5-base-ocr"
+    with pytest.raises(SessionError):
+        service.parse_page(store, session.document_id, 1, engine="rapidocr", post_ocr=True, model="qwen-0.8b")
+    assert keys[-1] == "vi.rapidocr+qwen-0.8b"
+    with pytest.raises(SessionError):
+        service.parse_page(store, session.document_id, 1, lang="en", engine="rapidocr", post_ocr=True)
+    assert keys[-1] == f"en.rapidocr+{postocr.MODEL_LABEL}"
+    with pytest.raises(SessionError, match="không hỗ trợ"):
+        service.parse_page(store, session.document_id, 1, engine="rapidocr", post_ocr=True, model="coedit")
+
+
+def test_selected_model_runs_on_uncertain_lines():
+    from fin2 import postocr
+
+    calls = []
+
+    def runner(model, lines, lang):
+        calls.append(model)
+        return lines
+
+    assert postocr.correct_texts(["doanh thu thuan"], "vi", runner, model="qwen-0.8b") == ["doanh thu thuan"]
+    assert calls == ["qwen-0.8b"]
+
+
+def test_vietnamese_never_falls_back_to_an_ocr_without_accented_letters(monkeypatch):
+    import ocr_engines
+    from fin2 import service
+
+    calls = []
+    monkeypatch.setattr(ocr_engines, "vietocr_weights", lambda download=False: calls.append(download))
+    monkeypatch.setattr(service, "paddle_available", lambda: False)
+    assert service.default_engine("vi") == "rapidocr+vietocr"
+    assert service.default_engine("en") == "rapidocr"
+    monkeypatch.setattr(service, "paddle_available", lambda: True)
+    assert service.default_engine("vi") == "pp-ocrv5+vietocr"
+    assert service.default_engine("en") == "pp-ocrv5"
+    assert calls == [True, True]
+
+    def missing(download=False):
+        raise ocr_engines.EngineUnavailable("offline")
+
+    monkeypatch.setattr(ocr_engines, "vietocr_weights", missing)
+    with pytest.raises(service.SessionError, match="VietOCR"):
+        service.default_engine("vi")
+
+
+def test_rule_option_uses_the_rule_corrector_and_the_guard(monkeypatch):
+    from fin2 import postocr
+
+    monkeypatch.setattr(postocr, "rule_corrector", lambda lang: lambda texts: [t.replace("thuân", "thuần").replace("100", "900") for t in texts])
+
+    def runner(*args, **kwargs):
+        raise AssertionError("the rule option must not load a model")
+
+    out = postocr.correct_texts(["Doanh thu thuân năm 2024", "Doanh thu thuân 100 tỷ"], "vi", runner, model="rule")
+    assert out[0] == "Doanh thu thuần năm 2024"
+    assert "100" in out[1] and "900" not in out[1]
+
+
+def test_raw_ocr_stays_clean_and_the_active_parse_only_moves_on_success(tmp_path, monkeypatch):
+    import pymupdf
+
+    from fin2 import service
+    from fin2.sessions import DocumentStore, SessionError
+
+    store = DocumentStore(tmp_path)
+    source = pymupdf.open()
+    source.new_page()
+    data = source.tobytes()
+    source.close()
+    session = store.create(data, "scan.pdf")
+    doc = session.document_id
+    cells = [Cell(cell_id="c3", col_index=3, text="1.820.000.000", corrected_text="1.820.000.000",
+                  numeric_value=1_820_000_000, ocr_conf=99.0, source_engine="rapidocr")]
+    ocr_calls = []
+    monkeypatch.setattr(service, "ocr_words", lambda image, lang, engine: ocr_calls.append(engine) or [])
+    monkeypatch.setattr(service, "parse_words", lambda *a, **k: _page([], [c.model_copy() for c in cells]).model_copy(
+        update={"document_id": doc}))
+    monkeypatch.setattr(postocr, "apply", lambda result, lang, model: result)
+
+    def active():
+        return store._latest(doc)[1].name
+
+    service.parse_page(store, doc, 1, engine="rapidocr")
+    assert active() == "1.vi.rapidocr.json"
+
+    def edit(parse):
+        parse.tables[0].rows[0].cells[0].numeric_value = 999
+        return True
+
+    store.edit_cells(doc, edit)
+    (tmp_path / doc / "audit.json").write_text("{}", encoding="utf-8")
+    fixed = service.parse_page(store, doc, 1, engine="rapidocr", post_ocr=True)
+    assert ocr_calls == ["rapidocr"]
+    assert fixed.tables[0].rows[0].cells[0].numeric_value == 1_820_000_000
+    assert active() == "1.vi.rapidocr+byt5-base-ocr.json"
+    assert not (tmp_path / doc / "audit.json").exists()
+
+    def broken(result, lang, model):
+        raise SessionError("Chế độ Luật cần dữ liệu huấn luyện", 503)
+
+    monkeypatch.setattr(postocr, "apply", broken)
+    with pytest.raises(SessionError):
+        service.parse_page(store, doc, 1, engine="rapidocr", post_ocr=True, model="rule")
+    assert active() == "1.vi.rapidocr+byt5-base-ocr.json"
+
+    store.create(data, "scan.pdf")
+    assert not (tmp_path / doc / "parse" / "1.vi.rapidocr.json").exists()
+    assert (tmp_path / doc / "parse" / "1.vi.rapidocr.ocr").exists()

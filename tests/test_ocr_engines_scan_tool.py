@@ -1,5 +1,3 @@
-"""Kiểm thử tool so sánh OCR bằng ảnh, nhãn và engine giả, không mở tập test thật."""
-
 from __future__ import annotations
 
 import csv

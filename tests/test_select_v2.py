@@ -1,5 +1,3 @@
-"""Lựa chọn chỉ dùng val/dev và cấu hình đưa lại được vào bộ chấm."""
-
 import copy
 import json
 import sys

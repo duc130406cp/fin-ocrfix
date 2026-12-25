@@ -1,4 +1,4 @@
-"""RapidOCR phát hiện dòng và nhận dạng tiếng Anh; VietOCR vgg_transformer nhận dạng dòng tiếng Việt."""
+# RapidOCR phát hiện dòng và nhận dạng tiếng Anh; VietOCR vgg_transformer nhận dạng dòng tiếng Việt
 
 # Dùng phần suy luận VietOCR riêng vì gói gốc ghim Pillow, gdown và imgaug không tương thích.
 
@@ -47,12 +47,13 @@ TESSERACT_LOCK = threading.RLock()
 
 
 class EngineUnavailable(RuntimeError):
-    """Bộ OCR được chọn không nạp được (thiếu gói, thiếu trọng số)."""
+    # Bộ OCR được chọn không nạp được (thiếu gói, thiếu trọng số)
+    ...
 
 
 @dataclass
 class RawLine:
-    """Một dòng đọc được, hộp (x, y, width, height) theo toạ độ ảnh đầu vào."""
+    # Một dòng đọc được, hộp (x, y, width, height) theo toạ độ ảnh đầu vào
 
     box: tuple[int, int, int, int]
     text: str
@@ -135,7 +136,7 @@ def _detect(image: Image.Image, recognise: bool) -> list[RawLine]:
 
 
 def merge_rows(lines: list[RawLine]) -> list[list[RawLine]]:
-    """Gom hộp cùng hàng (chồng dọc >= ROW_OVERLAP chiều cao hộp thấp hơn), trái sang phải."""
+    # Gom hộp cùng hàng (chồng dọc >= ROW_OVERLAP chiều cao hộp thấp hơn), trái sang phải
     rows: list[list[RawLine]] = []
     for line in sorted(lines, key=lambda item: item.box[1] + item.box[3] / 2):
         top, bottom = line.box[1], line.box[1] + line.box[3]
@@ -152,7 +153,7 @@ def merge_rows(lines: list[RawLine]) -> list[list[RawLine]]:
 
 
 def recognize(image: Image.Image, lang: str, engine: str) -> list[RawLine]:
-    """Các dòng của ảnh theo bộ OCR engine ("rapidocr" hoặc "rapidocr+vietocr")."""
+    # Các dòng của ảnh theo bộ OCR engine ("rapidocr" hoặc "rapidocr+vietocr")
     if engine not in ENGINES[1:]:
         raise ValueError(f"Bộ OCR không hỗ trợ: {engine}")
     image = image.convert("RGB")
@@ -174,7 +175,7 @@ def recognize(image: Image.Image, lang: str, engine: str) -> list[RawLine]:
 
 
 def line_words(line: RawLine) -> list[dict[str, Any]]:
-    """Từ của một dòng: hộp chia theo vị trí ký tự, độ tin cậy theo ký tự hoặc theo dòng."""
+    # Từ của một dòng: hộp chia theo vị trí ký tự, độ tin cậy theo ký tự hoặc theo dòng
     x, y, width, height = line.box
     size = max(1, len(line.text))
     words = []
@@ -190,10 +191,7 @@ def line_words(line: RawLine) -> list[dict[str, Any]]:
     return words
 
 
-# VietOCR vgg_transformer, https://github.com/pbcquoc/vietocr
-# SPDX-License-Identifier: Apache-2.0
-# Licensed under Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
-# Modified: extracted inference, batched greedy decoding and character probabilities.
+# VietOCR vgg_transformer (Apache-2.0, github.com/pbcquoc/vietocr), rút gọn cho suy luận theo lô
 
 
 def _vietocr_model(vocab_size: int) -> Any:
@@ -274,7 +272,7 @@ def _vietocr_model(vocab_size: int) -> Any:
 
 
 class VietOCRRecognizer:
-    """Đọc ảnh dòng bằng VietOCR vgg_transformer, giải mã tham lam."""
+    # Đọc ảnh dòng bằng VietOCR vgg_transformer, giải mã tham lam
 
     def __init__(self, weights: Path, device: str, max_width: int = VIETOCR_MAX_WIDTH) -> None:
         import torch
@@ -349,7 +347,7 @@ def _sha256(path: Path) -> str:
 
 
 def vietocr_weights(directory: Path | None = None, download: bool = False) -> Path:
-    """Đường dẫn trọng số VietOCR; download=True thì tải và kiểm sha256 khi chưa có."""
+    # Đường dẫn trọng số VietOCR; download=True thì tải và kiểm sha256 khi chưa có
     path = Path(directory or OCR_MODEL_DIR) / "vietocr" / "vgg_transformer.pth"
     if path.is_file():
         return path
@@ -395,7 +393,7 @@ def _vietocr_recognizer() -> VietOCRRecognizer:
 
 
 def ensure(engine: str, lang: str) -> None:
-    """Nạp trước mô hình của engine cho lang; EngineUnavailable nếu không nạp được."""
+    # Nạp trước mô hình của engine cho lang; EngineUnavailable nếu không nạp được
     if engine == "tesseract":
         return
     rapidocr_engine()
@@ -404,7 +402,7 @@ def ensure(engine: str, lang: str) -> None:
 
 
 def engine_version(engine: str, lang: str) -> str | None:
-    """Mô tả phiên bản bộ OCR đã chạy cho lang."""
+    # Mô tả phiên bản bộ OCR đã chạy cho lang
     rapid = rapidocr_version()
     if engine == "rapidocr" or (engine == "rapidocr+vietocr" and lang != "vi"):
         return f"RapidOCR {rapid} (PP-OCRv6 small)"

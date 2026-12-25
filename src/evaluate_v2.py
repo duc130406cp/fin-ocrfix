@@ -1,33 +1,4 @@
-"""v2 · Chấm file dự đoán bằng bộ chỉ số v2 (kế hoạch v2 mục 6, giao thức mục 5 và 12).
-
-Đầu vào: file {tên}_{lang}_{noise}.jsonl, mỗi dòng có id, prediction (source nếu có phải khớp gold),
-cùng bố cục với results/predictions của v1. noise thuộc light, heavy, rand, scan; FinGram dùng nhãn
-gram. Tên nên chứa cả tập, ví dụ s2s-b-s1-val_vi_heavy.jsonl, để file chỉ số không đè nhau. Gold
-đọc theo tập (--split) qua GOLD_SPLITS (đúng tên file do các bộ dựng ghi) hoặc --gold.
-
-Mỗi file dự đoán cho một results/v2/metrics/{tên}_{lang}_{noise}.json:
-  - metrics: metrics_v2.compute_v2 trên dự đoán đúng như đã lưu, là thứ recompute_v2 tính lại;
-  - variants: verbatim (như đã lưu), raw (qua postprocess.clean_output), guard (thêm
-    guardrails.apply_guard), raw_notrim và guard_notrim (như trên nhưng tắt bước cắt sinh thừa,
-    cho phân tích có và không có bước cắt ở giao thức mục 13). Mỗi biến thể có metrics, wer, số
-    dòng bị đổi, cờ đã bật và khối documents (số đếm cộng được theo tài liệu, kèm doanh nghiệp,
-    cho stats_v2).
-results/v2/summary.csv được dựng lại từ mọi file chỉ số, một hàng cho mỗi biến thể.
-
-Tập test (test v1, test-B, scan, FinGram test) chỉ chấm với --official_test, qua cùng kiểm tra
-với runner (provenance.verify_protocol: SHA-256 chuẩn hóa LF của docs/eval_protocol_v2.md khớp
-docs/eval_protocol_v2.sha256, cả hai đã commit và đã đẩy lên remote); mỗi lần chấm được ghi vào
-results/v2/test_access.log. Một gold là test khi đường dẫn của nó là file gold của một tập test hoặc
-sha256 của nó trùng hash đã khóa của một file test (test_gold_identity), bất kể --split hay --gold.
-Không bao giờ ghi vào đường dẫn của v1.
-
-    python -X utf8 src/evaluate_v2.py --split val --pred results/v2/predictions/<tên>.jsonl \\
-        --variants raw guard --guard_config <cấu hình>.json
-    python -X utf8 src/evaluate_v2.py --split test_v1 --official_test --pred_dir <thư mục>
-
---guard_config và --postprocess_config nhận cấu hình phẳng hoặc {"vi": {...}, "en": {...}};
-cấu hình theo ngôn ngữ phải có mọi ngôn ngữ được chấm.
-"""
+# v2 · Chấm file dự đoán bằng bộ chỉ số v2 (kế hoạch v2 mục 6, giao thức mục 5 và 12)
 
 from __future__ import annotations
 
@@ -140,7 +111,7 @@ GoldReader = Callable[[Path, str, str], list[GoldRow]]
 
 @dataclasses.dataclass(frozen=True)
 class GoldSplit:
-    """Một tập đánh giá: đường dẫn gold theo ngôn ngữ, cách đọc, và có phải tập test không."""
+    # Một tập đánh giá: đường dẫn gold theo ngôn ngữ, cách đọc, và có phải tập test không
 
     name: str
     path: str
@@ -182,7 +153,7 @@ def _require_target(value: str, row: Mapping[str, Any], path: Path) -> str:
 
 
 def read_ocr_gold(path: Path, lang: str, noise: str) -> list[GoldRow]:
-    """Bản ghi kiểu data/{lang}_test.jsonl (id, lang, noise, doc_id, source, target), lọc theo ô."""
+    # Bản ghi kiểu data/{lang}_test.jsonl (id, lang, noise, doc_id, source, target), lọc theo ô
     rows = [
         row
         for row in read_jsonl(path)
@@ -204,7 +175,7 @@ def read_ocr_gold(path: Path, lang: str, noise: str) -> list[GoldRow]:
 
 
 def read_fingram_gold(path: Path, lang: str, noise: str) -> list[GoldRow]:
-    """Bản ghi FinGram (id, lang, doc_id, source, references, ...); đích là đáp án đầu tiên."""
+    # Bản ghi FinGram (id, lang, doc_id, source, references, ...); đích là đáp án đầu tiên
     if noise != FINGRAM_NOISE:
         raise EvaluationError(f"FinGram chỉ có nhãn '{FINGRAM_NOISE}', nhận noise='{noise}'.")
     rows = [row for row in read_jsonl(path) if row.get("lang", lang) == lang]
@@ -231,7 +202,7 @@ def read_fingram_gold(path: Path, lang: str, noise: str) -> list[GoldRow]:
 
 
 def read_scan_gold(path: Path, lang: str, noise: str) -> list[GoldRow]:
-    """Bản ghi scan (id, lang, doc_id, ocr, target; không có noise): nguồn là chuỗi OCR."""
+    # Bản ghi scan (id, lang, doc_id, ocr, target; không có noise): nguồn là chuỗi OCR
     if noise != "scan":
         raise EvaluationError(f"Tập scan chỉ có nhãn 'scan', nhận noise='{noise}'.")
     rows = [row for row in read_jsonl(path) if row.get("lang", lang) == lang]
@@ -267,7 +238,7 @@ GOLD_SPLITS: dict[str, GoldSplit] = {
 
 
 def register_split(split: GoldSplit) -> None:
-    """Thêm hoặc thay một tập đánh giá (ví dụ bộ đo L1) mà không sửa module này."""
+    # Thêm hoặc thay một tập đánh giá (ví dụ bộ đo L1) mà không sửa module này
     GOLD_SPLITS[split.name] = split
 
 
@@ -276,7 +247,7 @@ def _path_key(path: Path) -> str:
 
 
 def _file_hashes(path: Path) -> set[str]:
-    """sha256 byte thô và sha256 sau khi đổi CRLF thành LF."""
+    # sha256 byte thô và sha256 sau khi đổi CRLF thành LF
     data = Path(path).read_bytes()
     return {hashlib.sha256(data).hexdigest(),
             hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()}
@@ -291,8 +262,7 @@ def _lock_json(path: Path) -> dict[str, Any]:
 
 
 def locked_test_hashes() -> dict[str, str]:
-    """sha256 -> tên của mọi file gold test: hash đã khóa trong data/dataset.lock.json và
-    data/v2/dataset_v2.lock.json (cả bộ đo RQ3b dẫn xuất), cộng hash của các file đang có."""
+    # sha256 -> tên của mọi file gold test, lấy từ các file lock
     hashes: dict[str, str] = {}
     v1 = _lock_json(V1_LOCK).get("files", {})
     v2 = _lock_json(V2_LOCK)
@@ -312,7 +282,7 @@ def locked_test_hashes() -> dict[str, str]:
 
 
 def test_gold_identity(path: Path) -> str | None:
-    """Nhận diện gold test theo đường dẫn hoặc hash nội dung; trả về None nếu không khớp."""
+    # Nhận diện gold test theo đường dẫn hoặc hash nội dung; trả về None nếu không khớp
     key = _path_key(path)
     for name in TEST_GOLD_FILES:
         if _path_key(ROOT / name) == key:
@@ -328,12 +298,12 @@ def test_gold_identity(path: Path) -> str | None:
 
 
 def is_test_gold(path: Path, lang: str | None = None) -> bool:
-    """Gold là file của một tập test (test_gold_identity), kể cả khi trỏ tới qua tập khác."""
+    # Gold là file của một tập test (test_gold_identity), kể cả khi trỏ tới qua tập khác
     return test_gold_identity(path) is not None
 
 
 def company_of(doc_id: str) -> str:
-    """Mã doanh nghiệp của tài liệu, 'VCB_2024_BCTN_VI' -> 'VCB'; cụm của H8, H9 và C6."""
+    # Mã doanh nghiệp của tài liệu, 'VCB_2024_BCTN_VI' -> 'VCB'; cụm của H8, H9 và C6
     return doc_id.split("_", 1)[0]
 
 
@@ -354,7 +324,7 @@ def parse_pred_file(path: str | Path) -> PredFile:
 
 
 def align_predictions(gold: Sequence[GoldRow], path: Path) -> list[str]:
-    """Dự đoán theo thứ tự gold; id thiếu, trùng hoặc lạ và source lệch gold đều là lỗi."""
+    # Dự đoán theo thứ tự gold; id thiếu, trùng hoặc lạ và source lệch gold đều là lỗi
     rows = read_jsonl(path)
     for index, row in enumerate(rows, start=1):
         if "id" not in row:
@@ -381,7 +351,7 @@ def align_predictions(gold: Sequence[GoldRow], path: Path) -> list[str]:
 
 
 def check_protocol(repo: Path) -> dict[str, str]:
-    """provenance.verify_protocol: hash khớp file đã đăng ký, đã commit và đã đẩy lên remote."""
+    # provenance.verify_protocol: hash khớp file đã đăng ký, đã commit và đã đẩy lên remote
     try:
         return provenance.verify_protocol(repo)
     except provenance.ProtocolMismatch as exc:
@@ -408,7 +378,7 @@ def log_test_access(
 
 
 def require_access(split: GoldSplit, gold_paths: Mapping[str, Path], official_test: bool) -> None:
-    """Báo lỗi khi cờ --official_test không khớp với việc lần chấm có chạm vào gold test."""
+    # Báo lỗi khi cờ --official_test không khớp với việc lần chấm có chạm vào gold test
     touches_test = split.is_test or any(is_test_gold(path) for path in gold_paths.values())
     if touches_test and not official_test:
         raise EvaluationError(
@@ -427,7 +397,7 @@ def require_access(split: GoldSplit, gold_paths: Mapping[str, Path], official_te
 
 @dataclasses.dataclass(frozen=True)
 class Processing:
-    """Cấu hình hậu xử lý dùng chung cho mọi file của một lần chấm."""
+    # Cấu hình hậu xử lý dùng chung cho mọi file của một lần chấm
 
     variants: tuple[str, ...] = ()
     prompt_texts: tuple[str, ...] = ()
@@ -448,7 +418,7 @@ class Processing:
 
 
 def load_lexicon(path: Path) -> frozenset[str]:
-    """Từ điển cho cổng từ vựng: mỗi dòng một từ, đưa về NFC chữ thường như guardrails."""
+    # Từ điển cho cổng từ vựng: mỗi dòng một từ, đưa về NFC chữ thường như guardrails
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
     except OSError as exc:
@@ -475,7 +445,7 @@ def variant_postprocess_config(variant: str, processing: Processing) -> Postproc
 def run_variant(
     variant: str, sources: Sequence[str], preds: Sequence[str], lang: str, processing: Processing
 ) -> VariantOutput:
-    """Đầu ra của một biến thể; raw và guard đều đi qua clean_output, guard chỉ thêm apply_guard."""
+    # Đầu ra của một biến thể; raw và guard đều đi qua clean_output, guard chỉ thêm apply_guard
     n = len(preds)
     if variant == "verbatim":
         return VariantOutput(list(preds), [()] * n, [()] * n)
@@ -512,7 +482,7 @@ def load_kenlm(path: Path) -> Callable[[str], float]:
 
 
 def line_counts(labels_by_line: Iterable[tuple[str, ...]]) -> dict[str, int]:
-    """Số dòng mang từng nhãn (một dòng mang nhãn hai lần vẫn tính một)."""
+    # Số dòng mang từng nhãn (một dòng mang nhãn hai lần vẫn tính một)
     counts = Counter(label for labels in labels_by_line for label in set(labels))
     return dict(sorted(counts.items()))
 
@@ -532,7 +502,7 @@ def document_counts(
     lang: str,
     terms: Sequence[metrics.Term] | None,
 ) -> dict[str, dict[str, Any]]:
-    """Gộp tử số và mẫu số của các chỉ số theo tài liệu hoặc doanh nghiệp."""
+    # Gộp tử số và mẫu số của các chỉ số theo tài liệu hoặc doanh nghiệp
     by_doc: dict[str, list[int]] = {}
     for index, row in enumerate(gold):
         by_doc.setdefault(row.doc_id, []).append(index)
@@ -630,7 +600,7 @@ def evaluate_file(
     terms_path: Path | None = DEFAULT_TERMS,
     protocol: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
-    """Bản ghi chỉ số của một file dự đoán (chưa ghi ra đĩa)."""
+    # Bản ghi chỉ số của một file dự đoán (chưa ghi ra đĩa)
     gold_path = split.gold_path(pred.lang, gold_override)
     gold = split.reader(gold_path, pred.lang, pred.noise)
     preds = align_predictions(gold, pred.path)
@@ -728,7 +698,7 @@ def summary_rows(record: Mapping[str, Any], source: Path) -> list[dict[str, str]
 def build_summary(
     metrics_dir: Path = METRICS_DIR, summary_path: Path = SUMMARY
 ) -> list[dict[str, str]]:
-    """Dựng lại summary từ mọi {metrics_dir}/*.json, sắp theo (tập, tên, biến thể)."""
+    # Dựng lại summary từ mọi {metrics_dir}/*.json, sắp theo (tập, tên, biến thể)
     assert_v2_path(summary_path)
     rows: list[dict[str, str]] = []
     for path in sorted(metrics_dir.glob("*.json")):
@@ -790,7 +760,7 @@ def collect_pred_files(
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description='v2 · Chấm file dự đoán bằng bộ chỉ số v2 (kế hoạch v2 mục 6, giao thức mục 5 và 12)')
     parser.add_argument("--split", required=True, choices=sorted(GOLD_SPLITS))
     parser.add_argument("--pred", type=Path, nargs="*", default=[], help="File dự đoán.")
     parser.add_argument("--pred_dir", type=Path, default=None)

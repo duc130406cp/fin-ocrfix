@@ -1,4 +1,4 @@
-"""Quản lý tập dữ liệu, quyền truy cập test, độ dài sinh, dtype và điểm giải mã cho các runner."""
+# Quản lý tập dữ liệu, quyền truy cập test, độ dài sinh, dtype và điểm giải mã cho các runner
 
 from __future__ import annotations
 
@@ -38,14 +38,14 @@ CELL_RE = re.compile(r"[a-z0-9]+")
 
 
 def dataset_tag(data_path: Path) -> str:
-    """Tên tập lấy từ tên file, bỏ tiền tố ngôn ngữ: vi_val.jsonl -> val, en_test_b -> test-b."""
+    # Tên tập lấy từ tên file, bỏ tiền tố ngôn ngữ: vi_val.jsonl -> val, en_test_b -> test-b
     stem = re.sub(r"^(vi|en)[_-]", "", Path(data_path).stem.lower())
     tag = re.sub(r"[^a-z0-9.+]+", "-", stem).strip("-")
     return tag or "data"
 
 
 def is_test_tag(tag: str) -> bool:
-    """Mọi tập không phải train/val/dev đều coi là test (mặc định đóng)."""
+    # Mọi tập không phải train/val/dev đều coi là test (mặc định đóng)
     return not (tag in NON_TEST_TAGS or tag.endswith(NON_TEST_SUFFIXES))
 
 
@@ -56,7 +56,7 @@ def requires_official_test(data_paths: Iterable[Path]) -> list[Path]:
 def group_by_lang(
     records: Sequence[dict[str, Any]], default_lang: str, tag: str
 ) -> dict[tuple[str, str], list[dict[str, Any]]]:
-    """Gom theo ngôn ngữ; không đọc nhãn nhiễu hay bất kỳ trường nào tính từ đích (mục 4.6)."""
+    # Gom theo ngôn ngữ; không đọc nhãn nhiễu hay bất kỳ trường nào tính từ đích (mục 4.6)
     grouped: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     for rec in records:
         lang = str(rec.get("lang") or default_lang).lower()
@@ -72,7 +72,7 @@ def write_cell_views(
     rows: Sequence[dict[str, Any]], records: Sequence[dict[str, Any]], out_dir: Path,
     system: str, lang: str,
 ) -> list[Path]:
-    """Chép dự đoán đã sinh sang các file theo ô noise mà evaluate_v2 đọc."""
+    # Chép dự đoán đã sinh sang các file theo ô noise mà evaluate_v2 đọc
     cells: dict[str, list[dict[str, Any]]] = defaultdict(list)
     noise_of = {str(rec["id"]): rec.get("noise") for rec in records}
     for row in rows:
@@ -97,7 +97,7 @@ def write_cell_views(
 def gate_test_access(
     data_paths: Sequence[Path], official_test: bool, runner: str, details: dict[str, Any]
 ) -> dict[str, str] | None:
-    """Từ chối tập test khi thiếu --official_test; có cờ thì kiểm tra giao thức, ghi nhật ký."""
+    # Từ chối tập test khi thiếu --official_test; có cờ thì kiểm tra giao thức, ghi nhật ký
     tests = requires_official_test(data_paths)
     if tests and not official_test:
         names = ", ".join(str(path) for path in tests)
@@ -134,7 +134,7 @@ def log_test_outputs(
 
 
 def display_path(path: Path) -> str:
-    """Đường dẫn tương đối với repo dạng POSIX, để meta v2 giống nhau trên mọi máy."""
+    # Đường dẫn tương đối với repo dạng POSIX, để meta v2 giống nhau trên mọi máy
     resolved = Path(path).resolve()
     try:
         return resolved.relative_to(ROOT).as_posix()
@@ -165,7 +165,7 @@ def detect_family(config: Any) -> str:
 
 
 def family_dtype(family: str, dtype_arg: str):
-    """bf16 trên GPU hỗ trợ bf16, còn lại fp32; không bao giờ tự chọn fp16, họ T5 cấm fp16."""
+    # bf16 trên GPU hỗ trợ bf16, còn lại fp32; không bao giờ tự chọn fp16, họ T5 cấm fp16
     import torch
 
     if dtype_arg == "fp16" and family in NO_FP16_FAMILIES:
@@ -191,7 +191,7 @@ def token_budget(n_tokens: int) -> int:
 
 
 def row_budgets(family: str, tokenizer, lines: Sequence[str]) -> list[int]:
-    """max_new_tokens riêng cho từng dòng (tính trên dòng nguồn, không gồm tiền tố)."""
+    # max_new_tokens riêng cho từng dòng (tính trên dòng nguồn, không gồm tiền tố)
     if family == "byt5":
         return [byt5_budget(line) for line in lines]
     return [
@@ -210,13 +210,13 @@ SET_AFFIX_RE = re.compile(r"^(?:vi|en)[_-]|[_-](?:vi|en)$")
 
 
 def context_set_name(path: Path) -> str:
-    """Tên tập của file dữ liệu hoặc file phụ ngữ cảnh: vi_val, val_vi, val_context -> val."""
+    # Tên tập của file dữ liệu hoặc file phụ ngữ cảnh: vi_val, val_vi, val_context -> val
     stem = Path(path).stem.lower().removesuffix(CONTEXT_SUFFIX)
     return SET_AFFIX_RE.sub("", stem)
 
 
 def context_max_source(family: str) -> int | None:
-    """Giới hạn nguồn khi có ngữ cảnh, như lúc huấn luyện (ByT5: 640 byte)."""
+    # Giới hạn nguồn khi có ngữ cảnh, như lúc huấn luyện (ByT5: 640 byte)
     from train_common import CONTEXT_SOURCE_LIMIT
 
     return CONTEXT_SOURCE_LIMIT.get(family)
@@ -225,8 +225,7 @@ def context_max_source(family: str) -> int | None:
 def read_context(
     path: Path | None, records: Sequence[dict[str, Any]]
 ) -> dict[str, dict[str, Any]] | None:
-    """File phụ ngữ cảnh {id, prev, next}, hoặc None khi bản ghi tự mang prev/next. Mọi bản ghi phải
-    có ngữ cảnh (có thể rỗng): thiếu thì báo lỗi thay vì chạy như không có ngữ cảnh."""
+    # File phụ ngữ cảnh {id, prev, next}, hoặc None khi bản ghi tự mang prev/next
     if path is None:
         missing = [str(rec["id"]) for rec in records if "prev" not in rec and "next" not in rec]
         context = None
@@ -267,14 +266,14 @@ def resolve_prefix(prefix: str, lang: str) -> str:
 
 
 def uses_mbart_mapping(manifest: dict[str, Any] | None) -> bool:
-    """Chọn ánh xạ dấu ba chấm và khoảng trắng cho checkpoint mBART-50 đã huấn luyện."""
+    # Chọn ánh xạ dấu ba chấm và khoảng trắng cho checkpoint mBART-50 đã huấn luyện
     if not manifest or manifest.get("kind") != "seq2seq":
         return False
     return (manifest.get("runner") or {}).get("family") == "mbart"
 
 
 def mbart_generation_kwargs(tokenizer, lang: str) -> dict[str, int]:
-    """mBART-50: src_lang = tgt_lang theo ngôn ngữ của dòng, ép token đầu ra là mã ngôn ngữ."""
+    # mBART-50: src_lang = tgt_lang theo ngôn ngữ của dòng, ép token đầu ra là mã ngôn ngữ
     code = MBART_CODES[lang]
     token_id = tokenizer.convert_tokens_to_ids(code)
     if token_id is None or token_id == getattr(tokenizer, "unk_token_id", None):
@@ -287,7 +286,7 @@ def mbart_generation_kwargs(tokenizer, lang: str) -> dict[str, int]:
 
 
 def row_budget_criteria(budgets: Sequence[int], start: int):
-    """Dừng từng dòng khi số token sinh thêm đạt ngân sách của dòng đó."""
+    # Dừng từng dòng khi số token sinh thêm đạt ngân sách của dòng đó
     import torch
     from transformers import StoppingCriteria
 
@@ -304,7 +303,7 @@ def row_budget_criteria(budgets: Sequence[int], start: int):
 
 
 def score_recorder():
-    """Ghi log-xác suất token được chọn sau các processor khác mà không đổi điểm số."""
+    # Ghi log-xác suất token được chọn sau các processor khác mà không đổi điểm số
     import torch
     from transformers import LogitsProcessor
 
@@ -327,7 +326,7 @@ def score_recorder():
 def generation_extras(
     row_budgets: Sequence[int] | None, start: int, score_rows: list | None
 ) -> tuple[dict[str, Any], Any]:
-    """Tham số generate cho ngân sách theo dòng và ghi điểm; trả về (kwargs, recorder)."""
+    # Tham số generate cho ngân sách theo dòng và ghi điểm; trả về (kwargs, recorder)
     from transformers import LogitsProcessorList, StoppingCriteriaList
 
     kwargs: dict[str, Any] = {}
@@ -350,7 +349,7 @@ def stop_token_ids(model, tokenizer) -> set[int]:
 
 
 def valid_length(token_ids: Sequence[int], eos_ids: set[int], budget: int | None = None) -> int:
-    """Số token thật của một dòng: đến hết EOS đầu tiên và không quá ngân sách của dòng."""
+    # Số token thật của một dòng: đến hết EOS đầu tiên và không quá ngân sách của dòng
     length = len(token_ids)
     for index, token in enumerate(token_ids):
         if token in eos_ids:
@@ -360,7 +359,7 @@ def valid_length(token_ids: Sequence[int], eos_ids: set[int], budget: int | None
 
 
 def line_stop_length(tokenizer, token_ids: Sequence[int], line_complete) -> int:
-    """Vị trí dừng của tiêu chí dừng ở xuống dòng (token đầu tiên làm dòng đầu hoàn chỉnh)."""
+    # Vị trí dừng của tiêu chí dừng ở xuống dòng (token đầu tiên làm dòng đầu hoàn chỉnh)
     for index in range(len(token_ids)):
         if line_complete(tokenizer.decode(list(token_ids[: index + 1]), skip_special_tokens=True)):
             return index + 1
@@ -368,7 +367,7 @@ def line_stop_length(tokenizer, token_ids: Sequence[int], line_complete) -> int:
 
 
 def char_ends(tokenizer, token_ids: Sequence[int], text: str) -> list[int]:
-    """Vị trí ký tự kết thúc của từng token trong văn bản đã giải mã."""
+    # Vị trí ký tự kết thúc của từng token trong văn bản đã giải mã
     ends = []
     for index in range(len(token_ids)):
         prefix = tokenizer.decode(list(token_ids[: index + 1]), skip_special_tokens=True)
@@ -379,8 +378,7 @@ def char_ends(tokenizer, token_ids: Sequence[int], text: str) -> list[int]:
 def score_row(
     tokenizer, token_ids: Sequence[int], logprobs: Sequence[float], text: str
 ) -> dict[str, Any]:
-    """Điểm của một dòng; char_end chỉ vị trí trong `text`, tức đầu ra giải mã trước khi runner
-    làm sạch định dạng, để module rà soát gióng về dự đoán rồi gộp theo chỉnh sửa."""
+    # Điểm của một dòng; char_end chỉ vị trí trong `text`, tức đầu ra giải mã trước khi runner
     values = [round(float(value), SCORE_DECIMALS) for value in logprobs]
     total = sum(values)
     return {
@@ -416,7 +414,7 @@ def collect_scores(
 
 
 def reorder_jsonl(path: Path, ids: Sequence[str]) -> None:
-    """Sắp lại file JSONL theo thứ tự input; dòng ghi sau cùng của một ID được giữ (resume)."""
+    # Sắp lại file JSONL theo thứ tự input; dòng ghi sau cùng của một ID được giữ (resume)
     rows = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.strip():
@@ -428,8 +426,7 @@ def reorder_jsonl(path: Path, ids: Sequence[str]) -> None:
 
 
 def gec_source(source: str) -> tuple[str, dict[str, str]]:
-    """Nguồn của chế độ ngữ pháp đúng như lúc huấn luyện (train_common._model_line): bỏ khoảng trắng
-    hai đầu, thay số bằng placeholder <N0>, <N1>, …; trả về chuỗi và ánh xạ để trả số về sau khi sinh."""
+    # Nguồn của chế độ ngữ pháp đúng như lúc huấn luyện (train_common._model_line): bỏ khoảng trắng
     from train_common import apply_placeholders, number_placeholders
 
     line = source.strip()
@@ -452,7 +449,7 @@ def add_mode_argument(parser: Any) -> None:
 
 
 def check_v2_options(args: Any) -> None:
-    """Ràng buộc chung giữa các cờ v2."""
+    # Ràng buộc chung giữa các cờ v2
     if getattr(args, "official_test", False) and not args.v2:
         raise ValueError("--official_test chỉ dùng cùng --v2.")
     if getattr(args, "mode", "ocr") == "gec" and (not args.v2 or getattr(args, "context", False)):

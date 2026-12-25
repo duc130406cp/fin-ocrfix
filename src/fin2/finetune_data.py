@@ -1,9 +1,4 @@
-"""Fine-tune data for ByT5-base on real OCR errors: real pairs from train documents mixed with v2 data.
-
-Pairs whose digits differ between source and target are dropped, real and v2 alike: the model cannot know a number the OCR
-missed. Documents are split by a hash of doc_id: a few are held out to pick the checkpoint, the rest are trained on.
-An equal number of v2 lines (Vietnamese and English) is mixed in so the model keeps what it learned.
-"""
+# Fine-tune data for ByT5-base on real OCR errors: real pairs from train documents mixed with v2 data
 
 from __future__ import annotations
 
@@ -45,7 +40,7 @@ def touches_digit(chars: list[str], k: int, step: int) -> bool:
 
 
 def digit_string(text: str) -> str:
-    """Digits in reading order; O, o, l, I and | count as 0 or 1 only when they touch a digit (2O24, l.910)."""
+    # Digits in reading order; O, o, l, I and | count as 0 or 1 only when they touch a digit (2O24, l.910)
     chars = list(text)
     mapped = [CONFUSABLE[ch] if ch in CONFUSABLE and (touches_digit(chars, k, -1) or touches_digit(chars, k, 1))
               else ch for k, ch in enumerate(chars)]
@@ -53,7 +48,7 @@ def digit_string(text: str) -> str:
 
 
 def same_numbers(source: str, target: str) -> bool:
-    """A pair asking the model to add or drop digits the OCR never read is unusable for training."""
+    # A pair asking the model to add or drop digits the OCR never read is unusable for training
     return digit_string(source) == digit_string(target)
 
 
@@ -76,7 +71,7 @@ def eval_companies(data_v2: Path) -> set[str]:
 
 def build(pairs: list[dict], v2: dict[str, list[dict]], tickers: dict[str, str], blocked: set[str],
           v3_eval: set[str] = frozenset()) -> tuple[list[dict], list[dict], dict]:
-    """blocked: companies of v2 evaluation files; v3_eval: companies of v3 heldout and test documents."""
+    # blocked: companies of v2 evaluation files; v3_eval: companies of v3 heldout and test documents
     kept = [p for p in pairs if tickers[p["doc_id"]] not in blocked]
     if len(kept) != len(pairs):
         raise ValueError("cặp từ công ty thuộc tập đánh giá v2")
@@ -120,7 +115,7 @@ def build(pairs: list[dict], v2: dict[str, list[dict]], tickers: dict[str, str],
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='Fine-tune data for ByT5-base on real OCR errors: real pairs from train documents mixed with v2 data')
     parser.add_argument("--pairs", type=Path, default=ROOT / "data/v3/ocr_pairs/pairs.jsonl")
     parser.add_argument("--sources", type=Path, default=ROOT / "data/v3/sources_v3.csv")
     parser.add_argument("--data_v2", type=Path, default=ROOT / "data/v2")

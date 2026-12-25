@@ -1,7 +1,4 @@
-"""Dựng bộ đo L1 từ câu lỗi FinGram test, không thêm nhiễu OCR.
-
-    python -X utf8 src/l1_build.py build
-"""
+# Dựng bộ đo L1 từ câu lỗi FinGram test, không thêm nhiễu OCR
 
 from __future__ import annotations
 
@@ -18,7 +15,7 @@ L1_ORIGINS = ("llm", "llm_fill", "natural")
 
 
 def build_l1(data_dir: Path = DATA_V2, out_dir: Path = DATA_V2) -> dict:
-    """Giữ câu lỗi ngữ pháp (bỏ câu chỉ có lỗi chính tả) để đo C6; đích bằng nguồn."""
+    # Giữ câu lỗi ngữ pháp (bỏ câu chỉ có lỗi chính tả) để đo C6; đích bằng nguồn
     data_dir, out_dir = Path(data_dir), Path(out_dir)
     assert_v2_path(out_dir)
     meta = {"split": "l1", "source_split": "fingram_test", "origins": list(L1_ORIGINS),
@@ -64,7 +61,7 @@ def build_l1(data_dir: Path = DATA_V2, out_dir: Path = DATA_V2) -> dict:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description='Dựng bộ đo L1 từ câu lỗi FinGram test, không thêm nhiễu OCR')
     sub = parser.add_subparsers(dest="command", required=True)
     build = sub.add_parser("build", help="Dựng L1 từ FinGram test đã khóa.")
     build.add_argument("--data_dir", type=Path, default=DATA_V2)

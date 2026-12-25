@@ -1,5 +1,3 @@
-"""Unit tests cho src/metrics.py: các metric C5, giá trị kỳ vọng tính tay."""
-
 from __future__ import annotations
 
 import math
@@ -51,7 +49,6 @@ class Test02CerWer(unittest.TestCase):
         )
 
     def test_perfect_prediction_zero_cer_wer(self) -> None:
-        """Case bắt buộc của C5: prediction = target thì CER = WER = 0."""
         targets = ["Doanh thu thuần đạt 1.250.000 triệu đồng", "Net revenue rose 15%"]
         self.assertAlmostEqual(metrics.corpus_cer(targets, targets), 0.0, places=6)
         self.assertAlmostEqual(metrics.corpus_wer(targets, targets), 0.0, places=6)
@@ -127,7 +124,6 @@ class Test07NumberPreservation(unittest.TestCase):
         self.assertEqual(res["broken_valid_numbers"], 0)
 
     def test_single_digit_change_is_caught(self) -> None:
-        """Case bắt buộc của C5: đổi một chữ số thì metric bảo toàn số liệu phải bắt được."""
         res = self.run_one("lãi 1.205 tỷ năm 2024")
         self.assertAlmostEqual(res["rate"], 0.0, places=6)
         self.assertEqual(res["broken_valid_numbers"], 0)  # 1.250 không đúng sẵn trong source

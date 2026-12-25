@@ -1,4 +1,4 @@
-"""Kiểm tra đầu ra OCR đã hậu xử lý và hoàn tác các chỉnh sửa không đạt điều kiện bảo vệ."""
+# Kiểm tra đầu ra OCR đã hậu xử lý và hoàn tác các chỉnh sửa không đạt điều kiện bảo vệ
 
 from __future__ import annotations
 
@@ -78,7 +78,7 @@ _CONFUSABLE_KEY = _confusable_key()
 
 @dataclass(frozen=True)
 class GuardConfig:
-    """Bật/tắt và ngưỡng của từng thành phần. Mặc định chưa tinh chỉnh: chọn lại trên val."""
+    # Bật/tắt và ngưỡng của từng thành phần
 
     line_gate: bool = True
     theta_sim: float = 0.7
@@ -102,7 +102,7 @@ DEFAULT_CONFIG = GuardConfig()
 
 @dataclass(frozen=True)
 class RevertedSpan:
-    """Một chỉnh sửa bị hoàn tác; start/end tính trên nguồn (NFC, đã bỏ khoảng trắng hai đầu)."""
+    # Một chỉnh sửa bị hoàn tác; start/end tính trên nguồn (NFC, đã bỏ khoảng trắng hai đầu)
 
     rule: str
     start: int
@@ -131,7 +131,7 @@ def _char_key(ch: str) -> str:
 
 
 def passes_line_gate(source: str, text: str, config: GuardConfig = DEFAULT_CONFIG) -> bool:
-    """Kiểm tra tương đồng và chênh lệch độ dài trên chuỗi bỏ khoảng trắng, dấu và ký tự dễ nhầm."""
+    # Kiểm tra tương đồng và chênh lệch độ dài trên chuỗi bỏ khoảng trắng, dấu và ký tự dễ nhầm
     src, out = _strip_space(source), _strip_space(text)
     if src == out:
         return True
@@ -142,7 +142,7 @@ def passes_line_gate(source: str, text: str, config: GuardConfig = DEFAULT_CONFI
 
 
 def is_exempt_substitution(old: str, new: str) -> bool:
-    """Hai phía (bỏ khoảng trắng) cùng độ dài và từng cặp ký tự chỉ khác dấu hoặc là cặp dễ nhầm."""
+    # Hai phía (bỏ khoảng trắng) cùng độ dài và từng cặp ký tự chỉ khác dấu hoặc là cặp dễ nhầm
     old, new = _strip_space(old), _strip_space(new)
     return (
         len(old) == len(new)
@@ -152,7 +152,7 @@ def is_exempt_substitution(old: str, new: str) -> bool:
 
 
 def passes_edit_gate(old: str, new: str, config: GuardConfig = DEFAULT_CONFIG) -> bool:
-    """Cổng mức chỉnh sửa: khoảng cách sửa tuyệt đối không tính khoảng trắng."""
+    # Cổng mức chỉnh sửa: khoảng cách sửa tuyệt đối không tính khoảng trắng
     a, b = _strip_space(old), _strip_space(new)
     if a == b or is_exempt_substitution(a, b):
         return True
@@ -189,7 +189,7 @@ def _same_quote_class(a: str, b: str) -> bool:
 
 
 def _revert_quote_style(source: str, text: str) -> str:
-    """Hoàn tác thay đổi kiểu nháy đơn, cho phép xóa nháy lạc."""
+    # Hoàn tác thay đổi kiểu nháy đơn, cho phép xóa nháy lạc
     edits = []
     for edit in char_edits(source, text):
         old, new = source[edit.start : edit.end], edit.replacement
@@ -210,7 +210,7 @@ def _revert_quote_style(source: str, text: str) -> str:
 
 @dataclass(frozen=True)
 class NumberToken:
-    """Token số trong một chuỗi: body là phần lõi (chữ số, ký tự dễ nhầm, dấu phân cách)."""
+    # Token số trong một chuỗi: body là phần lõi (chữ số, ký tự dễ nhầm, dấu phân cách)
 
     start: int
     end: int
@@ -232,7 +232,7 @@ def _digit_like(ch: str) -> bool:
 
 
 def _segments(text: str) -> list[tuple[int, int]]:
-    """Đoạn liền: tách theo khoảng trắng, rồi tại dấu phân cách không nằm giữa hai ký tự giống số."""
+    # Đoạn liền: tách theo khoảng trắng, rồi tại dấu phân cách không nằm giữa hai ký tự giống số
     spans = []
     for match in re.finditer(r"\S+", text):
         start = match.start()
@@ -265,8 +265,7 @@ def _sandwiched(text: str, k: int) -> bool:
 
 
 def is_code(segment: str) -> bool:
-    """Đoạn liền có chữ số thật và có chữ cái ngoài {O, o, l, I} (trừ S, B kẹp giữa chữ số hoặc
-    dấu phân cách): mã, giữ nguyên. Ví dụ '91B', 'B09-DN', '73/NQ-CP' là mã; '2O24', '1S0' không."""
+    # Đoạn liền vừa có chữ số thật vừa có chữ cái, ví dụ mã hiệu
     segment = _strip_currency(segment)
     if not any(ch.isdigit() for ch in segment):
         return False
@@ -277,7 +276,7 @@ def is_code(segment: str) -> bool:
 
 
 def number_tokens(text: str) -> tuple[list[NumberToken], list[str]]:
-    """Tách token số và mã theo thứ tự xuất hiện, kèm dấu âm, ngoặc và ranh giới ký tự."""
+    # Tách token số và mã theo thứ tự xuất hiện, kèm dấu âm, ngoặc và ranh giới ký tự
     tokens: list[NumberToken] = []
     codes: list[str] = []
     for s0, s1 in _segments(text):
@@ -304,7 +303,7 @@ def number_tokens(text: str) -> tuple[list[NumberToken], list[str]]:
 
 
 def _minus_position(text: str, s0: int, start: int) -> int | None:
-    """Tìm dấu trừ của token số, phân biệt với gạch nối trong mã và khoảng số."""
+    # Tìm dấu trừ của token số, phân biệt với gạch nối trong mã và khoảng số
     before = text[s0:start]
     if before[-1:] in MINUS_SIGNS:
         attached = len(before) > 1 and (before[-2].isalnum() or before[-2] in "%)]")
@@ -326,7 +325,7 @@ def _minus_position(text: str, s0: int, start: int) -> int | None:
 
 
 def roman_numerals(text: str) -> list[str]:
-    """Các số La Mã đứng riêng của text (giao thức mục 11.2a: giữ nguyên), theo thứ tự xuất hiện."""
+    # Các số La Mã đứng riêng của text (giao thức mục 11.2a: giữ nguyên), theo thứ tự xuất hiện
     found = []
     for token in text.split():
         match = _ROMAN_TOKEN_RE.fullmatch(token)
@@ -341,7 +340,7 @@ def roman_numerals(text: str) -> list[str]:
 
 
 def map_confusables(body: str) -> str:
-    """Ánh xạ O, o -> 0; l, I, | -> 1; S -> 5, B -> 8 khi kẹp giữa chữ số hoặc dấu phân cách."""
+    # Ánh xạ O, o -> 0; l, I, | -> 1; S -> 5, B -> 8 khi kẹp giữa chữ số hoặc dấu phân cách
     return "".join(
         DIGIT_MAP[ch] if ch in DIGIT_MAP and (ch not in SANDWICH_ONLY or _sandwiched(body, k)) else ch
         for k, ch in enumerate(body)
@@ -349,7 +348,7 @@ def map_confusables(body: str) -> str:
 
 
 def is_well_formed(body: str, lang: str) -> bool:
-    """Đúng khuôn: số theo quy ước ngôn ngữ, số không nhóm, số mục hoặc ngày có dấu chấm, giờ."""
+    # Đúng khuôn: số theo quy ước ngôn ngữ, số không nhóm, số mục hoặc ngày có dấu chấm, giờ
     return any(
         pattern.fullmatch(body)
         for pattern in (_LOCALE_RE[lang], _PLAIN_RE[lang], _SECTION_RE, _TIME_RE)
@@ -357,7 +356,7 @@ def is_well_formed(body: str, lang: str) -> bool:
 
 
 def number_change_allowed(src: str, out: str, lang: str) -> bool:
-    """Kiểm tra phép sửa lõi token số giữ nguyên chữ số và tạo kết quả đúng khuôn."""
+    # Kiểm tra phép sửa lõi token số giữ nguyên chữ số và tạo kết quả đúng khuôn
     mapped = map_confusables(src)
     if _CLEAN_NUMBER_RE.fullmatch(out) is None:
         return False
@@ -377,7 +376,7 @@ def _number_edit_allowed(
     lang: str,
     romans: Sequence[str] = (),
 ) -> bool:
-    """Kiểm tra token số, mã và số La Mã của cả dòng sau khi áp riêng một chỉnh sửa."""
+    # Kiểm tra token số, mã và số La Mã của cả dòng sau khi áp riêng một chỉnh sửa
     src_tokens, src_codes = numbers
     candidate = apply_word_edits(source, [edit])
     if romans and Counter(romans) - Counter(roman_numerals(candidate)):
@@ -440,7 +439,7 @@ def _lexicon_allows(
 
 
 def load_kenlm_scorer(path: str) -> Callable[[str], float]:
-    """Hàm log10-xác suất của một dòng theo mô hình KenLM (token tách theo khoảng trắng, chữ thường)."""
+    # Hàm log10-xác suất của một dòng theo mô hình KenLM (token tách theo khoảng trắng, chữ thường)
     import kenlm
 
     model = kenlm.Model(path)
@@ -463,7 +462,7 @@ def apply_guard(
     lexicon: Collection[str] | None = None,
     lm_score: Callable[[str], float] | None = None,
 ) -> GuardResult:
-    """Áp bộ bảo vệ lên một dòng đã hậu xử lý, dùng độ tin cậy OCR và bằng chứng từ vựng nếu có."""
+    # Áp bộ bảo vệ lên một dòng đã hậu xử lý, dùng độ tin cậy OCR và bằng chứng từ vựng nếu có
     if lang not in LANGS:
         raise ValueError(f"lang phải thuộc {LANGS}, nhận {lang!r}")
     if output == source:
@@ -531,7 +530,7 @@ def apply_guard_batch(
     lexicon: Collection[str] | None = None,
     lm_score: Callable[[str], float] | None = None,
 ) -> list[GuardResult]:
-    """apply_guard cho từng cặp (nguồn, đầu ra); confidences nếu có thì song song với sources."""
+    # apply_guard cho từng cặp (nguồn, đầu ra); confidences nếu có thì song song với sources
     if len(sources) != len(outputs):
         raise ValueError(f"sources có {len(sources)} dòng, outputs có {len(outputs)} dòng")
     if confidences is not None and len(confidences) != len(sources):
@@ -551,6 +550,6 @@ def apply_guard_batch(
 
 
 def fired_counts(results: Iterable[GuardResult]) -> dict[str, int]:
-    """Số dòng kích hoạt từng quy tắc, theo thứ tự RULES."""
+    # Số dòng kích hoạt từng quy tắc, theo thứ tự RULES
     counts = Counter(rule for result in results for rule in set(result.fired))
     return {rule: counts[rule] for rule in RULES if counts[rule]}

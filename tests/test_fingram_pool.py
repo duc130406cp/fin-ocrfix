@@ -1,5 +1,3 @@
-"""Unit tests cho src/fingram_pool.py: dựng đoạn, lọc câu, chia chỉ tiêu, lấy mẫu có seed."""
-
 from __future__ import annotations
 
 import csv

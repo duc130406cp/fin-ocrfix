@@ -1,4 +1,4 @@
-"""Đọc, ghi metadata và đóng gói kết quả niêm phong."""
+# Đọc, ghi metadata và đóng gói kết quả niêm phong
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ def safe_member(name: str) -> PurePosixPath:
 
 
 def deterministic_tar(files: Mapping[str, Path], target: Path) -> str:
-    """tar.gz không phụ thuộc thời điểm hay máy (mtime 0, uid 0, thứ tự tên); trả về SHA-256."""
+    # tar.gz không phụ thuộc thời điểm hay máy (mtime 0, uid 0, thứ tự tên); trả về SHA-256
     target.parent.mkdir(parents=True, exist_ok=True)
     with target.open("wb") as raw, \
             gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=TAR_MTIME) as stream, \

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fine-tune Qwen3.5 cho hậu xử lý OCR bằng toàn phần hoặc LoRA, hỗ trợ các nhánh DSC."""
+# Fine-tune Qwen3.5 cho hậu xử lý OCR bằng toàn phần hoặc LoRA, hỗ trợ các nhánh DSC
 
 from __future__ import annotations
 
@@ -114,7 +114,7 @@ def load_model(args: argparse.Namespace, device: Any, precision: str):
 
 
 def linear_targets(model: Any) -> list[str]:
-    """Tên lá của mọi nn.Linear trong các lớp decoder (GDN, attention, MLP); không có lm_head."""
+    # Tên lá của mọi nn.Linear trong các lớp decoder (GDN, attention, MLP); không có lm_head
     from torch import nn
 
     names = set()
@@ -166,7 +166,7 @@ def apply_lora(model: Any, args: argparse.Namespace) -> tuple[Any, dict[str, Any
 def encode_examples(
     examples: list[tc.Example], tokenizer: Any, *, context: bool, max_tokens: int,
 ) -> tuple[list[tc.Example], list[list[int]], list[int], dict[str, int], dict[str, str]]:
-    """Tách token ví dụ và trả về độ dài prompt, số ví dụ bị bỏ cùng template theo chế độ và ngôn ngữ."""
+    # Tách token ví dụ và trả về độ dài prompt, số ví dụ bị bỏ cùng template theo chế độ và ngôn ngữ
     from run_llm import chat_training_example
 
     kept, sequences, prompt_lengths = [], [], []
@@ -216,7 +216,7 @@ def count_targets(batch: dict[str, Any]) -> int:
 
 
 def answer_loss(model: Any, batch: dict[str, Any]) -> Any:
-    """Tổng cross-entropy trên token trả lời; LM head chỉ nhân với trạng thái ẩn ở vị trí có nhãn."""
+    # Tổng cross-entropy trên token trả lời; LM head chỉ nhân với trạng thái ẩn ở vị trí có nhãn
     import torch.nn.functional as F
 
     base = base_of(model)
@@ -240,7 +240,7 @@ def make_loss(device: Any):
 def predict(
     model: Any, tokenizer: Any, examples: list[tc.Example], *, context: bool, batch_size: int,
 ) -> list[str]:
-    """Giải mã như run_llm --v2: tham lam, dừng ở xuống dòng, max_new_tokens = 2 × token nguồn + 16."""
+    # Giải mã như run_llm --v2: tham lam, dừng ở xuống dòng, max_new_tokens = 2 × token nguồn + 16
     from run_llm import fill_prompt, generate_batch, postprocess_output
 
     items = [tc.format_llm(ex, context=context) for ex in examples]
@@ -266,7 +266,7 @@ def predict(
 
 
 def write_prompts(directory: Path, templates: dict[str, str]) -> dict[str, str]:
-    """Mỗi chế độ và ngôn ngữ một file prompt_{mode}_{lang}.txt, đúng chuỗi dùng khi huấn luyện."""
+    # Mỗi chế độ và ngôn ngữ một file prompt_{mode}_{lang}.txt, đúng chuỗi dùng khi huấn luyện
     files = {}
     for key, template in templates.items():
         name = f"prompt_{key}.txt"

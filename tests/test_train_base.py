@@ -1,5 +1,3 @@
-"""Unit tests cho src/train_base.py: ngưỡng cổng lệch lớp văn bản, nhãn phần, val-train, giới hạn."""
-
 from __future__ import annotations
 
 import hashlib

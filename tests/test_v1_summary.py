@@ -1,5 +1,3 @@
-"""Recompute the frozen v1 summary from committed predictions."""
-
 from __future__ import annotations
 
 import csv

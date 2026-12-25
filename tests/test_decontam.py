@@ -1,5 +1,3 @@
-"""Unit tests cho src/decontam.py: chuẩn hóa, luật theo dòng, luật nội dung chứa, gom cụm, cỡ RQ3b."""
-
 from __future__ import annotations
 
 import json

@@ -1,5 +1,3 @@
-"""Keep dependency pins independent of the separately installed torch build."""
-
 from __future__ import annotations
 
 import re

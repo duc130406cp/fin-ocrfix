@@ -1,4 +1,4 @@
-"""Tách chỉnh sửa mức ký tự hoặc từ trên tọa độ nguồn, dùng chung cho bộ chấm và rà soát."""
+# Tách chỉnh sửa mức ký tự hoặc từ trên tọa độ nguồn, dùng chung cho bộ chấm và rà soát
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ _TOKEN_RE = re.compile(r"\S+")
 
 @dataclass(frozen=True)
 class Edit:
-    """Chỉnh sửa mức ký tự: thay source[start:end] bằng replacement; phép chèn có start == end."""
+    # Chỉnh sửa mức ký tự: thay source[start:end] bằng replacement; phép chèn có start == end
 
     start: int
     end: int
@@ -26,7 +26,7 @@ class Edit:
 
 @dataclass(frozen=True)
 class WordEdit:
-    """Chỉnh sửa mức từ: thay source[src_start:src_end] (== src_text) bằng new_text."""
+    # Chỉnh sửa mức từ: thay source[src_start:src_end] (== src_text) bằng new_text
 
     src_start: int
     src_end: int
@@ -35,7 +35,7 @@ class WordEdit:
 
 
 def char_edits(source: str, other: str) -> list[Edit]:
-    """Chỉnh sửa tối thiểu mức ký tự biến source thành other."""
+    # Chỉnh sửa tối thiểu mức ký tự biến source thành other
     edits: list[Edit] = []
     start = end = -1
     pieces: list[str] = []
@@ -55,7 +55,7 @@ def char_edits(source: str, other: str) -> list[Edit]:
 
 
 def _trim_common_space(a: str, b: str) -> tuple[int, int]:
-    """Số ký tự khoảng trắng chung ở đầu và ở cuối của a và b (không chồng nhau)."""
+    # Số ký tự khoảng trắng chung ở đầu và ở cuối của a và b (không chồng nhau)
     head = 0
     limit = min(len(a), len(b))
     while head < limit and a[head] == b[head] and a[head].isspace():
@@ -68,7 +68,7 @@ def _trim_common_space(a: str, b: str) -> tuple[int, int]:
 
 
 def word_edits(source: str, other: str) -> list[WordEdit]:
-    """Căn token bằng Levenshtein và gộp chỉnh sửa giữa các điểm neo, trả về tọa độ ký tự trên nguồn."""
+    # Căn token bằng Levenshtein và gộp chỉnh sửa giữa các điểm neo, trả về tọa độ ký tự trên nguồn
     s_spans = [m.span() for m in _TOKEN_RE.finditer(source)]
     o_spans = [m.span() for m in _TOKEN_RE.finditer(other)]
     s_tokens = [source[a:b] for a, b in s_spans]
@@ -94,12 +94,12 @@ def word_edits(source: str, other: str) -> list[WordEdit]:
 
 
 def apply_char_edits(source: str, edits: Iterable[Edit]) -> str:
-    """Áp các chỉnh sửa mức ký tự (không chồng nhau) lên source."""
+    # Áp các chỉnh sửa mức ký tự (không chồng nhau) lên source
     return _splice(source, ((e.start, e.end, e.replacement) for e in edits))
 
 
 def apply_word_edits(source: str, edits: Iterable[WordEdit]) -> str:
-    """Áp các chỉnh sửa mức từ (không chồng nhau) lên source; tập con nào cũng áp được."""
+    # Áp các chỉnh sửa mức từ (không chồng nhau) lên source; tập con nào cũng áp được
     return _splice(source, ((e.src_start, e.src_end, e.new_text) for e in edits))
 
 

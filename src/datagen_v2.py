@@ -1,28 +1,5 @@
 #!/usr/bin/env python3
-"""v2 · Sinh dữ liệu: bộ trích dòng v2, nhiễu theo tham số, OCR kèm độ tin cậy, ngữ cảnh, JSONL.
-
-Theo kế hoạch v2 mục 4.2–4.4 và 4.7. Chạy trong container docker/datagen.Dockerfile (Tesseract
-5.3.4, leptonica 1.82.0, tessdata_fast 4.1.0-2, PyMuPDF 1.28.0, Pillow 12.2.0) với
-PYTHONPATH=/repo/src, OMP_THREAD_LIMIT=1 và biến FIN_OCRFIX_DATA trỏ tới thư mục dữ liệu lớn.
-
-Lệnh con:
-- gate0: tái tạo 3.200 ảnh nhiễu của test/dev đã khóa, so hash ảnh và chuỗi OCR với file đã khóa.
-- sidecars: ghi data/v2/{test,dev}_ocr_features.jsonl, data/v2/{test,dev}_context.jsonl và văn bản
-  PDF của dòng lân cận (chỉ cho phân tích) vào data/v2/{test,dev}_context_targets.jsonl. Với
-  --eval_set val hoặc testB, đọc data/v2/{set}_{vi,en}.jsonl, {set}_line_manifest.jsonl và
-  sources_{set}.csv (PDF trong FIN_OCRFIX_DATA) do build_eval_v2 tạo, ghi {set}_ocr_features.jsonl,
-  {set}_context.jsonl, {set}_context_targets.jsonl và {set}_sidecars_meta.json.
-- extract: trích dòng train/val-train bằng các bộ lọc dòng của extract_candidates, hai cờ
-  allow_bg_image và split_spreads, các cổng trang và cổng dòng.
-- generate: sinh cặp OCR/đích từ kết quả extract: biến thể v1 (light hoặc heavy theo hash id dòng)
-  và biến thể rand lấy tham số theo trang; chỉ chạy khi gate0_report.json đã qua với đúng phiên
-  bản OCR hiện tại.
-- calibrate: phân bố mật độ dấu và tỷ lệ chữ ngoài bảng chữ theo trang, để đặt ngưỡng cổng.
-
-Không sửa src/build_dataset.py: render_line, add_noise, valid_target, normalize_text, stable_seed
-được gọi lại nguyên trạng. Hash ảnh là hash pixel (mode, kích thước, tobytes), không phụ thuộc
-zlib. Mọi file ghi ra ở dạng UTF-8, NFC, LF; file gọn nằm ở data/v2/, file lớn ở FIN_OCRFIX_DATA.
-"""
+# v2 · Sinh dữ liệu: bộ trích dòng v2, nhiễu theo tham số, OCR kèm độ tin cậy, ngữ cảnh, JSONL
 
 from __future__ import annotations
 
@@ -126,7 +103,7 @@ RAND_PRESET = "rand"
 
 
 def pixel_sha256(image: Image.Image) -> str:
-    """SHA-256 của mode, kích thước và pixel; giống nhau giữa các bản zlib/zlib-ng của PNG."""
+    # SHA-256 của mode, kích thước và pixel; giống nhau giữa các bản zlib/zlib-ng của PNG
     digest = hashlib.sha256()
     digest.update(image.mode.encode("ascii") + b"\0")
     digest.update(struct.pack(">II", image.width, image.height))
@@ -135,25 +112,25 @@ def pixel_sha256(image: Image.Image) -> str:
 
 
 def png_sha256(image: Image.Image) -> str:
-    """SHA-256 của file PNG như build_dataset ghi; chỉ so được trên cùng bản zlib."""
+    # SHA-256 của file PNG như build_dataset ghi; chỉ so được trên cùng bản zlib
     buffer = io.BytesIO()
     image.save(buffer, format="PNG")
     return hashlib.sha256(buffer.getvalue()).hexdigest()
 
 
 def base_id_for(lang: str, doc_id: str, page: int, bbox: Iterable[float], target: str) -> str:
-    """Id dòng gốc theo đúng công thức của build_dataset.process_candidate."""
+    # Id dòng gốc theo đúng công thức của build_dataset.process_candidate
     key = json.dumps([doc_id, page, tuple(bbox), target], ensure_ascii=False)
     return f"{lang}_{hashlib.sha256(key.encode()).hexdigest()[:16]}"
 
 
 def v1_preset_for(base_id: str) -> str:
-    """Biến thể 1 luân phiên light/heavy theo tính chẵn lẻ của SHA-256 id dòng."""
+    # Biến thể 1 luân phiên light/heavy theo tính chẵn lẻ của SHA-256 id dòng
     return V1_PRESETS[int(hashlib.sha256(base_id.encode()).hexdigest(), 16) % 2]
 
 
 def sample_rand_params(rng: random.Random) -> dict[str, Any]:
-    """Tham số cấu hình rand cho một trang."""
+    # Tham số cấu hình rand cho một trang
     r = RAND_RANGES
     rotation = 0.0
     if rng.random() < r["rotation_probability"]:
@@ -192,7 +169,7 @@ def _tone_lut(gamma: float, contrast: float) -> list[int]:
 
 
 def degrade(image: Image.Image, params: dict[str, Any], rng: int | random.Random) -> Image.Image:
-    """Làm nhiễu ảnh dòng sạch 300 dpi theo tham số."""
+    # Làm nhiễu ảnh dòng sạch 300 dpi theo tham số
     preset = params.get("preset")
     if preset in bd.NOISE_SETTINGS:
         if set(params) != {"preset"}:
@@ -233,7 +210,7 @@ def degrade(image: Image.Image, params: dict[str, Any], rng: int | random.Random
 
 @functools.lru_cache(maxsize=None)
 def ocr_versions() -> dict[str, Any]:
-    """Phiên bản Tesseract, leptonica, hash traineddata và các thư viện Python."""
+    # Phiên bản Tesseract, leptonica, hash traineddata và các thư viện Python
     import pytesseract
 
     command = pytesseract.pytesseract.tesseract_cmd
@@ -263,12 +240,12 @@ def ocr_versions() -> dict[str, Any]:
 
 
 def row_versions() -> dict[str, Any]:
-    """Phiên bản ghi vào từng cặp: ocr_versions cùng id ảnh docker (biến DATAGEN_IMAGE_ID)."""
+    # Phiên bản ghi vào từng cặp: ocr_versions cùng id ảnh docker (biến DATAGEN_IMAGE_ID)
     return {**ocr_versions(), "docker_image_id": os.environ.get("DATAGEN_IMAGE_ID")}
 
 
 def require_gate0(report_path: Path) -> None:
-    """Kiểm tra điều kiện tái tạo dữ liệu với đúng phiên bản OCR hiện tại."""
+    # Kiểm tra điều kiện tái tạo dữ liệu với đúng phiên bản OCR hiện tại
     if not report_path.is_file():
         raise RuntimeError(f"Chưa có {report_path}; chạy gate0 trong container trước.")
     report = json.loads(report_path.read_text(encoding="utf-8"))
@@ -281,7 +258,7 @@ def require_gate0(report_path: Path) -> None:
 
 
 def ocr_image(image: Image.Image, lang: str, timeout: float = OCR_TIMEOUT) -> dict[str, Any]:
-    """Một lần image_to_data --psm 7: chuỗi (nối các từ, trùng image_to_string), từ, độ tin cậy, hộp."""
+    # Một lần image_to_data --psm 7: chuỗi (nối các từ, trùng image_to_string), từ, độ tin cậy, hộp
     import pytesseract
 
     data = pytesseract.image_to_data(image, lang=bd.LANGUAGES[lang], config=OCR_CONFIG,
@@ -300,7 +277,7 @@ def ocr_image(image: Image.Image, lang: str, timeout: float = OCR_TIMEOUT) -> di
 
 
 def ocr_record(image: Image.Image, lang: str, timeout: float = OCR_TIMEOUT) -> dict[str, Any]:
-    """OCR kèm hash pixel của đúng ảnh đã OCR."""
+    # OCR kèm hash pixel của đúng ảnh đã OCR
     result = ocr_image(image, lang, timeout)
     result["pixel_sha256"] = pixel_sha256(image)
     return result
@@ -313,7 +290,7 @@ def cer(prediction: str, target: str) -> float:
 
 
 def letter_profile(text: str) -> dict[str, float]:
-    """Số chữ cái, tỷ lệ chữ có dấu tiếng Việt và tỷ lệ chữ ngoài bảng chữ tiếng Việt/ASCII."""
+    # Số chữ cái, tỷ lệ chữ có dấu tiếng Việt và tỷ lệ chữ ngoài bảng chữ tiếng Việt/ASCII
     letters = [char for char in unicodedata.normalize("NFC", text).casefold() if char.isalpha()]
     decorated = sum(char in VI_DECORATED for char in letters)
     foreign = sum(1 for char in letters if not char.isascii() and char not in VI_DECORATED)
@@ -323,7 +300,7 @@ def letter_profile(text: str) -> dict[str, float]:
 
 
 def line_language(text: str) -> str:
-    """Ngôn ngữ của một dòng: 'vi', 'en' hoặc 'unk' (tên riêng, số, quá ít tín hiệu)."""
+    # Ngôn ngữ của một dòng: 'vi', 'en' hoặc 'unk' (tên riêng, số, quá ít tín hiệu)
     profile = letter_profile(text)
     if not profile["letters"]:
         return "unk"
@@ -338,20 +315,19 @@ def line_language(text: str) -> str:
 
 
 def has_format_chars(text: str) -> bool:
-    """Ký tự định dạng ẩn (Cf) hoặc vùng riêng (Co); valid_target của v1 để lọt Cf."""
+    # Ký tự định dạng ẩn (Cf) hoặc vùng riêng (Co); valid_target của v1 để lọt Cf
     return any(unicodedata.category(char) in {"Cf", "Co"} for char in text)
 
 
 def foreign_line(text: str, max_ratio: float = MAX_FOREIGN_RATIO) -> bool:
-    """Dòng có từ hai chữ ngoài bảng chữ tiếng Việt/ASCII trở lên và vượt tỷ lệ cho phép."""
+    # Dòng có từ hai chữ ngoài bảng chữ tiếng Việt/ASCII trở lên và vượt tỷ lệ cho phép
     profile = letter_profile(text)
     foreign = round(profile["foreign_ratio"] * profile["letters"])
     return foreign >= MIN_FOREIGN_LETTERS_LINE and profile["foreign_ratio"] > max_ratio
 
 
 def page_section(text: str, previous: str | None) -> tuple[str, str]:
-    """Nhãn phần của trang: notes (thuyết minh), statements (các báo cáo chính, báo cáo kiểm toán,
-    báo cáo của Ban Giám đốc) hoặc narrative (tường thuật). Trả về (nhãn, dấu hiệu)."""
+    # Nhãn phần của trang: notes (thuyết minh) hoặc statements (các báo cáo chính)
     head = unicodedata.normalize("NFC", text[:SECTION_HEAD_CHARS])
     for section, pattern in SECTION_PATTERNS:
         if pattern.search(head):
@@ -362,13 +338,13 @@ def page_section(text: str, previous: str | None) -> tuple[str, str]:
 
 
 def has_scan_image(page: pymupdf.Page) -> bool:
-    """Điều kiện trang scan của extract_candidates: một ảnh phủ hơn 80% trang."""
+    # Điều kiện trang scan của extract_candidates: một ảnh phủ hơn 80% trang
     return any(pymupdf.Rect(info["bbox"]).get_area() > page.rect.get_area() * SCAN_IMAGE_AREA
                for info in page.get_image_info())
 
 
 def span_profile(blocks: list[dict]) -> dict[str, Any]:
-    """Tỷ lệ span ẩn (alpha 0 hoặc font lớp OCR) và văn bản hiển thị của trang."""
+    # Tỷ lệ span ẩn (alpha 0 hoặc font lớp OCR) và văn bản hiển thị của trang
     spans = hidden = 0
     hidden_font = False
     visible = []
@@ -396,8 +372,7 @@ def line_text(line: dict) -> str:
 
 
 def find_neighbours(index: int, lines: list[dict]) -> dict[str, dict | None]:
-    """Dòng trên và dòng dưới theo hình học: chồng lấn theo chiều ngang, khoảng cách tới dòng hiện
-    tại không quá 1,5 lần chiều cao dòng hiện tại; không có thì None."""
+    # Dòng trên và dòng dưới theo hình học: chồng lấn theo chiều ngang, khoảng cách tới dòng hiện
     x0, y0, x1, y1 = lines[index]["bbox"]
     height = y1 - y0
     center = (y0 + y1) / 2
@@ -427,8 +402,7 @@ def find_neighbours(index: int, lines: list[dict]) -> dict[str, dict | None]:
 
 
 def spread_regions(page: pymupdf.Page, lines: list[dict]) -> tuple[list, list[dict]] | None:
-    """Tách trang hai mặt theo đường giữa nếu trang nằm ngang, có chữ ở hai nửa và gần như không
-    có dòng nào vắt qua đường giữa. Trả về ([(nửa, vùng, dòng)], dòng vắt qua) hoặc None."""
+    # Tách trang hai mặt theo đường giữa nếu trang nằm ngang, có chữ ở hai nửa và gần như không
     rect = page.rect
     if rect.width <= rect.height * SPREAD_ASPECT:
         return None
@@ -502,7 +476,7 @@ def source_company(source: dict[str, str]) -> str:
 
 def extract_document(source: dict[str, str], pdf_dir: Path,
                      config: ExtractConfig = ExtractConfig()) -> ExtractResult:
-    """Trích dòng PDF và gắn lý do loại theo các cổng trang và dòng."""
+    # Trích dòng PDF và gắn lý do loại theo các cổng trang và dòng
     stats: Counter[str] = Counter()
     gates: Counter[str] = Counter()
     pending: list[ExtractedLine] = []
@@ -646,14 +620,14 @@ def extract_document(source: dict[str, str], pdf_dir: Path,
 
 
 def render_clean(pdf_path: Path, page: int, bbox: Iterable[float]) -> Image.Image:
-    """Ảnh sạch 300 dpi; mở tài liệu mới mỗi lần vì dùng lại Document làm lệch pixel ±1."""
+    # Ảnh sạch 300 dpi; mở tài liệu mới mỗi lần vì dùng lại Document làm lệch pixel ±1
     with pymupdf.open(pdf_path) as doc:
         return bd.render_line(doc[page - 1], tuple(bbox))
 
 
 def clean_ocr_text(pdf_path: Path, page: int, bbox: Iterable[float], lang: str,
                    timeout: float = OCR_TIMEOUT) -> str | None:
-    """OCR ảnh sạch của một dòng; None nếu Tesseract quá thời gian."""
+    # OCR ảnh sạch của một dòng; None nếu Tesseract quá thời gian
     image = render_clean(pdf_path, page, bbox)
     try:
         return ocr_image(image, lang, timeout)["text"]
@@ -664,8 +638,7 @@ def clean_ocr_text(pdf_path: Path, page: int, bbox: Iterable[float], lang: str,
 
 
 def clean_ocr_chunk(task: tuple) -> list[str | None]:
-    """Tác vụ của pool: OCR ảnh sạch cho một nhóm dòng (pdf, trang, hộp, ngôn ngữ). Bộ nhớ đệm của
-    MuPDF được dọn sau mỗi nhóm để tiến trình không giữ ảnh nền đã giải mã."""
+    # Tác vụ của pool: OCR ảnh sạch cho một nhóm dòng (pdf, trang, hộp, ngôn ngữ)
     items, timeout = task
     texts = [clean_ocr_text(Path(pdf), page, bbox, lang, timeout)
              for pdf, page, bbox, lang in items]
@@ -674,13 +647,13 @@ def clean_ocr_chunk(task: tuple) -> list[str | None]:
 
 
 def text_layer_items(result: ExtractResult, pdf_dir: Path) -> list[tuple]:
-    """Các dòng cần OCR ảnh sạch cho cổng lệch lớp văn bản, theo thứ tự trong result.lines."""
+    # Các dòng cần OCR ảnh sạch cho cổng lệch lớp văn bản, theo thứ tự trong result.lines
     return [(str(pdf_dir / line.filename), line.page, tuple(line.bbox), line.lang)
             for line in result.lines if line.gate is None]
 
 
 def pool_text_layer(result: ExtractResult, texts: list[str | None], max_page_cer: float) -> None:
-    """Ghi OCR ảnh sạch vào dòng, gộp CER theo trang và loại trang vượt ngưỡng."""
+    # Ghi OCR ảnh sạch vào dòng, gộp CER theo trang và loại trang vượt ngưỡng
     open_lines = [line for line in result.lines if line.gate is None]
     if len(open_lines) != len(texts):
         raise ValueError(f"{len(texts)} chuỗi OCR cho {len(open_lines)} dòng")
@@ -709,8 +682,7 @@ def pool_text_layer(result: ExtractResult, texts: list[str | None], max_page_cer
 
 def apply_text_layer_gate(result: ExtractResult, pdf_dir: Path, max_page_cer: float,
                           timeout: float = OCR_TIMEOUT) -> None:
-    """Cổng lệch lớp văn bản: OCR ảnh sạch của từng dòng còn giữ, CER gộp theo trang (hoặc nửa
-    trang); trang vượt ngưỡng bị loại. CER từng dòng được ghi lại để hiệu chỉnh ngưỡng."""
+    # Cổng lệch lớp văn bản: OCR ảnh sạch của từng dòng còn giữ, CER gộp theo trang (hoặc nửa
     pool_text_layer(result, clean_ocr_chunk((text_layer_items(result, pdf_dir), timeout)),
                     max_page_cer)
 
@@ -726,7 +698,7 @@ def nfc(value: Any) -> Any:
 
 
 def write_jsonl(path: Path, rows: Iterable[dict]) -> int:
-    """Ghi JSONL NFC, LF qua file tạm rồi đổi tên; chặn mọi đích của v1."""
+    # Ghi JSONL NFC, LF qua file tạm rồi đổi tên; chặn mọi đích của v1
     path = Path(path)
     assert_v2_path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -757,7 +729,7 @@ def read_jsonl(path: Path) -> list[dict]:
 
 def pair_row(line: dict, preset: str, params: dict, seed: int, ocr: dict,
              context: dict[str, dict | None]) -> dict[str, Any]:
-    """Bản ghi JSONL của một cặp OCR và đích, kèm đặc trưng và ngữ cảnh."""
+    # Bản ghi JSONL của một cặp OCR và đích, kèm đặc trưng và ngữ cảnh
     return {
         "id": f"{line['base_id']}_{preset}", "base_id": line["base_id"], "lang": line["lang"],
         "split": line["split"], "company": line["company"], "doc_id": line["doc_id"],
@@ -774,7 +746,7 @@ def pair_row(line: dict, preset: str, params: dict, seed: int, ocr: dict,
 
 
 def generate_line(task: tuple) -> tuple[list[dict], dict]:
-    """Sinh hai biến thể của một dòng gốc kèm OCR của dòng lân cận ở cùng mức nhiễu."""
+    # Sinh hai biến thể của một dòng gốc kèm OCR của dòng lân cận ở cùng mức nhiễu
     line, pdf_dir, seed, timeout, images_dir = task
     pdf_path = Path(pdf_dir) / line["filename"]
     base_id = line["base_id"]
@@ -808,7 +780,7 @@ def generate_line(task: tuple) -> tuple[list[dict], dict]:
 
 def frozen_records(data_dir: Path = ROOT / "data",
                    eval_set: str | None = None) -> dict[str, list[dict]]:
-    """Bản ghi theo split, giữ thứ tự file (vi trước en)."""
+    # Bản ghi theo split, giữ thứ tự file (vi trước en)
     if eval_set:
         return {eval_set: [row for lang in bd.LANGUAGES
                            for row in read_jsonl(data_dir / f"{eval_set}_{lang}.jsonl")]}
@@ -821,7 +793,7 @@ def frozen_tasks(pdf_dir: Path, data_dir: Path = ROOT / "data", seed: int = SEED
                  with_context: bool = False, check_string: bool = False,
                  sources_path: Path | None = None, images_dir: Path | None = None,
                  eval_set: str | None = None, timeout: float = OCR_TIMEOUT) -> list[tuple]:
-    """Một tác vụ cho mỗi dòng gốc đã khóa: hai mức nhiễu dùng chung một ảnh sạch như v1."""
+    # Một tác vụ cho mỗi dòng gốc đã khóa: hai mức nhiễu dùng chung một ảnh sạch như v1
     manifest_name = f"{eval_set}_line_manifest.jsonl" if eval_set else "line_manifest.jsonl"
     default_sources = f"sources_{eval_set}.csv" if eval_set else "sources.csv"
     manifest = {row["id"]: row for row in read_jsonl(data_dir / manifest_name)}
@@ -847,7 +819,7 @@ def frozen_tasks(pdf_dir: Path, data_dir: Path = ROOT / "data", seed: int = SEED
 
 
 def frozen_task(task: tuple) -> list[dict]:
-    """Tái tạo ảnh nhiễu của một dòng gốc đã khóa, OCR lại; tùy chọn OCR dòng lân cận."""
+    # Tái tạo ảnh nhiễu của một dòng gốc đã khóa, OCR lại; tùy chọn OCR dòng lân cận
     import pytesseract
 
     item, seed, with_context, check_string, images_dir, timeout = task
@@ -912,7 +884,7 @@ def run_pool(function: Callable, tasks: list, workers: int,
 
 
 def environment() -> dict[str, Any]:
-    """Ảnh docker (tên và digest do lệnh docker run truyền qua biến môi trường) và hệ điều hành."""
+    # Ảnh docker (tên và digest do lệnh docker run truyền qua biến môi trường) và hệ điều hành
     os_release = Path("/etc/os-release")
     pretty = None
     if os_release.is_file():
@@ -928,8 +900,7 @@ def environment() -> dict[str, Any]:
 
 
 def frozen_inputs(args: argparse.Namespace) -> tuple[Path, Path, str | None]:
-    """pdf_dir và data_dir mặc định: PDF v1 và data/ cho test/dev, FIN_OCRFIX_DATA và data/v2 cho
-    tập v2."""
+    # pdf_dir và data_dir mặc định theo tập đánh giá
     eval_set = getattr(args, "eval_set", None)
     pdf_dir = args.pdf_dir or (DATA_ROOT if eval_set else PDF_V1)
     data_dir = args.data_dir or (DATA_V2 if eval_set else ROOT / "data")
@@ -971,7 +942,7 @@ def summarize(results: Iterable[dict], keys: tuple[str, ...]) -> dict[str, dict[
 
 
 def command_gate0(args: argparse.Namespace) -> int:
-    """Kiểm tra ảnh nhiễu và chuỗi OCR của test/dev được tái tạo đúng."""
+    # Kiểm tra ảnh nhiễu và chuỗi OCR của test/dev được tái tạo đúng
     started = time.perf_counter()
     durations: dict[str, float] = {}
     results = run_frozen(args, with_context=False, check_string=True, durations=durations)
@@ -1018,8 +989,7 @@ def command_gate0(args: argparse.Namespace) -> int:
 
 
 def command_sidecars(args: argparse.Namespace) -> int:
-    """File phụ cho test/dev hoặc tập v2: đặc trưng OCR (chỉ khi chuỗi tái tạo trùng byte) và ngữ
-    cảnh. png_match so ảnh tái tạo với hash PNG trong line manifest."""
+    # File phụ cho test/dev hoặc tập v2: đặc trưng OCR (chỉ khi chuỗi tái tạo trùng byte) và ngữ
     started = time.perf_counter()
     durations: dict[str, float] = {}
     results = run_frozen(args, with_context=True, check_string=False, durations=durations)
@@ -1085,8 +1055,7 @@ def extract_only(task: tuple) -> tuple[str, ExtractResult]:
 def run_extract_pool(todo: list[dict], pdf_dir: Path, config: ExtractConfig, workers: int,
                      max_page_cer: float, chunk: int = 16, extract_workers: int = 2,
                      max_pending: int = 4) -> Iterator[tuple[str, dict]]:
-    """Trích tài liệu bằng các tiến trình riêng và OCR dòng qua pool chung, giới hạn số tài liệu đang chờ."""
-    # Python 3.12.3 có thể treo pool khi thay tiến trình bằng max_tasks_per_child.
+    # Không dùng max_tasks_per_child: Python 3.12.3 có thể treo pool
     from concurrent.futures import FIRST_COMPLETED, wait
 
     queue = list(todo)
@@ -1128,7 +1097,7 @@ def run_extract_pool(todo: list[dict], pdf_dir: Path, config: ExtractConfig, wor
 
 
 def page_count(source: dict[str, str]) -> int:
-    """Số trang trong khoảng trích; 0 nếu thiếu (khoảng mở thì đọc cột pages)."""
+    # Số trang trong khoảng trích; 0 nếu thiếu (khoảng mở thì đọc cột pages)
     end = source.get("page_end") or source.get("pages") or "0"
     return max(0, int(end) - int(source.get("page_start") or 1) + 1)
 
@@ -1211,7 +1180,7 @@ def command_generate(args: argparse.Namespace) -> int:
 
 
 def command_calibrate(args: argparse.Namespace) -> int:
-    """Phân bố mật độ dấu, tỷ lệ chữ ngoài bảng chữ của các trang trong khoảng trang của nguồn."""
+    # Phân bố mật độ dấu, tỷ lệ chữ ngoài bảng chữ của các trang trong khoảng trang của nguồn
     sources = bd.load_sources(args.sources, args.pdf_dir)
     values: dict[str, list[float]] = defaultdict(list)
     for source in sources:
@@ -1240,7 +1209,7 @@ def command_calibrate(args: argparse.Namespace) -> int:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__,
+    parser = argparse.ArgumentParser(description='v2 · Sinh dữ liệu: bộ trích dòng v2, nhiễu theo tham số, OCR kèm độ tin cậy, ngữ cảnh, JSONL',
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
 

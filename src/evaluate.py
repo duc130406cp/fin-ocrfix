@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Chấm file predictions và ghi chỉ số vào results/metrics cùng results/summary.csv."""
+# Chấm file predictions và ghi chỉ số vào results/metrics cùng results/summary.csv
 
 from __future__ import annotations
 
@@ -79,7 +79,8 @@ TEXT_COLUMNS = ("model", "checkpoint", "prompt_variant", "lang", "noise")
 
 
 class EvaluationError(ValueError):
-    """Đầu vào không hợp lệ để chấm; luôn dừng, không chấm tiếp."""
+    # Đầu vào không hợp lệ để chấm; luôn dừng, không chấm tiếp
+    ...
 
 
 @dataclass(frozen=True)
@@ -94,7 +95,7 @@ class PredFileName:
 
 
 def parse_pred_filename(path: str | Path) -> PredFileName:
-    """Tách {model}_{lang}_{noise}.jsonl; tên sai mẫu -> EvaluationError."""
+    # Tách {model}_{lang}_{noise}.jsonl; tên sai mẫu -> EvaluationError
     path = Path(path)
     match = STEM_RE.match(path.stem) if path.suffix == ".jsonl" else None
     if not match:
@@ -107,7 +108,7 @@ def parse_pred_filename(path: str | Path) -> PredFileName:
 
 
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
-    """Đọc jsonl (UTF-8), bỏ dòng trống; dòng hỏng hoặc không phải object -> EvaluationError."""
+    # Đọc jsonl (UTF-8), bỏ dòng trống; dòng hỏng hoặc không phải object -> EvaluationError
     if not path.is_file():
         raise EvaluationError(f"Không tìm thấy file: {path}")
     rows: list[dict[str, Any]] = []
@@ -126,7 +127,7 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
 
 
 def load_gold(gold_path: Path, lang: str, noise: str) -> list[dict[str, Any]]:
-    """Các dòng gold đúng mức nhiễu, giữ thứ tự file. Lệch ngôn ngữ hoặc không còn dòng -> lỗi."""
+    # Các dòng gold đúng mức nhiễu, giữ thứ tự file
     rows = [r for r in read_jsonl(gold_path) if r.get("noise") == noise]
     if not rows:
         raise EvaluationError(f"Gold {gold_path} không có dòng nào với noise='{noise}'.")
@@ -146,7 +147,7 @@ def load_gold(gold_path: Path, lang: str, noise: str) -> list[dict[str, Any]]:
 
 
 def infer_prompt_variant(model: str) -> str:
-    """'qwen3.5-2b-basic' -> 'basic'; không có hậu tố -basic/-strict -> ''."""
+    # 'qwen3.5-2b-basic' -> 'basic'; không có hậu tố -basic/-strict -> ''
     for variant in PROMPT_VARIANTS:
         if model.endswith(f"-{variant}"):
             return variant
@@ -154,7 +155,7 @@ def infer_prompt_variant(model: str) -> str:
 
 
 def load_run_meta(log_dir: Path, name: PredFileName) -> tuple[str, str]:
-    """(checkpoint, prompt_variant) từ {log_dir}/{stem}.meta.json nếu có, ngược lại suy từ tên model."""
+    # (checkpoint, prompt_variant) từ {log_dir}/{stem}.meta.json nếu có, ngược lại suy từ tên model
     meta_path = log_dir / f"{name.stem}.meta.json"
     checkpoint, prompt_variant = "", ""
     if meta_path.is_file():
@@ -170,7 +171,7 @@ def load_run_meta(log_dir: Path, name: PredFileName) -> tuple[str, str]:
 
 
 def display_path(path: Path) -> str:
-    """Đường dẫn ghi vào json: tương đối so với gốc repo nếu nằm trong repo, dạng '/'."""
+    # Đường dẫn ghi vào json: tương đối so với gốc repo nếu nằm trong repo, dạng '/'
     resolved = path.resolve()
     try:
         return resolved.relative_to(ROOT).as_posix()
@@ -190,7 +191,7 @@ def validate_and_align(
     pred_rows: Sequence[Mapping[str, Any]],
     pred_path: Path,
 ) -> list[str]:
-    """Kiểm tra id và nội dung predictions, trả về dự đoán theo thứ tự gold."""
+    # Kiểm tra id và nội dung predictions, trả về dự đoán theo thứ tự gold
     for idx, row in enumerate(pred_rows, start=1):
         if "id" not in row:
             raise EvaluationError(f"{pred_path}: dòng dữ liệu thứ {idx} thiếu trường 'id'.")
@@ -224,7 +225,7 @@ def compute_metrics(
     terms: Sequence[metrics.Term],
     lang: str,
 ) -> tuple[dict[str, float], dict[str, int | None]]:
-    """Gọi các hàm của metrics.py; trả về (rates ở thang [0, 1], counts)."""
+    # Gọi các hàm của metrics.py; trả về (rates ở thang [0, 1], counts)
     sources = [r["source"] for r in gold_rows]
     targets = [r["target"] for r in gold_rows]
 
@@ -277,7 +278,7 @@ def evaluate_file(
     gold_path: str | Path | None = None,
     log_dir: str | Path = "results/logs",
 ) -> dict[str, Any]:
-    """Chấm một file predictions; trả về bản ghi sẽ ghi ra results/metrics/{stem}.json."""
+    # Chấm một file predictions; trả về bản ghi sẽ ghi ra results/metrics/{stem}.json
     pred_path = Path(pred_path)
     name = parse_pred_filename(pred_path)
     gold = Path(gold_path) if gold_path is not None else Path(data_dir) / f"{name.lang}_test.jsonl"
@@ -319,7 +320,7 @@ def write_metrics_json(record: Mapping[str, Any], metrics_dir: str | Path) -> Pa
 
 
 def format_pct(ratio: float | None) -> str:
-    """Tỷ lệ -> phần trăm làm tròn 4 chữ số; None/NaN -> ô trống."""
+    # Tỷ lệ -> phần trăm làm tròn 4 chữ số; None/NaN -> ô trống
     if ratio is None or math.isnan(ratio):
         return ""
     value = round(ratio * 100.0, 4)
@@ -346,7 +347,7 @@ def summary_row(record: Mapping[str, Any], source: Path) -> dict[str, str]:
 
 
 def build_summary(metrics_dir: str | Path, summary_path: str | Path) -> list[dict[str, str]]:
-    """Dựng lại summary.csv từ mọi {metrics_dir}/*.json, sắp theo (model, lang, noise)."""
+    # Dựng lại summary.csv từ mọi {metrics_dir}/*.json, sắp theo (model, lang, noise)
     rows = []
     for path in sorted(Path(metrics_dir).glob("*.json")):
         try:

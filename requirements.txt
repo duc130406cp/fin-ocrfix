@@ -40,5 +40,5 @@ pytest==9.2.0
 
 # Optional: kenlm==0.3.0 (guard-v2 lexicon gate, needs a C++ compiler)
 
-# FinOCRFix 2.0: Hybrid AI layer (OpenAI-compatible)
+# Hybrid AI layer (OpenAI-compatible)
 openai==3.70.0

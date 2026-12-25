@@ -1,18 +1,5 @@
 #!/usr/bin/env python3
-"""So sánh bộ OCR của ứng dụng trên các dòng scan tiếng Việt hoặc tiếng Anh.
-
-Mặc định đọc data/v2/scan_app_vi.jsonl. Nhãn scan_eval_* chỉ được đọc với --official_test;
-phép so sánh trên scan_eval_en.jsonl tuân theo docs/eval_protocol_v2_changes.md lần 13.
-Chỉ dùng ảnh và nhãn, không đọc dự đoán của hệ thống nào. Hai cách đo:
-- page: chạy document_ocr.recognize_lines trên cả trang như ứng dụng, lấy các từ có tâm nằm trong
-  hộp cắt của dòng gold, nối theo thứ tự dòng rồi hoành độ;
-- crop: đọc ảnh cắt đã khóa (chỉ phần nhận dạng; tesseract là OCR đã khóa ở G1).
-Chỉ số: CER, WER (metrics), dấu (metrics_v2.diacritic_scores), số liệu (metrics_v2.number_fidelity)
-và token số của guardrails.number_tokens. Ghi results/v2/ocr_engines/scan_app.{json,csv}.
-
-Chạy: python -X utf8 tools/ocr_engines_scan_app.py --tessdata models/tessdata
-Đo thời gian VietOCR trên CPU: FIN_OCRFIX_OCR_DEVICE=cpu và --engines rapidocr+vietocr --name scan_app_cpu.
-"""
+# So sánh bộ OCR của ứng dụng trên các dòng scan tiếng Việt hoặc tiếng Anh
 
 from __future__ import annotations
 
@@ -51,7 +38,7 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
 
 
 def number_token_errors(preds: list[str], targets: list[str]) -> dict[str, int]:
-    """Token số của target thiếu ở pred và token số thừa ở pred (so theo multiset)."""
+    # Token số của target thiếu ở pred và token số thừa ở pred (so theo multiset)
     missed = extra = total = 0
     for pred, target in zip(preds, targets):
         gold = Counter((t.body, t.marks) for t in number_tokens(target)[0])
@@ -177,7 +164,7 @@ def environment(seconds: dict[str, list[float]]) -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description='So sánh bộ OCR của ứng dụng trên các dòng scan tiếng Việt hoặc tiếng Anh')
     parser.add_argument("--tessdata", help="thư mục tessdata có vie/eng (đặt TESSDATA_PREFIX)")
     parser.add_argument("--labels", type=Path, default=GOLD, help="file nhãn JSONL")
     parser.add_argument("--lang", choices=("vi", "en"), default="vi")

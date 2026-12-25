@@ -138,9 +138,9 @@
     \begin{column}{0.47\textwidth}
       \begin{block}{Thực trạng}
         \begin{itemize}\setlength{\itemsep}{2mm}
-          \item Báo cáo tài chính bản scan hoặc lỗi phông chữ cần qua OCR.
-          \item OCR dễ mất dấu, nhầm ký tự (O/0, l/1) và tách ghép sai từ.
-          \item Sai một con số nghiêm trọng hơn nhiều so với sai một dấu.
+          \item BCTC bản scan phải qua OCR.
+          \item OCR mất dấu, nhầm O/0, l/1.
+          \item Sai một con số nguy hiểm hơn sai một dấu.
         \end{itemize}
       \end{block}
     \end{column}
@@ -156,10 +156,10 @@
   \vspace{2mm}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.47\textwidth}
-      \takeaway{Mục tiêu: sửa lỗi OCR nhưng tuyệt đối bảo toàn số liệu và thuật ngữ đúng.}
+      \takeaway{Mục tiêu: sửa lỗi OCR, giữ đúng số liệu và thuật ngữ.}
     \end{column}
     \begin{column}{0.49\textwidth}
-      \takeaway{Câu hỏi chính: Seq2Seq (ByT5-base) hay LLM cỡ nhỏ (Qwen3.5-0.8B) phù hợp hơn?}
+      \takeaway{ByT5-base (seq2seq) hay Qwen3.5-0.8B (LLM nhỏ)?}
     \end{column}
   \end{columns}
 \end{frame}
@@ -172,13 +172,13 @@
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.44\textwidth}
       \begin{itemize}\setlength{\itemsep}{2.2mm}
-        \item Tạo từ PDF số: mô phỏng nhiễu nhẹ/nặng rồi OCR bằng Tesseract.
-        \item Chia tập theo mã chứng khoán và nhóm sở hữu, lọc trùng lặp.
-        \item Kiểm tra chéo 100 dòng: đồng thuận 0,94, $\kappa \ge 0{,}945$.
-        \item Bộ 53 thuật ngữ VI và 52 EN dùng riêng để đánh giá.
+        \item PDF số + nhiễu nhẹ/nặng, OCR bằng Tesseract.
+        \item Chia theo doanh nghiệp, lọc trùng.
+        \item Kiểm tra nhãn: $\kappa \ge 0{,}945$.
+        \item 53 thuật ngữ VI, 52 EN.
       \end{itemize}
       \vspace{2mm}
-      \takeaway{Tập kiểm tra gộp gồm 23 doanh nghiệp mới, chỉ chấm một lần.}
+      \takeaway{Tập kiểm tra: 23 doanh nghiệp mới, chấm một lần.}
     \end{column}
     \begin{column}{0.53\textwidth}
       {\renewcommand{\arraystretch}{1.22}\setlength{\tabcolsep}{4pt}\resizebox{\linewidth}{!}{%
@@ -191,7 +191,7 @@
         Kiểm tra & 10 mã & 3.000 dòng\\
         Kiểm tra bổ sung & 13 mã & 2.100 dòng\\
         Scan thật & 4 mã & 180 VI, 119 EN\\
-        Câu ngữ pháp & 13 mã & 400 câu\\
+        Câu ngữ pháp & 13 mã & 390 câu\\
         Phục hồi dấu & 2 tập kiểm tra & 1.800 dòng\\
         \bottomrule
       \end{tabular}}}
@@ -208,15 +208,16 @@
     \begin{column}{0.46\textwidth}
       \begin{block}{ByT5-base}
         \begin{itemize}\setlength{\itemsep}{1.5mm}
-          \item Seq2Seq mã hóa hai chiều, bộ giải mã sinh văn bản đã sửa.
-          \item Xử lý ở mức byte UTF-8, phân biệt trực tiếp ``a/á/ạ''.
+          \item \textbf{Hệ thống chính.}
+          \item Seq2seq, mã hoá hai chiều.
+          \item Mức byte: phân biệt ``a/á/ạ''.
         \end{itemize}
       \end{block}
       \vspace{2mm}
       \begin{block}{Qwen3.5-0.8B}
         \begin{itemize}\setlength{\itemsep}{1.5mm}
-          \item LLM chỉ giải mã, nhận chỉ dẫn ngắn kèm dòng OCR.
-          \item Fine-tune toàn bộ trọng số trên từng dòng độc lập.
+          \item \textbf{Đối chứng}, học y như ByT5.
+          \item LLM chỉ giải mã.
         \end{itemize}
       \end{block}
     \end{column}
@@ -234,7 +235,7 @@
         \bottomrule
       \end{tabular}}}
       \vspace{3mm}
-      \takeaway{Thử nghiệm mở rộng: ByT5-small tích hợp DSC và ByT5-base sửa ngữ pháp.}
+      \takeaway{Mốc: Qwen3.5-2B chưa fine-tune.}
     \end{column}
   \end{columns}
 \end{frame}
@@ -247,9 +248,9 @@
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
       \begin{itemize}\setlength{\itemsep}{2.2mm}
-        \item Biên dòng: giữ nguyên dấu câu cuối dòng, chữ hoa/thường đầu dòng và kiểu dấu nháy.
-        \item Số liệu: chỉ nhận sửa O/0, l/1, S/5, B/8 khi giữ đúng khuôn số; bảo toàn mã định danh như \texttt{B09-DN}.
-        \item Ngưỡng kiểm soát: tự động chặn các chỉnh sửa vượt ngưỡng rủi ro trên tập xác thực.
+        \item Giữ dấu câu cuối dòng và chữ hoa đầu dòng.
+        \item Số: chỉ nhận O/0, l/1, S/5, B/8 đúng khuôn số; giữ mã như \texttt{B09-DN}.
+        \item Chặn sửa vượt ngưỡng rủi ro (chọn trên tập xác thực).
       \end{itemize}
     \end{column}
     \begin{column}{0.48\textwidth}
@@ -266,7 +267,7 @@
         \bottomrule
       \end{tabular}}
       \vspace{2mm}
-      \takeaway{Không giá trị số nào bị đổi tự động; mọi chỉnh sửa số đều chuyển người duyệt.}
+      \takeaway{Không tự đổi giá trị số nào.}
     \end{column}
   \end{columns}
 \end{frame}
@@ -280,20 +281,20 @@
     \begin{column}{0.48\textwidth}
       \begin{block}{Bộ chỉ số đánh giá}
         \begin{itemize}\setlength{\itemsep}{1.8mm}
-          \item CER, WER: tỷ lệ lỗi ở mức ký tự và mức từ.
-          \item DER, SylER: tỷ lệ âm tiết sai dấu và sai ký tự.
-          \item WorseRate, CleanCorr: làm tệ hơn OCR và hỏng dòng sạch.
-          \item NumAcc, TermRecall: bảo toàn số liệu và thuật ngữ.
+          \item CER, WER: lỗi ký tự, lỗi từ.
+          \item DER: âm tiết sai dấu.
+          \item WorseRate: dòng bị làm xấu.
+          \item NumAcc, TermRecall: số, thuật ngữ.
         \end{itemize}
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
       \begin{block}{Quy trình cố định trước}
         \begin{itemize}\setlength{\itemsep}{1.8mm}
-          \item Chọn cấu hình trên tập xác thực; tập kiểm tra chấm một lần.
-          \item Kiểm định hoán vị theo cụm tài liệu, Holm ($\alpha = 0{,}04$).
-          \item 7 tiêu chí chấp nhận (C1--C7) cho chế độ sửa tự động.
-          \item Mọi điều chỉnh kế hoạch đều ghi nhật ký trước khi xem kết quả.
+          \item Chọn cấu hình trên tập xác thực.
+          \item Tập kiểm tra chấm một lần.
+          \item Hoán vị theo tài liệu, Holm.
+          \item 7 tiêu chí chấp nhận C1--C7.
         \end{itemize}
       \end{block}
     \end{column}
@@ -309,6 +310,35 @@
   \includegraphics[width=0.96\textwidth,height=0.66\textheight,keepaspectratio]{report_main_cer.png}\par
   \vspace{2mm}
   \takeaway{Ở nhiễu nặng, ByT5-base giảm CER còn 5,88\% (VI) và 4,53\% (EN), vượt Qwen3.5-0.8B trên mọi tập đánh giá, kể cả ảnh scan thật.}
+\end{frame}
+
+\renewcommand{\sectionindex}{07}
+\begin{frame}{So với hậu xử lý bằng luật}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.55\textwidth}
+      {\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{5pt}\resizebox{\linewidth}{!}{%
+      \begin{tabular}{@{}llccc@{}}
+        \toprule
+        \textbf{Tập} & \textbf{Mức} & \textbf{OCR} & \textbf{Luật} & \textbf{ByT5}\\
+        \midrule
+        \multirow{4}{*}{Kiểm tra} & VI nặng & 11,51 & 9,56 & \textbf{5,45}\\
+         & VI nhẹ & 1,31 & 0,97 & \textbf{0,25}\\
+         & EN nặng & 9,19 & 8,40 & \textbf{5,01}\\
+         & EN nhẹ & 0,26 & 0,33 & \textbf{0,17}\\
+        \bottomrule
+      \end{tabular}}}
+      \par\vspace{1mm}{\scriptsize\color{Muted}CER (\%), ByT5-base có bảo vệ, seed 3.}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \begin{itemize}\setlength{\itemsep}{2.2mm}\small
+        \item Luật: từ điển học từ tập train.
+        \item VI nặng: luật $-2$ điểm, ByT5 $-6$.
+        \item Dòng bị làm xấu: luật 4,5\%, ByT5 1,1\%.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{2mm}
+  \takeaway{ByT5 thấp hơn luật ở mọi tài liệu kiểm tra ($p \le 6{,}1\cdot10^{-5}$, Holm).}
 \end{frame}
 
 % ==============================================================================
@@ -348,7 +378,7 @@
         \bottomrule
       \end{tabular}}}
       \vspace{3mm}
-      \takeaway{Mô hình có sẵn dễ làm hỏng dòng vốn sạch, cho thấy cần phải fine-tune.}
+      \takeaway{Chưa fine-tune thì làm hỏng dòng sạch.}
     \end{column}
   \end{columns}
 \end{frame}
@@ -356,30 +386,20 @@
 % ==============================================================================
 % 9. DẤU TIẾNG VIỆT
 % ==============================================================================
-\renewcommand{\sectionindex}{07}
+\renewcommand{\sectionindex}{08}
 \begin{frame}{Khôi phục dấu tiếng Việt}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.49\textwidth}
-      \centering
-      \includegraphics[width=\linewidth]{report_diacritics.png}\par
-      \vspace{1.5mm}
-      {\small DER VI nặng: 11,60\% $\to$ 2,57\% (làm hỏng dấu chỉ 0,33\%).}
-    \end{column}
-    \begin{column}{0.49\textwidth}
-      \centering
-      \includegraphics[width=\linewidth]{report_diacritic_restoration.png}\par
-      \vspace{1.5mm}
-      {\small Đường học ByT5-small: tỷ lệ dòng đúng 56,11\% $\to$ 76,39\%.}
-    \end{column}
-  \end{columns}
+  \centering
+  \includegraphics[width=0.62\textwidth,height=0.56\textheight,keepaspectratio]{report_diacritics.png}\par
   \vspace{1mm}
-  \takeaway{Qwen3.5-0.8B đầu ra thô đạt DER 1,67\%, nhưng do hay viết lại câu nên bị lớp bảo vệ chặn nhiều, đẩy DER thực tế lên 8,54\%.}
+  {\small Tiếng Việt nhiễu nặng: tỷ lệ sai dấu 11,60\% $\to$ 2,57\%; chỉ làm hỏng 0,33\% dấu vốn đúng.}\par
+  \vspace{1.5mm}
+  \takeaway{Qwen thô DER 1,67\% nhưng hay viết lại câu, bị chặn nhiều: còn 8,54\%.}
 \end{frame}
 
 % ==============================================================================
 % 10. SỐ LIỆU VÀ THUẬT NGỮ
 % ==============================================================================
-\renewcommand{\sectionindex}{08}
+\renewcommand{\sectionindex}{09}
 \begin{frame}{Bảo toàn số liệu và thuật ngữ}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.61\textwidth}
@@ -388,8 +408,7 @@
         \toprule
         & & \textbf{VI nặng} & \textbf{VI nhẹ} & \textbf{EN nặng} & \textbf{EN nhẹ}\\
         \midrule
-        \multirow{3}{*}{NumAcc} & OCR gốc & 66,40 & 91,33 & 74,93 & 99,20\\
-         & ByT5 thô & 79,42 & 95,20 & 85,69 & 99,64\\
+        \multirow{2}{*}{NumAcc} & OCR gốc & 66,40 & 91,33 & 74,93 & 99,20\\
          & ByT5 bảo vệ & 67,33 & 92,13 & 75,82 & 99,20\\
         \midrule
         \multirow{3}{*}{\shortstack[l]{Hỏng\\số}} & ByT5 thô & 0,80 & 0,15 & 0,71 & 0,09\\
@@ -402,11 +421,7 @@
       \end{tabular}}}
     \end{column}
     \begin{column}{0.36\textwidth}
-      \begin{itemize}\setlength{\itemsep}{2.4mm}
-        \item Không làm đổi giá trị số nào (0 lỗi trên cả 3 seed).
-        \item Không làm hỏng thuật ngữ tài chính nào vốn đã đúng.
-        \item Mọi đề xuất sửa số đều chuyển người dùng xác nhận.
-      \end{itemize}
+      \takeaway{Trên tập kiểm tra: 0 số bị đổi sai ở cả 3 seed, không hỏng thuật ngữ đúng nào.}
     \end{column}
   \end{columns}
 \end{frame}
@@ -414,28 +429,28 @@
 % ==============================================================================
 % 11. THỬ NGHIỆM MỞ RỘNG: DSC
 % ==============================================================================
-\renewcommand{\sectionindex}{09}
-\begin{frame}{Thử nghiệm mở rộng: tích chập động ngắn (DSC)}
+\renewcommand{\sectionindex}{10}
+\begin{frame}{Thử nghiệm mở rộng: Dynamic Short Convolutions}
   \centering
   \includegraphics[width=0.74\textwidth,height=0.63\textheight,keepaspectratio]{report_dsc.png}\par
   \vspace{2mm}
-  \takeaway{Bổ sung DSC vào ByT5-small không tạo ra cải thiện có ý nghĩa thống kê so với bản gốc ($p = 0{,}35$).}
+  \takeaway{DSC không hơn tích chập tĩnh có ý nghĩa ($p = 0{,}35$).}
 \end{frame}
 
 % ==============================================================================
 % 12. THỬ NGHIỆM MỞ RỘNG: SỬA LỖI NGỮ PHÁP
 % ==============================================================================
-\begin{frame}{Thử nghiệm mở rộng: sửa lỗi ngữ pháp (FinGram)}
+\begin{frame}{Thử nghiệm mở rộng: sửa lỗi ngữ pháp}
   \centering
   \includegraphics[width=0.96\textwidth,height=0.63\textheight,keepaspectratio]{report_grammar.png}\par
   \vspace{2mm}
-  \takeaway{Tiếng Anh: ByT5-base tinh chỉnh ngữ pháp đạt $F_{0.5} = 0{,}59$. Tiếng Việt: Qwen3.5-2B chưa tinh chỉnh đạt $F_{0.5} = 0{,}50$ nhưng sửa nhầm tới 14\% câu đúng.}
+  \takeaway{EN: ByT5-base $F_{0.5} = 0{,}59$. VI: Qwen3.5-2B $F_{0.5} = 0{,}50$ nhưng sửa nhầm 14\% câu đúng.}
 \end{frame}
 
 % ==============================================================================
 % 13. TIÊU CHÍ TRIỂN KHAI
 % ==============================================================================
-\renewcommand{\sectionindex}{10}
+\renewcommand{\sectionindex}{11}
 \begin{frame}{Tiêu chí triển khai: chưa đủ để tự động áp dụng}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.60\textwidth}
@@ -449,18 +464,13 @@
         C3 & Làm hỏng dấu $< 1\%$ & đạt & đạt\\
         C4 & Không tự ý đổi giá trị số & đạt & đạt\\
         C5 & Làm hỏng thuật ngữ $\le 1\%$ & đạt & đạt\\
-        C6 & Sửa thừa dòng chuẩn $\le 5\%$ & 15,4\% & 28,9\%\\
+        C6 & Sửa thừa dòng không lỗi $\le 5\%$ & 15,4\% & 28,9\%\\
         C7 & Không lặp câu lệnh & đạt & đạt\\
         \bottomrule
       \end{tabular}}}
     \end{column}
     \begin{column}{0.36\textwidth}
-      \takeaway{ByT5-base đạt 6/7 tiêu chí; chỉ chưa đạt C6 do còn sửa cả lỗi không phải OCR.}
-      \vspace{2mm}
-      \begin{itemize}\setlength{\itemsep}{2mm}\small
-        \item Chưa phù hợp để tự động áp dụng hoàn toàn.
-        \item Giữ bước người duyệt cho số liệu, đơn vị, viết tắt và ngữ pháp.
-      \end{itemize}
+      \takeaway{ByT5-base đạt 6/7, trượt C6: vẫn cần người duyệt.}
     \end{column}
   \end{columns}
 \end{frame}
@@ -468,14 +478,14 @@
 % ==============================================================================
 % 14. ỨNG DỤNG WEB
 % ==============================================================================
-\renewcommand{\sectionindex}{11}
+\renewcommand{\sectionindex}{12}
 \begin{frame}{Ứng dụng web: mô hình đề xuất, người dùng quyết định}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.34\textwidth}
       \begin{itemize}\setlength{\itemsep}{2.2mm}
-        \item FastAPI + Next.js; hai chế độ: Workbench và so sánh mô hình (Lab Mode).
-        \item Tự áp dụng khi độ tin cậy mô hình $\ge 0{,}98$ và OCR $< 60$.
-        \item Chặn xuất tệp nếu còn chỉnh sửa số chưa duyệt.
+        \item FastAPI + Next.js.
+        \item Chọn bộ OCR, mô hình sửa chữ.
+        \item Ô số không qua mô hình.
       \end{itemize}
     \end{column}
     \begin{column}{0.63\textwidth}
@@ -486,18 +496,18 @@
 \end{frame}
 
 % ==============================================================================
-% MỞ RỘNG: SỐ HOÁ VÀ KIỂM TRA BCTC
+% SỐ HOÁ VÀ KIỂM TRA BCTC
 % ==============================================================================
-\renewcommand{\sectionindex}{12}
-\begin{frame}{Mở rộng: số hoá và kiểm tra tính hợp lệ BCTC}
+\renewcommand{\sectionindex}{13}
+\begin{frame}{Số hoá và kiểm tra tính hợp lệ BCTC}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.36\textwidth}
       \begin{enumerate}\setlength{\itemsep}{1.6mm}\small
-        \item OCR: PP-OCRv5 tìm dòng, VietOCR đọc chữ tiếng Việt.
-        \item Dựng bảng B01, B02, B03, B09 theo mã chỉ tiêu.
-        \item ByT5 chỉ sửa dòng chữ, không chạm ô số.
-        \item Kiểm tra phương trình kế toán VAS, đề xuất sửa duy nhất.
-        \item Xuất Excel có =SUM, báo cáo kiểm tra HTML và PDF.
+        \item PP-OCRv5 + VietOCR.
+        \item Dựng bảng B01-B03, B09.
+        \item ByT5 sửa chữ.
+        \item Kiểm tra phương trình VAS.
+        \item Xuất Excel =SUM, báo cáo.
       \end{enumerate}
     \end{column}
     \begin{column}{0.61\textwidth}
@@ -505,60 +515,28 @@
       \includegraphics[width=\linewidth]{workbench_check.png}
     \end{column}
   \end{columns}
-  \takeaway{Câu hỏi mới: số liệu sau OCR có hợp lệ không, và Transformer đóng góp gì so với luật và LLM qua API?}
+  \takeaway{Chữ do ByT5 sửa; số được kiểm tra bằng phương trình kế toán.}
 \end{frame}
 
-\renewcommand{\sectionindex}{13}
-\begin{frame}{So với hậu xử lý bằng luật}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.55\textwidth}
-      {\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{5pt}\resizebox{\linewidth}{!}{%
-      \begin{tabular}{@{}llccc@{}}
-        \toprule
-        \textbf{Tập} & \textbf{Mức} & \textbf{OCR} & \textbf{Luật} & \textbf{ByT5}\\
-        \midrule
-        \multirow{4}{*}{Kiểm tra} & VI nặng & 11,51 & 9,56 & \textbf{5,45}\\
-         & VI nhẹ & 1,31 & 0,97 & \textbf{0,25}\\
-         & EN nặng & 9,19 & 8,40 & \textbf{5,01}\\
-         & EN nhẹ & 0,26 & 0,33 & \textbf{0,17}\\
-        \midrule
-        \multirow{4}{*}{\shortstack[l]{Kiểm tra\\bổ sung}} & VI nặng & 12,43 & 10,44 & \textbf{6,40}\\
-         & VI nhẹ & 2,20 & 1,41 & \textbf{0,41}\\
-         & EN nặng & 8,50 & 7,56 & \textbf{3,66}\\
-         & EN nhẹ & 0,13 & 0,18 & \textbf{0,09}\\
-        \bottomrule
-      \end{tabular}}}
-      \par\vspace{1mm}{\scriptsize\color{Muted}CER (\%), ByT5-base có bảo vệ, seed 3.}
-    \end{column}
-    \begin{column}{0.41\textwidth}
-      \begin{itemize}\setlength{\itemsep}{2.2mm}\small
-        \item Luật: chuẩn hoá Unicode, sửa O/0, l/1 trong số, từ điển học từ dữ liệu huấn luyện.
-        \item Luật giảm khoảng 2 điểm CER ở VI nặng; ByT5 giảm khoảng 6 điểm.
-        \item EN nhẹ: luật còn làm tăng lỗi.
-        \item Dòng bị làm xấu ở VI nặng: luật 4,5\%, ByT5 1,1\%.
-      \end{itemize}
-    \end{column}
-  \end{columns}
-\end{frame}
 
 \renewcommand{\sectionindex}{14}
-\begin{frame}{Kiểm tra số liệu: luật kế toán, kết hợp hay LLM}
+\begin{frame}{Phát hiện số đọc sai: phương trình kế toán so với LLM}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
-      \textbf{\small B01-B03: 38 BCTC heldout và kiểm tra}\par\vspace{1mm}
+      \textbf{\small B01-B03: PDF số của 38 BCTC, cài lỗi}\par\vspace{1mm}
       {\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{4pt}\resizebox{\linewidth}{!}{%
       \begin{tabular}{@{}lccc@{}}
         \toprule
         \textbf{Hệ thống} & \textbf{Recall} & \textbf{Báo nhầm} & \textbf{Sửa đúng}\\
         \midrule
         OCR gốc, lớp bảo vệ & 0 & 0 & 0\\
-        Kiểm tra ký hiệu & \textbf{99,2} & \textbf{0} & 56,9\\
+        Kiểm tra ký hiệu & \textbf{99,2} & \textbf{0} & 58,6\\
         \quad + độ tin cậy giả định & 99,2 & 0 & 89,4\\
         \bottomrule
       \end{tabular}}}
-      \par\vspace{1mm}{\scriptsize\color{Muted}2.280 ca lỗi, 380 ca sạch (\%). 89,4\% là cận trên.}
+      \par\vspace{1mm}{\scriptsize\color{Muted}2.280 ca lỗi, 380 ca sạch (\%). Ảnh nhiễu nặng: bắt 59,6\%.}
       \vspace{2mm}
-      \takeaway{Ràng buộc kế toán bắt gần hết số bị đọc sai mà không báo nhầm bảng đúng nào.}
+      \takeaway{Bắt gần hết số sai, không báo nhầm.}
     \end{column}
     \begin{column}{0.48\textwidth}
       \textbf{\small B09 thuyết minh: 106 ca của 10 BCTC}\par\vspace{1mm}
@@ -573,37 +551,35 @@
         \bottomrule
       \end{tabular}}}
       \vspace{2mm}
-      \takeaway{Luật tốt hơn LLM cả về chất lượng lẫn chi phí; LLM chỉ là tuỳ chọn Hybrid AI.}
+      \takeaway{Luật tốt và rẻ hơn LLM.}
     \end{column}
   \end{columns}
 \end{frame}
 
 \renewcommand{\sectionindex}{15}
-\begin{frame}{Fine-tune trên lỗi OCR thật và thử 8 BCTC scan}
+\begin{frame}{Fine-tune theo bộ OCR triển khai và thử 8 BCTC scan}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
       \begin{block}{Fine-tune ByT5-base}
         \begin{itemize}\setlength{\itemsep}{1.4mm}\small
-          \item 7.850 cặp lỗi OCR thật từ 34 BCTC huấn luyện, thêm 7.850 cặp cũ.
-          \item 10,9 phút trên RTX PRO 6000, cấu hình ghi trước.
-          \item CER có bảo vệ: 4,62\% $\to$ 4,40\%.
+          \item 7.850 cặp lỗi của PP-OCRv5 + VietOCR.
+          \item Học tiếp từ ByT5-base đã fine-tune.
+          \item CER: 4,62\% $\to$ 4,40\%.
           \item Dòng bị làm xấu: 12,5\% $\to$ 3,75\%.
-          \item Tập xác thực cũ giữ nguyên, câu đúng bị sửa 81 $\to$ 60/700.
         \end{itemize}
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{block}{8 BCTC scan năm 2024, 409 trang}
+      \begin{block}{8 BCTC scan của tập train, 409 trang}
         \begin{itemize}\setlength{\itemsep}{1.4mm}\small
-          \item Lượt đầu: 474 khớp, 56 lệch; lỗi chính ở bộ dựng bảng.
-          \item Sau khi sửa: 529 khớp, 42 lệch, 3 mơ hồ (92,2\%).
-          \item 7-12 giây mỗi trang trên GPU T4.
-          \item Mỗi tệp Excel có 44-59 công thức =SUM.
+          \item 529 khớp, 42 lệch, 3 mơ hồ (92,2\%).
+          \item 7-12 giây/trang trên GPU T4.
+          \item 44-59 công thức =SUM mỗi tệp.
         \end{itemize}
       \end{block}
     \end{column}
   \end{columns}
-  \takeaway{OCR trên 4 công ty scan: PP-OCRv5 + VietOCR có lỗi dấu thấp nhất (2,39\%); khác biệt CER với RapidOCR + VietOCR chưa có ý nghĩa ($p = 0{,}375$).}
+  \takeaway{PP-OCRv5 + VietOCR có lỗi dấu thấp nhất (2,39\%).}
 \end{frame}
 
 % ==============================================================================
@@ -615,27 +591,25 @@
     \begin{column}{0.50\textwidth}
       \begin{block}{Kết luận}
         \begin{itemize}\setlength{\itemsep}{1.2mm}\small
-          \item ByT5-base vượt Qwen3.5-0.8B ở mọi hạng mục.
-          \item Lỗi dấu VI nặng 11,60\% $\to$ 2,57\%; không đổi sai giá trị số nào.
-          \item DSC không cải thiện rõ; mô hình chưa fine-tune chưa an toàn.
-          \item ByT5 sửa chữ tốt hơn luật khoảng ba lần; luật kế toán kiểm tra số tốt hơn LLM.
-          \item 92,2\% phương trình khớp trên 8 BCTC scan thật.
+          \item ByT5-base vượt Qwen3.5-0.8B.
+          \item Lỗi dấu 11,60\% $\to$ 2,57\%; 0 số bị đổi sai trên tập kiểm tra.
+          \item ByT5 hơn luật ở chữ ($p \le 6{,}1\cdot10^{-5}$); phương trình kế toán hơn LLM ở số.
+          \item 92,2\% phương trình khớp trên 8 BCTC scan của tập train.
         \end{itemize}
       \end{block}
     \end{column}
     \begin{column}{0.46\textwidth}
       \begin{block}{Hạn chế}
         \begin{itemize}\setlength{\itemsep}{0.8mm}\small
-          \item Scan thật còn ít; chưa đạt tiêu chí C6.
-          \item Nhiễu nặng: OCR chỉ tìm 41,8\% ô số; B09 còn báo nhầm nhiều.
+          \item Scan có nhãn còn ít; trượt C6.
+          \item Đáp án B09 dựng bằng cùng phép dò với luật.
         \end{itemize}
       \end{block}
       \vspace{1mm}
       \begin{block}{Hướng phát triển}
         \begin{itemize}\setlength{\itemsep}{0.8mm}\small
-          \item Thêm scan có nhãn, bảng hai cột.
-          \item Dùng độ tin cậy OCR thật khi chọn cách sửa.
-          \item Đối chứng ngữ pháp, ngữ cảnh nhiều dòng.
+          \item Thêm scan có nhãn.
+          \item Dùng độ tin cậy OCR khi chọn cách sửa.
         \end{itemize}
       \end{block}
     \end{column}

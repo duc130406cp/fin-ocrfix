@@ -1,8 +1,4 @@
-"""Rule-based post-OCR baseline: Unicode cleanup, digit confusables and a lexicon learned from train targets.
-
-No model: words containing digits are only touched by the digit-confusable rule, every other change
-comes from a word or phrase seen in the training targets.
-"""
+# Rule-based post-OCR baseline
 
 from __future__ import annotations
 
@@ -87,7 +83,7 @@ class Lexicon:
         return self.phrases.get(fold(text), Counter()).get(text, 0)
 
     def nearest(self, word: str, prev: str, nxt: str) -> str | None:
-        """Train word at edit distance 1, ranked by bigram support with the neighbours, then frequency."""
+        # Train word at edit distance 1, ranked by bigram support with the neighbours, then frequency
         from rapidfuzz import process
         from rapidfuzz.distance import Levenshtein
 
@@ -108,12 +104,12 @@ def fix_digits(core: str) -> str:
 
 
 def known(word: str, lexicon: Lexicon, cfg: RuleConfig) -> bool:
-    """A frequent train word; in Vietnamese only if it carries marks, since OCR often drops them."""
+    # A frequent train word; in Vietnamese only if it carries marks, since OCR often drops them
     return lexicon.words[word] >= cfg.min_count and (lexicon.lang != "vi" or has_marks(word))
 
 
 def phrase_fix(parts: list[list[str]], i: int, lexicon: Lexicon, cfg: RuleConfig) -> int:
-    """Replace the longest phrase at i whose folded form has one dominant spelling in train; 0 if none."""
+    # Replace the longest phrase at i whose folded form has one dominant spelling in train; 0 if none
     for n in range(cfg.max_ngram, 0, -1):
         span = parts[i:i + n]
         if len(span) < n or any(not p[1] or any(ch.isdigit() for ch in p[1]) for p in span):
@@ -176,7 +172,7 @@ def write_predictions(rows: list[dict], preds: list[str], path: Path) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='Rule-based post-OCR baseline')
     parser.add_argument("--lang", choices=("vi", "en"), required=True)
     parser.add_argument("--input", type=Path, nargs="+", required=True, help="JSONL rows with id and source")
     parser.add_argument("--out_dir", type=Path, required=True)

@@ -1,5 +1,3 @@
-"""Kiểm thử baseline ngữ pháp bằng mô hình giả, không tải trọng số."""
-
 from __future__ import annotations
 
 import hashlib

@@ -1,5 +1,3 @@
-"""Unit tests cho src/recompute_v2.py: chấm lại lệnh test chính thức và so với chỉ số đã lưu."""
-
 from __future__ import annotations
 
 import contextlib

@@ -1,12 +1,4 @@
-"""Dựng evidence cho select_v2 từ val và FinGram dev, không chấm gold test.
-
-Ngưỡng grammar dùng nguyên logic --threshold của gec_eval (điểm theo chỉnh sửa).
-RQ6 dùng review_edits ở chế độ OCR; thiếu độ tin cậy OCR thì không tự áp dụng.
-Nhận words trong gold/dự đoán/score hoặc data/v2/val_ocr_features.jsonl;
-không suy độ tin cậy OCR từ target. Thành công là khớp chỉnh sửa vàng trên nguồn.
---ocr_features chọn file đặc trưng; --prompt bổ sung dấu hiệu lộ prompt.
-Chỉ thiếu file đầu vào dự kiến mới được cảnh báo và bỏ qua phần tương ứng.
-"""
+# Dựng evidence cho select_v2 từ val và FinGram dev, không chấm gold test
 
 from __future__ import annotations
 
@@ -38,7 +30,8 @@ SCORES = re.compile(r"(.+)-(val|fingram-dev)_(vi|en)(?:_(light|heavy|gram))?\.sc
 
 
 class MissingInputError(FileNotFoundError):
-    """Chỉ dành cho file đầu vào dự kiến chưa có."""
+    # Chỉ dành cho file đầu vào dự kiến chưa có
+    ...
 
 
 def require_safe(path: Path) -> Path:
@@ -444,7 +437,7 @@ def build_evidence(collected: Path, selections: Path,
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description='Dựng evidence cho select_v2 từ val và FinGram dev, không chấm gold test')
     parser.add_argument("--collected", type=Path, required=True)
     parser.add_argument("--selections", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)

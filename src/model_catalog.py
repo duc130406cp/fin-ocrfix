@@ -1,4 +1,4 @@
-"""Danh mục và bộ nạp mô hình cho ứng dụng; checkpoint của nhóm cấu hình qua biến môi trường."""
+# Danh mục và bộ nạp mô hình cho ứng dụng; checkpoint của nhóm cấu hình qua biến môi trường
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ HUB_QWEN = "duc130406cp/fin-ocrfix-qwen3.5-0.8b"
 
 
 def checkpoint_path(env: str, local: str, hub: str | None = None) -> str:
-    """Biến môi trường, rồi thư mục checkpoints/ trong repo, rồi id trên Hugging Face Hub."""
+    # Biến môi trường, rồi thư mục checkpoints/ trong repo, rồi id trên Hugging Face Hub
     if os.environ.get(env):
         return os.environ[env]
     path = ROOT / "checkpoints" / local
@@ -129,20 +129,12 @@ MODEL_CATALOG = {
     ),
     "bmd1905/vietnamese-correction-v2": _entry(
         "bmd1905/vietnamese-correction-v2", "bart", "bmd1905/vietnamese-correction-v2", "auto",
-        load_vi, run_vi, "BARTpho sửa chính tả", langs=("vi",), modes=("ocr", "grammar"), review_mode="grammar",
+        load_vi, run_vi, "BARTpho sửa chính tả", langs=("vi",), modes=("grammar",), review_mode="grammar",
         note="Mô hình có sẵn, chưa fine-tune.",
-    ),
-    "nrl-ai/vn-spell-correction-small": _entry(
-        "nrl-ai/vn-spell-correction-small", "bart", "nrl-ai/vn-spell-correction-small", "auto",
-        load_vi, run_vi, "BARTpho sửa chính tả (bản nhỏ)", langs=("vi",), note="Mô hình có sẵn, chưa fine-tune.",
     ),
     "grammarly/coedit-large": _entry(
         "grammarly/coedit-large", "t5", "grammarly/coedit-large", "t5", load_en, run_en,
         "CoEdIT-large", langs=("en",), prefix="Fix grammatical errors in this sentence: ", note="Mô hình có sẵn, chưa fine-tune.",
-        modes=("ocr", "grammar"), review_mode="grammar",
-    ),
-    "Qwen/Qwen3.5-2B (strict)": _entry(
-        "Qwen/Qwen3.5-2B (strict)", "qwen", "Qwen/Qwen3.5-2B", "auto", load_qwen, run_qwen,
-        "Qwen3.5-2B", prompt="strict", note="Mô hình có sẵn, chưa fine-tune.",
+        modes=("grammar",), review_mode="grammar",
     ),
 }

@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Tải PDF công khai trong sources.csv, tiếp tục .part và xác minh SHA-256.
-
-Chạy: python src/download_sources.py --sources data/sources.csv --pdf_dir data/pdf
-Không ghi đè PDF đã tồn tại nhưng sai checksum; dùng thư mục mới để kiểm tra lại.
-"""
+# Tải PDF công khai trong sources.csv, tiếp tục .part và xác minh SHA-256
 
 from __future__ import annotations
 
@@ -53,7 +49,7 @@ def download_sources(sources: Path, pdf_dir: Path) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='Tải PDF công khai trong sources.csv, tiếp tục .part và xác minh SHA-256')
     parser.add_argument("--sources", type=Path, default=Path("data/sources.csv"))
     parser.add_argument("--pdf_dir", type=Path, default=Path("data/pdf"))
     args = parser.parse_args()

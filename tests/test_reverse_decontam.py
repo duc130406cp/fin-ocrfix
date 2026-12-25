@@ -1,5 +1,3 @@
-"""Unit tests cho src/reverse_decontam.py (lọc ngược mục tạo sau khi khóa)."""
-
 from __future__ import annotations
 
 import json

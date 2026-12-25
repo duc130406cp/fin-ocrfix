@@ -1,5 +1,3 @@
-"""Unit tests cho src/gec_eval.py: M2 (MaxMatch), ERRANT, phát hiện, GLEU, báo động sai, L3, L4."""
-
 from __future__ import annotations
 
 import contextlib

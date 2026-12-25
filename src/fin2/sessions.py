@@ -1,4 +1,4 @@
-"""Upload-once document sessions: store the file, render pages on demand, cache parse results."""
+# Upload-once document sessions: store the file, render pages on demand, cache parse results
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import hashlib
 import io
 import os
 import threading
+from collections.abc import Callable
 import time
 from pathlib import Path
 
@@ -60,6 +61,8 @@ class DocumentStore:
         document_id = f"doc_{digest[:16]}"
         folder = self.root / document_id
         if (folder / "session.json").is_file():
+            with self.lock(document_id):
+                self._discard_edits(folder)
             session = self.session(document_id)
             return session.model_copy(update={"name": name or session.name})
         folder.mkdir(parents=True, exist_ok=True)
@@ -161,21 +164,70 @@ class DocumentStore:
 
     def cached_parse(self, document_id: str, page: int, engine: str) -> PageParseResult | None:
         path = self.path(document_id) / "parse" / f"{page}.{engine}.json"
-        return PageParseResult.model_validate_json(path.read_text(encoding="utf-8")) if path.is_file() else None
+        if not path.is_file():
+            return None
+        with self.lock(document_id):
+            self._activate(path)
+            return PageParseResult.model_validate_json(path.read_text(encoding="utf-8"))
 
     def save_parse(self, result: PageParseResult, engine: str) -> None:
         folder = self.path(result.document_id) / "parse"
         folder.mkdir(exist_ok=True)
-        (folder / f"{result.page}.{engine}.json").write_text(result.model_dump_json(), encoding="utf-8")
+        path = folder / f"{result.page}.{engine}.json"
+        with self.lock(result.document_id):
+            path.write_text(result.model_dump_json(), encoding="utf-8")
+            self._activate(path)
+
+    # Raw OCR output is kept apart: it is never edited by hand and never becomes the active parse
+    def cached_ocr(self, document_id: str, page: int, engine: str) -> PageParseResult | None:
+        path = self.path(document_id) / "parse" / f"{page}.{engine}.ocr"
+        return PageParseResult.model_validate_json(path.read_text(encoding="utf-8")) if path.is_file() else None
+
+    def save_ocr(self, result: PageParseResult, engine: str) -> None:
+        folder = self.path(result.document_id) / "parse"
+        folder.mkdir(exist_ok=True)
+        (folder / f"{result.page}.{engine}.ocr").write_text(result.model_dump_json(), encoding="utf-8")
+
+    @staticmethod
+    def _activate(path: Path) -> None:
+        # The parse last opened or saved for a page is the one the audit, edits and exports use
+        marker = path.parent / f"{path.name.split('.', 1)[0]}.active"
+        if not marker.is_file() or marker.read_text(encoding="utf-8") != path.name:
+            marker.write_text(path.name, encoding="utf-8")
+            (path.parent.parent / "audit.json").unlink(missing_ok=True)
+
+    def edit_cells(self, document_id: str, apply: Callable[[PageParseResult], bool]) -> None:
+        # Hand edits are dropped when the same file is uploaded again, so each upload starts from OCR
+        with self.lock(document_id):
+            for path in self._latest(document_id).values():
+                parse = PageParseResult.model_validate_json(path.read_text(encoding="utf-8"))
+                if apply(parse):
+                    path.write_text(parse.model_dump_json(), encoding="utf-8")
+                    path.with_suffix(".edited").touch()
+
+    @staticmethod
+    def _discard_edits(folder: Path) -> None:
+        for marker in (folder / "parse").glob("*.edited"):
+            marker.with_suffix(".json").unlink(missing_ok=True)
+            marker.unlink()
+        (folder / "audit.json").unlink(missing_ok=True)
+
+    def _latest(self, document_id: str) -> dict[int, Path]:
+        folder = self.path(document_id) / "parse"
+        latest: dict[int, Path] = {}
+        for path in folder.glob("*.json"):
+            page = int(path.name.split(".", 1)[0])
+            if page not in latest or path.stat().st_mtime_ns > latest[page].stat().st_mtime_ns:
+                latest[page] = path
+        for marker in folder.glob("*.active"):
+            chosen = folder / marker.read_text(encoding="utf-8")
+            if chosen.is_file():
+                latest[int(marker.stem)] = chosen
+        return latest
 
     def all_parses(self, document_id: str) -> list[PageParseResult]:
-        latest: dict[int, tuple[float, PageParseResult]] = {}
-        for path in (self.path(document_id) / "parse").glob("*.json"):
-            result = PageParseResult.model_validate_json(path.read_text(encoding="utf-8"))
-            mtime = path.stat().st_mtime
-            if result.page not in latest or mtime > latest[result.page][0]:
-                latest[result.page] = (mtime, result)
-        return [latest[p][1] for p in sorted(latest)]
+        latest = self._latest(document_id)
+        return [PageParseResult.model_validate_json(latest[p].read_text(encoding="utf-8")) for p in sorted(latest)]
 
     def save_audit(self, result: AuditResult) -> None:
         (self.path(result.document_id) / "audit.json").write_text(result.model_dump_json(), encoding="utf-8")
