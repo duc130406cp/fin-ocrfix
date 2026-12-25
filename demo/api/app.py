@@ -29,9 +29,8 @@ from document_ocr import (  # noqa: E402
 )
 from review import DEFAULT_CONFIG, apply_decisions, review_edits, split_edits  # noqa: E402
 from fastapi.responses import Response  # noqa: E402
-from fin2 import service as fin2_service  # noqa: E402
+from fin2 import hand_edits, service as fin2_service  # noqa: E402
 from fin2.export import build_report_html, build_report_pdf, build_workbook  # noqa: E402
-from fin2.normalize import detect_separator, parse_number  # noqa: E402
 from fin2.sessions import MAX_BYTES as SESSION_MAX_BYTES, DocumentStore, SessionError  # noqa: E402
 
 log = logging.getLogger("fin-ocrfix.api")
@@ -498,6 +497,10 @@ class ParseRequest(BaseModel):
     model: Literal["byt5-base-ocr", "qwen-0.8b", "rule", "none"] = "byt5-base-ocr"
 
 
+class RotateRequest(BaseModel):
+    rotation: Literal[0, 90, 180, 270]
+
+
 class AuditRequest(BaseModel):
     mode: Literal["local", "hybrid"] = "local"
     pages: list[int] | None = None
@@ -506,7 +509,8 @@ class AuditRequest(BaseModel):
 
 class CellEdit(BaseModel):
     cell_id: str
-    text: str = Field(..., max_length=64)
+    text: str = Field(..., max_length=1000)
+    source: Literal["manual", "suggestion"] = "manual"
 
 
 class CellEditRequest(BaseModel):
@@ -533,6 +537,11 @@ def document_page_image(document_id: str, page: int, variant: Literal["image", "
     return Response(data, media_type="image/png", headers={"Cache-Control": "private, max-age=3600"})
 
 
+@app.post("/api/document/{document_id}/page/{page}/rotate")
+def document_rotate(document_id: str, page: int, req: RotateRequest) -> dict[str, Any]:
+    return _session_call(store.set_rotation, document_id, page, req.rotation).model_dump()
+
+
 @app.post("/api/document/{document_id}/page/{page}/parse")
 def document_parse(document_id: str, page: int, req: ParseRequest) -> dict[str, Any]:
     if not _inference_lock.acquire(timeout=settings.queue_timeout):
@@ -553,36 +562,16 @@ def document_audit(document_id: str, req: AuditRequest) -> dict[str, Any]:
 
 @app.post("/api/document/{document_id}/cells")
 def document_cells(document_id: str, req: CellEditRequest) -> dict[str, Any]:
-    # Apply manual cell edits to the cached parse and re-run the audit (all arithmetic in Python)
-    edits = {edit.cell_id: edit.text for edit in req.edits}
-    found = {cell.cell_id for parse in _session_call(store.all_parses, document_id)
-             for table in parse.tables for row in table.rows for cell in row.cells}
-    unknown = sorted(set(edits) - found)
-    if unknown:
-        raise HTTPException(422, f"Không tìm thấy ô: {', '.join(unknown[:5])}")
-    values = {}
-    for parse in store.all_parses(document_id):
-        for table in parse.tables:
-            for row in table.rows:
-                for cell in row.cells:
-                    if cell.cell_id in edits:
-                        text = edits[cell.cell_id].strip()
-                        parsed = parse_number(text, table.thousands or detect_separator([text]))
-                        if cell.col_index >= 3 and parsed is None and text:
-                            raise HTTPException(422, f"'{text}' không phải số hợp lệ cho ô {cell.cell_id}.")
-                        values[cell.cell_id] = (text, parsed.value if parsed else None)
-
-    def apply(parse) -> bool:
-        changed = False
-        for table in parse.tables:
-            for row in table.rows:
-                for cell in row.cells:
-                    if cell.cell_id in values:
-                        cell.corrected_text, cell.numeric_value = values[cell.cell_id]
-                        changed = True
-        return changed
-
-    _session_call(store.edit_cells, document_id, apply)
+    # Apply hand edits to the cached parse and re-run the audit (all arithmetic in Python)
+    edits = {edit.cell_id: (edit.text.strip(), edit.source) for edit in req.edits}
+    parses = _session_call(store.all_parses, document_id)
+    for item_id, (text, _) in edits.items():
+        parse = next((p for p in parses if hand_edits.find(p, item_id)), None)
+        if parse is None:
+            raise HTTPException(422, f"Không tìm thấy ô: {item_id}")
+        if not hand_edits.check(parse, item_id, text):
+            raise HTTPException(422, f"'{text[:64]}' không phải số hợp lệ cho ô {item_id}.")
+    _session_call(store.edit_cells, document_id, hand_edits.editor(edits))
     return _session_call(fin2_service.run_audit, store, document_id, mode=req.mode).model_dump()
 
 

@@ -143,7 +143,7 @@ def build_workbook(parses: list[PageParseResult], audit: AuditResult) -> bytes:
                     if isinstance(value, int):
                         target.number_format = '#,##0;(#,##0);0'
                     if cell.corrected_text != cell.text:
-                        _comment(target, f"OCR gốc: {cell.text}")
+                        _comment(target, f"OCR gốc: {cell.text or '(trống)'}")
                     if status := statuses.get(cell.cell_id):
                         target.fill = PatternFill("solid", fgColor=STATUS_COLORS[status])
                     cells[cell.cell_id] = (cell, target, row.code)

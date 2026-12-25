@@ -13,7 +13,7 @@ from pathlib import Path
 from PIL import Image, ImageOps
 
 from .contracts import AuditResult, DocumentSession, PageInfo, PageParseResult
-from .triage import classify_pdf_page
+from .triage import classify_pdf_page, text_rotation
 
 ROOT = Path(__file__).resolve().parents[2]
 SESSION_DIR = Path(os.environ.get("FIN2_SESSION_DIR", ROOT / "demo/.sessions"))
@@ -21,6 +21,7 @@ MAX_BYTES = 100 * 1024 * 1024
 MAX_PAGES = 500
 RENDER_DPI = 200
 THUMB_WIDTH = 220
+TEXT_KINDS = ("digital", "broken_font")
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".bmp"}
 
 
@@ -32,6 +33,17 @@ class SessionError(ValueError):
 
 def is_pdf(data: bytes) -> bool:
     return b"%PDF-" in data[:1024]
+
+
+def _move(source: Path, target: Path) -> None:
+    for attempt in range(20):
+        try:
+            source.replace(target)
+            return
+        except PermissionError:  # Windows: a reader still has the file open
+            if attempt == 19:
+                raise
+            time.sleep(0.05)
 
 
 class DocumentStore:
@@ -63,6 +75,7 @@ class DocumentStore:
         if (folder / "session.json").is_file():
             with self.lock(document_id):
                 self._discard_edits(folder)
+            self._turn_text_pages(document_id)
             session = self.session(document_id)
             return session.model_copy(update={"name": name or session.name})
         folder.mkdir(parents=True, exist_ok=True)
@@ -81,9 +94,12 @@ class DocumentStore:
                     raise SessionError(f"Tối đa {MAX_PAGES} trang mỗi PDF.", 413)
                 for page in doc:
                     kind, section = classify_pdf_page(page)
+                    rotation = text_rotation(page) if kind in TEXT_KINDS else None
+                    page.set_rotation((page.rotation + (rotation or 0)) % 360)
                     scale = RENDER_DPI / 72
                     pages.append(self._page_info(document_id, page.number + 1, kind, section,
-                                                 int(page.rect.width * scale), int(page.rect.height * scale)))
+                                                 int(page.rect.width * scale), int(page.rect.height * scale),
+                                                 rotation or 0, kind in TEXT_KINDS))
             kind, suffix = "pdf", ".pdf"
         else:
             try:
@@ -103,14 +119,67 @@ class DocumentStore:
         (folder / f"source{suffix}").write_bytes(data)
         session = DocumentSession(document_id=document_id, name=name or "Tài liệu", kind=kind,
                                   page_count=len(pages), size_bytes=len(data), sha256=digest, pages=pages)
-        (folder / "session.json").write_text(session.model_dump_json(indent=1), encoding="utf-8")
+        self._write_session(folder, session)
         return session
 
     @staticmethod
-    def _page_info(document_id: str, page: int, kind: str, section: str, width: int, height: int) -> PageInfo:
+    def _write_session(folder: Path, session: DocumentSession) -> None:
+        # Page images are requested while a page is turned, so readers must never see half a file
+        partial = folder / "session.json.tmp"
+        partial.write_text(session.model_dump_json(indent=1), encoding="utf-8")
+        _move(partial, folder / "session.json")
+
+    @staticmethod
+    def _page_info(document_id: str, page: int, kind: str, section: str, width: int, height: int,
+                   rotation: int = 0, rotation_known: bool = False) -> PageInfo:
         base = f"/api/document/{document_id}/page/{page}"
-        return PageInfo(page=page, kind=kind, detected_section=section, thumbnail_url=f"{base}/thumb",
-                        image_url=f"{base}/image", width=width, height=height)
+        # The turn is part of the address, so a browser never shows a cached image of the old one
+        turn = f"?rotation={rotation}" if rotation else ""
+        return PageInfo(page=page, kind=kind, detected_section=section, thumbnail_url=f"{base}/thumb{turn}",
+                        image_url=f"{base}/image{turn}", width=width, height=height, rotation=rotation,
+                        rotation_known=rotation_known)
+
+    def set_rotation(self, document_id: str, page: int, rotation: int) -> DocumentSession:
+        # Turn a page; results read at the old turn are set aside and come back if the page is turned back
+        if rotation not in (0, 90, 180, 270):
+            raise SessionError("Góc xoay phải là 0, 90, 180 hoặc 270 độ.")
+        info = self.page_info(document_id, page)
+        folder = self.path(document_id)
+        with self.lock(document_id):
+            session = self.session(document_id)
+            info = session.pages[page - 1]
+            if rotation != info.rotation:
+                swap = (rotation - info.rotation) % 180 != 0
+                width, height = (info.height, info.width) if swap else (info.width, info.height)
+                self._swap_parses(folder / "parse", page, info.rotation, rotation)
+                (folder / "audit.json").unlink(missing_ok=True)
+            else:
+                width, height = info.width, info.height
+            session.pages[page - 1] = self._page_info(document_id, page, info.kind, info.detected_section,
+                                                      width, height, rotation, True)
+            self._write_session(folder, session)
+        return session
+
+    @staticmethod
+    def _swap_parses(folder: Path, page: int, old: int, new: int) -> None:
+        aside, back = folder / f"r{old}", folder / f"r{new}"
+        for path in list(folder.glob(f"{page}.*")):
+            aside.mkdir(exist_ok=True)
+            _move(path, aside / path.name)
+        for path in list(back.glob(f"{page}.*")):
+            _move(path, folder / path.name)
+
+    def _turn_text_pages(self, document_id: str) -> None:
+        # Sessions stored before page turning existed
+        pending = [p for p in self.session(document_id).pages if p.kind in TEXT_KINDS and not p.rotation_known]
+        if not pending:
+            return
+        import pymupdf
+
+        with pymupdf.open(self.source(document_id)) as doc:
+            turns = {p.page: text_rotation(doc[p.page - 1]) or 0 for p in pending}
+        for page, rotation in turns.items():
+            self.set_rotation(document_id, page, rotation)
 
     def session(self, document_id: str) -> DocumentSession:
         return DocumentSession.model_validate_json((self.path(document_id) / "session.json").read_text(encoding="utf-8"))
@@ -125,42 +194,56 @@ class DocumentStore:
         return session.pages[page - 1]
 
     def render(self, document_id: str, page: int) -> Image.Image:
-        self.page_info(document_id, page)
-        cache = self.path(document_id) / "pages" / f"{page}.png"
+        info = self.page_info(document_id, page)
+        return self._render(document_id, page, info.rotation)
+
+    @staticmethod
+    def _image_name(page: int, rotation: int, thumb: bool = False) -> str:
+        # One file per turn: an image still being drawn at the old turn cannot replace the new one
+        return f"{page}{f'.r{rotation}' if rotation else ''}{'.thumb' if thumb else ''}.png"
+
+    def _render(self, document_id: str, page: int, rotation: int) -> Image.Image:
+        cache = self.path(document_id) / "pages" / self._image_name(page, rotation)
         if cache.is_file():
             return Image.open(cache).convert("RGB")
         source = self.source(document_id)
         if source.suffix == ".pdf":
             import pymupdf
 
-            with pymupdf.open(source) as doc:
+            doc, pdf_page = self.pdf_page(document_id, page, rotation)
+            with doc:
                 scale = RENDER_DPI / 72
-                pix = doc[page - 1].get_pixmap(matrix=pymupdf.Matrix(scale, scale), alpha=False)
+                pix = pdf_page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), alpha=False)
                 image = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
         else:
             with Image.open(source) as raw:
                 raw.seek(page - 1)
-                image = ImageOps.exif_transpose(raw).convert("RGB")
+                image = ImageOps.exif_transpose(raw).convert("RGB").rotate(-rotation, expand=True)
         cache.parent.mkdir(exist_ok=True)
         image.save(cache)
         return image
 
     def png(self, document_id: str, page: int, thumb: bool = False) -> bytes:
         folder = self.path(document_id) / "pages"
-        path = folder / (f"{page}.thumb.png" if thumb else f"{page}.png")
+        rotation = self.page_info(document_id, page).rotation
+        path = folder / self._image_name(page, rotation, thumb)
         if not path.is_file():
-            image = self.render(document_id, page)
+            image = self._render(document_id, page, rotation)
             if thumb:
                 image.thumbnail((THUMB_WIDTH, THUMB_WIDTH * 2))
                 image.save(path)
         return path.read_bytes()
 
-    def pdf_page(self, document_id: str, page: int):
+    def pdf_page(self, document_id: str, page: int, rotation: int | None = None):
         import pymupdf
 
         source = self.source(document_id)
         doc = pymupdf.open(source)
-        return doc, doc[page - 1]
+        pdf_page = doc[page - 1]
+        if rotation is None:
+            rotation = self.page_info(document_id, page).rotation
+        pdf_page.set_rotation((pdf_page.rotation + rotation) % 360)
+        return doc, pdf_page
 
     def cached_parse(self, document_id: str, page: int, engine: str) -> PageParseResult | None:
         path = self.path(document_id) / "parse" / f"{page}.{engine}.json"
@@ -207,7 +290,7 @@ class DocumentStore:
 
     @staticmethod
     def _discard_edits(folder: Path) -> None:
-        for marker in (folder / "parse").glob("*.edited"):
+        for marker in (folder / "parse").rglob("*.edited"):
             marker.with_suffix(".json").unlink(missing_ok=True)
             marker.unlink()
         (folder / "audit.json").unlink(missing_ok=True)

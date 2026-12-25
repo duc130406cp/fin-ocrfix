@@ -27,6 +27,8 @@ class PageInfo(BaseModel):
     image_url: str
     width: int
     height: int
+    rotation: int = 0  # clockwise turn applied so the page reads upright; width, height and boxes are after it
+    rotation_known: bool = False
 
 
 class DocumentSession(BaseModel):
@@ -48,6 +50,9 @@ class Cell(BaseModel):
     bbox: BBox | None = None
     ocr_conf: float | None = None
     source_engine: str
+    # Set while a hand edit is in place: the text it replaced and where the new one came from
+    before_edit: str | None = None
+    edited_by: Literal["manual", "suggestion"] | None = None
 
 
 class Row(BaseModel):
@@ -77,6 +82,8 @@ class ProseLine(BaseModel):
     bbox: BBox | None = None
     ocr_conf: float | None = None
     edits: list[dict] = Field(default_factory=list)
+    before_edit: str | None = None
+    edited_by: Literal["manual", "suggestion"] | None = None
 
 
 class PageParseResult(BaseModel):
@@ -87,6 +94,7 @@ class PageParseResult(BaseModel):
     width: int
     height: int
     engine: str
+    rotation: int = 0
     tables: list[Table]
     prose_lines: list[ProseLine]
     seconds: float = 0.0

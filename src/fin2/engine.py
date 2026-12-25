@@ -273,6 +273,18 @@ def solve(insts: list[Instance], ledger: Ledger, failing: Instance) -> list[tupl
     return found
 
 
+def blank_codes(inst: Instance, ledger: Ledger, tables: list[tuple[int, Table]]) -> list[str]:
+    # Codes of the equation whose row is in the table but has no number in the equation's column
+    codes = []
+    for section, rules in RULES.items():
+        rule = next((r for r in rules if f"eq-{r.id.lower()}-{inst.column}" == inst.id), None)
+        for _, code in rule.terms if rule else []:
+            listed = any(row.code and row.code.lower() == code for _, t in tables if t.section == section for row in t.rows)
+            if listed and not ledger.index.get((section, code, inst.column)):
+                codes.append(code)
+    return codes
+
+
 def year_findings(texts: list[tuple[str, int | None, str]], report_year: int | None) -> list[dict]:
     years = Counter()
     for text, _, _ in texts:
@@ -366,6 +378,9 @@ def audit(document_id: str, tables: list[tuple[int, Table]], *, mode: str = "loc
                 status = "fail"
                 trace = (f"{inst.formula} lệch {signed(delta)}; không có cách sửa một ô nào hợp lệ "
                          f"(có thể từ hai lỗi trở lên hoặc thiếu dòng).")
+                if blanks := blank_codes(inst, ledger, tables):
+                    trace += (f"\nÔ đang trống: mã {', '.join(blanks)}. Nếu trên giấy có số, bấm đúp vào ô trống "
+                              f"ở tab Bảng số liệu để nhập.")
         for cid in inst.cells():
             status_by_cell[cid].add(status)
             eq_by_cell[cid].append(inst.id)

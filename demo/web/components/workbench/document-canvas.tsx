@@ -2,15 +2,27 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react"
 
+import type { Note, NoteTone } from "@/lib/explain"
 import type { BBox, Highlight, PageInfo } from "@/lib/fin2"
 
 export interface ModelFix { id: string; bbox: BBox; before: string; after: string }
 
+// Marks are drawn with mix-blend-multiply, so the print under them always stays readable
 const LEVEL_CLASS: Record<Highlight["level"], string> = {
   ok_green: "border-audit/70 bg-audit/10",
   warn_yellow: "border-amber-500 bg-amber-300/25",
   error_red: "border-pencil bg-pencil/20",
 }
+
+const TONE_CLASS: Record<NoteTone, string> = {
+  ok: LEVEL_CLASS.ok_green,
+  warn: LEVEL_CLASS.warn_yellow,
+  error: LEVEL_CLASS.error_red,
+  model: "border-dashed border-violet-600 bg-violet-400/10",
+  plain: "border-rule bg-white",
+}
+const LEVEL_TONE: Record<Highlight["level"], NoteTone> = { ok_green: "ok", warn_yellow: "warn", error_red: "error" }
+const LEGEND: [NoteTone, string][] = [["ok", "Khớp"], ["warn", "Nên xem lại"], ["error", "Phép tính lệch"], ["model", "Mô hình sửa chữ"]]
 
 const overlaps = (a: BBox, b: BBox) =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
@@ -22,12 +34,17 @@ interface Props {
   focusKey: number
   pin: BBox | null
   onSelect: (highlight: Highlight) => void
+  onPick: (x: number, y: number) => void
   onStep: (step: 1 | -1) => boolean
+  onGoTo: (page: number) => void
+  onRotate: () => void
+  busy: boolean
   total: number
   fixes: ModelFix[]
+  note: Note | null
 }
 
-export function DocumentCanvas({ page, highlights, focused, focusKey, pin, onSelect, onStep, total, fixes }: Props) {
+export function DocumentCanvas({ page, highlights, focused, focusKey, pin, onSelect, onPick, onStep, onGoTo, onRotate, busy, total, fixes, note }: Props) {
   const [zoom, setZoom] = useState(1)
   const [offset, setOffset] = useState({ x: 0, y: 0 })
   const drag = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null)
@@ -99,6 +116,20 @@ export function DocumentCanvas({ page, highlights, focused, focusKey, pin, onSel
     return <div className="grid h-full place-items-center text-sm text-ink-soft">Chọn một trang ở thanh bên trái.</div>
   }
 
+  const goTo = (input: HTMLInputElement) => {
+    const wanted = Number(input.value.trim() || NaN)
+    const target = Number.isInteger(wanted) ? Math.min(total, Math.max(1, wanted)) : page.page
+    input.value = String(target)
+    input.blur()
+    if (target === page.page) return
+    landing.current = "top"
+    onGoTo(target)
+  }
+
+  // A corrected name keeps only the violet frame: drawn over the yellow one it looked like an error
+  const fixed = new Set(fixes.map((f) => f.id))
+  const tones = new Set<NoteTone>([...highlights.filter((h) => !fixed.has(h.target_id)).map((h) => LEVEL_TONE[h.level]), ...(fixes.length ? ["model" as const] : [])])
+
   const onPointerDown = (event: PointerEvent) => {
     if ((event.target as HTMLElement).dataset.highlight) return
     drag.current = { x: event.clientX, y: event.clientY, ox: offset.x, oy: offset.y }
@@ -109,12 +140,32 @@ export function DocumentCanvas({ page, highlights, focused, focusKey, pin, onSel
     setOffset({ x: drag.current.ox + event.clientX - drag.current.x, y: drag.current.oy + event.clientY - drag.current.y })
   }
 
+  // A press that did not drag the page is a click on whatever is printed there
+  const onPointerUp = (event: PointerEvent) => {
+    const start = drag.current
+    drag.current = null
+    const box = sheet.current?.getBoundingClientRect()
+    if (!start || !box || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 4) return
+    onPick(((event.clientX - box.left) / box.width) * page.width, ((event.clientY - box.top) / box.height) * page.height)
+  }
+
   return (
     <div className="relative h-full overflow-hidden bg-[#dfe5df]">
       <div className="absolute right-3 top-3 z-10 flex items-center gap-1 rounded-md border border-rule bg-sheet px-2 py-1 text-xs">
         {page && (
           <span data-testid="page-indicator" className="mr-2 border-r border-rule pr-2 font-medium tabular-nums">
-            Trang {page.page}/{total}
+            Trang{" "}
+            <input key={page.page} defaultValue={page.page} aria-label="Đến trang" inputMode="numeric" autoComplete="off"
+              title="Gõ số trang rồi nhấn Enter để đến trang đó"
+              className="w-9 rounded border border-rule bg-white px-1 text-center"
+              onFocus={(event) => event.currentTarget.select()}
+              onBlur={(event) => { event.currentTarget.value = String(page.page) }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") goTo(event.currentTarget)
+                if (event.key === "Escape") event.currentTarget.blur()
+              }}
+            />
+            /{total}
           </span>
         )}
         <button type="button" className="px-1" onClick={() => setZoom((z) => Math.max(0.4, z / 1.25))}>-</button>
@@ -123,11 +174,31 @@ export function DocumentCanvas({ page, highlights, focused, focusKey, pin, onSel
           {Math.round(zoom * 100)}%
         </button>
         <button type="button" className="px-1" onClick={() => setZoom((z) => Math.min(6, z * 1.25))}>+</button>
+        <button type="button" aria-label="Xoay trang" title="Xoay trang 90°. Trang đã xoay cần phân tích lại." disabled={busy}
+          className="ml-1 border-l border-rule pl-2 pr-1 text-sm leading-none disabled:opacity-40"
+          onClick={() => { setOffset({ x: 0, y: 0 }); onRotate() }}>
+          ⟳
+        </button>
       </div>
-      {fixes.length > 0 && (
-        <div className="absolute bottom-3 left-3 z-10 flex items-center gap-2 rounded-md border border-rule bg-sheet px-2 py-1 text-xs">
-          <span className="inline-block h-3 w-4 border-2 border-dashed border-violet-600 bg-violet-400/15" />
-          Mô hình sửa {fixes.length} chỗ trên trang này. Rê chuột vào khung tím để xem.
+      {(tones.size > 0 || note) && (
+        <div className="absolute bottom-3 left-3 right-3 z-10 w-fit space-y-1 rounded-md border border-rule bg-sheet px-2 py-1 text-xs">
+          {note && (
+            <p role="status" className="flex items-start gap-2 text-sm">
+              <span className={`mt-1 inline-block h-3 w-4 shrink-0 border ${TONE_CLASS[note.tone]}`} />
+              <span>{note.text}</span>
+            </p>
+          )}
+          {tones.size > 0 && (
+            <p className="flex flex-wrap items-center gap-x-3 text-ink-soft">
+              {LEGEND.filter(([tone]) => tones.has(tone)).map(([tone, label]) => (
+                <span key={tone} className="flex items-center gap-1">
+                  <span className={`inline-block h-3 w-4 border ${TONE_CLASS[tone]}`} />
+                  {label}{tone === "model" ? ` (${fixes.length})` : ""}
+                </span>
+              ))}
+              <span>Bấm vào khung để xem lý do</span>
+            </p>
+          )}
         </div>
       )}
       <div
@@ -135,7 +206,8 @@ export function DocumentCanvas({ page, highlights, focused, focusKey, pin, onSel
         ref={surface}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
-        onPointerUp={() => { drag.current = null }}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => { drag.current = null }}
         data-testid="document-canvas"
       >
         <div
@@ -154,7 +226,7 @@ export function DocumentCanvas({ page, highlights, focused, focusKey, pin, onSel
               key={f.id}
               data-testid="model-fix"
               title={`OCR đọc: ${f.before}\nMô hình sửa: ${f.after}`}
-              className="absolute border-2 border-dashed border-violet-600 bg-violet-400/15"
+              className="absolute border border-dashed border-violet-600 bg-violet-400/10 mix-blend-multiply"
               style={{
                 left: `${(f.bbox.x / page.width) * 100}%`,
                 top: `${(f.bbox.y / page.height) * 100}%`,
@@ -166,7 +238,7 @@ export function DocumentCanvas({ page, highlights, focused, focusKey, pin, onSel
           {pin && (
             <span
               data-testid="located-line"
-              className="absolute z-10 animate-pulse rounded-sm ring-4 ring-blue-pencil"
+              className="absolute z-10 animate-pulse rounded-sm outline-2 outline-offset-2 outline-blue-pencil mix-blend-multiply"
               style={{
                 left: `${(pin.x / page.width) * 100}%`,
                 top: `${(pin.y / page.height) * 100}%`,
@@ -182,7 +254,7 @@ export function DocumentCanvas({ page, highlights, focused, focusKey, pin, onSel
               data-highlight={h.level}
               title={[h.equation_ids.join(", "), ...fixes.filter((f) => overlaps(f.bbox, h.bbox!)).map((f) => `OCR đọc: ${f.before}\nMô hình sửa: ${f.after}`)].join("\n")}
               onClick={() => onSelect(h)}
-              className={`absolute border ${LEVEL_CLASS[h.level]} ${focused.has(h.target_id) ? "z-10 animate-pulse ring-4 ring-blue-pencil" : ""}`}
+              className={`absolute border mix-blend-multiply ${fixed.has(h.target_id) ? "border-transparent" : LEVEL_CLASS[h.level]} ${focused.has(h.target_id) ? "z-10 animate-pulse outline-2 outline-offset-1 outline-blue-pencil" : ""}`}
               style={{
                 left: `${(h.bbox.x / page.width) * 100}%`,
                 top: `${(h.bbox.y / page.height) * 100}%`,

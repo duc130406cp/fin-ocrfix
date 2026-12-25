@@ -2,6 +2,7 @@
 
 Run: .venv-paddle/Scripts/python.exe src/fin2/paddle_worker.py --port 8010
 POST /ocr (multipart: file=PNG/JPEG, lang=vi|en, orientation=true|false; false for single-line crops) -> {"words": [{text, x, y, width, height, conf}], ...}
+POST /orientation (multipart: file=PNG/JPEG) -> {"rotation": clockwise turn that makes the page upright, "score": share of the votes, 0-1}
 """
 
 from __future__ import annotations
@@ -11,6 +12,7 @@ import io
 import os
 import threading
 import time
+from collections import Counter
 from functools import lru_cache
 
 import numpy as np
@@ -29,6 +31,13 @@ def engine(lang: str, orientation: bool):
                      text_detection_model_name=os.environ.get("FIN_PADDLE_DET", "PP-OCRv5_mobile_det"),
                      use_doc_orientation_classify=orientation, use_doc_unwarping=False,
                      use_textline_orientation=False)
+
+
+@lru_cache(maxsize=1)
+def orientation_model():
+    from paddleocr import DocImgOrientationClassification
+
+    return DocImgOrientationClassification(model_name="PP-LCNet_x1_0_doc_ori")
 
 
 def recognize(image: Image.Image, lang: str, orientation: bool = True) -> list[dict]:
@@ -61,6 +70,21 @@ def ocr(file: UploadFile = File(...), lang: str = Form("vi"), orientation: bool 
     words = recognize(image, lang, orientation)
     return {"engine": "pp-ocrv5", "width": image.width, "height": image.height, "words": words,
             "seconds": round(time.perf_counter() - started, 3)}
+
+
+@app.post("/orientation")
+def orientation(file: UploadFile = File(...)) -> dict:
+    pixels = np.asarray(Image.open(io.BytesIO(file.file.read())).convert("RGB"))[:, :, ::-1]
+    # Wide tables can fool the model at one turn, so it sees the page at all four and the answers are added up
+    turned = [np.ascontiguousarray(np.rot90(pixels, -quarter)) for quarter in range(4)]
+    with _lock:
+        results = [next(iter(orientation_model().predict(view))).json["res"] for view in turned]
+    votes: Counter[int] = Counter()
+    for quarter, result in enumerate(results):
+        # The label is how far the view has been turned clockwise
+        votes[(quarter * 90 - int(result["label_names"][0])) % 360] += float(result["scores"][0])
+    rotation, score = votes.most_common(1)[0]
+    return {"rotation": rotation, "score": round(score / votes.total(), 4)}
 
 
 def main() -> None:

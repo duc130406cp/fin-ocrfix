@@ -6,6 +6,8 @@ import io
 import os
 import re
 import time
+import unicodedata
+from difflib import SequenceMatcher
 
 from PIL import Image
 
@@ -18,6 +20,7 @@ from .sessions import RENDER_DPI, DocumentStore, SessionError
 from .tables import Word
 
 PADDLE_URL = os.environ.get("FIN_PADDLE_URL", "http://127.0.0.1:8010")
+MIN_ROTATION_SCORE = 0.5
 OCR_ENGINES = ("pp-ocrv5", "pp-ocrv5+vietocr", "rapidocr", "rapidocr+vietocr", "tesseract")
 
 
@@ -45,6 +48,24 @@ def paddle_raw(image: Image.Image, lang: str, orientation: bool = True) -> list[
     except httpx.HTTPError as exc:
         raise SessionError(f"PaddleOCR worker không phản hồi ở {PADDLE_URL}: {exc}", 503) from exc
     return response.json()["words"]
+
+
+def page_rotation(image: Image.Image) -> int | None:
+    # Clockwise turn that makes a scanned page upright; None when the worker cannot tell
+    import httpx
+
+    small = image.convert("RGB")
+    small.thumbnail((1200, 1200))
+    buffer = io.BytesIO()
+    small.save(buffer, format="PNG")
+    try:
+        response = httpx.post(f"{PADDLE_URL}/orientation", files={"file": ("page.png", buffer.getvalue(), "image/png")},
+                              timeout=60)
+        response.raise_for_status()
+    except httpx.HTTPError:
+        return None
+    found = response.json()
+    return found["rotation"] if found["score"] >= MIN_ROTATION_SCORE else None
 
 
 NUMBER_TOKEN = re.compile(r"\(?[-–]?\d[\d.,]*%?\)?")
@@ -149,8 +170,39 @@ def merge_numbers(vietocr: str, paddle: str) -> str:
     return re.sub(r"\s+", " ", "".join(out)).strip()
 
 
-def route_vietocr(image: Image.Image, words: list[dict]) -> list[tuple[tuple, str]]:
-    # Numeric boxes keep the PP-OCRv5 reading; text boxes are re-read by VietOCR, numbers stay Paddle's
+UNSURE_WORD = 0.6
+
+
+def _letters(text: str) -> str:
+    plain = unicodedata.normalize("NFD", text.lower().replace("đ", "d"))
+    return re.sub(r"[^a-z0-9]", "", plain)
+
+
+def drop_invented(text: str, probs: list[float], paddle: str) -> str:
+    # VietOCR may write words before a line starts or after it has ended. Drop the first and last words while
+    # it is unsure of them and the line is closer to Paddle's reading without them
+    if len(text) != len(probs):
+        return text
+    words = [(m.start(), m.end()) for m in re.finditer(r"\S+", text)]
+    seen = _letters(paddle)
+
+    def closeness(part: list[tuple[int, int]]) -> float:
+        return SequenceMatcher(None, _letters(text[part[0][0]:part[-1][1]]), seen, autojunk=False).ratio()
+
+    def invented(word: tuple[int, int], rest: list[tuple[int, int]]) -> bool:
+        start, end = word
+        return sum(probs[start:end]) / (end - start) < UNSURE_WORD and closeness(rest) > closeness(words)
+
+    while len(words) > 1 and invented(words[-1], words[:-1]):
+        words.pop()
+    while len(words) > 1 and invented(words[0], words[1:]):
+        words.pop(0)
+    return text[words[0][0]:words[-1][1]] if words else text
+
+
+def route_vietocr(image: Image.Image, words: list[dict], trim: bool = False) -> list[tuple[tuple, str]]:
+    # Numeric boxes keep the PP-OCRv5 reading; text boxes are re-read by VietOCR, numbers stay Paddle's.
+    # trim drops words VietOCR made up; it is off by default so the OCR benchmarks can be reproduced
     import ocr_engines
 
     boxes = [(w["x"], w["y"], w["width"], w["height"]) for w in words]
@@ -160,13 +212,21 @@ def route_vietocr(image: Image.Image, words: list[dict]) -> list[tuple[tuple, st
         recognizer = ocr_engines.vietocr_recognizer()
         crops = [image.crop((int(boxes[i][0]), int(boxes[i][1]), int(boxes[i][0] + boxes[i][2]),
                              int(boxes[i][1] + boxes[i][3]))) for i in text_idx]
-        for i, (text, _) in zip(text_idx, recognizer(crops)):
+        for i, (text, probs) in zip(text_idx, recognizer(crops)):
+            if trim:
+                text = drop_invented(text, probs, words[i]["text"])
             texts[i] = merge_numbers(text, words[i]["text"])
     return list(zip(boxes, texts))
 
 
+# Two bracketed amounts read without the space between them, and the bracket of the amount on the left
+TOUCHING = re.compile(r"(?<=\d{3}\))(?=\(\d{1,3}[.,]\d{3})")
+STRAY_BRACKET = re.compile(r"^\)(?=\(\d{1,3}(?:[.,]\d{3})+\)$)")
+
+
 def split_line(text: str, box: dict) -> list[Word]:
     # Split a line-level OCR box into word boxes by character position
+    text = TOUCHING.sub(" ", STRAY_BRACKET.sub(" ", text))
     size = max(1, len(text))
     words = []
     for match in re.finditer(r"\S+", text):
@@ -296,13 +356,14 @@ def ocr_words(image: Image.Image, lang: str, engine: str) -> list[Word]:
 
 def read_words(image: Image.Image, lang: str, engine: str) -> list[Word]:
     if engine in ("pp-ocrv5", "pp-ocrv5+vietocr"):
-        raw = split_tall_boxes(image, lang, paddle_raw(image, lang))
+        # Pages are already upright; letting the worker turn them would return boxes that do not fit this image
+        raw = split_tall_boxes(image, lang, paddle_raw(image, lang, orientation=False))
         texts = [w["text"] for w in raw]
         if engine == "pp-ocrv5+vietocr" and lang == "vi":
             import ocr_engines
 
             try:
-                texts = [text for _, text in route_vietocr(image, raw)]
+                texts = [text for _, text in route_vietocr(image, raw, trim=True)]
             except ocr_engines.EngineUnavailable as exc:
                 raise SessionError(str(exc), 503) from exc
         return [word for t, w in trim_overlaps(image, lang, texts, raw) for word in split_line(t, w)]
@@ -332,11 +393,15 @@ def parse_page(store: DocumentStore, document_id: str, page: int, *, lang: str =
     if not force and (cached := store.cached_parse(document_id, page, f"{lang}.{key}")):
         return cached
     started = time.perf_counter()
+    if not use_text and not info.rotation_known:
+        rotation = page_rotation(store.render(document_id, page))
+        if rotation is not None:
+            info = store.set_rotation(document_id, page, rotation).pages[page - 1]
     with store.lock(document_id):
         if use_text:
             doc, pdf_page = store.pdf_page(document_id, page)
             with doc:
-                result = parse_words(document_id, page, pdf_words(pdf_page, RENDER_DPI / 72),
+                result = parse_words(document_id, page, pdf_words(pdf_page, RENDER_DPI / 72, displayed=True),
                                      width=info.width, height=info.height, kind=info.kind, engine="pdf-text",
                                      builder="digital", page_text=pdf_page.get_text(), started=started)
         else:
@@ -357,6 +422,7 @@ def parse_page(store: DocumentStore, document_id: str, page: int, *, lang: str =
                 result = postocr.apply(result.model_copy(deep=True), lang, model=model)
                 result.engine = key
                 result.seconds = round(time.perf_counter() - started, 3)
+    result.rotation = info.rotation
     store.save_parse(result, f"{lang}.{key}")
     return result
 

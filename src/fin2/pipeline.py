@@ -48,9 +48,19 @@ def _infer_section(table: Table, hint: str) -> str:
     return "B02" if codes else hint
 
 
-def pdf_words(page, scale: float) -> list[Word]:
-    return [Word(text, x0 * scale, y0 * scale, (x1 - x0) * scale, (y1 - y0) * scale, None)
-            for x0, y0, x1, y1, text, *_ in page.get_text("words") if text.strip()]
+def pdf_words(page, scale: float, displayed: bool = False) -> list[Word]:
+    # PyMuPDF gives text positions before page rotation; displayed=True places them on the page as it is rendered
+    words = []
+    for x0, y0, x1, y1, text, *_ in page.get_text("words"):
+        if not text.strip():
+            continue
+        if displayed and page.rotation:
+            corners = [(x * page.rotation_matrix.a + y * page.rotation_matrix.c + page.rotation_matrix.e,
+                        x * page.rotation_matrix.b + y * page.rotation_matrix.d + page.rotation_matrix.f)
+                       for x, y in ((x0, y0), (x1, y1))]
+            (x0, x1), (y0, y1) = (sorted(values) for values in zip(*corners))
+        words.append(Word(text, x0 * scale, y0 * scale, (x1 - x0) * scale, (y1 - y0) * scale, None))
+    return words
 
 
 def parse_words(document_id: str, page_number: int, words: list[Word], *, width: int, height: int,

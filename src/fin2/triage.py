@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import math
 import re
 import unicodedata
+from collections import Counter
 
 SECTION_RULES = (
     ("B01", re.compile(r"\bB\s?0?1[a-z]?\s?[-/]\s?(DN|HN|TCTD|CTCK)|BẢNG\s+CÂN\s+ĐỐI\s+KẾ\s+TOÁN|"
@@ -83,6 +85,24 @@ def text_kind(text: str) -> str | None:
     if cid > 5:
         return "broken_font"
     return None
+
+
+def text_rotation(page) -> int | None:
+    # Clockwise turn (0, 90, 180, 270) that makes the text layer read left to right; None without a clear direction
+    import pymupdf
+
+    matrix = page.rotation_matrix
+    turns: Counter[int] = Counter()
+    flags = pymupdf.TEXTFLAGS_DICT & ~pymupdf.TEXT_PRESERVE_IMAGES
+    for block in page.get_text("dict", flags=flags)["blocks"]:
+        for line in block.get("lines", []):
+            dx, dy = line["dir"]
+            angle = math.degrees(math.atan2(dx * matrix.b + dy * matrix.d, dx * matrix.a + dy * matrix.c))
+            turns[-round(angle / 90) * 90 % 360] += sum(c.isalnum() for s in line["spans"] for c in s["text"])
+    if not turns.total():
+        return None
+    turn, count = turns.most_common(1)[0]
+    return turn if count > 0.6 * turns.total() else None
 
 
 def classify_pdf_page(page) -> tuple[str, str]:

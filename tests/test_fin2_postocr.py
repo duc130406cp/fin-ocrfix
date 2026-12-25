@@ -159,6 +159,7 @@ def test_raw_ocr_stays_clean_and_the_active_parse_only_moves_on_success(tmp_path
     cells = [Cell(cell_id="c3", col_index=3, text="1.820.000.000", corrected_text="1.820.000.000",
                   numeric_value=1_820_000_000, ocr_conf=99.0, source_engine="rapidocr")]
     ocr_calls = []
+    monkeypatch.setattr(service, "page_rotation", lambda image: None)
     monkeypatch.setattr(service, "ocr_words", lambda image, lang, engine: ocr_calls.append(engine) or [])
     monkeypatch.setattr(service, "parse_words", lambda *a, **k: _page([], [c.model_copy() for c in cells]).model_copy(
         update={"document_id": doc}))
@@ -193,3 +194,32 @@ def test_raw_ocr_stays_clean_and_the_active_parse_only_moves_on_success(tmp_path
     store.create(data, "scan.pdf")
     assert not (tmp_path / doc / "parse" / "1.vi.rapidocr.json").exists()
     assert (tmp_path / doc / "parse" / "1.vi.rapidocr.ocr").exists()
+
+
+def test_touching_bracketed_amounts_are_two_numbers():
+    from fin2.service import split_line
+
+    box = {"x": 981.0, "y": 0.0, "width": 551.0, "height": 40.0, "conf": 99.0}
+    left, right = split_line("(41.956.569.113.369)(33.536.189.070.356)", box)
+    assert (left.text, right.text) == ("(41.956.569.113.369)", "(33.536.189.070.356)")
+    assert 1240 < left.x + left.width < 1262 < right.x + right.width <= 1532
+    assert [w.text for w in split_line(")(6.548.374.165.711)", box)] == ["(6.548.374.165.711)"]
+    # Brackets that do not hold two amounts stay as they were read
+    for text in ("5(a)(b)", "(1)(2)", "(50=30+40)", "(280.683.727.283)"):
+        assert [w.text for w in split_line(text, box)] == [text]
+
+
+def test_words_vietocr_made_up_around_a_line_are_dropped():
+    from fin2.service import drop_invented
+
+    def read(*words):
+        text = " ".join(w for w, _ in words)
+        return text, [p for i, (w, p) in enumerate(words) for p in [p] * (len(w) + (i < len(words) - 1))]
+
+    line = [("Giá", .95), ("vốn", .9), ("hàng", .97), ("bán", .96)]
+    assert drop_invented(*read(("Trong", .5), *line, ("thế", .2), ("trị", .2)), "Giá vn hàng bán") == "Giá vốn hàng bán"
+    # Kept: words it is sure of, unsure words that Paddle also read, unsure words inside the line, a lone word
+    assert drop_invented(*read(*line, ("ra", .9)), "Giá vn hàng bán") == "Giá vốn hàng bán ra"
+    assert drop_invented(*read(*line, ("lẻ", .3)), "Giá vn hàng bán l") == "Giá vốn hàng bán lẻ"
+    assert drop_invented(*read(line[0], ("vốn", .2), *line[2:]), "Giá hàng bán") == "Giá vốn hàng bán"
+    assert drop_invented(*read(("thế", .2)), "O") == "thế"

@@ -199,6 +199,21 @@ def test_api_upload_parse_audit_and_edit(tmp_path, monkeypatch):
     assert suggestions == {"1.820.000.000"}
     assert client.post(f"/api/document/{doc}/cells", json={"edits": [{"cell_id": cell["cell_id"],
                                                                       "text": "abc"}]}).status_code == 422
+    def saved_cell():
+        page = client.post(f"/api/document/{doc}/page/1/parse", json={}).json()
+        return next(c for r in page["tables"][0]["rows"] for c in r["cells"] if c["cell_id"] == cell["cell_id"])
+
+    def edit(text, source="manual"):
+        return client.post(f"/api/document/{doc}/cells", json={"edits": [
+            {"cell_id": cell["cell_id"], "text": text, "source": source}]}).json()["audit_score"]["passed"]
+
+    # The first value is remembered through several edits, and putting it back clears the edit
+    assert (saved_cell()["before_edit"], saved_cell()["edited_by"]) == ("1.820.000.000", "manual")
+    edit("1.420.000.000", "suggestion")
+    assert (saved_cell()["before_edit"], saved_cell()["edited_by"]) == ("1.820.000.000", "suggestion")
+    assert edit("1.820.000.000") == 28
+    assert saved_cell() == cell
+    edit("1.320.000.000")
     client.post(f"/api/document/{doc}/page/1/parse", json={"engine": "pdf-text", "lang": "en"})
     assert client.post(f"/api/document/{doc}/page/1/parse", json={}).status_code == 200
     assert client.post(f"/api/document/{doc}/audit", json={}).json()["audit_score"]["passed"] < 28
@@ -208,6 +223,65 @@ def test_api_upload_parse_audit_and_edit(tmp_path, monkeypatch):
     assert client.post(f"/api/document/{doc}/audit", json={}).json()["audit_score"]["passed"] == 28
     assert client.get("/api/document/doc_missing").status_code == 404
     assert client.post("/api/document/upload", files={"file": ("x.pdf", b"")}).status_code == 415
+
+
+def test_api_edits_names_lines_and_numbers_missing_from_the_table(tmp_path, monkeypatch):
+    pytest.importorskip("pymupdf")
+    from fastapi.testclient import TestClient
+
+    import app as api
+    from fin2.sessions import DocumentStore
+
+    store = DocumentStore(tmp_path)
+    monkeypatch.setattr(api, "store", store)
+    client = TestClient(api.app)
+    doc = client.post("/api/document/upload", files={"file": ("bctc.pdf", FIXTURE.read_bytes())}).json()["document_id"]
+    first = client.post(f"/api/document/{doc}/page/1/parse", json={}).json()
+    row = next(r for r in first["tables"][0]["rows"] if r["code"] == "111")
+    name, amount = (next(c for c in row["cells"] if c["col_index"] == k) for k in (0, 3))
+    line = first["prose_lines"][0]
+
+    def edit(item_id, text, status=200):
+        response = client.post(f"/api/document/{doc}/cells", json={"edits": [{"cell_id": item_id, "text": text}]})
+        assert response.status_code == status
+        return response.json()
+
+    def page():
+        return client.post(f"/api/document/{doc}/page/1/parse", json={}).json()
+
+    def row_now():
+        return next(r for r in page()["tables"][0]["rows"] if r["code"] == "111")
+
+    # A row name and a line of text take any words, and the name also changes in the row used by the exports
+    edit(name["cell_id"], "Tên gõ tay")
+    edit(line["id"], "Dòng gõ tay")
+    assert row_now()["label"] == "Tên gõ tay"
+    assert "Tên gõ tay" in client.get(f"/api/document/{doc}/report.html").text
+    assert (page()["prose_lines"][0]["corrected_text"], page()["prose_lines"][0]["before_edit"]) == \
+        ("Dòng gõ tay", line["corrected_text"])
+    edit(name["cell_id"], name["corrected_text"])
+    edit(line["id"], line["corrected_text"])
+    assert page() == first
+
+    # OCR left the number out: the equation says where the gap is, and the number can be typed in
+    def leave_out(parse):
+        for r in parse.tables[0].rows:
+            r.cells = [c for c in r.cells if c.cell_id != amount["cell_id"]]
+        return parse.page == 1
+
+    store.edit_cells(doc, leave_out)
+    failing = [e for e in client.post(f"/api/document/{doc}/audit", json={}).json()["equations"] if e["status"] == "fail"]
+    assert any("Ô đang trống: mã 111" in e["reasoning_trace"] for e in failing)
+    edit(amount["cell_id"], "abc", 422)
+    edit(amount["cell_id"].rsplit("-c", 1)[0] + "-c9", "5", 422)
+    audited = edit(amount["cell_id"], amount["text"])
+    assert audited["audit_score"]["fail_count"] == 0
+    typed = next(c for c in row_now()["cells"] if c["cell_id"] == amount["cell_id"])
+    assert (typed["numeric_value"], typed["before_edit"], typed["text"]) == (amount["numeric_value"], "", "")
+    assert abs(typed["bbox"]["x"] + typed["bbox"]["width"] - amount["bbox"]["x"] - amount["bbox"]["width"]) < 5
+    assert abs(typed["bbox"]["y"] - amount["bbox"]["y"]) < 5
+    edit(amount["cell_id"], "")
+    assert all(c["cell_id"] != amount["cell_id"] for c in row_now()["cells"])
 
 
 def test_merge_numbers_keeps_paddle_digits_and_vietocr_letters():

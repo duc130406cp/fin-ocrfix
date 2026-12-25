@@ -6,18 +6,22 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { ApiError, downloadFile } from "@/lib/api"
 import {
-  fin2, parsePageRange, statementRange, type AuditResult, type BBox, type DocumentSession, type Equation, type Highlight, type Mode,
+  fin2, parsePageRange, statementRange, type AuditResult, type BBox, type DocumentSession, type EditSource, type Equation, type Highlight, type Mode,
   type OcrReady, type PageParseResult, type ParseOptions,
 } from "@/lib/fin2"
+import { explain } from "@/lib/explain"
 import { textChanged } from "@/lib/text-diff"
 
 import { DocumentCanvas, type ModelFix } from "./document-canvas"
-import { Inspector } from "./inspector"
+import { Inspector, type EditedItem, type Reveal } from "./inspector"
 import { PageSidebar } from "./page-sidebar"
 
 type Step = { label: string; state: "todo" | "run" | "done" }
 const STEPS = ["Phân trang", "OCR & bóc bảng", "Kiểm chứng kế toán"]
 const message = (e: unknown) => e instanceof ApiError ? e.message : "Chưa thực hiện được. Thử lại."
+const rowOfCell = (cellId: string) => cellId.replace(/-c\d+$/, "")
+const inside = (b: BBox, x: number, y: number, pad = 0) =>
+  x >= b.x - pad && x <= b.x + b.width + pad && y >= b.y - pad && y <= b.y + b.height + pad
 const pageOfCell = (cellId: string) => Number(cellId.match(/^p(\d+)-/)?.[1] ?? 0)
 
 export function Workbench({ initialLang }: { initialLang: "vi" | "en" }) {
@@ -32,6 +36,8 @@ export function Workbench({ initialLang }: { initialLang: "vi" | "en" }) {
   const [focused, setFocused] = useState<Set<string>>(new Set())
   const [focusKey, setFocusKey] = useState(0)
   const [pin, setPin] = useState<{ page: number; bbox: BBox } | null>(null)
+  const [reveal, setReveal] = useState<Reveal | null>(null)
+  const [picked, setPicked] = useState<{ page: number; id: string } | null>(null)
   const [steps, setSteps] = useState<Step[] | null>(null)
   const [progress, setProgress] = useState("")
   const [busy, setBusy] = useState(false)
@@ -47,12 +53,26 @@ export function Workbench({ initialLang }: { initialLang: "vi" | "en" }) {
     const parse = parses[current]
     if (!parse) return []
     const items = [
-      ...parse.prose_lines.map((l) => ({ id: l.id, bbox: l.bbox, before: l.text, after: l.corrected_text })),
+      ...parse.prose_lines,
       ...parse.tables.flatMap((t) => t.rows.flatMap((r) => r.cells.filter((c) => c.col_index === 0)
-        .map((c) => ({ id: c.cell_id, bbox: c.bbox, before: c.text, after: c.corrected_text })))),
+        .map((c) => ({ ...c, id: c.cell_id })))),
     ]
-    return items.filter((f): f is ModelFix => !!f.bbox && textChanged(f.before, f.after))
+    // Text typed by hand is not the model's work any more
+    return items.filter((i) => i.before_edit === null).map((i) => ({ id: i.id, bbox: i.bbox, before: i.text, after: i.corrected_text }))
+      .filter((f): f is ModelFix => !!f.bbox && textChanged(f.before, f.after))
   }, [parses, current])
+
+  const note = useMemo(() => {
+    const parse = parses[current]
+    return parse && picked?.page === current ? explain(picked.id, parse, audit) : null
+  }, [parses, current, picked, audit])
+
+  const edited = useMemo<EditedItem[]>(() => Object.values(parses).flatMap((parse) => [
+    ...parse.tables.flatMap((t) => t.rows.flatMap((r) => r.cells.map((c) => (
+      { ...c, id: c.cell_id, page: parse.page, place: `${r.code ? `Mã ${r.code}` : r.label} · ${t.columns[c.col_index] ?? ""}`, hint: r.label }
+    )))),
+    ...parse.prose_lines.map((l) => ({ ...l, page: parse.page, place: "Dòng chữ", hint: l.corrected_text })),
+  ].filter((item) => item.before_edit !== null)), [parses])
 
   const upload = useCallback(async (file: File) => {
     setBusy(true)
@@ -66,6 +86,8 @@ export function Workbench({ initialLang }: { initialLang: "vi" | "en" }) {
       setAudit(null)
       setFocused(new Set())
       setPin(null)
+      setReveal(null)
+      setPicked(null)
       setOptions((o) => ({ ...o, engine: "auto" }))
       const statements = statementRange(next)
       setRange(statements)
@@ -111,6 +133,8 @@ export function Workbench({ initialLang }: { initialLang: "vi" | "en" }) {
         results[p] = await fin2.parse(session.document_id, p, options)
         setAnalyzedBy((prev) => ({ ...prev, [p]: options }))
         setParses((prev) => ({ ...prev, [p]: results[p] }))
+        // A sideways scan is turned upright while it is read; its image and size change with it
+        if (results[p].rotation !== session.pages[p - 1].rotation) setSession(await fin2.session(session.document_id))
         const left = pages.length - i - 1
         const minutes = Math.ceil(((Date.now() - started) / (i + 1)) * left / 60000)
         setRun((prev) => prev && { ...prev, done: [...prev.done, p], minutes: left ? minutes : null })
@@ -137,16 +161,36 @@ export function Workbench({ initialLang }: { initialLang: "vi" | "en" }) {
     }
   }
 
-  const edit = async (cellId: string, text: string) => {
+  const edit = async (cellId: string, text: string, source: EditSource = "manual") => {
     if (!session) return
     setBusy(true)
     setError(null)
     try {
-      const next = await fin2.editCells(session.document_id, [{ cell_id: cellId, text }], mode)
+      const next = await fin2.editCells(session.document_id, [{ cell_id: cellId, text, source }], mode)
       const p = pageOfCell(cellId)
       const refreshed = await fin2.parse(session.document_id, p, analyzedBy[p] ?? options)
       setParses((prev) => ({ ...prev, [p]: refreshed }))
       setAudit(next)
+    } catch (e) {
+      setError(message(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const rotate = async () => {
+    if (!session || !page) return
+    setBusy(true)
+    setError(null)
+    try {
+      setSession(await fin2.rotate(session.document_id, current, (page.rotation + 90) % 360))
+      setPin(null)
+      setFocused(new Set())
+      if (parses[current]) {
+        const rest = Object.keys(parses).map(Number).filter((p) => p !== current)
+        setParses((prev) => Object.fromEntries(Object.entries(prev).filter(([p]) => Number(p) !== current)))
+        setAudit(rest.length ? await fin2.audit(session.document_id, "local", rest) : null)
+      }
     } catch (e) {
       setError(message(e))
     } finally {
@@ -164,14 +208,24 @@ export function Workbench({ initialLang }: { initialLang: "vi" | "en" }) {
   const focusEquation = (equation: Equation) => {
     setFocused(new Set(equation.involved_cells))
     setPin(null)
+    setPicked(null)
     setFocusKey((k) => k + 1)
     const p = equation.page ?? pageOfCell(equation.involved_cells[0] ?? "")
     if (p) setCurrent(p)
   }
 
+  const focusEdited = ({ id, bbox, page: p }: EditedItem) => {
+    setFocused(new Set([id]))
+    setPin(bbox && { page: p, bbox })
+    setPicked({ page: p, id })
+    setFocusKey((k) => k + 1)
+    setCurrent(p)
+  }
+
   const locate = (bbox: BBox | null) => {
     if (!bbox) return
     setFocused(new Set())
+    setPicked(null)
     setPin({ page: current, bbox })
     setFocusKey((k) => k + 1)
   }
@@ -180,6 +234,29 @@ export function Workbench({ initialLang }: { initialLang: "vi" | "en" }) {
     setPin(null)
     const cells = audit?.equations.filter((e) => h.equation_ids.includes(e.id)).flatMap((e) => e.involved_cells) ?? []
     setFocused(new Set([h.target_id, ...cells]))
+    setPicked({ page: current, id: h.target_id })
+    showInPanel("row", rowOfCell(h.target_id))
+  }
+
+  const showInPanel = (kind: Reveal["kind"], id: string) => setReveal((r) => ({ kind, id, key: (r?.key ?? 0) + 1 }))
+
+  // Find what was read at a point of the page: a table cell, else its table row, else a line of text
+  const pick = (x: number, y: number) => {
+    const parse = parses[current]
+    if (!parse) return
+    const rows = parse.tables.flatMap((t) => t.rows.map((r) => ({ table: t, cells: r.cells.filter((c) => c.bbox) })))
+    const cell = rows.flatMap((r) => r.cells).find((c) => inside(c.bbox!, x, y, 3))
+      ?? rows.find(({ table, cells }) => cells.length && table.bbox && inside(table.bbox, x, y)
+        && y >= Math.min(...cells.map((c) => c.bbox!.y)) && y <= Math.max(...cells.map((c) => c.bbox!.y + c.bbox!.height)))?.cells[0]
+    const line = cell ? undefined : parse.prose_lines.find((l) => l.bbox && inside(l.bbox, x, y, 3))
+    const found = cell ?? line
+    if (!found) return
+    // The page stays where it is: the reader is already looking at this spot
+    setPin({ page: current, bbox: found.bbox! })
+    setPicked({ page: current, id: cell ? cell.cell_id : line!.id })
+    setFocused(new Set(cell ? [cell.cell_id] : []))
+    if (cell) showInPanel("row", rowOfCell(cell.cell_id))
+    else if (line) showInPanel("line", line.id)
   }
 
   const download = async (file: "export.xlsx" | "report.html" | "report.pdf") => {
@@ -253,7 +330,7 @@ export function Workbench({ initialLang }: { initialLang: "vi" | "en" }) {
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
-        <DocumentCanvas page={page} highlights={highlights} focused={focused} focusKey={focusKey} pin={pin?.page === current ? pin.bbox : null} onSelect={selectHighlight} onStep={step} total={session?.page_count ?? 0} fixes={fixes} />
+        <DocumentCanvas page={page} highlights={highlights} focused={focused} focusKey={focusKey} pin={pin?.page === current ? pin.bbox : null} onSelect={selectHighlight} onPick={pick} onStep={step} onGoTo={setCurrent} onRotate={rotate} busy={busy} total={session?.page_count ?? 0} fixes={fixes} note={note} />
       </div>
       <div className="flex min-h-0 flex-col">
         <div className="flex flex-wrap gap-2 border-b border-l border-rule bg-sheet p-2" role="group" aria-label="Xuất tài liệu">
@@ -272,9 +349,12 @@ export function Workbench({ initialLang }: { initialLang: "vi" | "en" }) {
             parse={parses[current] ?? null}
             audit={audit}
             focused={focused}
+            reveal={reveal}
             busy={busy}
             onEdit={edit}
             onFocusEquation={focusEquation}
+            edited={edited}
+            onFocusEdited={focusEdited}
             onLocate={locate}
           />
         </div>

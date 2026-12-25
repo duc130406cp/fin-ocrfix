@@ -13,6 +13,7 @@ export interface PageInfo {
   image_url: string
   width: number
   height: number
+  rotation: number
 }
 
 export interface DocumentSession {
@@ -25,6 +26,8 @@ export interface DocumentSession {
   pages: PageInfo[]
 }
 
+export type EditSource = "manual" | "suggestion"
+
 export interface Cell {
   cell_id: string
   col_index: number
@@ -34,6 +37,8 @@ export interface Cell {
   bbox: BBox | null
   ocr_conf: number | null
   source_engine: string
+  before_edit: string | null
+  edited_by: EditSource | null
 }
 
 export interface Row { row_index: number; code: string | null; label: string; cells: Cell[] }
@@ -51,7 +56,15 @@ export interface Table {
   builder: string
 }
 
-export interface ProseLine { id: string; text: string; corrected_text: string; bbox: BBox | null; ocr_conf: number | null }
+export interface ProseLine {
+  id: string
+  text: string
+  corrected_text: string
+  bbox: BBox | null
+  ocr_conf: number | null
+  before_edit: string | null
+  edited_by: EditSource | null
+}
 
 export interface PageParseResult {
   document_id: string
@@ -61,6 +74,7 @@ export interface PageParseResult {
   width: number
   height: number
   engine: string
+  rotation: number
   tables: Table[]
   prose_lines: ProseLine[]
   seconds: number
@@ -141,9 +155,11 @@ export const fin2 = {
   session: (id: string) => request<DocumentSession>(`/api/document/${id}`),
   parse: (id: string, page: number, options: ParseOptions, force = false) =>
     request<PageParseResult>(`/api/document/${id}/page/${page}/parse`, json({ ...options, force })),
+  rotate: (id: string, page: number, rotation: number) =>
+    request<DocumentSession>(`/api/document/${id}/page/${page}/rotate`, json({ rotation })),
   audit: (id: string, mode: Mode, pages?: number[]) =>
     request<AuditResult>(`/api/document/${id}/audit`, json({ mode, pages: pages ?? null })),
-  editCells: (id: string, edits: { cell_id: string; text: string }[], mode: Mode) =>
+  editCells: (id: string, edits: { cell_id: string; text: string; source?: EditSource }[], mode: Mode) =>
     request<AuditResult>(`/api/document/${id}/cells`, json({ edits, mode })),
 }
 
@@ -151,6 +167,9 @@ export type Lang = "vi" | "en"
 export type OcrEngine = "auto" | "pp-ocrv5+vietocr" | "pp-ocrv5" | "rapidocr+vietocr" | "rapidocr" | "tesseract"
 export type CorrectionModel = "byt5-base-ocr" | "qwen-0.8b" | "rule" | "none"
 export interface ParseOptions { lang: Lang; engine: OcrEngine; model: CorrectionModel }
+
+// What the correction model made of a cell or line, whatever was typed over it since
+export const modelText = (item: Cell | ProseLine) => item.before_edit ?? item.corrected_text
 
 export const OCR_ENGINES: { id: OcrEngine; label: string; langs: Lang[] }[] = [
   { id: "auto", label: "Tự động", langs: ["vi", "en"] },
